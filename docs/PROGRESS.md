@@ -1,5 +1,15 @@
 # Oddtown Studio — Progress Log
 
+## 2026-12-02 — Phase 1: Art Direction Correction & Style 02 Visual Foundation (`phase-1-art-direction-recovery`)
+- Branched `phase-1-art-direction-recovery` from `3422b5def9dffaab8ccb83f762fbfc3ec8224808` (preserving Phase 0 + Phase 0.5 prototype as Style 01).
+- Inspected upstream visual benchmarks (`cast_lineup.jpg`, `kai/body.png`, `assets/generated/faces/*.png`) and built Style 02 (`blender/style02_import.py`, `style02_faces.py`, `style02_textures.py`) from scratch:
+  - Compared 2 head variants (`capsule` vs `rounded_rect`) -> selected smooth R6-capsule dome silhouette with seamless torso join.
+  - Compared 3 face families (`face_a` minimalist, `face_b` cartoon hybrid, `face_c` warm stylized) -> selected `face_b` and authored all 18 cohesive expressions.
+  - Built curved Bezier-ribbon layered fluffy hair + hybrid UV hoodie/denim/sneakers outfit atlas (`kai_hoodie.png`, `nora_hoodie.png`) + sleek headphones accessory.
+- Designed top-down classroom floor plan (`22x20` studs) and rebuilt `classroom.py` with 9 varied student desks/chairs, North teaching wall (chalkboard, chalk/eraser, printed analog clock, Science poster, noticeboard/schedule), Teacher's Desk (register, books, pen cup, smooth ceramic coffee mug), 3 West bay windows with blinds + exterior courtyard trees/school wing, East entrance door + bookshelf/cabinet, South wall hooks/backpacks + art board.
+- Added 3-way lighting presets (`bright_daytime_classroom`, `dramatic_mystery_classroom`, `previous_standard_baseline`), rendered 8 classroom views + 3 integrated hero frames + 8s 24 FPS integrated test, and updated `.agents/skills/*`.
+- **Gate**: Awaiting user artistic approval of Phase 1 visual deliverables and host desktop EEVEE benchmark execution before expanding full asset library.
+
 ## 2026-12-01 — Phase 0.5 Visual Quality & Rendering Recovery (`phase-0.5-visual-recovery`)
 - Branched `phase-0.5-visual-recovery` from `cd8df63177f13affa3d9d13418c7933d4f11864a` (preserving Phase 0 narration, bakes, audio mix, and `classroom` story).
 - Corrected project scope & docs (`AGENTS.md`, `ROADMAP.md`, `ART_DIRECTION.md`, `ARCHITECTURE_AUDIT.md`, `.agents/skills/*`): Style 02 (Roblox-like) is FIRST launch priority; Style 05 (Voxel) SECOND; Style 06 (Faceless) THIRD; *The Forbidden Protocol* (robotic) is optional future series.

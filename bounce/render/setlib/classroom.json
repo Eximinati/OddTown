@@ -1,22 +1,23 @@
 {
-  "use": "Modern stylized school classroom with blackboard, sunlit windows, student desks, teacher desk, bookshelves, and lived-in study props.",
+  "use": "Production-grade stylized school classroom (22x20 studs) with 9 student desks, teacher desk + mug, exterior courtyard, wall hooks/backpacks, noticeboard, posters, and daytime/mystery presets.",
   "look": "room",
   "surface": "tile",
   "stage": {
-    "x": [-11.5, 11.5],
-    "y": [-11.0, 11.0]
+    "x": [-10.5, 10.5],
+    "y": [-9.5, 9.5]
   },
   "lanes": [],
   "spots": {
-    "door": [9.6, -2.5, 0.0],
-    "blackboard": [0.0, 9.2, 0.0],
-    "student_desk": [8.0, -4.8, 0.0],
-    "student_desk_left": [-7.2, -4.8, 0.0],
-    "teacher_desk": [6.4, 7.2, 0.0],
-    "windows": [-9.2, 0.0, 0.0],
-    "center": [0.0, 1.5, 0.0],
-    "standing_left": [-2.2, 4.8, 0.0],
-    "standing_right": [2.2, 4.8, 0.0]
+    "door": [9.4, 4.2, 0.0],
+    "blackboard": [0.0, 7.8, 0.0],
+    "teacher_desk": [5.0, 6.4, 0.0],
+    "windows": [-8.8, 1.0, 0.0],
+    "center": [0.0, 5.2, 0.0],
+    "standing_left": [-2.2, 5.5, 0.0],
+    "standing_right": [2.2, 5.5, 0.0],
+    "student_desk": [-5.8, 2.2, 0.0],
+    "student_desk_mid": [0.0, 2.2, 0.0],
+    "student_desk_right": [5.8, 2.2, 0.0]
   },
   "lighting_variants": [
     "bright_daytime_classroom",

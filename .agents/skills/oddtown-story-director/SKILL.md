@@ -9,11 +9,11 @@ description: >-
 # Oddtown Story Director
 
 ## Steps
-1. Check `AGENTS.md`, `docs/ART_DIRECTION.md`, and `docs/PRODUCTION_GUIDE.md` for current character style priorities (Style 02 Roblox-like first) and story rules.
+1. Check `AGENTS.md`, `docs/ART_DIRECTION.md`, and `docs/PRODUCTION_GUIDE.md` for Style 02 (Roblox-like) priorities and storytelling rules.
 2. Write `script.txt` following `docs/PRODUCTION_GUIDE.md`:
-   - Frame-1 visual hook with `>= 2.5` studs motion in the first second.
-   - Avoid abbreviations with periods (`Mr.` -> `Mister` or `Professor`) so sentence splitting and forced alignment stay clean.
-   - Check nouns/verbs against `bounce/core/picture_words.json`.
+   - Meaningful cause-and-effect beats (`approach -> physical action -> visual magic trigger -> asymmetric reaction -> clear prop reveal`).
+   - Visual pauses between big beats; never repeat identical both-arms-raised poses across surprise, fear, and joy (use posture, head angle, torso lean, one-arm gestures, and face swaps together).
+   - Intentional shot composition (`establishing -> medium action -> board/prop insert -> close-up reaction -> reveal/payoff`) minimizing empty ceiling/floor and keeping captions off faces/props.
 3. Initialize and voice:
    ```powershell
    python make_video.py new <clip> --script <script.txt>

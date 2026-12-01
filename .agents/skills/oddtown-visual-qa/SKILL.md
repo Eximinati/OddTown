@@ -13,8 +13,8 @@ description: >-
 2. Render preview contact sheets & host EEVEE runs:
    - On host desktop (`WinSta0\Default`): `scripts\host_render.bat <clip> preview` (and `scripts\host_eevee_benchmark.bat` for GPU verification).
    - Inside isolated agent sandbox (`exebox`): use Cycles CPU (`compositor_device='CPU'`) for keyframe visual inspection and comparison sheets.
-3. Visually inspect every sheet/frame (never rely solely on `make_video.py check` returning `0 problem(s)`):
-   - Character appeal, silhouette, layered clothing, hair fit, and readable 7-state expressions.
-   - AgX lighting balance (no blown-out ceiling lights or muddy plastic skin).
-   - Camera blocking, prop emphasis (insert shots for key reveals), and unobstructed captions.
+3. Visually inspect every sheet/frame (never equate `0 problem(s)` or high polygon/texture counts with artistic approval; **never declare visual approval on behalf of the user**):
+   - Always render matched-camera/lighting **before-vs-after comparisons** against the prior baseline.
+   - Check Style 02 appeal, head/neck transition, hair silhouette, clean expression readability at phone size, and clothing cohesion.
+   - Verify camera angles, unobstructed props/captions, daytime/mystery lighting readability, and true **24 FPS** motion smoothness (not just 12 FPS diagnostics) before production expansion.
 4. Only after visual sign-off, run `python make_video.py final <clip>` on the host desktop.

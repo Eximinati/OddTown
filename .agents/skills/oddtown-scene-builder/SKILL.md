@@ -9,11 +9,8 @@ description: >-
 # Oddtown Scene Builder
 
 ## Steps
-1. Verify all external models/textures in `assets/manifest.json` are CC0 or studio-owned (`commercial_usage_status: cleared-*`).
-2. Create `bounce/render/setlib/<name>.json` declaring `use`, `look`, `surface`, `stage`, `lanes` (`[]` for indoor sets), and `spots`.
-3. Create `bounce/render/setlib/<name>.py` implementing `build(rng, lk, variant=...)`:
-   - Register all 4 walls and ceiling with `sets.cutaway(objs, point, inward_normal)`.
-   - Keep the central `+y` camera corridor clear of tall furniture, and register foreground desks/props with `sets.occluder(objs)`.
-   - Call `lighting_presets.add_classroom_lights(...)` or `lighting_presets.apply_color_management(...)` (`AgX`, controlled area/sun lights, never blown-out `Standard` ceiling lights).
-   - Use `sets.Batch` merged geometry and matte roughness (`0.55–0.90`) per `docs/ART_DIRECTION.md`.
+1. **Commercial Provenance First**: Verify every character mesh, curved hair, outfit texture, poster, and prop in `assets/manifest.json` (`cleared-*`). Keep Style 01 (Blocky) and Style 02 (Roblox-like) strictly separate: Style 02 uses rounded-capsule R6 heads, tapered curved hair ribbons, simple minimalist/cartoon-hybrid expressions (zero realistic irises/lips), and hybrid textured outfits (`blender/style02_import.py`).
+2. **Functional Room Layout**: Design a top-down floor plan first (`setlib/<name>.json` with `lanes: []` for indoor sets and explicit `spots` for doors, desks, windows, standing zones). Size rooms to character scale with clear walking aisles and no empty voids.
+3. **Environmental Storytelling & Materials**: Pair clean architectural trim (wainscoting, baseboards, bay windows with sills/blinds + exterior depth) with coherent lived-in furniture and props. Use matte calibrated roughness (`0.55–0.90`), no shiny plastic surfaces.
+4. **Motivated Lighting & Cutaways**: Register all 4 walls, ceiling, and wall-mounted boards with `sets.cutaway(...)`, and desks/props with `sets.occluder(...)`. Drive lighting via `lighting_presets.py` (motivated sun/window portals + readable mystery board glow — never pitch black).
 4. Test with `python make_video.py check <clip>` and inspect keyframe renders from multiple camera azimuths (`az: 0, +-25, +-45`).

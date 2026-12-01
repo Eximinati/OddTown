@@ -21,5 +21,7 @@
 | Forced Alignment (Candidate) | `SYSTRAN/faster-whisper` / `pocketsphinx` | MIT / BSD-style | Yes | Keep license notice | Verified GitHub `SYSTRAN/faster-whisper` |
 | Blender MCP (Evaluated) | `ahujasid/mcp-for-blender` | MIT License | Yes | MIT notice | Deferred (native `bpy` CLI suffices) |
 | Custom Classroom Set | Oddtown Studio (`bounce/render/setlib/classroom.py`, `lighting_presets.py`) | Original (MIT-compatible) | Yes | N/A | Procedural Blender Python geometry & AgX lighting presets |
-| Style 02 Character Prototype | Oddtown Studio (`blender/stylized_import.py`, `blender/stylized_faces.py`) | Original (MIT-compatible) | Yes | N/A | Independent procedural `bmesh` blocky-avatar + 1024x1024 Pillow expressions (zero Roblox meshes/textures) |
+| Style 01 Blocky Prototype (Preserved) | Oddtown Studio (`blender/stylized_import.py`, `blender/stylized_faces.py`) | Original (MIT-compatible) | Yes | N/A | Preserved early Style 01 Blocky prototype (not used as Style 02) |
+| Style 02 Production Character Pack | Oddtown Studio (`blender/style02_import.py`, `style02_faces.py`, `style02_textures.py`) | Original (MIT-compatible) | Yes | N/A | Independent capsule head, curved Bezier hair, 3-family x 18 expressions, hybrid UV outfit atlas (zero Roblox IP) |
+| Style 02 Classroom Graphics & Posters | Oddtown Studio (`blender/classroom_graphics.py`, `assets/style02/posters/*`) | Original (MIT-compatible) | Yes | N/A | Original procedural Science poster, daily schedule, analog clock dial |
 | Edge TTS (`edge-tts` — Unofficial) | Microsoft Consumer Endpoint | Proprietary / Gray Area | **Avoid for Commercial Scale** | N/A | Prototype-only; replace with local `kokoro-onnx` (Apache-2.0) for commercial Shorts/episodes |
