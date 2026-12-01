@@ -96,30 +96,81 @@ def _empty(name, col, size=0.3):
     return e
 
 
-def _make_capsule_head(name, col, mat, head_variant="capsule"):
-    """Build smooth R6-capsule or soft-rounded-rect head with clean front-face UV projection."""
+def _superellipse_pt(a, sx, sy, p):
+    ca, sa = math.cos(a), math.sin(a)
+    exp = 2.0 / p
+    x = math.copysign(sx * (abs(ca) ** exp), ca)
+    y = math.copysign(sy * (abs(sa) ** exp), sa)
+    return x, y
+
+
+def _make_capsule_head(name, col, mat, head_variant="H0"):
+    """Build Style 02 head variants:
+    - H0 / capsule: Phase 1 baseline cylindrical capsule (1.20 x 1.20 x 1.20)
+    - H1 / refined_rounded: Continuous p=3.0 superellipsoid rounded-rect avatar (1.28 x 1.16 x 1.24) + smooth neck stem
+    - H2 / soft_block: Sculpted soft-block avatar with cheek/jaw contour & p=3.2 front flatness + smooth neck stem
+    """
     bm = bmesh.new()
-    if head_variant == "capsule":
-        # True Roblox-like cylindrical capsule head (rounded cylinder profile along Z)
-        segs_ring = 28
-        # (z_pos, xy_scale_x, xy_scale_y)
+    segs_ring = 36
+
+    if head_variant in ("H0", "capsule"):
         rings = [
-            (-0.60, 0.28, 0.28),
-            (-0.56, 0.44, 0.44),
-            (-0.46, 0.56, 0.56),
-            (-0.30, 0.60, 0.60),
-            (0.00, 0.60, 0.60),
-            (0.30, 0.60, 0.60),
-            (0.46, 0.56, 0.56),
-            (0.56, 0.44, 0.44),
-            (0.60, 0.28, 0.28),
+            (-0.60, 0.28, 0.28, 2.0),
+            (-0.56, 0.44, 0.44, 2.0),
+            (-0.46, 0.56, 0.56, 2.0),
+            (-0.30, 0.60, 0.60, 2.0),
+            (0.00, 0.60, 0.60, 2.0),
+            (0.30, 0.60, 0.60, 2.0),
+            (0.46, 0.56, 0.56, 2.0),
+            (0.56, 0.44, 0.44, 2.0),
+            (0.60, 0.28, 0.28, 2.0),
         ]
+    elif head_variant in ("H1", "refined_rounded"):
+        # Smooth continuous rounded-rectangular silhouette (wide clean face canvas, soft corners)
+        rings = [
+            (-0.68, 0.36, 0.34, 2.0),  # seamless neck base into collar
+            (-0.60, 0.42, 0.40, 2.4),
+            (-0.54, 0.55, 0.50, 2.8),
+            (-0.42, 0.62, 0.56, 3.0),
+            (-0.22, 0.64, 0.58, 3.0),
+            (0.00, 0.64, 0.58, 3.0),
+            (0.24, 0.64, 0.58, 3.0),
+            (0.44, 0.60, 0.55, 2.9),
+            (0.55, 0.50, 0.46, 2.6),
+            (0.61, 0.32, 0.30, 2.2),
+        ]
+    elif head_variant in ("H2", "soft_block"):
+        # Distinctive soft-block avatar: sculpted fuller cheek zone + gentle chin taper + p=3.3 front canvas
+        rings = [
+            (-0.68, 0.35, 0.33, 2.0),  # seamless neck base
+            (-0.60, 0.41, 0.39, 2.3),
+            (-0.53, 0.52, 0.47, 2.7),
+            (-0.38, 0.59, 0.54, 3.1),  # refined rounded jaw
+            (-0.14, 0.65, 0.58, 3.3),  # sculpted cheek contour
+            (0.10, 0.65, 0.58, 3.3),
+            (0.32, 0.63, 0.56, 3.1),
+            (0.48, 0.58, 0.52, 2.8),
+            (0.57, 0.46, 0.42, 2.5),
+            (0.62, 0.28, 0.26, 2.1),
+        ]
+    else:
+        # Legacy fallback rounded_rect
+        bmesh.ops.create_cube(bm, size=1.0)
+        for v in bm.verts:
+            v.co.x *= 1.26
+            v.co.y *= 1.16
+            v.co.z *= 1.18
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.26, segments=5, affect="EDGES", clamp_overlap=True)
+        rings = None
+
+    if rings is not None:
         ring_verts = []
-        for z, sx, sy in rings:
+        for z, sx, sy, p_exp in rings:
             rv = []
             for k in range(segs_ring):
                 a = 2.0 * math.pi * k / segs_ring
-                rv.append(bm.verts.new((sx * math.cos(a), sy * math.sin(a), z)))
+                x, y = _superellipse_pt(a, sx, sy, p_exp)
+                rv.append(bm.verts.new((x, y, z)))
             ring_verts.append(rv)
         for ri in range(len(ring_verts) - 1):
             r0, r1 = ring_verts[ri], ring_verts[ri + 1]
@@ -128,28 +179,22 @@ def _make_capsule_head(name, col, mat, head_variant="capsule"):
                 bm.faces.new((r0[k], r0[k2], r1[k2], r1[k]))
         bm.faces.new(list(reversed(ring_verts[0])))
         bm.faces.new(ring_verts[-1])
-    else:
-        # Soft rounded-rect variant (slightly wider with arched brow/chin)
-        bmesh.ops.create_cube(bm, size=1.0)
-        for v in bm.verts:
-            v.co.x *= 1.26
-            v.co.y *= 1.16
-            v.co.z *= 1.18
-        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.26, segments=5, affect="EDGES", clamp_overlap=True)
 
     bm.normal_update()
     for f in bm.faces:
         f.smooth = True
 
     uv_layer = bm.loops.layers.uv.new("UVMap")
-    # Smooth cylindrical unwrap onto +Y front hemisphere (face looks toward +Y, zero seam)
+    # Balanced hybrid projection onto +Y hemisphere (minimizes distortion across both front & 3/4 views)
     for f in bm.faces:
         c = f.calc_center_median()
-        if f.normal.y > 0.15 and c.y > 0.10:
+        if f.normal.y > 0.12 and c.y > 0.08 and c.z > -0.58:
             for l in f.loops:
-                ang = math.atan2(l.vert.co.x, max(0.08, l.vert.co.y))
-                u = max(0.02, min(0.98, 0.5 + (ang / 1.15) * 0.5))
-                v = max(0.02, min(0.98, 0.5 + (l.vert.co.z / 1.08) * 0.5))
+                ang = math.atan2(l.vert.co.x, max(0.10, l.vert.co.y))
+                x_lin = l.vert.co.x / 0.56
+                u_mix = 0.42 * (ang / 1.08) + 0.58 * x_lin
+                u = max(0.02, min(0.98, 0.5 + u_mix * 0.5))
+                v = max(0.02, min(0.98, 0.5 + ((l.vert.co.z + 0.01) / 1.06) * 0.5))
                 l[uv_layer].uv = (u, v)
         else:
             for l in f.loops:
@@ -399,7 +444,8 @@ def import_style02_character(name="kai_style02", spec=None):
     """Build redesigned Style 02 (Roblox-like) R6 character compatible with anim.py."""
     spec = spec or {}
     root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    faces_dir = os.path.join(root_dir, "assets", "style02", "faces")
+    faces_subdir = spec.get("faces_subdir", "faces")
+    faces_dir = os.path.join(root_dir, "assets", "style02", faces_subdir)
     atlas_path = spec.get("atlas_path") or os.path.join(root_dir, "assets", "style02", "outfits", "kai_hoodie.png")
 
     family = spec.get("face_family", "face_b")
@@ -438,18 +484,21 @@ def import_style02_character(name="kai_style02", spec=None):
     p_torso.parent = j_torso
     joints["Torso"], parts["Torso"] = j_torso, p_torso
 
-    # Head: pivot at torso top (z=1.0), center slightly nestled (+0.54) so zero neck gap!
+    # Head: pivot at torso top (z=1.0); H1/H2 sit at +0.58 with neck base overlapping cleanly (-0.68+0.58=-0.10)
     j_head = _empty(f"{name}_Head_joint", col)
     j_head.parent = p_torso
     j_head.location = (0.0, 0.0, 1.0)
     p_head = _make_capsule_head(f"{name}_Head", col, m_face, head_variant=head_variant)
     p_head.parent = j_head
-    p_head.location = (0.0, 0.0, 0.54)
+    head_z = 0.54 if head_variant in ("H0", "capsule") else 0.58
+    p_head.location = (0.0, 0.0, head_z)
     joints["Head"], parts["Head"] = j_head, p_head
 
-    # Sculpted curved hair parented cleanly to Head
+    # Existing hairstyle preserved for fair 1.1 comparison (subtly fit x-scale 1.03 for H1/H2 check width)
     hair_ob = _build_fluffy_hair(f"{name}_Hair", col, m_hair)
     hair_ob.parent = p_head
+    if head_variant in ("H1", "refined_rounded", "H2", "soft_block"):
+        hair_ob.scale = (1.04, 1.0, 1.02)
 
     # Arms: pivot at shoulder (+/-1.50, 0, +0.50), flush against Torso
     arm_uv = {k: (0.015, 0.01, 0.485, 0.49) for k in ("+Y", "-Y", "+X", "-X", "+Z", "-Z")}

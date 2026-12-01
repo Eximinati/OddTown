@@ -1,5 +1,14 @@
 # Oddtown Studio — Progress Log
 
+## 2026-12-02 — Subphase 1.1: Head & Facial Design (`subphase-1.1-head-face`)
+- Branched `subphase-1.1-head-face` from `phase-1-art-direction-recovery` (`9b977dbd5f666e8677542a9c87234e77665c58ab`) and updated `docs/ROADMAP.md` with Subphases `1.1–1.12`.
+- Designed and implemented 2 new commercial-clear Style 02 head geometries in `blender/style02_import.py` alongside preserved `H0` (`capsule`, `1.20×1.20`):
+  - `H1` (`refined_rounded`): continuous `p=3.0` superellipsoid (`1.28×1.16×1.29`, 360 verts, 326 faces, 0 non-manifold, `min_world_z=3.9`) with fuller classic avatar silhouette and smooth neck base.
+  - `H2` (`soft_block`): sculpted cheek-to-jaw `p=3.3` superellipsoid (`1.30×1.16×1.30`, 360 verts, 326 faces, 0 non-manifold, `min_world_z=3.9`).
+- Designed 3 distinct stylized face families in `blender/style02_faces_v11.py` (1024×1024 RGBA assets under `assets/style02/faces_v11/{F1,F2,F3}/{neutral,happy,surprised,angry}.png`): `F1` (Classic Minimalist), `F2` (Expressive Cartoon), and `F3` (Charming Modern).
+- Verified neck-rotation clearance (`Yaw ±25°`, `Pitch ±18°`) on both finalists (`collar_overlap` `0.10` rest -> `0.2002` `C1` / `0.1971` `C2`), multi-angle UV wrap across 6 angles, and rendered Sheets A–E + Mobile Readability Preview under `renders/phase_1_1/`.
+- **Recommended Finalist**: `C1` (`H1 Refined Rounded + F1 Classic Minimalist`), awaiting user approval before proceeding to Subphase 1.2 (Expressions).
+
 ## 2026-12-02 — Phase 1: Art Direction Correction & Style 02 Visual Foundation (`phase-1-art-direction-recovery`)
 - Branched `phase-1-art-direction-recovery` from `3422b5def9dffaab8ccb83f762fbfc3ec8224808` (preserving Phase 0 + Phase 0.5 prototype as Style 01).
 - Inspected upstream visual benchmarks (`cast_lineup.jpg`, `kai/body.png`, `assets/generated/faces/*.png`) and built Style 02 (`blender/style02_import.py`, `style02_faces.py`, `style02_textures.py`) from scratch:
