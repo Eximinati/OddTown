@@ -1,169 +1,230 @@
-"""classroom: a modern stylized school classroom (saved set; metadata in classroom.json).
+"""Oddtown Studio — Overhauled Reusable Stylized Classroom Set (Phase 0.5).
 
-Layout (studs, actors near origin, default camera on +y looking toward -y):
-  - Front wall (y = -12): large framed dark-green slate blackboard centered at x=0, z=5.8 (with chalk ledge,
-    chalk sticks, eraser), wall clock above at z=9.65, flanking cork bulletin boards and classroom posters.
-  - Teacher's desk at (-11.5, -9.2) facing +y; hero student desk at (5.8, -5.8, top z=2.6) for props like
-    pizza_box; side student desks at x = +-12.5 so the central acting & camera zone [-10..10, -4..11] stays
-    completely unobstructed for every shot angle.
-  - Left wall (x = -16): tall sunlit windows + low bookcase; Right wall (x = +16): Room 204 doorway + storage.
-  - Indoor set: all 4 walls and ceiling are cutaways so every camera angle sees cleanly into the room.
+Provides rich architecture, furniture, lived-in study props, matte stylized materials,
+cutaway walls/ceiling, and occluder registration for unobstructed camera blocking.
+100% original procedural Blender Python geometry (zero external uncleared assets).
 """
 import math
-import random
-
-import sets as S
-import sets_school as K
-from sets import Batch, mat, emit_mat, plane, cutaway, occluder
+import bpy
+import sets
+import lighting_presets
 
 
-X0, X1, Y0, Y1, H = -16.0, 16.0, -12.0, 12.0, 11.5
+def _lin(c):
+    return tuple(((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c[:3])
 
 
-def _desk(B, x, y, yaw_deg=0.0, top_c="#d6b384", leg_c="#334155", chair_c="#2b7a8c", with_chair=True):
-    """Modern student desk (top 3.0 x 2.0 at z=2.6) + optional molded chair behind it (+y side)."""
-    rad = math.radians(yaw_deg)
-    ca, sa = math.cos(rad), math.sin(rad)
-
-    def pt(lx, ly):
-        return (x + lx * ca - ly * sa, y + lx * sa + ly * ca)
-
-    dx, dy = pt(0.0, 0.0)
-    B.box((dx, dy, 2.5), (3.0, 2.0, 0.2), top_c)
-    for lx in (-1.3, 1.3):
-        for ly in (-0.8, 0.8):
-            px, py = pt(lx, ly)
-            B.box((px, py, 1.2), (0.16, 0.16, 2.4), leg_c)
-    B.box((dx, dy, 1.95), (2.5, 1.4, 0.12), leg_c)
-    if with_chair:
-        cx, cy = pt(0.0, 1.45)
-        B.box((cx, cy, 1.45), (1.7, 1.5, 0.18), chair_c)
-        for lx in (-0.7, 0.7):
-            for ly in (0.85, 2.1):
-                px, py = pt(lx, ly)
-                B.box((px, py, 0.72), (0.14, 0.14, 1.44), leg_c)
-        bx, by = pt(0.0, 2.15)
-        B.box((bx, by, 2.3), (1.7, 0.18, 1.55), chair_c)
+def _smat(name, color, roughness=0.78, specular=0.25, metallic=0.0, emit=0.0):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    r, g, b = _lin(color)
+    bsdf.inputs["Base Color"].default_value = (r, g, b, 1.0)
+    bsdf.inputs["Roughness"].default_value = roughness
+    bsdf.inputs["Metallic"].default_value = metallic
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = specular
+    if emit > 0:
+        bsdf.inputs["Emission Color"].default_value = (r, g, b, 1.0)
+        bsdf.inputs["Emission Strength"].default_value = emit
+    return mat
 
 
-def build(rng, lk):
-    rng = random.Random(204)
-    lights = lk.get("lights", 1.0)
-    night = bool(lk.get("night"))
+def _build_student_desk(mats, x, y, yaw_deg=0.0, add_props=True):
+    """Tubular-steel + oak student desk and contoured chair."""
+    b = sets.Batch(f"StudentDesk_{int(x)}_{int(y)}")
+    yaw = math.radians(yaw_deg)
 
-    floor = K.checker_mat("cr_floor", "#e8dfd1", "#ddd2c0", 3.2, rough=0.22)
-    plane("cr_floor", X0 - 30, Y0 - 30, X1 + 30, Y1 + 30, 0.0, floor)
+    # Desk top & under-shelf
+    b.box((x, y, 2.38), (2.5, 1.65, 0.12), mats["oak"], yaw=yaw_deg)
+    b.box((x, y, 2.02), (2.2, 1.35, 0.08), mats["steel"], yaw=yaw_deg)
+    # 4 tubular legs
+    for lx in (-1.05, 1.05):
+        for ly in (-0.65, 0.65):
+            rx = x + lx * math.cos(yaw) - ly * math.sin(yaw)
+            ry = y + lx * math.sin(yaw) + ly * math.cos(yaw)
+            b.box((rx, ry, 1.18), (0.10, 0.10, 2.36), mats["steel"], yaw=yaw_deg)
 
-    wall_up = mat("cr_wall_up", "#f3efe6", 0.78)
-    wall_low = mat("cr_wall_low", "#3d6b82", 0.6)
-    trim = mat("cr_trim", "#ffffff", 0.45)
-    dark = mat("cr_dark", "#1e293b", 0.55)
-    wood_frame = mat("cr_frame", "#8c5c32", 0.55)
-    slate = mat("cr_board", "#1a332b", 0.85)
-    cork = mat("cr_cork", "#c99155", 0.85)
-    sky = emit_mat("cr_win", "#d4ecff", 1.8 if not night else 0.25)
-    metal = mat("cr_metal", "#cbd5e1", 0.28)
-    chalk_w = emit_mat("cr_chalk_w", "#f8fafc", 0.15)
-    chalk_y = emit_mat("cr_chalk_y", "#fde047", 0.15)
-    desk_top = mat("cr_desk_top", "#d6b384", 0.5)
-    steel = mat("cr_steel", "#334155", 0.4)
-    chair_m = mat("cr_chair", "#2b7a8c", 0.45)
-    pcols = [mat("cr_post_%d" % i, c, 0.6) for i, c in enumerate(("#f59e0b", "#38bdf8", "#fb7185", "#4ade80", "#ffffff"))]
+    # Chair positioned behind desk (-y local)
+    cy_off = -1.35
+    cx = x - cy_off * math.sin(yaw)
+    cy = y + cy_off * math.cos(yaw)
+    b.box((cx, cy, 1.38), (1.35, 1.25, 0.12), mats["chair_blue"], yaw=yaw_deg)
+    bx_off = -0.58
+    bcx = cx - bx_off * math.sin(yaw)
+    bcy = cy + bx_off * math.cos(yaw)
+    b.box((bcx, bcy, 2.28), (1.30, 0.12, 1.10), mats["chair_blue"], yaw=yaw_deg)
+    for lx in (-0.55, 0.55):
+        for ly in (-0.50, 0.50):
+            rx = cx + lx * math.cos(yaw) - ly * math.sin(yaw)
+            ry = cy + lx * math.sin(yaw) + ly * math.cos(yaw)
+            b.box((rx, ry, 0.68), (0.08, 0.08, 1.36), mats["steel"], yaw=yaw_deg)
 
-    def wall_group(name, center, size, p, n, extra=None):
-        B = Batch(name)
-        cx, cy = center
-        B.box((cx, cy, 1.8), (size[0], size[1], 3.6), wall_low)
-        B.box((cx, cy, 3.6 + (H - 3.6) / 2), (size[0], size[1], H - 3.6), wall_up)
-        B.box((cx + n[0] * 0.26, cy + n[1] * 0.26, 3.6),
-              (size[0] if abs(n[1]) > 0.5 else 0.14, size[1] if abs(n[0]) > 0.5 else 0.14, 0.25), trim)
-        B.box((cx + n[0] * 0.26, cy + n[1] * 0.26, 0.2),
-              (size[0] if abs(n[1]) > 0.5 else 0.12, size[1] if abs(n[0]) > 0.5 else 0.12, 0.4), dark)
-        if extra:
-            extra(B)
-        cutaway(B.build(), p, n)
+    if add_props:
+        b.box((x - 0.35, y + 0.08, 2.47), (0.85, 0.65, 0.05), mats["paper"], yaw=yaw_deg + 7.0)
+        b.box((x + 0.55, y - 0.10, 2.49), (0.65, 0.85, 0.10), mats["book_red"], yaw=yaw_deg - 5.0)
+    return b.build()
 
-    def back_wall(B):
-        # Centerpiece Blackboard (y = Y0 + 0.25)
-        B.box((0.0, Y0 + 0.18, 5.8), (15.0, 0.24, 5.8), wood_frame)
-        B.box((0.0, Y0 + 0.30, 5.8), (14.2, 0.08, 5.0), slate)
-        # Chalk tray + chalk sticks + eraser
-        B.box((0.0, Y0 + 0.52, 2.95), (14.6, 0.48, 0.22), wood_frame)
-        B.box((-2.2, Y0 + 0.55, 3.12), (0.65, 0.12, 0.12), chalk_w)
-        B.box((-1.2, Y0 + 0.55, 3.12), (0.55, 0.12, 0.12), chalk_y)
-        B.box((2.4, Y0 + 0.56, 3.18), (0.95, 0.3, 0.24), dark)
-        # Clean vertical Wall Clock above blackboard (bezel + white dial + minute/second hands)
-        B.box((0.0, Y0 + 0.16, 9.65), (2.1, 0.14, 2.1), dark)
-        B.box((0.0, Y0 + 0.25, 9.65), (1.72, 0.10, 1.72), mat("cr_clk_face", "#ffffff", 0.4))
-        B.box((0.0, Y0 + 0.32, 9.95), (0.09, 0.06, 0.62), dark)
-        B.box((0.28, Y0 + 0.32, 9.65), (0.54, 0.06, 0.09), mat("cr_clk_red", "#ef4444", 0.4))
-        # Flanking corkboards with notes
-        for sx in (-1, 1):
-            bx = sx * 11.4
-            B.box((bx, Y0 + 0.14, 6.2), (5.2, 0.16, 3.8), wood_frame)
-            B.box((bx, Y0 + 0.23, 6.2), (4.8, 0.08, 3.4), cork)
-            for k in range(6):
-                B.box((bx + rng.uniform(-1.7, 1.7), Y0 + 0.29, 6.2 + rng.uniform(-1.0, 1.0)),
-                      (0.85, 0.04, 1.0), rng.choice(pcols))
-        B.box((-11.4, Y0 + 0.18, 9.2), (3.4, 0.14, 1.1), mat("cr_banner", "#253348", 0.5))
 
-    def left_wall(B):
-        for wy in (-4.8, 4.8):
-            B.box((X0 + 0.18, wy, 6.4), (0.28, 6.8, 4.8), trim)
-            B.box((X0 + 0.24, wy, 6.4), (0.12, 6.2, 4.2), sky)
-            B.box((X0 + 0.30, wy, 6.4), (0.08, 0.16, 4.2), trim)
-            B.box((X0 + 0.30, wy, 6.4), (0.08, 6.2, 0.16), trim)
-        B.box((X0 + 0.9, 0.0, 1.6), (1.6, 10.5, 3.2), wood_frame)
-        for sz in (1.0, 2.2):
-            B.box((X0 + 1.0, 0.0, sz), (1.4, 10.0, 0.14), desk_top)
-            for k in range(8):
-                bx = -4.2 + k * 1.2
-                B.box((X0 + 1.1, bx, sz + 0.45), (0.7, 0.35, 0.8), rng.choice(pcols))
+def _build_bookshelf(mats, x, y, yaw_deg=0.0):
+    b = sets.Batch("Bookshelf")
+    b.box((x, y, 3.2), (1.2, 4.6, 6.4), mats["walnut"], yaw=yaw_deg)
+    for sz in (1.2, 2.7, 4.2, 5.7):
+        b.box((x - 0.15, y, sz), (1.28, 4.4, 0.14), mats["walnut"], yaw=yaw_deg)
 
-    def right_wall(B):
-        B.box((X1 - 0.15, -6.2, 4.5), (0.24, 5.2, 9.0), trim)
-        B.box((X1 - 0.24, -6.2, 4.25), (0.18, 4.2, 8.5), wood_frame)
-        B.box((X1 - 0.34, -5.6, 6.2), (0.06, 1.2, 2.4), sky)
-        B.box((X1 - 0.40, -7.6, 4.1), (0.2, 0.5, 0.18), metal)
-        B.box((X1 - 1.1, 4.5, 3.8), (2.0, 6.5, 7.6), mat("cr_cab", "#475569", 0.55))
-        B.box((X1 - 2.12, 4.5, 3.8), (0.08, 0.12, 7.4), dark)
-        K.posters(B, rng, -2.0, 1.0, X1 - 0.1, 5.0, 9.5, -1, pcols, every=(4, 5))
+    book_mats = [mats["book_red"], mats["book_blue"], mats["book_amber"], mats["sage"]]
+    for b_idx, b_mat in enumerate(book_mats):
+        for row_z in (1.72, 3.22, 4.72):
+            for k in range(3):
+                by = y - 1.6 + ((b_idx * 3 + k) * 0.28)
+                if abs(by - y) < 1.9:
+                    bh = 0.72 + ((k + b_idx) % 3) * 0.14
+                    b.box((x - 0.35, by, row_z + (bh - 0.8) * 0.5), (0.65, 0.22, bh), b_mat, yaw=yaw_deg)
+    return b.build()
 
-    def front_wall(B):
-        B.box((0.0, Y1 - 0.15, 6.2), (9.0, 0.18, 4.0), wood_frame)
-        B.box((0.0, Y1 - 0.24, 6.2), (8.4, 0.08, 3.5), cork)
-        B.box((0.0, Y1 - 0.24, 9.6), (2.4, 0.18, 0.85), emit_mat("cr_exit", "#ef4444", 2.5))
 
-    wall_group("cr_back", (0.0, Y0 - 0.25), (X1 - X0, 0.5), (0.0, Y0, 0.0), (0.0, 1.0, 0.0), back_wall)
-    wall_group("cr_front", (0.0, Y1 + 0.25), (X1 - X0, 0.5), (0.0, Y1, 0.0), (0.0, -1.0, 0.0), front_wall)
-    wall_group("cr_left", (X0 - 0.25, 0.0), (0.5, Y1 - Y0), (X0 + 1.8, 0.0, 0.0), (1.0, 0.0, 0.0), left_wall)
-    wall_group("cr_right", (X1 + 0.25, 0.0), (0.5, Y1 - Y0), (X1 - 2.2, 0.0, 0.0), (-1.0, 0.0, 0.0), right_wall)
+def build(rng, lk, variant="bright_daytime_classroom"):
+    col = bpy.context.scene.collection
 
-    # Teacher desk (front-left) + side student desks (leaving central camera zone x in [-10..10], y in [-4..11] free!)
-    F = Batch("cr_furniture")
-    F.box((-11.5, -9.2, 2.75), (5.5, 2.6, 0.25), wood_frame)
-    F.box((-11.5, -9.2, 1.35), (5.1, 2.2, 2.5), mat("cr_tdesk", "#644123", 0.6))
-    F.box((-13.0, -9.2, 3.15), (0.45, 0.45, 0.55), mat("cr_cup", "#488f9d", 0.4))
-    for (dx, dy) in ((-12.2, -1.5), (-12.2, 4.5), (12.2, 0.5), (12.2, 6.0)):
-        _desk(F, dx, dy, yaw_deg=0.0, top_c=desk_top, leg_c=steel, chair_c=chair_m, with_chair=True)
-    F.build()
+    mats = {
+        "floor": _smat("CR_Floor", (0.76, 0.68, 0.57), roughness=0.68, specular=0.22),
+        "floor_trim": _smat("CR_FloorTrim", (0.65, 0.56, 0.45), roughness=0.72, specular=0.20),
+        "wall_upper": _smat("CR_WallUpper", (0.93, 0.91, 0.87), roughness=0.88, specular=0.14),
+        "wall_lower": _smat("CR_WallLower", (0.28, 0.45, 0.52), roughness=0.82, specular=0.18),
+        "ceiling": _smat("CR_Ceiling", (0.94, 0.93, 0.90), roughness=0.90, specular=0.10),
+        "oak": _smat("CR_Oak", (0.68, 0.49, 0.31), roughness=0.62, specular=0.26),
+        "walnut": _smat("CR_Walnut", (0.42, 0.29, 0.19), roughness=0.65, specular=0.24),
+        "steel": _smat("CR_Steel", (0.20, 0.23, 0.28), roughness=0.40, specular=0.45, metallic=0.65),
+        "chair_blue": _smat("CR_ChairBlue", (0.22, 0.38, 0.54), roughness=0.52, specular=0.32),
+        "chalkboard": _smat("CR_Chalkboard", (0.11, 0.22, 0.17), roughness=0.86, specular=0.12),
+        "cork": _smat("CR_Cork", (0.72, 0.55, 0.38), roughness=0.92, specular=0.10),
+        "paper": _smat("CR_Paper", (0.95, 0.94, 0.90), roughness=0.85, specular=0.10),
+        "book_red": _smat("CR_BookRed", (0.74, 0.24, 0.22), roughness=0.72, specular=0.20),
+        "book_blue": _smat("CR_BookBlue", (0.22, 0.42, 0.68), roughness=0.72, specular=0.20),
+        "book_amber": _smat("CR_BookAmber", (0.85, 0.62, 0.24), roughness=0.72, specular=0.20),
+        "sage": _smat("CR_Sage", (0.36, 0.54, 0.38), roughness=0.76, specular=0.18),
+        "pot": _smat("CR_Terracotta", (0.72, 0.38, 0.25), roughness=0.75, specular=0.22),
+        "glass": _smat("CR_Glass", (0.82, 0.92, 0.98), roughness=0.08, specular=0.70, emit=0.35),
+        "lamp_glow": _smat("CR_LampGlow", (1.0, 0.96, 0.88), roughness=0.35, emit=1.6),
+        "clock_red": _smat("CR_ClockRed", (0.84, 0.22, 0.20), roughness=0.45),
+        "sky_ext": _smat("CR_SkyExt", (0.64, 0.82, 0.98), roughness=1.0, emit=1.1),
+        "tree_ext": _smat("CR_TreeExt", (0.28, 0.52, 0.30), roughness=0.9),
+    }
 
-    # Hero student desk at (8.0, -4.8) registered as occluder so it hides cleanly if ever behind the lens
-    HDesk = Batch("cr_hero_desk")
-    _desk(HDesk, 8.0, -4.8, yaw_deg=0.0, top_c=desk_top, leg_c=steel, chair_c=chair_m, with_chair=False)
-    occluder(HDesk.build())
+    # 1. Floor + plank seams
+    sets.plane("Floor", -12.5, -12.0, 12.5, 12.0, 0.0, mats["floor"])
+    b_seam = sets.Batch("FloorSeams")
+    for fx in range(-10, 12, 2):
+        b_seam.box((fx, 0, 0.005), (0.04, 23.0, 0.01), mats["floor_trim"])
+    b_seam.build(shadows=False)
 
-    # Ceiling + recessed LED lighting grid
-    C = Batch("cr_ceiling")
-    C.box((0.0, 0.0, H + 0.2), (X1 - X0 + 60, Y1 - Y0 + 60, 0.4), mat("cr_ceil", "#f1f5f9", 0.85))
-    panel = emit_mat("cr_panel", "#fffcf5", 3.2 * lights if lights > 0.2 else 0.3)
-    for px in (-8.5, 0.0, 8.5):
-        for py in (-5.5, 3.5):
-            C.box((px, py, H - 0.06), (5.5, 2.2, 0.1), panel)
-    cutaway(C.build(shadows=False), (0.0, 0.0, H), (0.0, 0.0, -1.0))
+    # 2. Walls (registered with cutaway so cameras never get blocked)
+    def make_wall(name, pos, size_upper, size_lower, pt, normal):
+        objs = [
+            sets.box(f"{name}_Upper", (pos[0], pos[1], 7.6), size_upper, mats["wall_upper"], bevel=0.02),
+            sets.box(f"{name}_Lower", (pos[0], pos[1], 1.75), size_lower, mats["wall_lower"], bevel=0.02),
+        ]
+        if size_upper[0] > size_upper[1]:
+            objs.append(sets.box(f"{name}_Base", (pos[0], pos[1], 0.20), (size_upper[0], size_upper[1] + 0.08, 0.40), mats["oak"], bevel=0.02))
+            objs.append(sets.box(f"{name}_Rail", (pos[0], pos[1], 3.55), (size_upper[0], size_upper[1] + 0.08, 0.16), mats["oak"], bevel=0.02))
+        else:
+            objs.append(sets.box(f"{name}_Base", (pos[0], pos[1], 0.20), (size_upper[0] + 0.08, size_upper[1], 0.40), mats["oak"], bevel=0.02))
+            objs.append(sets.box(f"{name}_Rail", (pos[0], pos[1], 3.55), (size_upper[0] + 0.08, size_upper[1], 0.16), mats["oak"], bevel=0.02))
+        sets.cutaway(objs, pt, normal)
+        return objs
 
-    for px in (-8.5, 0.0, 8.5):
-        for py in (-5.5, 3.5):
-            K.area_light((px, py, H - 0.3), (5.5, 2.2), 750.0 * lights, "#fff7ea", shadow=(px == 0.0 and py == -5.5))
-    K.area_light((X0 + 1.5, 0.0, 6.4), (10.0, 4.0), 420.0 * lights, "#d8eeff", shadow=False,
-                 rot=(0.0, math.radians(-90), 0.0))
+    make_wall("Wall_N", (0, 11.8, 0), (24.4, 0.4, 8.4), (24.4, 0.44, 3.5), (0, 11.5, 5), (0, -1, 0))
+    make_wall("Wall_S", (0, -11.5, 0), (24.4, 0.4, 8.4), (24.4, 0.44, 3.5), (0, -11.2, 5), (0, 1, 0))
+    make_wall("Wall_E", (12.0, 0.15, 0), (0.4, 23.6, 8.4), (0.44, 23.6, 3.5), (11.7, 0, 5), (-1, 0, 0))
+    make_wall("Wall_W", (-12.0, 0.15, 0), (0.4, 23.6, 8.4), (0.44, 23.6, 3.5), (-11.7, 0, 5), (1, 0, 0))
+
+    # 3. Ceiling + architectural beams + suspended fixtures (cutaway)
+    c_objs = [sets.plane("Ceiling", -12.2, -11.8, 12.2, 12.0, 11.8, mats["ceiling"])]
+    b_ceil = sets.Batch("CeilingDetail")
+    for by in (-6.0, 0.0, 6.0):
+        b_ceil.box((0, by, 11.55), (24.0, 0.45, 0.50), mats["oak"])
+    for cx in (-4.5, 4.5):
+        for cy in (-2.5, 4.5):
+            b_ceil.box((cx, cy, 11.35), (3.6, 1.0, 0.18), mats["steel"])
+            b_ceil.box((cx, cy, 11.25), (3.4, 0.8, 0.06), mats["lamp_glow"])
+    c_objs.extend(b_ceil.build(shadows=False))
+    sets.cutaway(c_objs, (0, 0, 11.5), (0, 0, -1))
+
+    # 4. Hero North Wall: Framed Blackboard, Chalk Tray, Chalk & Eraser, Clock, Corkboard
+    sets.box("Blackboard_Slate", (0.0, 11.45, 5.5), (10.8, 0.12, 4.2), mats["chalkboard"], bevel=0.02)
+    b_nw = sets.Batch("NorthWallDetails")
+    b_nw.box((0.0, 11.42, 7.68), (11.2, 0.24, 0.24), mats["oak"])
+    b_nw.box((0.0, 11.36, 3.32), (11.2, 0.42, 0.24), mats["oak"])
+    b_nw.box((-5.48, 11.42, 5.5), (0.24, 0.24, 4.4), mats["oak"])
+    b_nw.box((5.48, 11.42, 5.5), (0.24, 0.24, 4.4), mats["oak"])
+    b_nw.box((-1.4, 11.26, 3.48), (0.35, 0.08, 0.08), mats["paper"])
+    b_nw.box((-0.8, 11.26, 3.48), (0.32, 0.08, 0.08), mats["book_amber"])
+    b_nw.box((1.6, 11.26, 3.50), (0.55, 0.22, 0.14), mats["walnut"])
+    # Clock
+    b_nw.box((0.0, 11.46, 9.45), (1.72, 0.18, 1.72), mats["steel"])
+    b_nw.box((0.0, 11.39, 9.45), (1.46, 0.08, 1.46), mats["paper"])
+    b_nw.box((0.0, 11.33, 9.65), (0.07, 0.05, 0.46), mats["steel"])
+    b_nw.box((-0.22, 11.33, 9.45), (0.48, 0.05, 0.06), mats["clock_red"])
+    # Corkboard + flyers
+    b_nw.box((-8.5, 11.46, 5.8), (4.2, 0.10, 3.0), mats["cork"])
+    b_nw.box((-8.5, 11.42, 7.35), (4.4, 0.18, 0.16), mats["oak"])
+    b_nw.box((-8.5, 11.42, 4.25), (4.4, 0.18, 0.16), mats["oak"])
+    b_nw.box((-10.6, 11.42, 5.8), (0.16, 0.18, 3.2), mats["oak"])
+    b_nw.box((-6.4, 11.42, 5.8), (0.16, 0.18, 3.2), mats["oak"])
+    b_nw.box((-9.4, 11.39, 6.2), (1.0, 0.04, 1.25), mats["paper"])
+    b_nw.box((-7.9, 11.39, 5.9), (1.1, 0.04, 1.15), mats["book_amber"])
+    b_nw.box((-8.6, 11.39, 4.9), (1.4, 0.04, 0.80), mats["book_blue"])
+    b_nw.build()
+
+    # 5. West Wall Windows (-X) with recessed mullions + exterior sky/foliage depth
+    b_win = sets.Batch("WestWindows")
+    for wy in (-5.0, 2.2):
+        b_win.box((-11.82, wy, 6.4), (0.08, 4.6, 3.8), mats["glass"])
+        b_win.box((-11.72, wy, 8.35), (0.28, 4.8, 0.18), mats["oak"])
+        b_win.box((-11.70, wy, 4.45), (0.34, 4.9, 0.22), mats["oak"])
+        b_win.box((-11.72, wy - 2.35, 6.4), (0.28, 0.18, 4.0), mats["oak"])
+        b_win.box((-11.72, wy + 2.35, 6.4), (0.28, 0.18, 4.0), mats["oak"])
+        b_win.box((-11.72, wy, 6.4), (0.20, 0.12, 3.8), mats["oak"])
+        b_win.box((-11.72, wy, 6.4), (0.20, 4.6, 0.12), mats["oak"])
+    b_win.box((-15.2, -4.5, 5.0), (2.5, 3.5, 5.5), mats["tree_ext"])
+    b_win.box((-15.5, 3.0, 5.5), (2.8, 3.8, 6.2), mats["tree_ext"])
+    b_win.box((-18.0, -1.5, 7.0), (0.4, 24.0, 14.0), mats["sky_ext"])
+    b_win.build(shadows=False)
+
+    # 6. East Wall Door + Bookshelf + Corner Plant
+    b_ew = sets.Batch("EastWallDetails")
+    b_ew.box((11.76, -2.5, 3.85), (0.18, 3.2, 7.7), mats["walnut"])
+    b_ew.box((11.70, -2.5, 7.78), (0.30, 3.5, 0.22), mats["oak"])
+    b_ew.box((11.70, -4.16, 3.85), (0.30, 0.20, 7.8), mats["oak"])
+    b_ew.box((11.70, -0.84, 3.85), (0.30, 0.20, 7.8), mats["oak"])
+    b_ew.box((11.65, -2.5, 5.8), (0.08, 1.3, 1.5), mats["glass"])
+    b_ew.box((11.58, -1.35, 3.45), (0.16, 0.45, 0.12), mats["steel"])
+    b_ew.box((11.64, -2.5, 6.95), (0.06, 1.0, 0.42), mats["paper"])
+    b_ew.box((9.8, 9.8, 0.65), (1.1, 1.1, 1.3), mats["pot"])
+    b_ew.box((9.8, 9.8, 2.0), (1.3, 1.3, 1.4), mats["sage"])
+    b_ew.box((9.6, 10.0, 2.7), (0.9, 0.9, 1.0), mats["sage"])
+    b_ew.build()
+    _build_bookshelf(mats, 11.1, 4.8)
+
+    # 7. Teacher's Desk (right-front corner)
+    t_objs = [
+        sets.box("TeacherDesk_Top", (7.8, 7.4, 2.55), (4.0, 2.1, 0.18), mats["walnut"]),
+        sets.box("TeacherDesk_Body", (7.8, 7.4, 1.25), (3.7, 1.85, 2.45), mats["oak"]),
+        sets.box("TeacherDesk_Books", (9.0, 7.3, 2.84), (0.85, 0.70, 0.40), mats["book_blue"]),
+        sets.box("TeacherDesk_Cup", (6.5, 7.1, 2.86), (0.34, 0.34, 0.44), mats["steel"]),
+        sets.box("WasteBin", (10.4, 7.6, 0.75), (0.85, 0.85, 1.5), mats["steel"]),
+    ]
+    sets.occluder(t_objs)
+
+    # 8. Student Desks (kept off central corridor)
+    hero_desk = _build_student_desk(mats, 8.0, -4.8, yaw_deg=0.0, add_props=True)
+    sets.occluder(hero_desk)
+    d_left1 = _build_student_desk(mats, -7.2, -4.8, yaw_deg=0.0, add_props=True)
+    d_left2 = _build_student_desk(mats, -7.2, 0.4, yaw_deg=0.0, add_props=True)
+    d_right2 = _build_student_desk(mats, 7.6, 0.4, yaw_deg=0.0, add_props=True)
+    sets.occluder(d_left1 + d_left2 + d_right2)
+
+    # 9. Apply cinematic AgX lighting preset
+    lighting_presets.add_classroom_lights(bpy.context.scene, col, variant)
+    return col

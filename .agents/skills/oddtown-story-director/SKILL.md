@@ -9,7 +9,7 @@ description: >-
 # Oddtown Story Director
 
 ## Steps
-1. Read `series/forbidden-protocol/series-bible.md` and `continuity.json` to keep world rules and character knowledge consistent.
+1. Check `AGENTS.md`, `docs/ART_DIRECTION.md`, and `docs/PRODUCTION_GUIDE.md` for current character style priorities (Style 02 Roblox-like first) and story rules.
 2. Write `script.txt` following `docs/PRODUCTION_GUIDE.md`:
    - Frame-1 visual hook with `>= 2.5` studs motion in the first second.
    - Avoid abbreviations with periods (`Mr.` -> `Mister` or `Professor`) so sentence splitting and forced alignment stay clean.

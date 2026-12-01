@@ -1,7 +1,15 @@
 # Oddtown Studio — Agent & Production Guidelines
 
-## Mission
+## Mission & Character Style Priorities
 Produce original, high-quality, commercially monetizable 3D animated Shorts (~30s) and weekly episodes (5–10 min) on local hardware with zero paid API dependencies.
+
+### Finalized Character Styles
+- **Style 01**: Blocky characters
+- **Style 02**: **Roblox-like characters — FIRST launch priority**
+- **Style 03**: Fantasy characters
+- **Style 04**: Robotic characters *(optional future series, e.g., The Forbidden Protocol — NOT primary launch objective)*
+- **Style 05**: **Voxel characters — SECOND launch priority**
+- **Style 06**: **Faceless characters — THIRD launch priority**
 
 ## Hardware & Render Environment
 - **CPU**: Intel Core i7-4790 (4C/8T @ 3.60 GHz), **RAM**: 16 GB, **GPU**: AMD Radeon RX 590 GME, **OS**: Windows 10.

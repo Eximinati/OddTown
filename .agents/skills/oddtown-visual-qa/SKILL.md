@@ -10,12 +10,11 @@ description: >-
 
 ## Steps
 1. Verify `assets/manifest.json`: confirm every asset used in the clip has a cleared commercial license (`cleared-cc0`, `cleared-mit`, `cleared-original`, `cleared-ofl`, or `cleared-royalty-free-no-resale`).
-2. Render preview contact sheets:
-   - On host desktop (`WinSta0\Default`): `python make_video.py preview <clip>`
-   - Inside isolated agent sandbox (`exebox`): use Cycles CPU (`compositor_device='CPU'`) to render 2-3 keyframes per segment and build a captioned contact sheet.
-3. Visually inspect every sheet/frame for:
-   - Camera inside furniture/walls or blocked faces.
-   - Readable blackboard/sign text above head height.
-   - Expressive facial swaps matching story beats (`face` actions explicitly keyed).
-   - No clipping, floating objects, or unreadable captions.
+2. Render preview contact sheets & host EEVEE runs:
+   - On host desktop (`WinSta0\Default`): `scripts\host_render.bat <clip> preview` (and `scripts\host_eevee_benchmark.bat` for GPU verification).
+   - Inside isolated agent sandbox (`exebox`): use Cycles CPU (`compositor_device='CPU'`) for keyframe visual inspection and comparison sheets.
+3. Visually inspect every sheet/frame (never rely solely on `make_video.py check` returning `0 problem(s)`):
+   - Character appeal, silhouette, layered clothing, hair fit, and readable 7-state expressions.
+   - AgX lighting balance (no blown-out ceiling lights or muddy plastic skin).
+   - Camera blocking, prop emphasis (insert shots for key reveals), and unobstructed captions.
 4. Only after visual sign-off, run `python make_video.py final <clip>` on the host desktop.

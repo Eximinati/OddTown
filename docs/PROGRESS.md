@@ -1,5 +1,13 @@
 # Oddtown Studio — Progress Log
 
+## 2026-12-01 — Phase 0.5 Visual Quality & Rendering Recovery (`phase-0.5-visual-recovery`)
+- Branched `phase-0.5-visual-recovery` from `cd8df63177f13affa3d9d13418c7933d4f11864a` (preserving Phase 0 narration, bakes, audio mix, and `classroom` story).
+- Corrected project scope & docs (`AGENTS.md`, `ROADMAP.md`, `ART_DIRECTION.md`, `ARCHITECTURE_AUDIT.md`, `.agents/skills/*`): Style 02 (Roblox-like) is FIRST launch priority; Style 05 (Voxel) SECOND; Style 06 (Faceless) THIRD; *The Forbidden Protocol* (robotic) is optional future series.
+- Built host desktop EEVEE render & 4-test benchmark workflow (`scripts/host_render.{ps1,bat}`, `scripts/host_eevee_benchmark.{ps1,bat}`, `scripts/bench_eevee_runner.py`).
+- Built independent Style 02 character prototype (`blender/stylized_import.py`, `blender/stylized_faces.py`): 100% cleared, R6 6-joint compatible, layered hoodie/pockets/drawstrings/cuffs/trousers/sneakers, sculpted hair clumps, 7 expressions, matte stylized materials, interchangeable backpack/cap.
+- Overhauled `classroom.py` + `classroom.json` and added `bounce/render/lighting_presets.py` (`AgX`, `bright_daytime_classroom` & `dramatic_mystery_classroom`).
+- Upgraded `blackboard_10s/plan.json` camera blocking, chalk-writing action, and coffee-mug insert reveal (`make_video.py check` -> `0 problem(s)`).
+
 ## 2026-12-01 — Phase 0 + Classroom Short Production
 - Cloned `CocajolaOffical/town-story-engine` (`709befbdfc002d8065014fffa1e86fe174f5b930`, MIT) into `d:\3d_animation_videoo\oddtown-studio`.
 - Verified toolchain: Windows 10 (10.0.19045), i7-4790, RX 590 GME, 16 GB RAM, Blender 5.3.0, FFmpeg 2026-09-10, Python 3.14.7 & 3.12.10 (`.venv`).

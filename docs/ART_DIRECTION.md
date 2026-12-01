@@ -1,17 +1,22 @@
 # Oddtown Studio — Art Direction
 
 ## Visual Identity
-A stylized retro-futuristic independent animated look: warm tactile surfaces, clean beveled mechanical silhouettes, expressive digital face displays, deliberate color contrast, and atmospheric lighting—never raw unshaded cubes or generic automated Roblox clones.
+A polished, high-craft stylized 3D animated look — never raw unshaded cubes or early-prototype game geometry.
 
-## Core Color Palette
-- **Midnight Blue**: `#253348` (structural shadows, Null armor, signage)
-- **Teal**: `#488F9D` (Echo body, municipal accents)
-- **Amber**: `#E8B65B` (Echo scarf, Pip body, warm workshop lamps)
-- **Rust**: `#B8554B` (warnings, vintage Atlas trim, industrial pipes)
-- **Ivory**: `#E7DDCA` (Atlas chassis, plaster, clean highlights)
-- **Moss**: `#768B69` (town foliage, oxidized copper roofs)
+### Character Style Roadmap (Launch Priorities)
+1. **Style 02 — Roblox-like Characters (FIRST Launch Priority)**: Cleanly proportioned, beveled blocky-avatar silhouettes, layered clothing (hoodies with collars/cuffs/pockets/seams, distinct trousers & shoes), deliberate stylized hair clumps, expressive multi-state faces (eyes/brows/mouth), and matte stylized shading (`AgX` color management, controlled speculars). All publishable assets must be independently designed or CC0/permissively licensed (never unclear-license Roblox-owned meshes/clothing).
+2. **Style 05 — Voxel Characters (SECOND Launch Priority)**: Crisp voxel-inspired modular characters for secondary series/formats.
+3. **Style 06 — Faceless Characters (THIRD Launch Priority)**: Stylized expressive-silhouette faceless characters.
+4. **Styles 01, 03, 04 (Blocky, Fantasy, Robotic)**: Future expansion styles; *Oddtown — The Forbidden Protocol* (robotic) is an optional future series, not the primary launch objective.
 
-## Modeling & Material Rules
-- Bevel hard edges (`bevel` 0.03–0.12) so key lights catch crisp specular highlights.
-- Keep silhouettes instantly recognizable at mobile thumbnail scale (Echo = scarf + backpack, Pip = round + antenna, Null = tall + glowing visor).
-- Use `24 fps` (final) / `30 fps` (reference timing) bounce springs with no motion blur for crisp pose readability.
+## Classroom & Stylized Interior Palette
+- **Warm Plaster & Trim**: `#EDE8DF` (walls), `#D8D1C5` (wainscoting/lower panel), `#8C6B4A` (warm oak trim/furniture)
+- **Chalkboard Slate**: `#1F3A2E` (matte chalk-dusted slate) with `#B58452` wood frame
+- **Accent Palette**: `#488F9D` (teal), `#E8B65B` (amber), `#B8554B` (brick/rust), `#253348` (deep navy/metal), `#768B69` (sage/foliage)
+
+## Modeling, Material & Lighting Rules
+- Bevel hard edges (`0.02–0.08`) so area/key lights catch soft, appealing highlights without visible cracks between limbs.
+- Use **AgX** view transform (`Look`: Medium High Contrast or None) instead of washed-out Standard/Filmic defaults.
+- Avoid shiny plastic skin/fabric: use `Roughness 0.55–0.85` for matte cloth/plaster/wood and `Specular IOR Level 0.25–0.45` for stylized skin.
+- Ground every room with architecture (baseboards, window frames, doors, ceiling beams/fixtures), functional furniture, and lived-in study props.
+- Use `24 fps` (final) / `30 fps` (reference timing) bounce springs with crisp silhouettes and readable pose-to-pose acting.

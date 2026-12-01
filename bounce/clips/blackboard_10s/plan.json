@@ -36,6 +36,7 @@
       ],
       "do": [
         {"who": "kai", "do": "run", "to": [-2.8, -5.0], "at": 0},
+        {"who": "kai", "do": "draw", "at": "w1", "until": "w4"},
         {"who": "kai", "do": "turn", "yaw": -20, "at": "w4"},
         {"who": "kai", "do": "point", "xy": [0.0, -11.5], "at": "w5"},
         {"who": "kai", "do": "shock", "at": "w9"},
@@ -47,9 +48,9 @@
         ["hit_soft", "w9", 0.9]
       ],
       "shots": [
-        {"at": 0, "on": "kai", "size": "medium", "height": "chest", "az": -15, "move": "push", "amount": 0.35, "follow": true},
-        {"at": "w8", "on": ["nora", "prop:pizza"], "size": "medium", "height": "shoulder", "az": -20, "world_az": true, "move": "push", "amount": 0.25, "kick": "w9"},
-        {"at": "w11", "on": "nora", "size": "close", "height": "chest", "az": -15, "world_az": true, "move": "push", "amount": 0.25}
+        {"at": 0, "on": "kai", "size": "medium", "height": "chest", "az": -18, "move": "push", "amount": 0.35, "follow": true},
+        {"at": "w8", "on": ["prop:pizza", "nora"], "size": "medium", "height": "chest", "az": -28, "world_az": true, "move": "push", "amount": 0.25, "kick": "w9"},
+        {"at": "w11", "on": "nora", "size": "close", "height": "shoulder", "az": -15, "world_az": true, "move": "push", "amount": 0.25}
       ]
     },
     {
@@ -84,9 +85,9 @@
         ["ui_maximize", "w10", 0.8]
       ],
       "shots": [
-        {"at": 0, "on": "nora", "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.25},
-        {"at": "w6", "on": ["kai", "nora"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "move": "pull", "amount": 0.2},
-        {"at": "w11", "on": "kai", "size": "medium", "height": "ground", "az": 25, "world_az": true, "move": "push", "amount": 0.3, "punch": "w12"}
+        {"at": 0, "on": "nora", "size": "medium", "height": "shoulder", "az": -24, "world_az": true, "move": "push", "amount": 0.25},
+        {"at": "w6", "on": ["kai", "nora"], "size": "wide", "height": "ground", "az": 18, "world_az": true, "move": "pull", "amount": 0.2},
+        {"at": "w11", "on": "kai", "size": "medium", "height": "chest", "az": 24, "world_az": true, "move": "push", "amount": 0.25, "punch": "w12"}
       ]
     },
     {
@@ -122,8 +123,8 @@
       ],
       "shots": [
         {"at": 0, "on": "teacher", "size": "medium", "height": "chest", "az": -15, "move": "push", "amount": 0.3, "follow": true},
-        {"at": "w5", "on": ["kai", "nora"], "size": "medium", "height": "chest", "az": 0, "world_az": true, "move": "push", "amount": 0.25, "punch": "w6"},
-        {"at": "w9", "on": "teacher", "size": "close", "height": "chest", "az": 20, "world_az": true, "move": "push", "amount": 0.35}
+        {"at": "w5", "on": ["kai", "nora"], "size": "medium", "height": "chest", "az": 24, "world_az": true, "move": "push", "amount": 0.25, "punch": "w6"},
+        {"at": "w9", "on": "teacher", "size": "close", "height": "shoulder", "az": 22, "world_az": true, "move": "push", "amount": 0.35}
       ]
     },
     {
@@ -146,7 +147,7 @@
       ],
       "do": [
         {"who": "teacher", "do": "face", "face": "furious", "at": 0},
-        {"who": "teacher", "do": "point", "xy": [0.0, -11.5], "at": "w3", "face": "furious"},
+        {"who": "teacher", "do": "draw", "at": "w3", "until": "w7", "face": "furious"},
         {"who": "kai", "do": "pose", "pose": "hands_on_head", "at": "w8", "face": "terror"},
         {"who": "nora", "do": "pose", "pose": "hands_on_head", "at": "w8", "face": "terror"}
       ],
@@ -155,8 +156,8 @@
         ["whoosh", "w7", 0.7]
       ],
       "shots": [
-        {"at": 0, "on": "teacher", "size": "medium", "height": "chest", "az": -25, "world_az": true, "move": "push", "amount": 0.3},
-        {"at": "w7", "on": ["kai", "nora"], "size": "medium", "height": "chest", "az": 15, "world_az": true, "move": "push", "amount": 0.35, "kick": "w8"}
+        {"at": 0, "on": "teacher", "size": "medium", "height": "shoulder", "az": -36, "world_az": true, "move": "push", "amount": 0.3},
+        {"at": "w7", "on": ["kai", "nora"], "size": "medium", "height": "chest", "az": 18, "world_az": true, "move": "push", "amount": 0.35, "kick": "w8"}
       ]
     },
     {
@@ -224,8 +225,8 @@
         ["ui_scratch", "w11", 0.8]
       ],
       "shots": [
-        {"at": 0, "on": "nora", "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.25},
-        {"at": "w8", "on": "kai", "size": "medium", "height": "chest", "az": 20, "world_az": true, "move": "push", "amount": 0.35, "follow": true}
+        {"at": 0, "on": "nora", "size": "medium", "height": "chest", "az": -34, "world_az": true, "move": "push", "amount": 0.25},
+        {"at": "w8", "on": "kai", "size": "medium", "height": "chest", "az": 32, "world_az": true, "move": "push", "amount": 0.35, "follow": true}
       ]
     },
     {
@@ -271,8 +272,9 @@
         ["hit_soft_light", "w9", 0.7]
       ],
       "shots": [
-        {"at": 0, "on": "teacher", "size": "medium", "height": "chest", "az": -30, "world_az": true, "move": "push", "amount": 0.3, "kick": "w5"},
-        {"at": "w7", "on": ["kai", "nora"], "size": "medium", "height": "chest", "az": 0, "world_az": true, "move": "push", "amount": 0.25, "punch": "w11"}
+        {"at": 0, "on": "teacher", "size": "medium", "height": "shoulder", "az": -30, "world_az": true, "move": "push", "amount": 0.3, "kick": "w5"},
+        {"at": "w7", "on": "prop:mug", "size": "close", "height": "ground", "az": -15, "world_az": true, "move": "push", "amount": 0.2},
+        {"at": "w11", "on": ["kai", "nora"], "size": "medium", "height": "chest", "az": 12, "world_az": true, "move": "push", "amount": 0.25, "punch": "w11"}
       ]
     }
   ]

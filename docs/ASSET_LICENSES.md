@@ -20,4 +20,6 @@
 | Offline TTS (Candidate) | Kokoro (`hexgrad/kokoro`, `kokoro-onnx`) | Apache-2.0 | Yes | Apache-2.0 notice | Verified GitHub `hexgrad/kokoro` |
 | Forced Alignment (Candidate) | `SYSTRAN/faster-whisper` / `pocketsphinx` | MIT / BSD-style | Yes | Keep license notice | Verified GitHub `SYSTRAN/faster-whisper` |
 | Blender MCP (Evaluated) | `ahujasid/mcp-for-blender` | MIT License | Yes | MIT notice | Deferred (native `bpy` CLI suffices) |
-| Custom Classroom Set | Oddtown Studio (`bounce/render/setlib/classroom.py`) | Original (MIT-compatible) | Yes | N/A | Procedural Blender Python geometry |
+| Custom Classroom Set | Oddtown Studio (`bounce/render/setlib/classroom.py`, `lighting_presets.py`) | Original (MIT-compatible) | Yes | N/A | Procedural Blender Python geometry & AgX lighting presets |
+| Style 02 Character Prototype | Oddtown Studio (`blender/stylized_import.py`, `blender/stylized_faces.py`) | Original (MIT-compatible) | Yes | N/A | Independent procedural `bmesh` blocky-avatar + 1024x1024 Pillow expressions (zero Roblox meshes/textures) |
+| Edge TTS (`edge-tts` — Unofficial) | Microsoft Consumer Endpoint | Proprietary / Gray Area | **Avoid for Commercial Scale** | N/A | Prototype-only; replace with local `kokoro-onnx` (Apache-2.0) for commercial Shorts/episodes |
