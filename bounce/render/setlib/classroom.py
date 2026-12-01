@@ -152,7 +152,7 @@ def build(rng, lk, variant="bright_daytime_classroom"):
     sets.cutaway(c_objs, (0, 0, 11.5), (0, 0, -1))
 
     # 4. Hero North Wall: Framed Blackboard, Chalk Tray, Chalk & Eraser, Clock, Corkboard
-    sets.box("Blackboard_Slate", (0.0, 11.45, 5.5), (10.8, 0.12, 4.2), mats["chalkboard"], bevel=0.02)
+    bb_slate = sets.box("Blackboard_Slate", (0.0, 11.45, 5.5), (10.8, 0.12, 4.2), mats["chalkboard"], bevel=0.02)
     b_nw = sets.Batch("NorthWallDetails")
     b_nw.box((0.0, 11.42, 7.68), (11.2, 0.24, 0.24), mats["oak"])
     b_nw.box((0.0, 11.36, 3.32), (11.2, 0.42, 0.24), mats["oak"])
@@ -175,7 +175,8 @@ def build(rng, lk, variant="bright_daytime_classroom"):
     b_nw.box((-9.4, 11.39, 6.2), (1.0, 0.04, 1.25), mats["paper"])
     b_nw.box((-7.9, 11.39, 5.9), (1.1, 0.04, 1.15), mats["book_amber"])
     b_nw.box((-8.6, 11.39, 4.9), (1.4, 0.04, 0.80), mats["book_blue"])
-    b_nw.build()
+    nw_objs = b_nw.build()
+    sets.cutaway([bb_slate] + nw_objs, (0, 11.3, 5), (0, -1, 0))
 
     # 5. West Wall Windows (-X) with recessed mullions + exterior sky/foliage depth
     b_win = sets.Batch("WestWindows")
