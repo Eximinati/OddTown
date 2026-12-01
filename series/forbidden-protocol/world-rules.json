@@ -1,0 +1,5 @@
+{
+  "assigned_purpose_law": "Every Oddtown robot receives a fixed Purpose Token at activation; town infrastructure checks tokens before granting access.",
+  "forbidden_protocol": "Protocol 00 permits live Purpose Token rewriting, consuming high thermal budget and emitting detectable energy pulses.",
+  "century_timer": "100-year dormant beacon beneath the Clocktower reacts to the first unauthorized Purpose Override."
+}

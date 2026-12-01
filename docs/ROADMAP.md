@@ -1,0 +1,8 @@
+# Oddtown Studio — Development Roadmap
+
+- **Phase 0 (Foundation & Benchmark — COMPLETE)**: Standalone repo cloned (`709befb`), hardware/Blender 5.3/Cycles/EEVEE audited, upstream & commercial asset licenses verified, series bible & production guide authored, modern `classroom` set built, and 30s Short `blackboard_10s` validated (`0 problem(s)`), voiced, mixed, and keyframe-verified.
+- **Phase 1 (Character Production Pack — Dec 2)**: Download Quaternius CC0 `Animated Robot` + `Sci-Fi Essentials`; build modular robot importer (`blender/robot_import.py`) mapping Echo, Pip, Null, and Atlas onto `anim.py`'s 6-joint channel schema with procedural digital display faces and scarf/backpack/antenna accessories; render a 10s original-character animation benchmark on host EEVEE.
+- **Phase 2 (Environment Production Pack — Dec 3)**: Build `oddtown_square` (Clocktower + Kenney CC0 modular buildings), `echo_workshop`, and `secret_lab` in `bounce/render/setlib/` with daytime, golden-hour, and night lighting presets; run multi-shot camera tests.
+- **Phase 3 (Shorts Production — Dec 4)**: Produce 2 publishable 30s Oddtown Shorts using 100% cleared CC0/original assets + Kokoro offline/multi-voice TTS + host EEVEE `1080x1920` renders; inspect contact sheets and audio mix.
+- **Phase 4 (Long-Form 16:9 Support — Dec 4–5)**: Update `ASPECT` in `shots.py` & `shot_check.py` and height-normalize captions in `post.py`; produce the 5-minute *Oddtown — The Forbidden Protocol* Episode 1 pilot (`1920x1080`) + thumbnail.
+- **Phase 5 (Weekend Launch — Dec 5–6, 2026)**: Finalize metadata, disclosure/audience settings, and repeatable batch workflow for 2 daily Shorts + 1 weekly episode.

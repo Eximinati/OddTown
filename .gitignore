@@ -1,13 +1,24 @@
 # your private stuff
 keys.env
 settings.json
-# made while rendering
+# environments & caches
+.venv/
 __pycache__/
-bounce/clips/*/
+*.log
+# made while rendering
+bounce/clips/*/frames/
+bounce/clips/*/segs/
+bounce/clips/*/preview_kf*/
+bounce/clips/*/audio/vo*
+bounce/clips/*/audio/mix.wav
+bounce/clips/*/audio/final_audio.wav
+bounce/clips/*/*.mp4
+bounce/clips/*/sheet_*.jpg
+bounce/clips/*/sfx.json
+bounce/clips/*/amb.json
 !bounce/clips/.keep
 bounce/out/
 cast_lineup.png
-*.log
 
 # your own recording notes
 FILMING_NOTES.md

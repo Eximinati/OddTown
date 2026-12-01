@@ -1,0 +1,10 @@
+{
+  "use": "modern school classroom: blackboard on the front wall, wall clock, teacher desk, student desks, sunlit windows, door to Room 204",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": ["amb_school_hall", 30],
+  "stage": [-9, -8, 9, 5],
+  "regions": [],
+  "lanes": [],
+  "spots": []
+}
