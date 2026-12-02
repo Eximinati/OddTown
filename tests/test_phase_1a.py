@@ -86,6 +86,15 @@ class Faces(unittest.TestCase):
         self.assertGreater(box[1], a.height * 0.30)
         self.assertLess(box[3], a.height * 0.62)
 
+    def test_blink_does_not_move_brows(self):
+        seen = {}
+        for blink in ("open", "closed"):
+            with mock.patch.object(FS, "_brow") as brow:
+                self.layers(blink=blink)
+            seen[blink] = [c.args[1:] for c in brow.call_args_list]
+        self.assertTrue(seen["open"])
+        self.assertEqual(seen["open"], seen["closed"])
+
     def test_composed_faces_are_cached_and_stable(self):
         rec = FS.load_record("nora")
         state = ("curious", 0.5, "left", "open", "rest", "none")
@@ -118,6 +127,8 @@ class Story(unittest.TestCase):
     def test_bake_is_deterministic(self):
         a, b = self.build(0).bake(12), self.build(0).bake(12)
         self.assertEqual(json.dumps(a["frames"], sort_keys=True), json.dumps(b["frames"], sort_keys=True))
+        x, y = (FS.apply(self.build(0).bake(12), self.build(0)) for _ in range(2))      # blinks and speech too
+        self.assertEqual(x["face_states"], y["face_states"])
 
     def test_legacy_cast_gets_no_style02_performance(self):
         scene = plan_story.load(os.path.join(ROOT, "bounce", "clips", "blackboard_10s"))[3](0)
