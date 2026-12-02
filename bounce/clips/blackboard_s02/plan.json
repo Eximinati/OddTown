@@ -1,0 +1,419 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "nora": "s02:nora",
+  "teacher": "s02:vance"
+ },
+ "beats": [
+  {
+   "text": "When I wrote pizza on our classroom blackboard, a giant box crashed down ten seconds later.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -6.4,
+     -7.6,
+     -96
+    ],
+    "nora": [
+     3.6,
+     -3.2,
+     -55
+    ]
+   },
+   "props": [
+    {"prop": "pizza_box", "name": "pizza", "pos": [ 8.0, -4.4, 2.55 ], "yaw": -35, "path": [ [ "w0", 8.0, -4.4, -35, 13.0 ], [ "w9", 8.0, -4.4, -35, 11.0 ], [ "w11", 8.0, -4.4, -35, 2.55 ] ]}
+   ],
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "PIZZA", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": "w2", "color": "#fde68a", "size": 1.2, "write": 0.7, "sfx": "ui_confirm"}
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "at": 0, "face": "excited", "intensity": 0.6},
+    {"who": "kai", "do": "run", "at": 0, "to": [ -3.5, -7.9 ]},
+    {"who": "kai", "do": "turn", "at": "w2", "yaw": -100},
+    {"who": "kai", "do": "draw", "at": "w2+0.1", "until": "w6"},
+    {"who": "nora", "do": "face", "at": 0, "face": "curious"},
+    {"who": "nora", "do": "gaze", "at": 0, "dir": "right"},
+    {"who": "kai", "do": "turn", "at": "w9", "yaw": -55},
+    {"who": "kai", "do": "face", "at": "w9", "face": "curious"},
+    {"who": "nora", "do": "gaze", "at": "w9", "dir": "up"},
+    {"who": "kai", "do": "shock", "at": "w11"},
+    {"who": "nora", "do": "shock", "at": "w11"}
+   ],
+   "sfx": [
+    [
+     "ui_scratch",
+     "w3",
+     0.7
+    ],
+    [
+     "whoosh",
+     "w9",
+     0.8
+    ],
+    [
+     "hit_soft",
+     "w11",
+     1.0
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": [ "kai", "prop:word" ], "size": "medium", "height": "chest", "az": -35, "world_az": true, "move": "push", "amount": 0.12},
+    {"at": "w9", "on": [ "prop:pizza", "nora" ], "size": "medium", "height": "chest", "az": -22, "world_az": true, "move": "push", "amount": 0.2, "kick": "w11"},
+    {"at": "w13", "on": "nora", "size": "close", "height": "shoulder", "az": -35, "world_az": true, "move": "push", "amount": 0.25}
+   ]
+  },
+  {
+   "text": "Nora laughed it off until she tested zero gravity, and we both floated right off the floor.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     3.8,
+     -5.0,
+     40
+    ],
+    "nora": [
+     -3.9,
+     -7.9,
+     -100
+    ]
+   },
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "ZERO\nGRAVITY", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": "w6", "color": "#93c5fd", "size": 0.95, "write": 0.8, "sfx": "ui_confirm"}
+   ],
+   "do": [
+    {"who": "nora", "do": "face", "at": 0, "face": "laughing"},
+    {"who": "kai", "do": "face", "at": 0, "face": "confused"},
+    {"who": "kai", "do": "gaze", "at": 0, "dir": "right"},
+    {"who": "nora", "do": "face", "at": "w4", "face": "determined"},
+    {"who": "nora", "do": "draw", "at": "w5", "until": "w9"},
+    {"who": "nora", "do": "turn", "at": "w9", "yaw": -10},
+    {"who": "nora", "do": "face", "at": "w9", "face": "happy"},
+    {"who": "kai", "do": "face", "at": "w6", "face": "nervous"},
+    {"who": "nora", "do": "fly", "at": "w10", "h": 2.4, "dur": 0.7},
+    {"who": "kai", "do": "fly", "at": "w11", "h": 2.8, "dur": 0.7},
+    {"who": "nora", "do": "face", "at": "w12", "face": "surprised", "intensity": 1.0},
+    {"who": "kai", "do": "face", "at": "w12", "face": "shocked"}
+   ],
+   "sfx": [
+    [
+     "ui_scratch",
+     "w6",
+     0.7
+    ],
+    [
+     "ui_maximize",
+     "w10",
+     0.8
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": "nora", "size": "medium", "height": "shoulder", "az": -45, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w4", "on": [ "nora", "prop:word" ], "size": "medium", "height": "chest", "az": -30, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w9", "on": [ "kai", "nora" ], "size": "wide", "height": "ground", "az": 8, "world_az": true, "move": "pull", "amount": 0.2},
+    {"at": "w13", "on": "kai", "size": "medium", "height": "chest", "az": 20, "world_az": true, "move": "push", "amount": 0.2, "punch": "w13"}
+   ]
+  },
+  {
+   "text": "Then Professor Vance marched into the classroom, glaring straight at the glowing chalkboard.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -8.4,
+     -3.6,
+     -45
+    ],
+    "nora": [
+     -5.4,
+     -3.0,
+     -55
+    ],
+    "teacher": [
+     10.2,
+     -6.9,
+     90
+    ]
+   },
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "ZERO\nGRAVITY", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": 0.0, "color": "#93c5fd", "size": 0.95, "write": 0.6, "sfx": "ui_confirm"}
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "at": 0, "face": "happy"},
+    {"who": "nora", "do": "face", "at": 0, "face": "relieved"},
+    {"who": "teacher", "do": "face", "at": 0, "face": "annoyed"},
+    {"who": "teacher", "do": "walk", "at": 0, "to": [ 3.2, -6.9 ]},
+    {"who": "kai", "do": "shock", "at": "w5"},
+    {"who": "nora", "do": "shock", "at": "w5"},
+    {"who": "kai", "do": "gaze", "at": "w5", "dir": "left"},
+    {"who": "nora", "do": "gaze", "at": "w5", "dir": "left"},
+    {"who": "teacher", "do": "turn", "at": "w8", "yaw": 112},
+    {"who": "teacher", "do": "face", "at": "w8", "face": "angry"}
+   ],
+   "sfx": [
+    [
+     "door_open",
+     0.0,
+     0.7
+    ],
+    [
+     "ui_error",
+     "w6",
+     0.7
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": "teacher", "size": "medium", "height": "chest", "az": 48, "world_az": true, "move": "push", "amount": 0.2, "follow": true},
+    {"at": "w5", "on": [ "kai", "nora" ], "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.2, "punch": "w6"},
+    {"at": "w9", "on": [ "teacher", "prop:word" ], "size": "medium", "height": "shoulder", "az": 42, "world_az": true, "move": "push", "amount": 0.3}
+   ]
+  },
+  {
+   "text": "He grabbed the chalk and wrote three terrifying words: Detention One Hundred Days.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -8.4,
+     -2.6,
+     -22
+    ],
+    "nora": [
+     -4.9,
+     -2.2,
+     -8
+    ],
+    "teacher": [
+     -4.0,
+     -7.9,
+     -100
+    ]
+   },
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "DETENTION\n100 DAYS", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": "w6", "color": "#fca5a5", "size": 0.8, "write": 1.7, "sfx": "ui_error"}
+   ],
+   "do": [
+    {"who": "teacher", "do": "face", "at": 0, "face": "furious"},
+    {"who": "teacher", "do": "draw", "at": "w3", "until": "w11"},
+    {"who": "kai", "do": "face", "at": 0, "face": "nervous"},
+    {"who": "nora", "do": "face", "at": 0, "face": "worried"},
+    {"who": "kai", "do": "gaze", "at": "w5", "dir": "right"},
+    {"who": "nora", "do": "gaze", "at": "w5", "dir": "right"},
+    {"who": "kai", "do": "pose", "at": "w9", "pose": "fear", "face": "scared@1"},
+    {"who": "nora", "do": "pose", "at": "w9", "pose": "fear", "face": "scared"}
+   ],
+   "sfx": [
+    [
+     "ui_scratch",
+     "w5",
+     0.8
+    ],
+    [
+     "whoosh",
+     "w9",
+     0.7
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": "teacher", "size": "medium", "height": "shoulder", "az": -48, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w5", "on": [ "teacher", "prop:word" ], "size": "medium", "height": "chest", "az": -30, "world_az": true, "move": "push", "amount": 0.15},
+    {"at": "w10", "on": [ "kai", "nora" ], "size": "medium", "height": "chest", "az": 0, "world_az": true, "move": "push", "amount": 0.3, "kick": "w11"}
+   ]
+  },
+  {
+   "text": "The clock ticked louder as Nora and I froze in pure terror.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -7.4,
+     -2.8,
+     -15
+    ],
+    "nora": [
+     -3.4,
+     -2.6,
+     5
+    ],
+    "teacher": [
+     2.8,
+     -7.0,
+     15
+    ]
+   },
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "DETENTION\n100 DAYS", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": 0.0, "color": "#fca5a5", "size": 0.8, "write": 0.6, "sfx": "ui_confirm"}
+   ],
+   "do": [
+    {"who": "kai", "do": "pose", "at": 0, "pose": "fear", "face": "scared@1", "keep": true},
+    {"who": "nora", "do": "pose", "at": 0, "pose": "fear", "face": "scared", "keep": true},
+    {"who": "teacher", "do": "pose", "at": 0, "pose": "arms_crossed", "face": "smirking", "keep": true},
+    {"who": "nora", "do": "gaze", "at": "w3", "dir": "left"},
+    {"who": "kai", "do": "gaze", "at": "w3", "dir": "left"},
+    {"who": "nora", "do": "accent", "at": "w6", "name": "sweat"}
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     0.1,
+     0.8
+    ],
+    [
+     "ui_toggle",
+     0.85,
+     0.85
+    ],
+    [
+     "ui_toggle",
+     1.6,
+     0.9
+    ],
+    [
+     "ui_toggle",
+     2.35,
+     0.95
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": "teacher", "size": "close", "height": "chest", "az": -12, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w3", "on": "nora", "size": "close", "height": "chest", "az": 12, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w7", "on": [ "kai", "nora" ], "size": "medium", "height": "chest", "az": 0, "world_az": true, "move": "push", "amount": 0.3}
+   ]
+  },
+  {
+   "text": "With three seconds left, Nora waved to distract him while I sprinted to add two words.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -6.8,
+     -7.5,
+     -96
+    ],
+    "nora": [
+     5.0,
+     -2.6,
+     20
+    ],
+    "teacher": [
+     3.4,
+     -5.8,
+     15
+    ]
+   },
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "DETENTION\n100 DAYS", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": 0.0, "color": "#fca5a5", "size": 0.8, "write": 0.6, "sfx": "ui_confirm", "hide": "w13"},
+    {"text": "NO\nTEACHERS", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": "w13", "color": "#86efac", "size": 0.95, "write": 0.9, "sfx": "ui_confirm"}
+   ],
+   "do": [
+    {"who": "teacher", "do": "face", "at": 0, "face": "suspicious"},
+    {"who": "nora", "do": "face", "at": 0, "face": "nervous"},
+    {"who": "kai", "do": "face", "at": 0, "face": "determined"},
+    {"who": "nora", "do": "wave", "at": "w5", "face": "happy@0.5"},
+    {"who": "teacher", "do": "turn", "at": "w7", "yaw": -30},
+    {"who": "teacher", "do": "face", "at": "w7", "face": "angry"},
+    {"who": "kai", "do": "run", "at": "w10", "to": [ -3.5, -7.9 ]},
+    {"who": "kai", "do": "turn", "at": "w12", "yaw": -100},
+    {"who": "kai", "do": "draw", "at": "w13", "until": "end"}
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     "w0",
+     0.9
+    ],
+    [
+     "whoosh",
+     "w10",
+     0.7
+    ],
+    [
+     "ui_scratch",
+     "w13",
+     0.8
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": "nora", "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w7", "on": [ "teacher", "nora" ], "size": "medium", "height": "chest", "az": 14, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w10", "on": "kai", "size": "medium", "height": "chest", "az": -38, "world_az": true, "move": "push", "amount": 0.25, "follow": true},
+    {"at": "w13", "on": [ "kai", "prop:word" ], "size": "medium", "height": "chest", "az": -32, "world_az": true, "move": "push", "amount": 0.12}
+   ]
+  },
+  {
+   "text": "Ten seconds hit, and Professor Vance vanished in a flash, leaving only his coffee mug behind.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -3.6,
+     -4.8,
+     -15
+    ],
+    "nora": [
+     3.2,
+     -4.8,
+     15
+    ],
+    "teacher": [
+     0.0,
+     -6.2,
+     0
+    ]
+   },
+   "props": [
+    {"prop": "mug", "name": "mug", "pos": [ 0.0, -6.2, 0.0 ], "show": "w6", "path": [ [ "w6", 0.0, -6.2, 0, 3.0 ], [ "w9", 0.0, -6.2, 0, 0.0 ] ]}
+   ],
+   "frames": [
+    {"name": "word", "pos": [ 0.0, -9.7, 4.1 ], "size": [ 5.4, 0.1, 2.2 ]}
+   ],
+   "signs": [
+    {"text": "NO\nTEACHERS", "style": "chalk", "pos": [ 0.0, -9.71, 5.2 ], "show": 0.0, "color": "#86efac", "size": 0.95, "write": 0.6, "sfx": "ui_confirm"}
+   ],
+   "do": [
+    {"who": "teacher", "do": "face", "at": "w2", "face": "shocked"},
+    {"who": "teacher", "do": "vanish", "at": "w6"},
+    {"who": "kai", "do": "face", "at": 0, "face": "determined"},
+    {"who": "nora", "do": "face", "at": 0, "face": "nervous"},
+    {"who": "kai", "do": "shock", "at": "w6"},
+    {"who": "nora", "do": "shock", "at": "w6"},
+    {"who": "kai", "do": "pose", "at": "w11", "pose": "cheer", "face": "excited@1", "keep": true},
+    {"who": "nora", "do": "pose", "at": "w11", "pose": "cheer", "face": "laughing", "keep": true}
+   ],
+   "sfx": [
+    [
+     "ui_toggle",
+     "w0",
+     0.9
+    ],
+    [
+     "ui_pop",
+     "w6",
+     0.9
+    ],
+    [
+     "hit_soft_light",
+     "w9",
+     0.7
+    ]
+   ],
+   "shots": [
+    {"at": 0, "on": "teacher", "size": "medium", "height": "shoulder", "az": -20, "world_az": true, "move": "push", "amount": 0.3, "kick": "w6"},
+    {"at": "w7", "on": "prop:mug", "size": "close", "height": "ground", "az": -15, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w12", "on": [ "kai", "nora" ], "size": "medium", "height": "chest", "az": 0, "world_az": true, "move": "push", "amount": 0.2, "punch": "w12"}
+   ]
+  }
+ ]
+}

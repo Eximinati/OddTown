@@ -131,6 +131,9 @@ class Actor:
         self._nospring = {}     # channel -> [(t0, t1)]: spring off (follows keys exactly) inside the window
         self.layers = []        # callables (actor, t) -> {channel: additive offset}
         self.face_keys = []     # (t, face name) for expression swaps
+        self.gaze_keys = []     # (t, direction)    Style 02 facial channels (core/face_state.py)
+        self.speech = []        # (t0, t1) dialogue spoken by THIS actor (never narration)
+        self.accent_keys = []   # (t, accent name or None)
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
 

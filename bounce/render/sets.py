@@ -1238,7 +1238,53 @@ def _sign(p, fps):
     return root
 
 
+def _chalk(p, fps):
+    """Words written on the blackboard ("style": "chalk"): flat lettering facing +y that appears letter by letter."""
+    import sets_school
+    x, y, z = p["pos"]
+    sz = p.get("size", 1.0)
+    root = bpy.data.objects.new("chalk_words", None)
+    bpy.context.scene.collection.objects.link(root)
+    root.location = (x, y, z)
+    txt = str(p["text"])
+    material = emit_mat("chalk_" + p.get("color", "#facc15"), p.get("color", "#facc15"), 0.9)
+
+    def letters(body, align="CENTER"):
+        ob = sets_school.text(body, (0, 0, 0), 1.15 * sz, "#ffffff", extrude=0.004, align=align)
+        ob.data.materials[0] = material
+        ob.parent = root
+        return ob
+
+    full = letters(txt)
+    bpy.context.view_layer.update()
+    width, size = full.dimensions.x, full.data.size
+    limit = p.get("max_width", 7.6)
+    if width > limit:
+        size, width = size * limit / width, limit
+    bpy.data.objects.remove(full)
+    shown = [i for i in range(1, len(txt) + 1) if not txt[i - 1].isspace()]
+    s0, write = p.get("show", 0.0), p.get("write", 0.5)
+    first = max(0, int(round(s0 * fps))) + 1
+    for k, n in enumerate(shown):                  # one object per revealed letter count, left-aligned
+        ob = letters(txt[:n], "LEFT")
+        ob.data.size = size
+        ob.data.align_y = "TOP_BASELINE"           # the first line stays put while the second is written
+        ob.location = (width / 2, 0, txt.count("\n") * size * 0.5 - 0.35 * size)    # facing +y: screen-left is +x
+        last = k == len(shown) - 1
+        keys = [(0, last)]                          # already written: only the full text
+        if s0 > 0:
+            on = first + int(round(write * fps * k / len(shown)))
+            off = first + int(round(write * fps * (k + 1) / len(shown)))
+            keys = [(0, False), (on, True), (off, last)]
+        for frame, visible in keys:
+            ob.hide_render = not visible
+            ob.keyframe_insert("hide_render", frame=frame)
+    return root
+
+
 def prop(p, fps=24):
+    if p.get("kind") == "sign" and p.get("style") == "chalk":
+        return _chalk(p, fps)
     if p.get("kind") == "sign":
         r = _sign(p, fps)
         obs = _all_children(r)

@@ -68,6 +68,8 @@ def main():
     out = args.out or os.path.join(HERE, "out", sc.name)
     os.makedirs(out, exist_ok=True)
     data = sc.bake(args.fps)
+    import face_state          # Style 02 actors: face names -> composed face pictures (needs Pillow, so not in Blender)
+    face_state.apply(data, sc, offset=float(os.environ.get("SEG", "0")) * 5.0)
     bake = os.path.join(out, "bake.json")
     anim.save(data, bake)
     import plot_curves

@@ -116,9 +116,13 @@ bsets.finish(LOOK)
 # ------------------------------------------------------------------ actors
 rigs = {}
 for name, avatar in data["actors"].items():
-    cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
-    adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
-    rig = rbx_import.import_avatar(adir, name)
+    if avatar.startswith("s02:"):                   # Style 02 production candidate; a missing asset is an error
+        import style02_cast
+        rig = style02_cast.import_cast(avatar[4:], name, face_path=frames[0]["actors"][name]["face"])
+    else:
+        cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
+        adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
+        rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
     rigs[name] = rig
     for ob in rig["collection"].objects:
@@ -409,6 +413,9 @@ face_imgs = {}
 
 def face_image(fname):
     if fname not in face_imgs:
+        if os.path.isabs(fname):                    # composed Style 02 face: must exist, never fall back
+            face_imgs[fname] = bpy.data.images.load(fname, check_existing=True)
+            return face_imgs[fname]
         p = os.path.join(FACES, fname + ".png")
         face_imgs[fname] = bpy.data.images.load(p, check_existing=True) if os.path.exists(p) else None
     return face_imgs[fname]
@@ -638,6 +645,38 @@ for ob in list(bpy.data.objects) + [cam.data]:
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
+def render_record():
+    """What was actually used, saved beside the frames so evidence stays traceable."""
+    import subprocess
+    try:
+        commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                                timeout=10).stdout.strip()
+        dirty = bool(subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no"],
+                                    capture_output=True, text=True, timeout=20).stdout.strip())
+    except Exception:
+        commit, dirty = "unknown", True
+    try:
+        import gpu
+        device = "%s / %s" % (gpu.platform.renderer_get(), gpu.platform.backend_type_get())
+    except Exception:
+        device = "unknown"
+    with open(os.path.join(ROOT, "docs", "subphase_1_1b", "tokens.json"), encoding="utf-8") as f:
+        token_rev = json.load(f)["revision"]
+    cast = {}
+    for aname, avatar in data["actors"].items():
+        rec = rigs[aname]["data"].get("record") if avatar.startswith("s02:") else None
+        cast[aname] = ({"avatar": avatar, "assets": rec["dependencies"], "status": rec["status"]} if rec else
+                       {"avatar": avatar, "status": "diagnostic-upstream-asset (not cleared for publishing)"})
+    v = scene.view_settings
+    return {"commit": commit, "uncommitted_changes": dirty, "blender": bpy.app.version_string,
+            "engine": scene.render.engine, "device": device, "samples": SAMPLES, "resolution": RES, "quality": QUALITY,
+            "view": {"transform": v.view_transform, "look": v.look, "exposure": v.exposure, "gamma": v.gamma},
+            "set": SET_NAME, "look": LOOK["name"], "token_revision": token_rev, "fps": data["fps"],
+            "frames": [scene.frame_start, scene.frame_end], "cast": cast}
+
+
+with open(os.path.join(os.path.dirname(outdir), "render_record.json"), "w", encoding="utf-8") as f:
+    json.dump(render_record(), f, indent=2)
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
 bpy.ops.render.render(animation=True)
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)

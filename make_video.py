@@ -165,6 +165,11 @@ def cmd_check(a):
         os.environ["SEG"] = str(i)
         S = st.build(i)
         msgs = []
+        try:
+            import face_state                 # Style 02 cast: record, face names and gaze must all be real
+            face_state.validate(S)
+        except ValueError as e:
+            msgs.append("face/cast: %s" % e)
         if set_name.replace("_night", "") not in setinfo.SETS and set_name not in setinfo.SETS:
             msgs.append("unknown set %r: build it (render/setlib) first" % set_name)
         for t, x, y, ov in S.collisions():

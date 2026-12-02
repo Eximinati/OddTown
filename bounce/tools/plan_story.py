@@ -54,6 +54,8 @@ import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
 import use as U  # noqa: E402
+import face_state  # noqa: E402
+import persona  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -464,6 +466,8 @@ def build_beat(plan, i):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
         actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
         pl = b.get("place", {}).get(name) or []
+        if actors[name].avatar.startswith(face_state.PREFIX):     # Style 02 cast: its own posture and timing
+            persona.attach(actors[name], face_state.load_record(actors[name].avatar[len(face_state.PREFIX):]), S.duration)
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
             actors[name].sink_keys = []
@@ -491,7 +495,8 @@ def build_beat(plan, i):
         busy.add(d["who"])
         if verb in ("walk", "run", "scurry", "carry"):
             gait = "walk" if verb == "walk" else verb
-            W.walk(a, t, d["to"][0], d["to"][1], scene=S, gait=gait, stop_at_end=d.get("stop", verb != "run"))
+            W.walk(a, t, d["to"][0], d["to"][1], scene=S, gait=persona.walk_gait(a, gait),
+                   stop_at_end=d.get("stop", verb != "run"))
             walkers.append((t, a))
             if d.get("plow"):                        # sunk and moving: floor chunks and dust kick up along the path
                 px, py = a.value("root.x", t), a.value("root.y", t)
@@ -535,22 +540,38 @@ def build_beat(plan, i):
             J.jump(a, t, dx=d.get("dx", 0.0), dy=d.get("dy", 0.0), height=d.get("height"), scene=S)
         elif verb == "hop":
             J.hop(a, t, scene=S)
-        elif verb == "pose":
-            A.pose(a, t, d["pose"], face=d.get("face"))
+        elif verb == "pose":                         # "fear"/"cheer": a Style 02 actor does it their own way
+            name = d["pose"]
+            if name in ("fear", "cheer") and persona.profile(a):
+                (persona.freeze if name == "fear" else persona.cheer)(a, t, scene=S, face=d.get("face"))
+            else:
+                A.pose(a, t, {"fear": "hands_on_head", "cheer": "both_arms_up"}.get(name, name), face=d.get("face"))
             reactions.append((t, a))
         elif verb == "look":
             A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
         elif verb == "nod":
             A.nod(a, t)
         elif verb == "shock":
-            A.shock(a, t)
+            if persona.profile(a):
+                persona.react(a, t, scene=S, face=d.get("face"))
+            else:
+                A.shock(a, t)
             reactions.append((t, a))
         elif verb == "wave":
             A.wave(a, t, side=d.get("side", "r"), face=d.get("face", "happy"))
         elif verb == "point":
-            A.point(a, t, at_xy=tuple(d.get("xy", (0.0, 8.0))), face=d.get("face"))
+            if persona.profile(a) == "strict":
+                persona.point_once(a, t, tuple(d.get("xy", (0.0, 8.0))), scene=S)
+            else:
+                A.point(a, t, at_xy=tuple(d.get("xy", (0.0, 8.0))), face=d.get("face"))
         elif verb == "face":
-            a.face(t, d["face"])
+            a.face(t, "%s@%s" % (d["face"], d["intensity"]) if "intensity" in d else d["face"])
+        elif verb == "gaze":                         # {"dir": "left"|"right"|"up"|"down"|"center"} (picture side)
+            a.gaze_keys.append((t, d["dir"]))
+        elif verb == "say":                          # this actor's own dialogue: {"until": "w5"}
+            a.speech.append((t, at(d["until"]) if "until" in d else min(dur, t + 1.0)))
+        elif verb == "accent":
+            a.accent_keys.append((t, d.get("name")))
         elif verb == "turn":
             W.turn(a, t, d.get("yaw", 0.0), scene=S)
         elif verb == "alive":
@@ -719,6 +740,13 @@ def build_beat(plan, i):
             S.effect(t, "sfx", name="punch_light", gain=0.8)
             S.effect(t, "sparkle", pos=(mx, my, 6.0), n=2, area=0.6)
             reactions.append((t, a))
+        elif verb == "draw" and persona.profile(a) and not d.get("on"):    # Style 02: chalk on the board
+            t_end = at(d["until"]) if "until" in d else min(dur, t + 1.2)
+            hold_item(a, d.get("item", "chalk"), t, t_end)
+            if d.get("face"):
+                a.face(t, d["face"])
+            persona.write(a, t, t_end, scene=S)
+            S.effect(t + 0.1, "sfx", name="ui_scratch", gain=0.4)
         elif verb == "draw":                         # {"on": "lily" (optional), "until"}: marker circles
             t_end = at(d["until"]) if "until" in d else min(dur, t + 1.2)
             hold_item(a, d.get("item", "marker"), t, t_end)
@@ -768,6 +796,8 @@ def build_beat(plan, i):
                 if tk["id"] == d.get("id"):
                     tk.setdefault("hide", d.get("at", 0.0))
     for name, a in actors.items():
+        if persona.profile(a):
+            continue                                 # persona.attach() already gave them their own idle
         if name not in busy:
             SI.hold(a, 0.0, dur, kind="alive")
         else:
@@ -800,7 +830,7 @@ def build_beat(plan, i):
         if "hide" in sg:
             vis.append([at(sg["hide"]), False])
         S.props.append(dict(kind="sign", text=sg["text"], pos=pos, vis=vis, show=show, color=sg.get("color", "#facc15"),
-                            size=sg.get("size", 1.0), name="sign"))
+                            size=sg.get("size", 1.0), name="sign", style=sg.get("style"), write=sg.get("write", 0.5)))
         S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=0.5)
     for pr in b.get("props", []):
         if pr.get("prop"):                           # prop library: {"prop": "cookie_jar", "on": "dining_table", "x"}
