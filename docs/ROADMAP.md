@@ -7,8 +7,9 @@
 - **Future Styles**: Style 01 (Blocky), Style 03 (Fantasy), Style 04 (Robotic — *The Forbidden Protocol* is an optional future series)
 
 ## Phase 1 Recovery Subphases (Target: >= 9/10 User Approval per Component)
-- **Subphase 1.1 (CURRENT, `subphase-1.1-head-face`)**: Head design and facial design (H0/H1/H2 geometry + F1/F2/F3 face families + 4 minimal expressions).
-- **Subphase 1.2**: Expressions and facial animation.
+- **Subphase 1.1 (`subphase-1.1-head-face`, `282a776`)**: Head and face candidate evidence. C1 recommended and C2 retained for user review.
+- **Subphase 1.1B (current, `subphase-1.1b-art-direction`)**: [Visual identity and production design system](subphase_1_1b/FOUNDATION.md). Review the proposed design system and character direction before starting 1.2.
+- **Subphase 1.2**: [Expressions and facial animation](subphase_1_1b/FACE_1_2.md).
 - **Subphase 1.3**: Hairstyles.
 - **Subphase 1.4**: Clothing and accessories.
 - **Subphase 1.5**: Character personality and body language.
@@ -19,7 +20,7 @@
 - **Subphase 1.10**: Cinematography and composition.
 - **Subphase 1.11**: Integrated animation and visual quality review.
 - **Subphase 1.12**: Approved asset expansion and production integration.
-- *(Independent Technical Workstream)*: Host desktop EEVEE rendering recovery.
+- **R1 (independent technical workstream)**: Host desktop EEVEE rendering recovery.
 
 ## Completed Milestones
 - **Phase 0 (`cd8df63`)**: Standalone repo cloned (`709befb`), hardware/Blender diagnosed, pipeline audited.

@@ -1,20 +1,11 @@
 ---
 name: oddtown-visual-qa
-description: >-
-  Perform visual quality inspection on contact sheets and keyframe renders, audit
-  asset licenses in assets/manifest.json, and handle host EEVEE vs sandbox Cycles CPU
-  rendering. Use before marking any video ready to publish.
+description: Review animation stills and contact sheets, compare visual regressions, audit asset clearance and prepare evidence for Oddtown approval.
 ---
 
-# Oddtown Visual QA
+# Oddtown visual QA
 
-## Steps
-1. Verify `assets/manifest.json`: confirm every asset used in the clip has a cleared commercial license (`cleared-cc0`, `cleared-mit`, `cleared-original`, `cleared-ofl`, or `cleared-royalty-free-no-resale`).
-2. Render preview contact sheets & host EEVEE runs:
-   - On host desktop (`WinSta0\Default`): `scripts\host_render.bat <clip> preview` (and `scripts\host_eevee_benchmark.bat` for GPU verification).
-   - Inside isolated agent sandbox (`exebox`): use Cycles CPU (`compositor_device='CPU'`) for keyframe visual inspection and comparison sheets.
-3. Visually inspect every sheet/frame (never equate `0 problem(s)` or high polygon/texture counts with artistic approval; **never declare visual approval on behalf of the user**):
-   - Always render matched-camera/lighting **before-vs-after comparisons** against the prior baseline.
-   - Check Style 02 appeal, head/neck transition, hair silhouette, clean expression readability at phone size, and clothing cohesion.
-   - Verify camera angles, unobstructed props/captions, daytime/mystery lighting readability, and true **24 FPS** motion smoothness (not just 12 FPS diagnostics) before production expansion.
-4. Only after visual sign-off, run `python make_video.py final <clip>` on the host desktop.
+1. Use [the approval registry and review rubric](../../../docs/subphase_1_1b/APPROVALS.md); inspect the last relevant approved or documented baseline. Match camera, pose, lighting, exposure, grade and resolution in evidence comparisons, and state controlled differences.
+2. Use Cycles CPU and CPU compositing for small diagnostic stills. Host EEVEE is in independent workstream R1. Four failed benchmarks yielded no frames. Run the requested level of rendering for the assigned subphase.
+3. Inspect the assigned component at shot scale, at phone size and from angles that expose likely failures. For production animation also check frame timing, sound/voice alignment, foot contact and captions. Run the clip check where applicable and verify asset and dependency rights in the manifest.
+4. Report technical results and visual findings with paths, unresolved issues and comparison settings. Only record approval after a scoped user decision.
