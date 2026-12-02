@@ -2,6 +2,7 @@
 import argparse
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -33,7 +34,7 @@ def main():
     sc.render.engine = "BLENDER_EEVEE"
     lighting_presets.configure_eevee_quality(sc, samples=24)
 
-    classroom.build(None, "room", variant="bright_daytime_classroom")
+    classroom.build(random.Random(0), "room", variant="bright_daytime_classroom")
     rig = stylized_import.import_stylized_character("kai_v2", {"face": "happy", "accessory": "backpack"})
     rig["root"].location = (0.0, 5.2, 0.0)
     rig["root"].rotation_euler = (0.0, 0.0, 3.14159)

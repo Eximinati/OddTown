@@ -1,0 +1,537 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "nora": "s02:nora",
+  "teacher": "s02:vance"
+ },
+ "beats": [
+  {
+   "text": "Kai walks up to the blackboard and stops.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     3.2,
+     -4.0,
+     128
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "walk",
+     "to": [
+      -1.0,
+      -7.4
+     ],
+     "at": 0.1
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "kai",
+     "size": "wide",
+     "height": "chest",
+     "az": 70,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": 1.9,
+     "on": "kai",
+     "size": "medium",
+     "height": "chest",
+     "az": 72,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "text": "Then he writes one big word in chalk.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -3.4,
+     -7.9,
+     -100
+    ]
+   },
+   "frames": [
+    {
+     "name": "word",
+     "pos": [
+      0.0,
+      -9.7,
+      4.1
+     ],
+     "size": [
+      5.4,
+      0.1,
+      2.2
+     ]
+    }
+   ],
+   "signs": [
+    {
+     "text": "PIZZA",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.2
+     ],
+     "show": 0.4,
+     "write": 1.6,
+     "size": 1.2,
+     "color": "#fde68a"
+    }
+   ],
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "draw",
+     "at": 0.2,
+     "until": 2.3
+    },
+    {
+     "who": "kai",
+     "do": "turn",
+     "yaw": -40,
+     "at": 2.35
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "excited",
+     "at": 2.4
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "kai",
+      "prop:word"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": -36,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": 2.3,
+     "on": "kai",
+     "size": "close",
+     "height": "chest",
+     "az": -20,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "text": "Something crashes and they react very differently here.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     2.8,
+     -5.0,
+     12
+    ],
+    "nora": [
+     -2.8,
+     -5.0,
+     -12
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "shock",
+     "at": 0.7
+    },
+    {
+     "who": "nora",
+     "do": "shock",
+     "at": 0.7
+    }
+   ],
+   "sfx": [
+    [
+     "hit_soft",
+     0.65,
+     1.0
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "size": "wide",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": 1.8,
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 22,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "text": "Professor Vance walks in and takes one look.",
+   "set": "classroom",
+   "place": {
+    "teacher": [
+     9.6,
+     -7.0,
+     90
+    ]
+   },
+   "do": [
+    {
+     "who": "teacher",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "teacher",
+     "do": "walk",
+     "to": [
+      2.6,
+      -7.0
+     ],
+     "at": 0.1
+    },
+    {
+     "who": "teacher",
+     "do": "turn",
+     "yaw": 18,
+     "at": 1.9
+    },
+    {
+     "who": "teacher",
+     "do": "face",
+     "face": "suspicious",
+     "at": 2.0
+    },
+    {
+     "who": "teacher",
+     "do": "pose",
+     "pose": "stern",
+     "at": 2.4,
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "teacher",
+     "size": "wide",
+     "height": "chest",
+     "az": 46,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "text": "Nora reaches out, picks it up, looks, and lets go.",
+   "set": "classroom",
+   "place": {
+    "nora": [
+     4.6,
+     -4.2,
+     -90
+    ]
+   },
+   "props": [
+    {
+     "prop": "mug",
+     "name": "mug",
+     "pos": [
+      6.5,
+      -4.4,
+      2.55
+     ],
+     "show": 0.0,
+     "hide": 0.8
+    },
+    {
+     "prop": "mug",
+     "name": "mug_back",
+     "pos": [
+      6.5,
+      -4.4,
+      2.55
+     ],
+     "show": 2.9
+    }
+   ],
+   "do": [
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "hold",
+     "item": "mug",
+     "at": 0.8,
+     "until": 2.9
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "confused",
+     "at": 1.7
+    },
+    {
+     "who": "nora",
+     "do": "gaze",
+     "dir": "down",
+     "at": 0.5
+    },
+    {
+     "who": "nora",
+     "do": "gaze",
+     "dir": "center",
+     "at": 2.9
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "nora",
+     "size": "medium",
+     "height": "chest",
+     "az": -138,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": 2.2,
+     "on": "nora",
+     "size": "close",
+     "height": "chest",
+     "az": -128,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "text": "Kai talks while Nora listens. Then they swap, and Nora answers him quietly.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     2.1,
+     -5.2,
+     32
+    ],
+    "nora": [
+     -2.1,
+     -5.2,
+     -32
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "excited",
+     "intensity": 0.6,
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "gaze",
+     "dir": "right",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "gaze",
+     "dir": "left",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "say",
+     "at": 0.2,
+     "until": 2.2
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "worried",
+     "at": 1.8
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "confused",
+     "at": 2.4
+    },
+    {
+     "who": "nora",
+     "do": "say",
+     "at": 2.7,
+     "until": 4.5
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "size": "medium",
+     "height": "chest",
+     "az": 0,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.08
+    },
+    {
+     "at": 2.5,
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "size": "medium",
+     "height": "shoulder",
+     "az": -8,
+     "world_az": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  },
+  {
+   "text": "Finally Kai sprints across the floor and stops hard.",
+   "set": "classroom",
+   "place": {
+    "kai": [
+     -7.4,
+     -5.6,
+     -90
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "run",
+     "to": [
+      0.4,
+      -5.6
+     ],
+     "at": 0.4,
+     "stop": true
+    },
+    {
+     "who": "kai",
+     "do": "turn",
+     "yaw": -20,
+     "at": 1.7
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "relieved",
+     "at": 1.8
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "on": "kai",
+     "size": "wide",
+     "height": "chest",
+     "az": -52,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": 2.2,
+     "on": "kai",
+     "size": "medium",
+     "height": "chest",
+     "az": -30,
+     "world_az": true,
+     "follow": true,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  }
+ ]
+}

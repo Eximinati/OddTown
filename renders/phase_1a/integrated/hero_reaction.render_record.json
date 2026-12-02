@@ -1,0 +1,62 @@
+{
+  "commit": "27e1a0c",
+  "uncommitted_changes": true,
+  "blender": "5.3.0",
+  "engine": "BLENDER_EEVEE",
+  "device": "unknown",
+  "samples": 32,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "quality": "final",
+  "view": {
+    "transform": "AgX",
+    "look": "AgX - Medium High Contrast",
+    "exposure": 0.44999998807907104,
+    "gamma": 1.0
+  },
+  "set": "classroom",
+  "look": "room",
+  "token_revision": "1.1B.1",
+  "fps": 24,
+  "frames": [
+    80,
+    80
+  ],
+  "cast": {
+    "kai": {
+      "avatar": "s02:kai",
+      "assets": [
+        "head-s02-h1",
+        "face-s02-f1",
+        "hair-s02-kai-layered",
+        "outfit-s02-kai-hoodie",
+        "acc-s02-backpack"
+      ],
+      "status": "production-candidate-unapproved"
+    },
+    "nora": {
+      "avatar": "s02:nora",
+      "assets": [
+        "head-s02-h1",
+        "face-s02-f1",
+        "hair-s02-long-layered",
+        "outfit-s02-nora-cardigan",
+        "acc-s02-satchel"
+      ],
+      "status": "production-candidate-unapproved"
+    },
+    "teacher": {
+      "avatar": "s02:vance",
+      "assets": [
+        "head-s02-h1",
+        "face-s02-f1",
+        "hair-s02-teacher",
+        "outfit-s02-vance-waistcoat",
+        "acc-s02-glasses"
+      ],
+      "status": "production-candidate-unapproved"
+    }
+  }
+}

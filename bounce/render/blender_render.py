@@ -118,6 +118,9 @@ rigs = {}
 for name, avatar in data["actors"].items():
     if avatar.startswith("s02:"):                   # Style 02 production candidate; a missing asset is an error
         import style02_cast
+        bad = [i for i, fr in enumerate(frames) if not os.path.isfile(fr["actors"][name].get("face") or "")]
+        if bad:                                     # never borrow upstream face art on a later frame
+            raise RuntimeError("%s: no composed face picture on frame %d" % (name, bad[0]))
         rig = style02_cast.import_cast(avatar[4:], name, face_path=frames[0]["actors"][name]["face"])
     else:
         cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants

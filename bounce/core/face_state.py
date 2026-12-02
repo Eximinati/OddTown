@@ -14,13 +14,14 @@ import math
 import os
 import random
 import sys
+import threading
 
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CAST_DIR = os.path.join(ROOT, "assets", "style02", "cast")
 CACHE = os.path.join(ROOT, "assets", "style02", "face_cache")
-VERSION = "1a.2"          # bump when drawing code changes: it is part of every cache name
+VERSION = "1a.3"          # bump when drawing code changes: it is part of every cache name
 PREFIX = "s02:"           # cast entry "s02:kai" selects a Style 02 identity record
 
 S = 2048                  # drawing canvas; saved at 1024
@@ -328,7 +329,7 @@ def draw(traits, emotion, intensity=0.5, gaze="center", blink="open", mouth="res
     gx, gy = GAZES[gaze]
     for side, cx, b in ((-1, LX, brows[0]), (1, RX, brows[1])):
         if b:
-            _brow(d, cx + gx * 0.35, EY + b["dy"] + gy * 0.35 + (10 if blink == "closed" else 0), b, side, weight)
+            _brow(d, cx + gx * 0.35, EY + b["dy"] + gy * 0.35, b, side, weight)
     _mouth(d, x["mouth"], mouth)
     if accent != "blush" and accent != "none":
         _accent(img, accent)
@@ -344,7 +345,7 @@ def compose(record, emotion, intensity=0.5, gaze="center", blink="open", mouth="
     path = os.path.join(CACHE, record["id"], name)
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = path + ".%d.tmp" % os.getpid()          # segments render in parallel processes
+        tmp = path + ".%d.%d.tmp" % (os.getpid(), threading.get_ident())     # parallel segments
         draw(traits, emotion, intensity, gaze, blink, mouth, accent).resize((1024, 1024), Image.LANCZOS).save(
             tmp, "PNG")
         os.replace(tmp, path)

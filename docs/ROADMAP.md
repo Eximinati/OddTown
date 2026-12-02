@@ -22,6 +22,15 @@
 - **Subphase 1.12**: Approved asset expansion and production integration.
 - **R1 (independent technical workstream)**: Host desktop EEVEE rendering recovery.
 
+## Phase 1A (`phase-1a-character-world`): Subphases 1.2 to 1.7 consolidated
+Built and awaiting user review: layered faces, five hairstyles, three outfits and accessories, character movement
+profiles, rebuilt classroom and props. Report: [phase_1a/REPORT.md](phase_1a/REPORT.md). Nothing is user-approved yet.
+
+**Next (not started):**
+- Phase 1B: materials and textures, lighting and atmosphere, cinematography, animation refinement.
+- Idea-to-video flow (owner goal, 2026-12-02): idea, script, asset gap check, build what is missing into a reusable
+  catalogue, render, with minimal model usage. Order against 1B to be decided by the owner.
+
 ## Completed Milestones
 - **Phase 0 (`cd8df63`)**: Standalone repo cloned (`709befb`), hardware/Blender diagnosed, pipeline audited.
 - **Phase 0.5 (`3422b5d`)**: Early Style 01 Blocky prototype (`stylized_import.py`), host EEVEE batch scripts.

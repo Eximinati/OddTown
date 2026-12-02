@@ -1,26 +1,172 @@
 {
-  "use": "Production-grade stylized school classroom (22x20 studs) with 9 student desks, teacher desk + mug, exterior courtyard, wall hooks/backpacks, noticeboard, posters, and daytime/mystery presets.",
+  "use": "Style 02 classroom with a clear teaching stage, west courtyard and east entry.",
   "look": "room",
   "surface": "tile",
   "stage": {
-    "x": [-10.5, 10.5],
-    "y": [-9.5, 9.5]
+    "x": [-8, 5],
+    "y": [-9, -2]
   },
   "lanes": [],
   "spots": {
-    "door": [9.4, 4.2, 0.0],
-    "blackboard": [0.0, 7.8, 0.0],
-    "teacher_desk": [5.0, 6.4, 0.0],
-    "windows": [-8.8, 1.0, 0.0],
-    "center": [0.0, 5.2, 0.0],
-    "standing_left": [-2.2, 5.5, 0.0],
-    "standing_right": [2.2, 5.5, 0.0],
-    "student_desk": [-5.8, 2.2, 0.0],
-    "student_desk_mid": [0.0, 2.2, 0.0],
-    "student_desk_right": [5.8, 2.2, 0.0]
+    "door": [11.5, -6.5, 0],
+    "blackboard": [0, -7.8, 0],
+    "teacher_desk": [7.8, -4.2, 2.55],
+    "windows": [-8.9, 0, 0],
+    "center": [0, -5.2, 0],
+    "standing_left": [-2.2, -5.5, 0],
+    "standing_right": [2.2, -5.5, 0],
+    "student_desk": [-6.6, 0.8, 2.3865],
+    "student_desk_mid": [0, 0.8, 2.3865],
+    "student_desk_right": [6.6, 0.8, 2.3865],
+    "student_desk_row_2": [-6.6, 4.2, 2.3865],
+    "student_desk_mid_row_2": [0, 4.2, 2.3865],
+    "student_desk_right_row_2": [6.6, 4.2, 2.3865],
+    "student_desk_row_3": [-6.6, 7.6, 2.3865],
+    "student_desk_mid_row_3": [0, 7.6, 2.3865],
+    "student_desk_right_row_3": [6.6, 7.6, 2.3865]
   },
   "lighting_variants": [
     "bright_daytime_classroom",
     "dramatic_mystery_classroom"
+  ],
+  "obstacles": [
+    {
+      "id": "desk_1",
+      "x": [-7.825, -5.375],
+      "y": [0.0, 1.605],
+      "h": 2.387
+    },
+    {
+      "id": "chair_1",
+      "x": [-7.35, -5.74],
+      "y": [1.816, 3.382],
+      "h": 2.66
+    },
+    {
+      "id": "desk_2",
+      "x": [-1.225, 1.225],
+      "y": [0.0, 1.605],
+      "h": 2.387
+    },
+    {
+      "id": "chair_2",
+      "x": [-0.67, 0.67],
+      "y": [1.37, 2.65],
+      "h": 2.66
+    },
+    {
+      "id": "desk_3",
+      "x": [5.375, 7.825],
+      "y": [0.0, 1.605],
+      "h": 2.387
+    },
+    {
+      "id": "chair_3",
+      "x": [5.888, 7.314],
+      "y": [1.325, 2.695],
+      "h": 2.66
+    },
+    {
+      "id": "desk_4",
+      "x": [-7.825, -5.375],
+      "y": [3.4, 5.005],
+      "h": 2.387
+    },
+    {
+      "id": "chair_4",
+      "x": [-7.304, -5.898],
+      "y": [4.736, 6.084],
+      "h": 2.66
+    },
+    {
+      "id": "desk_5",
+      "x": [-1.225, 1.225],
+      "y": [3.4, 5.005],
+      "h": 2.387
+    },
+    {
+      "id": "chair_5",
+      "x": [-0.741, 0.745],
+      "y": [4.693, 6.127],
+      "h": 2.66
+    },
+    {
+      "id": "desk_6",
+      "x": [5.375, 7.825],
+      "y": [3.4, 5.005],
+      "h": 2.387
+    },
+    {
+      "id": "chair_6",
+      "x": [5.907, 7.291],
+      "y": [4.747, 6.073],
+      "h": 2.66
+    },
+    {
+      "id": "desk_7",
+      "x": [-7.825, -5.375],
+      "y": [6.8, 8.405],
+      "h": 2.387
+    },
+    {
+      "id": "chair_7",
+      "x": [-7.27, -5.93],
+      "y": [8.17, 9.45],
+      "h": 2.66
+    },
+    {
+      "id": "desk_8",
+      "x": [-1.225, 1.225],
+      "y": [6.8, 8.405],
+      "h": 2.387
+    },
+    {
+      "id": "chair_8",
+      "x": [-0.725, 0.721],
+      "y": [8.114, 9.506],
+      "h": 2.66
+    },
+    {
+      "id": "desk_9",
+      "x": [5.375, 7.825],
+      "y": [6.8, 8.405],
+      "h": 2.387
+    },
+    {
+      "id": "chair_9",
+      "x": [5.898, 7.304],
+      "y": [8.136, 9.484],
+      "h": 2.66
+    },
+    {
+      "id": "teacher_desk",
+      "x": [6.1, 9.5],
+      "y": [-5.05, -3.35],
+      "h": 2.55
+    },
+    {
+      "id": "bookcase",
+      "x": [9.58, 10.69],
+      "y": [0.995, 4.705],
+      "h": 4.98
+    },
+    {
+      "id": "storage_cabinet",
+      "x": [9.225, 10.78],
+      "y": [5.44, 9.14],
+      "h": 3.031
+    },
+    {
+      "id": "open_door_leaf",
+      "x": [10.89, 15.44],
+      "y": [-9.25, -8.6],
+      "h": 7.11
+    },
+    {
+      "id": "teacher_chair",
+      "x": [7.193, 8.977],
+      "y": [-3.395, -1.661],
+      "h": 2.979
+    }
   ]
 }

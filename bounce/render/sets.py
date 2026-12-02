@@ -1073,9 +1073,10 @@ def _all_children(ob):
 OCCLUDERS = []
 
 
-def occluder(objs, pad=0.15):
+def occluder(objs, pad=0.15, body=False):
     """Free-standing props (tables, benches, lamps, bins): hidden on frames where they stand between the camera
-    and the shot's subject (segment camera -> target crosses their box), so a prop never blocks the hero."""
+    and the shot's subject (segment camera -> target crosses their box), so a prop never blocks the hero.
+    body=True also tests rays to the subject's waist and legs and a little to each side, for dense furniture."""
     objs = [o for o in objs if o is not None]
     bpy.context.view_layer.update()
     lo, hi = [1e9] * 3, [-1e9] * 3
@@ -1088,7 +1089,7 @@ def occluder(objs, pad=0.15):
                 for i in range(3):
                     lo[i], hi[i] = min(lo[i], w[i] - pad), max(hi[i], w[i] + pad)
     if lo[0] < hi[0]:
-        OCCLUDERS.append(dict(objs=objs, lo=lo, hi=hi))
+        OCCLUDERS.append(dict(objs=objs, lo=lo, hi=hi, body=body))
 
 
 def _seg_hits_box(a, b, lo, hi):
@@ -1145,8 +1146,16 @@ def update_movers(t, cam_pos, target):
 def occluder_blocks(g, cam_pos, target):
     d = [target[i] - cam_pos[i] for i in range(3)]
     n = max(1e-6, sum(v * v for v in d) ** 0.5)
-    end = [target[i] - d[i] / n * 1.2 for i in range(3)]
-    return _seg_hits_box(cam_pos, end, g["lo"], g["hi"])
+    flat = max(1e-6, (d[0] * d[0] + d[1] * d[1]) ** 0.5)
+    side = (-d[1] / flat, d[0] / flat)                              # horizontal, across the view
+    offsets = [(s, z) for s in (0.0, -1.5, 1.5) for z in (0.0, 1.5, 3.0)] if g.get("body") else [(0.0, 0.0)]
+    for s, drop in offsets:
+        z = max(0.3, target[2] - drop) if drop else target[2]
+        aim = (target[0] + side[0] * s, target[1] + side[1] * s, z)
+        end = [aim[i] - d[i] / n * 1.2 for i in range(3)]           # stop short of the subject itself
+        if _seg_hits_box(cam_pos, end, g["lo"], g["hi"]):
+            return True
+    return False
 
 
 def mover_blocks(m, t, cam_pos, target):
@@ -1265,6 +1274,7 @@ def _chalk(p, fps):
     shown = [i for i in range(1, len(txt) + 1) if not txt[i - 1].isspace()]
     s0, write = p.get("show", 0.0), p.get("write", 0.5)
     first = max(0, int(round(s0 * fps))) + 1
+    vis = [(0 if t <= 0 else int(round(t * fps)) + 1, v) for t, v in p.get("vis") or [(0.0, True)]]
     for k, n in enumerate(shown):                  # one object per revealed letter count, left-aligned
         ob = letters(txt[:n], "LEFT")
         ob.data.size = size
@@ -1276,8 +1286,10 @@ def _chalk(p, fps):
             on = first + int(round(write * fps * k / len(shown)))
             off = first + int(round(write * fps * (k + 1) / len(shown)))
             keys = [(0, False), (on, True), (off, last)]
-        for frame, visible in keys:
-            ob.hide_render = not visible
+        for frame in sorted({f for f, _ in keys} | {f for f, _ in vis}):      # written AND the sign is showing
+            written = [v for f, v in keys if f <= frame][-1]
+            showing = ([v for f, v in vis if f <= frame] or [vis[0][1]])[-1]
+            ob.hide_render = not (written and showing)
             ob.keyframe_insert("hide_render", frame=frame)
     return root
 

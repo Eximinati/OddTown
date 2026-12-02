@@ -28,3 +28,4 @@ assets/style02/face_cache/
 # intermediate Phase 1A study passes (final evidence is committed)
 renders/phase_1a/**/round*/
 renders/phase_1a/**/frames/
+renders/phase_1a/**/_iterations/

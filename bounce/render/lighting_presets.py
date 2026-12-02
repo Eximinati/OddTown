@@ -135,7 +135,7 @@ def add_classroom_lights(scene, col, preset_name="bright_daytime_classroom"):
         so.rotation_euler = Vector(cfg["sun_dir"]).to_track_quat("-Z", "Y").to_euler()
 
     # 2. Cool/Daylight Sky Portals just outside West Windows
-    for idx, wy in enumerate((3.5, -1.5, -6.5)):
+    for idx, wy in enumerate((-6.3, 0.0, 6.3)):
         add_area_light(
             scene, col, f"WindowPortal_{idx}",
             (-10.4, wy, 5.8), (2.0, wy, 2.2),
@@ -143,7 +143,7 @@ def add_classroom_lights(scene, col, preset_name="bright_daytime_classroom"):
         )
 
     # 3. Soft Overhead Ceiling Bounce (no shadow spam -> keeps RX 590 fast and room readable)
-    for idx, (cx, cy) in enumerate(((-4.5, 4.5), (4.5, 4.5), (-4.5, -3.5), (4.5, -3.5))):
+    for idx, (cx, cy) in enumerate(((-4.5, -4.5), (4.5, -4.5), (-4.5, 3.5), (4.5, 3.5))):
         add_area_light(
             scene, col, f"CeilingFill_{idx}",
             (cx, cy, 9.8), (cx, cy, 0.0),
@@ -154,19 +154,19 @@ def add_classroom_lights(scene, col, preset_name="bright_daytime_classroom"):
     if cfg["board_glow"] > 0:
         add_area_light(
             scene, col, "BlackboardMagicGlow",
-            (0.0, 9.1, 5.2), (0.0, 1.0, 2.6),
+            (0.0, -9.1, 5.2), (0.0, -1.0, 2.6),
             cfg["board_glow"], 7.5, 2.6, (0.35, 0.96, 0.85), cast_shadow=True
         )
         # Subtle warm teacher desk lamp accent on mystery beat
         add_area_light(
             scene, col, "TeacherDeskAccent",
-            (6.8, 6.4, 5.2), (6.8, 6.4, 2.4),
+            (7.8, -4.2, 5.2), (7.8, -4.2, 2.55),
             45.0, 1.6, 1.6, (1.0, 0.84, 0.58), cast_shadow=False
         )
 
     # 5. Subtle Rim Separation Light
     add_area_light(
         scene, col, "ActorRim",
-        (0.0, 9.0, 7.8), (0.0, 2.0, 3.2),
+        (0.0, -9.0, 7.8), (0.0, -2.0, 3.2),
         cfg["rim_energy"], 7.5, 1.8, cfg["rim_color"], cast_shadow=False
     )

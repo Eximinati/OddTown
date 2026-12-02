@@ -15,9 +15,9 @@
      -96
     ],
     "nora": [
-     3.6,
-     -3.2,
-     -55
+     5.4,
+     -6.4,
+     -62
     ]
    },
    "props": [
@@ -62,7 +62,7 @@
    "shots": [
     {"at": 0, "on": [ "kai", "prop:word" ], "size": "medium", "height": "chest", "az": -35, "world_az": true, "move": "push", "amount": 0.12},
     {"at": "w9", "on": [ "prop:pizza", "nora" ], "size": "medium", "height": "chest", "az": -22, "world_az": true, "move": "push", "amount": 0.2, "kick": "w11"},
-    {"at": "w13", "on": "nora", "size": "close", "height": "shoulder", "az": -35, "world_az": true, "move": "push", "amount": 0.25}
+    {"at": "w13", "on": "prop:pizza", "size": "medium", "height": "high", "az": -22, "world_az": true, "move": "push", "amount": 0.2}
    ]
   },
   {
@@ -124,18 +124,18 @@
    "set": "classroom",
    "place": {
     "kai": [
-     -8.4,
-     -3.6,
-     -45
+     -8.9,
+     -7.6,
+     -50
     ],
     "nora": [
-     -5.4,
-     -3.0,
-     -55
+     -5.6,
+     -7.9,
+     -62
     ],
     "teacher": [
      10.2,
-     -6.9,
+     -7.25,
      90
     ]
    },
@@ -149,7 +149,7 @@
     {"who": "kai", "do": "face", "at": 0, "face": "happy"},
     {"who": "nora", "do": "face", "at": 0, "face": "relieved"},
     {"who": "teacher", "do": "face", "at": 0, "face": "annoyed"},
-    {"who": "teacher", "do": "walk", "at": 0, "to": [ 3.2, -6.9 ]},
+    {"who": "teacher", "do": "walk", "at": 0, "to": [ 3.2, -7.25 ]},
     {"who": "kai", "do": "shock", "at": "w5"},
     {"who": "nora", "do": "shock", "at": "w5"},
     {"who": "kai", "do": "gaze", "at": "w5", "dir": "left"},
@@ -172,7 +172,7 @@
    "shots": [
     {"at": 0, "on": "teacher", "size": "medium", "height": "chest", "az": 48, "world_az": true, "move": "push", "amount": 0.2, "follow": true},
     {"at": "w5", "on": [ "kai", "nora" ], "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.2, "punch": "w6"},
-    {"at": "w9", "on": [ "teacher", "prop:word" ], "size": "medium", "height": "shoulder", "az": 42, "world_az": true, "move": "push", "amount": 0.3}
+    {"at": "w9", "on": "teacher", "size": "medium", "height": "shoulder", "az": 56, "world_az": true, "move": "push", "amount": 0.3}
    ]
   },
   {
@@ -258,7 +258,7 @@
    "do": [
     {"who": "kai", "do": "pose", "at": 0, "pose": "fear", "face": "scared@1", "keep": true},
     {"who": "nora", "do": "pose", "at": 0, "pose": "fear", "face": "scared", "keep": true},
-    {"who": "teacher", "do": "pose", "at": 0, "pose": "arms_crossed", "face": "smirking", "keep": true},
+    {"who": "teacher", "do": "pose", "at": 0, "pose": "stern", "face": "smirking", "keep": true},
     {"who": "nora", "do": "gaze", "at": "w3", "dir": "left"},
     {"who": "kai", "do": "gaze", "at": "w3", "dir": "left"},
     {"who": "nora", "do": "accent", "at": "w6", "name": "sweat"}
@@ -347,7 +347,7 @@
     ]
    ],
    "shots": [
-    {"at": 0, "on": "nora", "size": "medium", "height": "chest", "az": -20, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": 0, "on": "nora", "size": "medium", "height": "chest", "az": 30, "world_az": true, "move": "push", "amount": 0.2},
     {"at": "w7", "on": [ "teacher", "nora" ], "size": "medium", "height": "chest", "az": 14, "world_az": true, "move": "push", "amount": 0.2},
     {"at": "w10", "on": "kai", "size": "medium", "height": "chest", "az": -38, "world_az": true, "move": "push", "amount": 0.25, "follow": true},
     {"at": "w13", "on": [ "kai", "prop:word" ], "size": "medium", "height": "chest", "az": -32, "world_az": true, "move": "push", "amount": 0.12}
@@ -358,14 +358,14 @@
    "set": "classroom",
    "place": {
     "kai": [
-     -3.6,
+     -5.0,
      -4.8,
-     -15
+     -18
     ],
     "nora": [
-     3.2,
+     3.8,
      -4.8,
-     15
+     18
     ],
     "teacher": [
      0.0,
@@ -411,7 +411,7 @@
    ],
    "shots": [
     {"at": 0, "on": "teacher", "size": "medium", "height": "shoulder", "az": -20, "world_az": true, "move": "push", "amount": 0.3, "kick": "w6"},
-    {"at": "w7", "on": "prop:mug", "size": "close", "height": "ground", "az": -15, "world_az": true, "move": "push", "amount": 0.2},
+    {"at": "w7", "on": "prop:mug", "size": "medium", "height": "high", "az": -15, "world_az": true, "move": "push", "amount": 0.2},
     {"at": "w12", "on": [ "kai", "nora" ], "size": "medium", "height": "chest", "az": 0, "world_az": true, "move": "push", "amount": 0.2, "punch": "w12"}
    ]
   }

@@ -32,6 +32,10 @@ GAIT = {"eager": {"walk": "s02_eager_walk", "run": "s02_eager"},
         "strict": {"walk": "s02_strict"}}
 
 
+STERN = {"arms.swing": (-20, -20), "arms.twist": (-14, -14), "arms.raise": (3, 3), "head.nod": -9,
+         "torso.pitch": -4, "lleg.swing": -4, "rleg.swing": -4}
+
+
 def profile(actor):
     return getattr(actor, "persona", None)
 
@@ -85,7 +89,7 @@ def react(actor, t, scene=None, face=None):
     if p == "watchful":
         actor.face(t, face or "surprised")                       # the face moves first, the body follows
         actor.move(t + 2 * F, 4 * F, {"head.turn": 14, "head.tilt": 6}, ease="out")
-        A.pose(actor, t0, {"arms.swing": (82, 96), "arms.twist": (46, 40), "head.tilt": 14, "head.nod": -4,
+        A.pose(actor, t0, {"arms.swing": (46, 58), "arms.twist": (34, 28), "head.tilt": 14, "head.nod": -4,
                            "torso.pitch": -7, "torso.roll": 5, "lleg.swing": -7, "rleg.swing": -7}, dur=5 * F)
         _step_back(actor, t0, 0.55, 7 * F)
     elif p == "strict":
@@ -108,11 +112,11 @@ def freeze(actor, t, scene=None, face=None):
     if face:
         actor.face(t, face)
     if p == "watchful":                         # small and closed: hands by the chin, knees together
-        A.pose(actor, t, {"arms.swing": (118, 108), "arms.twist": (52, 48), "head.nod": 12, "head.tilt": 11,
+        A.pose(actor, t, {"arms.swing": (70, 62), "arms.twist": (48, 44), "head.nod": 12, "head.tilt": 11,
                           "torso.pitch": 9, "torso.twist": 8, "lleg.swing": 9, "rleg.swing": 9,
                           "lleg.raise": -2, "rleg.raise": -2}, dur=6 * F)
-    elif p == "strict":
-        A.pose(actor, t, "arms_crossed", dur=9 * F)
+    elif p == "strict":                         # hands behind the back, chin up (crossed rigid arms read as blocks)
+        A.pose(actor, t, STERN, dur=9 * F)
     else:                                       # big and open: grabbing the head, leaning away
         A.pose(actor, t, {"larm.swing": 172, "larm.raise": 12, "rarm.swing": 160, "rarm.raise": 4,
                           "torso.pitch": -9, "torso.roll": -5, "head.tilt": -9, "head.nod": -6,
@@ -139,8 +143,10 @@ def cheer(actor, t, scene=None, face=None):
         actor.move(t0 + 5 * F, 4 * F, {"root.z": 0.0}, ease="in")
 
 
-def point_once(actor, t, at_xy, scene=None):
+def point_once(actor, t, at_xy, scene=None, face=None):
     """Compact precise point (strict) or a long eager one."""
+    if face:
+        actor.face(t, face)
     if profile(actor) == "strict":
         actor.move(t, 8 * F, {"rarm.swing": 86, "rarm.twist": -8, "head.nod": -4}, ease="smooth")
     else:

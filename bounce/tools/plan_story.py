@@ -544,8 +544,10 @@ def build_beat(plan, i):
             name = d["pose"]
             if name in ("fear", "cheer") and persona.profile(a):
                 (persona.freeze if name == "fear" else persona.cheer)(a, t, scene=S, face=d.get("face"))
+            elif name == "stern":                    # hands behind the back
+                A.pose(a, t, persona.STERN, face=d.get("face"))
             else:
-                A.pose(a, t, {"fear": "hands_on_head", "cheer": "both_arms_up"}.get(name, name), face=d.get("face"))
+                A.pose(a, t, ({"fear": "hands_on_head", "cheer": "both_arms_up"}.get(name, name) if isinstance(name, str) else name), face=d.get("face"))
             reactions.append((t, a))
         elif verb == "look":
             A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
@@ -561,7 +563,7 @@ def build_beat(plan, i):
             A.wave(a, t, side=d.get("side", "r"), face=d.get("face", "happy"))
         elif verb == "point":
             if persona.profile(a) == "strict":
-                persona.point_once(a, t, tuple(d.get("xy", (0.0, 8.0))), scene=S)
+                persona.point_once(a, t, tuple(d.get("xy", (0.0, 8.0))), scene=S, face=d.get("face"))
             else:
                 A.point(a, t, at_xy=tuple(d.get("xy", (0.0, 8.0))), face=d.get("face"))
         elif verb == "face":

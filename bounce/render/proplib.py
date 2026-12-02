@@ -101,10 +101,12 @@ def controller(k):
 
 
 def mug(k):
-    k.cyl(0.32, 0.8, (0, 0, 0.4), "#f8fafc", sides=24)
-    k.cyl(0.27, 0.05, (0, 0, 0.78), "#5b3a1e", bevel=0.0)                       # coffee
-    k.torus(0.2, 0.06, (0.36, 0, 0.42), "#f8fafc", rot=(90, 0, 0))
-    k.cyl(0.325, 0.12, (0, 0, 0.5), "#ef4444", bevel=0.01)                      # stripe
+    from school_props import mug as school_mug
+
+    # Keep the ground origin and recenter the silhouette within the old footprint.
+    cup = school_mug()
+    cup.parent = k.root
+    cup.location.x = -.105
 
 
 def knife(k):
@@ -245,14 +247,9 @@ def plate_stack(k):
 
 
 def pizza_box(k):
-    k.box((2.4, 2.4, 0.3), (0, 0, 0.15), "#d4a373", rough=0.8)
-    k.box((2.4, 0.06, 2.4), (0, -1.2, 1.3), "#d4a373", rot=(-15, 0, 0), rough=0.8)  # open lid
-    k.box((1.2, 0.07, 0.5), (0, -1.22, 1.6), "#dc2626", rot=(-15, 0, 0), rough=0.8)
-    k.cyl(1.05, 0.08, (0, 0, 0.34), "#d97706")
-    k.cyl(0.95, 0.06, (0, 0, 0.39), "#f59e0b")
-    for a in range(8):
-        r = 0.55 if a % 2 else 0.3
-        k.cyl(0.13, 0.04, (r * math.cos(a), r * math.sin(a), 0.43), "#b91c1c", bevel=0.0)
+    from school_props import pizza_box as school_pizza_box
+
+    school_pizza_box(k.root)
 
 
 def nest(k):
@@ -341,6 +338,12 @@ def marker(k):
     k.cyl(0.26, 0.7, (0, 0, 2.15), "#16a34a", sides=16, bevel=0.05)                     # cap
     k.cyl(0.25, 0.3, (0, 0, 0.6), "#16a34a", sides=16, bevel=0.03)                      # colour band
     k.cyl(0.11, 0.24, (0, 0, 2.62), "#16a34a", r2=0.04, sides=12, bevel=0.0)            # nib
+
+
+def chalk(k):
+    from school_props import chalk as school_chalk
+
+    school_chalk().parent = k.root
 
 
 def pool_noodle(k):
@@ -587,13 +590,10 @@ def map_pile(k):
 
 
 def pizza_box_open(k):
-    """An open pizza box, lid up, completely empty except crumbs."""
-    k.box((2.4, 2.4, 0.3), (0, 0, 0.15), "#d4a373", rough=0.8)
-    k.box((2.2, 2.2, 0.04), (0, 0, 0.31), "#c08a5a", rough=0.85, bevel=0.0)
-    k.box((2.4, 0.06, 2.4), (0, -1.2, 1.3), "#d4a373", rot=(-15, 0, 0), rough=0.8)
-    k.box((1.2, 0.07, 0.5), (0, -1.22, 1.6), "#dc2626", rot=(-15, 0, 0), rough=0.8)
-    for (x, y) in ((0.3, 0.2), (-0.5, -0.1), (0.1, -0.6)):
-        k.box((0.12, 0.12, 0.06), (x, y, 0.35), "#b45309", rough=0.9, bevel=0.0)
+    """Keep the second story state as the same empty carton with crumbs."""
+    from school_props import pizza_box as school_pizza_box
+
+    school_pizza_box(k.root, filled=False)
 
 
 def finish_ribbon(k):
@@ -609,7 +609,7 @@ def finish_ribbon(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
+    "swing_set bleachers stairs marker chalk pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 
