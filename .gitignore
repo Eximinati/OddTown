@@ -25,3 +25,6 @@ FILMING_NOTES.md
 
 # composed Style 02 faces (rebuilt from the identity records)
 assets/style02/face_cache/
+# intermediate Phase 1A study passes (final evidence is committed)
+renders/phase_1a/**/round*/
+renders/phase_1a/**/frames/

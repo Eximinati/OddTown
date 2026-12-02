@@ -1,5 +1,6 @@
 """Host desktop EEVEE benchmark runner (called by scripts/host_eevee_benchmark.ps1)."""
 import argparse
+import math
 import os
 import sys
 
@@ -56,7 +57,7 @@ def main():
         t = f / 24.0
         # Subtle walk bounce + camera push
         rig["root"].location.y = 5.2 - t * 0.6
-        rig["joints"]["Left Arm"].rotation_euler = (0.4 * math.sin(t * 6.0), 0, 0) if "math" in globals() else (0, 0, 0)
+        rig["joints"]["Left Arm"].rotation_euler = (0.4 * math.sin(t * 6.0), 0, 0)
         cam.location = (2.8 - t * 0.25, -4.5 + t * 0.35, 3.8)
         cam.rotation_euler = (Vector((0, 6.0, 3.3)) - cam.location).to_track_quat("-Z", "Y").to_euler()
         sc.frame_set(f + 1)
@@ -65,5 +66,4 @@ def main():
 
 
 if __name__ == "__main__":
-    import math
     main()

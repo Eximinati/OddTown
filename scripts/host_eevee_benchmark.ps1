@@ -1,4 +1,4 @@
-<#
+﻿<#
 Runs the 4 Phase 0.5 EEVEE Rendering Acceptance Tests on the normal Windows desktop (WinSta0\Default).
 Records: renderer, graphics backend, GPU utilization (when available), render time/frame, peak memory,
 resolution, frame count, output file size, and errors into renders\benchmarks\host_eevee_report.json.
@@ -27,6 +27,9 @@ function Run-BlenderBench {
     $peakMemMB = 0.0
     $gpuSamples = @()
 
+    # stale frames from an earlier run must never count as this run's output
+    Remove-Item -Path $OutputGlob -Force -Confirm:$false -ErrorAction SilentlyContinue
+
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $Blender
     $argStr = "-b --gpu-backend $Backend -P `"$ScriptPath`" -- $($ExtraArgs -join ' ')"
@@ -53,8 +56,11 @@ function Run-BlenderBench {
     $sw.Stop()
 
     $totalSec = [math]::Round($sw.Elapsed.TotalSeconds, 3)
-    $perFrame = if ($FrameCount -gt 0) { [math]::Round($totalSec / $FrameCount, 3) } else { $totalSec }
-    $files = Get-ChildItem -Path $OutputGlob -ErrorAction SilentlyContinue
+    $files = @(Get-ChildItem -Path $OutputGlob -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 0 })
+    $written = $files.Count
+    $ok = ($proc.ExitCode -eq 0) -and ($written -eq $FrameCount)
+    # a failed or partial run has no per-frame time: requested frames are not rendered frames
+    $perFrame = if ($ok) { [math]::Round($totalSec / $written, 3) } else { $null }
     $totalBytes = ($files | Measure-Object -Property Length -Sum).Sum
     if (-not $totalBytes) { $totalBytes = 0 }
     $avgGpu = if ($gpuSamples.Count -gt 0) { [math]::Round(($gpuSamples | Measure-Object -Average).Average, 1) } else { $null }
@@ -64,7 +70,7 @@ function Run-BlenderBench {
         $errSummary = ($stderr -split "`n" | Select-Object -Last 8) -join " | "
     }
 
-    Write-Host "Exit=$($proc.ExitCode) Total=${totalSec}s PerFrame=${perFrame}s PeakMem=${peakMemMB}MB Size=${totalBytes}B AvgGPU3D=$avgGpu%"
+    Write-Host "Exit=$($proc.ExitCode) Frames=$written/$FrameCount Total=${totalSec}s PerFrame=${perFrame}s PeakMem=${peakMemMB}MB Size=${totalBytes}B AvgGPU3D=$avgGpu%"
     return [ordered]@{
         name = $Name
         renderer = "BLENDER_EEVEE"
@@ -74,7 +80,9 @@ function Run-BlenderBench {
         render_time_per_frame_s = $perFrame
         peak_memory_mb = $peakMemMB
         resolution = $Resolution
-        frame_count = $FrameCount
+        frames_requested = $FrameCount
+        frames_written = $written
+        success = $ok
         output_bytes = $totalBytes
         exit_code = $proc.ExitCode
         errors = $errSummary
