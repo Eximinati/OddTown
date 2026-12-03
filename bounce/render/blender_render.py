@@ -691,6 +691,11 @@ if GENTLE < 0:
 else:                                                  # one frame at a time, with a rest, so a crash loses little
     import time
     resume = os.environ.get("BOUNCE_RESUME") == "1"
+    if resume:                                         # a crash can leave the newest picture half written: redo it
+        done = [n for n in range(scene.frame_start, scene.frame_end + 1)
+                if os.path.isfile(os.path.join(outdir, "%04d.png" % n))]
+        if done:
+            os.remove(os.path.join(outdir, "%04d.png" % done[-1]))
     for f in range(scene.frame_start, scene.frame_end + 1):
         path = os.path.join(outdir, "%04d.png" % f)
         if resume and os.path.isfile(path) and os.path.getsize(path):

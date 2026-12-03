@@ -33,8 +33,15 @@ Cycles CPU is practical inside the agent sandbox for **keyframe visual inspectio
 ## 2026-12-03 — EEVEE on the RX 590 is unstable
 `blackboard_s02` (717 frames, 540x960) rendered several times from the Claude Code shell. Later the same day the
 movement test crashed in all 7 parts and all 4 benchmark tests crashed (`EXCEPTION_ACCESS_VIOLATION`, 0 frames).
-The owner reports screen lines and stops. Cause not verified. Render one job at a time (`--jobs 1`) at most, and
-only after the owner agrees.
+The owner reports screen lines and stops.
+
+**Windows logs (read 2026-12-03):** repeated "Display driver amdwddmg stopped responding and has successfully
+recovered" (event 4101) and "rebooted without cleanly shutting down" (Kernel-Power 41), on several days since at
+least 2026-11-21, which is before this project was cloned. Driver resets today at 03:07-03:08 and 12:08-12:09
+coincide with renders. `dwm.exe` also crashed once inside the AMD driver (`atidxx64.dll`, driver 31.0.21927.4000).
+The Blender crash is in `GPU_fence_signal` during GPU context creation, so after a reset every new render fails at
+start. Rendering can trigger the problem; the underlying cause (driver, heat, power, card) is not identified.
+Render one job at a time at most, and only after the owner agrees.
 
 **Gentle mode** (added 2026-12-03, not yet tried on the card): `"gentle_gpu": true` in `settings.json` renders one
 segment at a time, one frame at a time with a rest (`gpu_pause_seconds`), at most 16 samples, no ray tracing, with
