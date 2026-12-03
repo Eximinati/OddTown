@@ -84,7 +84,7 @@ def main():
     resume, stamp = False, os.path.join(out, "gentle_stamp.json")
     if pause is not None:
         with open(bake, "rb") as f:
-            key = hashlib.sha1(f.read() + repr((args.res, args.samples, args.quality, args.look, args.dof)).encode())
+            key = hashlib.sha1(f.read() + repr((args.res, args.samples, args.quality, args.look, args.dof, args.frames)).encode())
         key = key.hexdigest()
         old = {}
         if os.environ.get("BOUNCE_RESUME") == "1" and os.path.isfile(stamp):

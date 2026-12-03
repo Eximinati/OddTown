@@ -30,7 +30,7 @@ printed in each run header). Token counts are what the CLI printed. No API credi
 | Hair: 5 styles | Bounded asset module | 179,878 | Accepted after lead rework of Nora's long style. |
 | Classroom, furniture, props | Separate files | 263,318 | Accepted. Lead later added occluder options and floor aprons. |
 | First review (read-only) | Independent check of lead code | 127,144 | 10 findings, 9 fixed. |
-| Second review (read-only) | Check of later changes | 116,487 | 10 findings, 6 fixed, 4 left (below). |
+| Second review (read-only) | Check of later changes | 116,487 | 10 findings: 5 fixed, 1 partly, 4 left (below). |
 
 Faces, movement, cast loader, pipeline integration and staging were written by the lead (Claude Sonnet 5.5); their
 token use was not measured. The Advisor (set to Sonnet 5.5) was consulted at key points; whether it bills separately
@@ -39,8 +39,9 @@ was **not verified**.
 First review, left as it was: `make_video.py check` prints problems but exits with status 0 (predates this phase).
 
 Second review, fixed: held chalk words rewrote themselves after every cut; a negative pause switched gentle mode
-off; resume could reuse frames from other settings; a failed frame was not noticed; no floor beyond the teaching
-wall; the speech determinism test never exercised speech.
+off; resume could reuse frames from other settings; no floor beyond the teaching wall; the speech determinism test
+never exercised speech. Partly fixed: a frame that fails inside Blender now stops the run, but `run.py` still does
+not check Blender's exit code. These fixes were **not re-reviewed** by Codex; tests and shot checks cover them.
 Second review, **left open**:
 1. Two renders started from two windows at once are not blocked (gentle mode serialises within one command).
 2. One of Nora's rear hair locks dips about 0.11 stud into the cardigan in at least one pose (reviewer's measurement).
@@ -111,12 +112,13 @@ All under `renders/phase_1a/`.
 | Room, floor plan, clearance, furniture, props | `classroom/`, `furniture/`, `props/` |
 | Before and after, phone-size check (cameras and staging differ) | `comparisons/` |
 
-The 68 redrawn frames (held chalk words) are in the three `integrated/` videos.
+The 68 redrawn frames (held chalk words) are in `blackboard_s02_full.mp4` and `_nograde.mp4`; the 11 s excerpt is
+unchanged by them.
 Videos are rendered frame by frame; stills show a look, not smooth motion. **Audio has not been listened to**: please
 check voice and music. Hero stills and the movement test predate the last floor fixes. Cast, hair, clothing and
 furniture studies use their own neutral lighting, so colours differ from the story.
 
-Other weak points: the held mug looks oversized; Vance's glasses are slightly wide; Kai's hood reads as a flat patch
+Other weak points: Vance or the frame edge hides part of the board words in some shots; the held mug looks oversized; Vance's glasses are slightly wide; Kai's hood reads as a flat patch
 from behind; the pizza box overhangs the teacher desk; hair tips graze the shoulders on one head pose; furniture that
 blocks a shot is hidden for that shot, so a desk can be present in one shot and gone in the next.
 
