@@ -1,7 +1,10 @@
 """Phase 1A checks (host Python, no Blender):  python -m unittest discover tests"""
+import contextlib
+import io
 import json
 import os
 import sys
+import tempfile
 import unittest
 from unittest import mock
 
@@ -68,6 +71,32 @@ class GentleGpu(unittest.TestCase):
             self.assertGreaterEqual(settings.gpu_pause(), 0)
         with mock.patch.dict(os.environ, {"BOUNCE_GENTLE": "0"}):
             self.assertIsNone(settings.gpu_pause())
+
+    def test_resume_only_reuses_frames_from_the_same_settings(self):
+        sys.path.insert(0, os.path.join(ROOT, "bounce"))
+        import run
+        calls = []
+
+        def fake_blender(cmd, **kw):                       # stands in for Blender: no graphics card used
+            calls.append(kw["env"]["BOUNCE_RESUME"])
+            return mock.Mock(stdout="RENDERED" if self.draws else "crash", stderr="")
+
+        scene = os.path.join(ROOT, "bounce", "clips", "blackboard_s02", "story.py")
+        with tempfile.TemporaryDirectory() as out, mock.patch.object(run.subprocess, "run", fake_blender), \
+                mock.patch.dict(os.environ, {"BOUNCE_GENTLE": "1", "SEG": "0"}):
+            def go(resume, res="540x960"):
+                os.environ["BOUNCE_RESUME"] = resume
+                with mock.patch.object(sys, "argv", ["run.py", scene, "--sheet-only", "--res", res, "--out", out]), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    run.main()
+
+            self.draws = False
+            self.assertRaises(SystemExit, go, "0")          # crash part-way
+            self.draws = True
+            go("1")                                         # same settings: keep the frames
+            go("1")                                         # already finished: Blender not started again
+            go("1", "270x480")                              # other settings: start over
+        self.assertEqual(calls, ["0", "1", "0"])
 
 
 class Faces(unittest.TestCase):
@@ -137,8 +166,11 @@ class Story(unittest.TestCase):
     def test_bake_is_deterministic(self):
         a, b = self.build(0).bake(12), self.build(0).bake(12)
         self.assertEqual(json.dumps(a["frames"], sort_keys=True), json.dumps(b["frames"], sort_keys=True))
-        x, y = (FS.apply(self.build(0).bake(12), self.build(0)) for _ in range(2))      # blinks and speech too
+        talk = plan_story.load(os.path.join(ROOT, "bounce", "clips", "p1a_performance"))[3]     # blinks and speech
+        x, y = (FS.apply(talk(5).bake(12), talk(5)) for _ in range(2))
         self.assertEqual(x["face_states"], y["face_states"])
+        for who in ("kai", "nora"):
+            self.assertTrue({s.split("|")[4] for s in x["face_states"][who]} - {"rest"}, who + " never speaks")
 
     def test_legacy_cast_gets_no_style02_performance(self):
         scene = plan_story.load(os.path.join(ROOT, "bounce", "clips", "blackboard_10s"))[3](0)

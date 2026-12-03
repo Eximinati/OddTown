@@ -1,11 +1,12 @@
 # Oddtown Studio — Progress Log
 
 ## 2026-12-03 — Phase 1A: Character and World Development (`phase-1a-character-world`)
+- Graphics card found unstable (driver resets); gentle render mode added. Report: `docs/phase_1a/REPORT.md`.
 - Style 02 cast `s02:kai`, `s02:nora`, `s02:vance` loads through the real render path; missing assets are errors.
 - Faces composed from layers (23 emotions, gaze, blink, speech, accents); per-character movement profiles.
 - Hair, wardrobe and classroom built by Codex `gpt-6.2-sol`, reviewed and corrected by the lead.
 - Classroom rebuilt with the teaching wall at -Y, matching story coordinates; `tools/check_clearance.py` added.
-- EEVEE renders headless from the Claude Code shell on the RX 590. All status: unapproved, see the report.
+- EEVEE renders on the RX 590, unreliably. All status: unapproved, see the report.
 
 ## 2026-12-02 — Subphase 1.1: Head & Facial Design (`subphase-1.1-head-face`)
 - Branched `subphase-1.1-head-face` from `phase-1-art-direction-recovery` (`9b977dbd5f666e8677542a9c87234e77665c58ab`) and updated `docs/ROADMAP.md` with Subphases `1.1–1.12`.

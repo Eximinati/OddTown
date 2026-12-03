@@ -55,6 +55,8 @@ def floor(m, rng):
     for name, x0, x1, wall, out in (("Window side apron",-40.0,-11.25,-11.25,-1), ("Door side apron",11.25,40.0,11.25,1)):
         # shown only while the camera is outside that wall, so it never covers the courtyard or hallway from inside
         sets.cutaway([sets.plane(name, x0,-10.22,x1,40.0,-.019,tiles[3])], (wall,0,0), (out,0,0))
+    board = sets.plane("Board side apron", -40.0,-40.0,40.0,-10.22,-.019,tiles[3])
+    sets.cutaway([board], (0,-10.22,0), (0,-1,0))      # same, for cameras beyond the teaching wall
     batch = sets.Batch("Staggered linoleum strips")
     for ix in range(18):
         x = (ix-8.5)*1.2

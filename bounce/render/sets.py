@@ -1282,7 +1282,7 @@ def _chalk(p, fps):
         ob.location = (width / 2, 0, txt.count("\n") * size * 0.5 - 0.35 * size)    # facing +y: screen-left is +x
         last = k == len(shown) - 1
         keys = [(0, last)]                          # already written: only the full text
-        if s0 > 0:
+        if s0 > 0.05:                               # smaller: already on the board when the shot starts
             on = first + int(round(write * fps * k / len(shown)))
             off = first + int(round(write * fps * (k + 1) / len(shown)))
             keys = [(0, False), (on, True), (off, last)]

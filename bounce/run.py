@@ -11,6 +11,7 @@ curves.png.
 """
 import argparse
 import glob
+import hashlib
 import importlib.util
 import json
 import math
@@ -80,7 +81,21 @@ def main():
 
     fdir = os.path.join(out, "frames")
     pause = _settings().gpu_pause()
-    resume = pause is not None and os.environ.get("BOUNCE_RESUME") == "1"   # keep frames made before a crash
+    resume, stamp = False, os.path.join(out, "gentle_stamp.json")
+    if pause is not None:
+        with open(bake, "rb") as f:
+            key = hashlib.sha1(f.read() + repr((args.res, args.samples, args.quality, args.look, args.dof)).encode())
+        key = key.hexdigest()
+        old = {}
+        if os.environ.get("BOUNCE_RESUME") == "1" and os.path.isfile(stamp):
+            with open(stamp) as f:
+                old = json.load(f)
+        resume = old.get("key") == key                  # keep frames made before a crash, only if nothing changed
+        if resume and old.get("done"):
+            print("done ->", out)
+            return
+        with open(stamp, "w") as f:
+            json.dump({"key": key, "done": False}, f)
     if os.path.isdir(fdir) and not args.frames and not resume:
         for f in glob.glob(os.path.join(fdir, "*.png")):
             os.remove(f)
@@ -94,7 +109,7 @@ def main():
         cmd += ["--look", args.look]
     if pause is not None:
         cmd += ["--gentle", str(pause)]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, BOUNCE_RESUME="1" if resume else "0"))
     if "RENDERED" not in r.stdout:
         print(r.stdout[-4000:])
         print(r.stderr[-4000:])
@@ -104,6 +119,9 @@ def main():
     post.sheet(fdir, out, data["fps"])
     if not args.sheet_only:
         post.encode(fdir, os.path.join(out, "out.mp4"), data["fps"])
+    if pause is not None:
+        with open(stamp, "w") as f:
+            json.dump({"key": key, "done": True}, f)
     print("done ->", out)
 
 

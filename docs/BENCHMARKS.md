@@ -43,8 +43,13 @@ The Blender crash is in `GPU_fence_signal` during GPU context creation, so after
 start. Rendering can trigger the problem; the underlying cause (driver, heat, power, card) is not identified.
 Render one job at a time at most, and only after the owner agrees.
 
-**Gentle mode** (added 2026-12-03, not yet tried on the card): `"gentle_gpu": true` in `settings.json` renders one
+**Gentle mode** (added 2026-12-03): `"gentle_gpu": true` in `settings.json` renders one
 segment at a time, one frame at a time with a rest (`gpu_pause_seconds`), and stops at the first crash. Quality is
 "medium" by the owner's choice (2026-12-03): compositor as in normal mode, at most 24 samples, and in final quality
-ray tracing with 2 shadow rays and 8 shadow steps (normal final: 3 and 12). This heavier setting is untested. `BOUNCE_RESUME=1` keeps frames already drawn.
+ray tracing with 2 shadow rays and 8 shadow steps (normal final: 3 and 12). The final-quality setting is untested. `BOUNCE_RESUME=1` keeps frames
+already drawn, only when the bake and render settings are unchanged.
+
+Card tests 2026-12-03, 540x960, 8 samples, 0.5 s pause, no driver reset in any:
+2 frames (29 s); 114 frames (677 s, compositor then on the processor); four runs of 17 frames with the compositor on
+the card (114 s each, about 6.7 s per frame including start-up). Short runs do not show the card is stable.
 

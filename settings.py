@@ -40,7 +40,7 @@ def gpu_pause():
     "gentle_gpu" in settings.json; the environment variable BOUNCE_GENTLE=1 or 0 overrides it."""
     cfg = load()
     on = os.environ.get("BOUNCE_GENTLE", "1" if cfg["gentle_gpu"] else "0") == "1"
-    return float(cfg["gpu_pause_seconds"]) if on else None
+    return max(0.0, float(cfg["gpu_pause_seconds"])) if on else None     # negative would switch gentle off
 
 
 def key(name):

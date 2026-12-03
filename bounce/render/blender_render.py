@@ -700,6 +700,7 @@ else:                                                  # one frame at a time, wi
             continue
         scene.frame_set(f)
         scene.render.filepath = path
-        bpy.ops.render.render(write_still=True)
+        if "FINISHED" not in bpy.ops.render.render(write_still=True) or not os.path.isfile(path):
+            raise RuntimeError("frame %d was not drawn" % f)
         time.sleep(GENTLE)
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)
