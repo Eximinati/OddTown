@@ -18,6 +18,11 @@ Produce original, high-quality, commercially monetizable 3D animated Shorts (~30
   - Inside `run_command`: use Cycles CPU (`scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`, `scene.render.compositor_device = 'CPU'`) for keyframe visual inspection.
   - On the host interactive desktop (`WinSta0\Default`): `BLENDER_EEVEE` renders full animations rapidly (~0.2–0.5 s/frame).
 
+## Style 02 production candidates (Phase 1A, unapproved)
+- Cast `s02:kai`, `s02:nora`, `s02:vance` (records `assets/style02/cast/`). Faces `bounce/core/face_state.py`; movement `bounce/moves/persona.py`; loader `blender/style02_cast.py`; interfaces `docs/phase_1a/CONTRACTS.md`.
+- Extra plan verbs: `gaze`, `say` (that actor's dialogue only, never narration), `accent`, `pose: fear|cheer`; chalk words: `"style": "chalk"` on a sign.
+- Checks: `python -m unittest discover tests`, `python tools/check_clearance.py <clip>`.
+
 ## Engineering Philosophy
 1. Working end-to-end production > complex abstractions.
 2. Reuse working engine code (`bounce/`); extend via `bounce/render/setlib/`, `bounce/clips/`, and `assets/` before modifying core modules.
