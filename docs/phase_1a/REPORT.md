@@ -80,8 +80,9 @@ before this phase. It pushes skin and wood toward orange and away from the token
   four renders had been running at once. No further GPU runs until the user agrees. `performance.mp4` is the
   version rendered before the last floor fix.
 - The story pipeline has no CPU render option today.
-- Not done: before/after comparison sheets (only baseline frames saved), phone-size check of the final frames,
-  final advisor review.
+- Before/after sheets and a phone-size check were made from frames already on disk. Hero stills predate the last
+  floor fix.
+- Added a gentle GPU mode (see `docs/BENCHMARKS.md`). **Not yet tried on the card.** Final second review not done.
 
 ## 7. Review package
 
@@ -98,7 +99,7 @@ All under `renders/phase_1a/`.
 | Clothing and accessories | `wardrobe/` |
 | Cast lineup and turnarounds | `cast/` |
 | Room, floor plan, clearance, furniture, props | `classroom/`, `furniture/`, `props/` |
-| Before frames only | `comparisons/baseline/` |
+| Before and after, phone-size check (cameras and staging differ) | `comparisons/` |
 
 Videos are rendered frame by frame from baked animation. Stills show a look, not smooth motion. The movement test
 and face preview are the evidence for motion. **Audio has not been listened to**: please check voice and music.

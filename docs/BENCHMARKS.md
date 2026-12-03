@@ -36,3 +36,7 @@ movement test crashed in all 7 parts and all 4 benchmark tests crashed (`EXCEPTI
 The owner reports screen lines and stops. Cause not verified. Render one job at a time (`--jobs 1`) at most, and
 only after the owner agrees.
 
+**Gentle mode** (added 2026-12-03, not yet tried on the card): `"gentle_gpu": true` in `settings.json` renders one
+segment at a time, one frame at a time with a rest (`gpu_pause_seconds`), at most 16 samples, no ray tracing, with
+the compositor on the CPU, and stops at the first crash. `BOUNCE_RESUME=1` keeps frames already drawn.
+

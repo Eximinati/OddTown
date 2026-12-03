@@ -79,7 +79,9 @@ def main():
         return
 
     fdir = os.path.join(out, "frames")
-    if os.path.isdir(fdir) and not args.frames:
+    pause = _settings().gpu_pause()
+    resume = pause is not None and os.environ.get("BOUNCE_RESUME") == "1"   # keep frames made before a crash
+    if os.path.isdir(fdir) and not args.frames and not resume:
         for f in glob.glob(os.path.join(fdir, "*.png")):
             os.remove(f)
     cmd = [blender_exe(), "-b", "--python", os.path.join(HERE, "render", "blender_render.py"), "--", bake, fdir,
@@ -90,6 +92,8 @@ def main():
         cmd += ["--quality", args.quality]
     if args.look:
         cmd += ["--look", args.look]
+    if pause is not None:
+        cmd += ["--gentle", str(pause)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if "RENDERED" not in r.stdout:
         print(r.stdout[-4000:])

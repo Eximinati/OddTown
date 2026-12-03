@@ -18,6 +18,8 @@ DEFAULTS = {
               "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
     "blender": "",
     "render_jobs": 3,
+    "gentle_gpu": False,           # true for old or unstable graphics cards: slower, much lighter on the card
+    "gpu_pause_seconds": 0.5,      # rest after each frame in gentle mode
 }
 
 
@@ -31,6 +33,14 @@ def load():
             else:
                 cfg[k] = v
     return cfg
+
+
+def gpu_pause():
+    """Seconds to rest the graphics card after each frame, or None when gentle mode is off.
+    "gentle_gpu" in settings.json; the environment variable BOUNCE_GENTLE=1 or 0 overrides it."""
+    cfg = load()
+    on = os.environ.get("BOUNCE_GENTLE", "1" if cfg["gentle_gpu"] else "0") == "1"
+    return float(cfg["gpu_pause_seconds"]) if on else None
 
 
 def key(name):

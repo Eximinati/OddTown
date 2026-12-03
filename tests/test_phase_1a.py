@@ -60,6 +60,16 @@ class Identity(unittest.TestCase):
             self.assertEqual(len({key(r) for r in recs}), len(recs))
 
 
+class GentleGpu(unittest.TestCase):
+    def test_environment_switches_gentle_mode(self):
+        sys.path.insert(0, ROOT)
+        import settings
+        with mock.patch.dict(os.environ, {"BOUNCE_GENTLE": "1"}):
+            self.assertGreaterEqual(settings.gpu_pause(), 0)
+        with mock.patch.dict(os.environ, {"BOUNCE_GENTLE": "0"}):
+            self.assertIsNone(settings.gpu_pause())
+
+
 class Faces(unittest.TestCase):
     def layers(self, **state):
         base = dict(emotion="scared", intensity=1.0, gaze="center", blink="open", mouth="rest", accent="none")

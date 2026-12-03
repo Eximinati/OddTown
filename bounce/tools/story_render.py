@@ -22,6 +22,8 @@ B = os.path.dirname(HERE)
 ROOT = os.path.dirname(B)
 sys.path.insert(0, HERE)
 import post  # noqa: E402
+sys.path.insert(0, ROOT)
+import settings  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("clip")
@@ -61,10 +63,18 @@ if not args.only_post:
             print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
         return ok
 
-    with ThreadPoolExecutor(max(1, args.jobs)) as ex:
-        results = list(ex.map(render_seg, segs))
-    if not all(results):
-        sys.exit(1)
+    if settings.gpu_pause() is not None:       # old GPU: one at a time, rest between, stop at the first crash
+        import time
+        for n, i in enumerate(segs):
+            if n:
+                time.sleep(20)
+            if not render_seg(i):
+                sys.exit("stopped at segment %d; let the computer rest, then rerun with BOUNCE_RESUME=1" % i)
+    else:
+        with ThreadPoolExecutor(max(1, args.jobs)) as ex:
+            results = list(ex.map(render_seg, segs))
+        if not all(results):
+            sys.exit(1)
 
 # ------------------------------------------------------------------ 2. join frames
 fdir = os.path.join(clip, "frames")
