@@ -16,7 +16,7 @@ Studio quality target is user-approved 9–10/10 per component. Technical valida
 | Lighting | Phase 1, `9b977db` | 5.5/10 | [Comparison](../../renders/phase_1/classroom_v2/lighting_comparison_sheet.png) | Pending. Improve motivated contrast and face/prop separation. |
 | Cinematography | Phase 1, `9b977db` | 5/10 | [Coverage study](../../renders/phase_1_1b/07_camera.png) | Pending. Resolve portrait clipping and object occlusion in 1.10. |
 | Design system | 1.1B.1, this delivery | — | [Review index](REVIEW.md) | Pending. Approve direction and identify revisions. |
-| GPU | R1, independent | — | [Benchmarks](../BENCHMARKS.md) | EEVEE verified rendering from the Claude Code shell (2026-12-03). The earlier zero-frame runs came from a sandboxed context. |
+| GPU | R1, independent | — | [Benchmarks](../BENCHMARKS.md) | Unstable. EEVEE rendered the clips on 2026-12-03, then crashed (access violation) the same day. User reports screen lines and stops on this card. |
 
 ## Phase 1A candidates (awaiting user review, no ratings supplied)
 

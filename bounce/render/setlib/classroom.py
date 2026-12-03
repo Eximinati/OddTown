@@ -47,13 +47,14 @@ def materials(mystery):
 def floor(m, rng):
     mortar = p.surface("flooring","#A5937A")
     sets.plane("Classroom subfloor", -11.25,-10.22,11.25,10.22,-.018,mortar)
-    # wide shots put the camera outside the cut-away rear wall: carry the floor on so no void shows below the room
-    sets.plane("Floor apron", -11.25,10.22,11.25,40.0,-.019,mortar)
-    side = sets.plane("Side floor apron", -40.0,-10.22,-11.25,40.0,-.019,mortar)
-    sets.cutaway([side], (-11.25,0,0), (-1,0,0))      # shown only while the camera is outside the window wall
     tiles = []
     for color in ("#C2AD90","#C7B398","#CBB89C","#C5B199","#BFA993","#D0BCA0"):
         tiles.append(p.grain(p.surface("flooring",color),color,(15,.5,16), .09,.009))
+    # wide shots put the camera outside a cut-away wall: carry the floor on so no void shows past the room's edge
+    sets.plane("Floor apron", -11.25,10.22,11.25,40.0,-.019,tiles[3])
+    for name, x0, x1, wall, out in (("Window side apron",-40.0,-11.25,-11.25,-1), ("Door side apron",11.25,40.0,11.25,1)):
+        # shown only while the camera is outside that wall, so it never covers the courtyard or hallway from inside
+        sets.cutaway([sets.plane(name, x0,-10.22,x1,40.0,-.019,tiles[3])], (wall,0,0), (out,0,0))
     batch = sets.Batch("Staggered linoleum strips")
     for ix in range(18):
         x = (ix-8.5)*1.2

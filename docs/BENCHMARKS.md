@@ -29,3 +29,10 @@
 
 ## Production Conclusion
 Cycles CPU is practical inside the agent sandbox for **keyframe visual inspection** (10–17 frames in ~2 minutes), whereas full 720-frame Shorts (`preview` & `final`) must run with **EEVEE on the host interactive Windows desktop** (`WinSta0\Default`) where RX 590 OpenGL/Vulkan hardware acceleration is active.
+
+## 2026-12-03 — EEVEE on the RX 590 is unstable
+`blackboard_s02` (717 frames, 540x960) rendered several times from the Claude Code shell. Later the same day the
+movement test crashed in all 7 parts and all 4 benchmark tests crashed (`EXCEPTION_ACCESS_VIOLATION`, 0 frames).
+The owner reports screen lines and stops. Cause not verified. Render one job at a time (`--jobs 1`) at most, and
+only after the owner agrees.
+

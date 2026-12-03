@@ -17,7 +17,7 @@ materials and lighting are tuned on top of it.
 | Identity and movement | Complete, modest | Faces and timing carry personality. Body differences are subtle; there are no elbows or knees. |
 | Classroom, furniture, props | Complete | Much more convincing than before. Brighter and paler than the old room. |
 | Integration | Complete with limits | Story checks pass. Some shots are plain wall behind one actor; close reaction poses are arm-heavy. |
-| GPU measurement (R1) | See section 6 | |
+| GPU measurement (R1) | Measured: card unstable | Do not rely on long GPU renders until the card is checked. |
 
 ## 2. Multi-model collaboration
 
@@ -74,9 +74,14 @@ before this phase. It pushes skin and wood toward orange and away from the token
   `tools/check_clearance.py` 0 failures and 0 warnings on both. These ran before the last camera and floor edits;
   the story checks were repeated after them, the tests were not.
 - EEVEE renders both clips on the RX 590 from the Claude Code shell (blackboard_s02 717 frames, movement test 603).
-- **GPU benchmark (R1): not re-run.** The measurement fix and runner fix are in; `docs/BENCHMARKS.md` is not updated.
+- **GPU benchmark (R1): ran once, failed.** All four tests crashed with an access violation, 0 frames, and the fixed
+  script reported them as failed (`renders/benchmarks/host_eevee_report.json`). In the same session the movement
+  test also crashed in all 7 parts. The user reports screen lines and stops on this card. Cause not verified; up to
+  four renders had been running at once. No further GPU runs until the user agrees. `performance.mp4` is the
+  version rendered before the last floor fix.
+- The story pipeline has no CPU render option today.
 - Not done: before/after comparison sheets (only baseline frames saved), phone-size check of the final frames,
-  final advisor review, `AGENTS.md` section left uncommitted.
+  final advisor review.
 
 ## 7. Review package
 
