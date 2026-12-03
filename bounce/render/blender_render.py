@@ -48,7 +48,7 @@ if QUALITY == "auto":
     QUALITY = "final" if (RES[0] >= 1080 or SAMPLES >= 32) else "preview"
 GENTLE = float(opt("--gentle", -1))   # >=0: old-GPU mode, resting this many seconds after each frame
 if GENTLE >= 0:
-    SAMPLES, QUALITY = min(SAMPLES, 16), "preview"      # no ray tracing, single shadow ray
+    SAMPLES = min(SAMPLES, 24)                          # medium: final quality allowed, with fewer shadow rays
 FACES = os.path.join(ROOT, "assets", "generated", "faces")
 
 data = json.load(open(bake_path))
@@ -61,8 +61,6 @@ LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = "BLENDER_EEVEE"
-if GENTLE >= 0:
-    scene.render.compositor_device = "CPU"             # bloom and grade off the graphics card
 scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.fps = data["fps"]
@@ -73,8 +71,8 @@ if FR:
 ee = scene.eevee
 ee.taa_render_samples = SAMPLES
 final = QUALITY == "final"
-for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", 3 if final else 1),
-                  ("shadow_step_count", 12 if final else 6), ("use_fast_gi", True),
+for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", (2 if GENTLE >= 0 else 3) if final else 1),
+                  ("shadow_step_count", (8 if GENTLE >= 0 else 12) if final else 6), ("use_fast_gi", True),
                   ("fast_gi_distance", 6.0), ("shadow_resolution_scale", 1.0 if final else 0.5),
                   ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 2)):
     try:

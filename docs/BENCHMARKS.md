@@ -44,6 +44,7 @@ start. Rendering can trigger the problem; the underlying cause (driver, heat, po
 Render one job at a time at most, and only after the owner agrees.
 
 **Gentle mode** (added 2026-12-03, not yet tried on the card): `"gentle_gpu": true` in `settings.json` renders one
-segment at a time, one frame at a time with a rest (`gpu_pause_seconds`), at most 16 samples, no ray tracing, with
-the compositor on the CPU, and stops at the first crash. `BOUNCE_RESUME=1` keeps frames already drawn.
+segment at a time, one frame at a time with a rest (`gpu_pause_seconds`), and stops at the first crash. Quality is
+"medium" by the owner's choice (2026-12-03): compositor as in normal mode, at most 24 samples, and in final quality
+ray tracing with 2 shadow rays and 8 shadow steps (normal final: 3 and 12). This heavier setting is untested. `BOUNCE_RESUME=1` keeps frames already drawn.
 
