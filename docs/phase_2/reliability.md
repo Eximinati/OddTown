@@ -7,6 +7,8 @@ Blender 3.6 on the HD 4600, diagnostic mode, `render_jobs` 1. The renderer code 
 `blender_render.py`, `sets*.py`, `fx.py` or `blender/*.py` invalidates every cache on purpose). The throwaway clip folder was
 deleted afterwards. Everything below is what the program itself printed or what was measured, not what the demo expected.
 
+**Run on the code at commit `4a92507`.** Later commits changed `fx.py`, `blender/props.py` and `audio_tools/mix.py` (clock hold, model gate, sfx names), which by design invalidates every cache; the demo was not repeated on that final code, so the numbers show the mechanisms, not the final commit. The commercial and clock paths of the final code were checked separately by tests and by a real commercial still.
+
 ## Two real processes, one clip (C)
 
 While one `story_render.py` was drawing segment 1, a second real process was started on the same clip.
