@@ -1,3 +1,5 @@
+> **Superseded 2026-12-04** by `docs/phase_2/phase2_handoff.md` (Phase 2 stabilization). Kept for history.
+
 # Phase 2 handoff (`/oddtown`: autonomous AI-assisted video production)
 
 Phase 2 is NOT started. This is a map for the next agent. See `capability_inventory.md` for status of each part.

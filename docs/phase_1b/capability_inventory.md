@@ -1,3 +1,5 @@
+> **Superseded 2026-12-04** by `docs/phase_2/capability_inventory.md` (Phase 2 stabilization). Kept for history.
+
 # Phase 1B capability inventory (for the Phase 2 `/oddtown` system)
 
 Status words: **verified** = ran and was checked on this computer; **awaiting approval** = built, needs a human decision;

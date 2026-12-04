@@ -1,0 +1,143 @@
+{
+ "A_cold": {
+  "states": {
+   "0": "re-render",
+   "1": "re-render",
+   "post grade": "run",
+   "post captions": "run",
+   "post audio-mix": "run",
+   "post video": "run",
+   "post encode": "run"
+  },
+  "seconds": 968.5,
+  "code": 0,
+  "out_mp4": true
+ },
+ "B_repeat": {
+  "states": {
+   "0": "cached",
+   "1": "cached",
+   "post grade": "cached",
+   "post captions": "cached",
+   "post audio-mix": "cached",
+   "post video": "cached",
+   "post encode": "cached"
+  },
+  "seconds": 8.9,
+  "code": 0,
+  "blender_started": false
+ },
+ "C_collision": {
+  "second_code": 1,
+  "second_seconds": 0.4,
+  "second_said": ".job.lock is held by PID 11376 running story_render.py _rel_demo for 10 s. Wait for that job to finish, then rerun.",
+  "first_still_running": true
+ },
+ "D_interruption": {
+  "frames_on_disk_when_killed": 117,
+  "rerun_code": 0,
+  "rerun_seconds": 18.4,
+  "rerun_states": {
+   "0": "cached",
+   "1": "cached",
+   "post grade": "run",
+   "post captions": "run",
+   "post audio-mix": "cached",
+   "post video": "run",
+   "post encode": "run"
+  },
+  "result_matches_clean_render": true,
+  "out_mp4": true
+ },
+ "E_one_shot_changed": {
+  "planned": {
+   "0": "cached",
+   "1": "re-render",
+   "post grade": "run",
+   "post captions": "run",
+   "post audio-mix": "cached",
+   "post video": "run",
+   "post encode": "run"
+  },
+  "actual": {
+   "0": "cached",
+   "1": "re-render",
+   "post grade": "run",
+   "post captions": "run",
+   "post audio-mix": "cached",
+   "post video": "run",
+   "post encode": "run"
+  },
+  "seconds": 472.4,
+  "seg0_frames_unchanged": true,
+  "seg1_frames_changed": true
+ },
+ "F_audio_captions_only": {
+  "music_db": {
+   "states": {
+    "0": "cached",
+    "1": "cached",
+    "post grade": "cached",
+    "post captions": "cached",
+    "post audio-mix": "run",
+    "post video": "cached",
+    "post encode": "run"
+   },
+   "code": 0,
+   "seconds": 11.8
+  },
+  "captions": {
+   "states": {
+    "0": "cached",
+    "1": "cached",
+    "post grade": "cached",
+    "post captions": "run",
+    "post audio-mix": "cached",
+    "post video": "run",
+    "post encode": "run"
+   },
+   "code": 0,
+   "seconds": 17.8
+  },
+  "frames_byte_identical": true
+ },
+ "D2_resume_after_kill": {
+  "pending_frames_when_killed": 15,
+  "rerun_seconds": 429.5,
+  "rerun_code": 0,
+  "rerun_states": {
+   "0": "cached",
+   "1": "re-render",
+   "post grade": "run",
+   "post captions": "run",
+   "post audio-mix": "cached",
+   "post video": "run",
+   "post encode": "run"
+  },
+  "frames_total": 113,
+  "mean_abs_difference_0_255": {
+   "0008.png": {
+    "noise_floor_two_fresh_stills": 0.0,
+    "resumed_vs_fresh": 0.0,
+    "from_killed_process": true
+   },
+   "0025.png": {
+    "noise_floor_two_fresh_stills": 0.0,
+    "resumed_vs_fresh": 0.0,
+    "from_killed_process": false
+   },
+   "0073.png": {
+    "noise_floor_two_fresh_stills": 0.0,
+    "resumed_vs_fresh": 0.0,
+    "from_killed_process": false
+   }
+  }
+ },
+ "D2_earlier_run_note": {
+  "clean_redraw_seconds_same_segment": 474.8,
+  "pending_frames_when_killed": 15,
+  "rerun_seconds": 431.0,
+  "note": "first D2 run compared PNG file bytes and reported a false mismatch (file bytes differ, pixels do not); replaced by the pixel comparison above"
+ },
+ "pixel_note_A_to_F": "A-F were recorded with byte hashes; they are used only to show cached files were not touched, not to compare renders"
+}

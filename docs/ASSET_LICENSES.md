@@ -25,3 +25,9 @@
 | Style 02 Production Character Pack | Oddtown Studio (`blender/style02_import.py`, `style02_faces.py`, `style02_textures.py`) | Original (MIT-compatible) | Yes | N/A | Independent capsule head, curved Bezier hair, 3-family x 18 expressions, hybrid UV outfit atlas (zero Roblox IP) |
 | Style 02 Classroom Graphics & Posters | Oddtown Studio (`blender/classroom_graphics.py`, `assets/style02/posters/*`) | Original (MIT-compatible) | Yes | N/A | Original procedural Science poster, daily schedule, analog clock dial |
 | Edge TTS (`edge-tts` — Unofficial) | Microsoft Consumer Endpoint | Proprietary / Gray Area | **Avoid for Commercial Scale** | N/A | Prototype-only; replace with local `kokoro-onnx` (Apache-2.0) for commercial Shorts/episodes |
+
+
+## Commercial gate (2026-12-04)
+
+The manifest is now enforced by code: see `docs/phase_2/commercial_gate.md`. Edge TTS is blocked for commercial use, Kokoro is a
+candidate pending review, system fonts are not allowed, and `assets/provenance_lock.json` pins every cleared file under a folder entry.

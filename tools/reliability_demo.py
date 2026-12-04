@@ -64,9 +64,11 @@ def states(out):
 
 
 def frames_hash(seg):
+    """Hash of the decoded pixels (PNG files of identical pictures can differ in their bytes: metadata chunks)."""
+    from PIL import Image
     h = hashlib.sha256()
     for f in sorted((CLIP / "segs" / str(seg) / "frames").glob("*.png")):
-        h.update(f.read_bytes())
+        h.update(Image.open(f).convert("RGB").tobytes())
     return h.hexdigest()[:16]
 
 
@@ -125,5 +127,47 @@ def main():
     print(json.dumps(log, indent=1))
 
 
+def mad(a, b):
+    """Mean absolute difference (0-255) between two PNGs."""
+    import numpy as np
+    from PIL import Image
+    return float(np.abs(np.asarray(Image.open(a).convert("RGB"), float) - np.asarray(Image.open(b).convert("RGB"), float)).mean())
+
+
+def resume_test():
+    """D2 (needs the clip left by main()): kill a segment redraw part-way, rerun, then judge the resumed frames.
+    EEVEE on this machine is NOT bit-reproducible (two identical single-frame runs differ), so frames are compared with
+    a noise floor: two fresh stills of the same frame, against which the resumed frame must not be worse."""
+    log.update(json.loads(EVID.read_text(encoding="utf8")))
+    plan = json.loads((CLIP / "plan.json").read_text(encoding="utf8"))
+    shots = plan["beats"][1]["shots"]
+    shots[0]["az"] = shots[0].get("az", 0) + 12                     # a new plan: segment 1 must be redrawn
+    (CLIP / "plan.json").write_text(json.dumps(plan, indent=1), encoding="utf8")
+    proc = subprocess.Popen(BASE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    time.sleep(70)
+    kill_tree(proc.pid)
+    proc.wait()
+    time.sleep(2)
+    pending = sorted((CLIP / "segs" / "1" / ".render-work").rglob("frames/*.png"))
+    r = run()
+    still = [ROOT / "bounce" / "tools" / "story_still.py"]
+    outs = {}
+    for tag in ("a", "b"):
+        outs[tag] = Path(os.environ.get("TEMP", ".")) / ("rel_still_" + tag)
+        subprocess.run([sys.executable, str(still[0]), "_rel_demo", "1", "0.3,1.0,3.0", "--res", "180x320", "--samples", "2",
+                        "--out", str(outs[tag])], capture_output=True)
+    rows = {}
+    for name in ("0008.png", "0025.png", "0073.png"):
+        a, b = outs["a"] / "_rel_demo_b1" / name, outs["b"] / "_rel_demo_b1" / name
+        rows[name] = dict(noise_floor_two_fresh_stills=round(mad(a, b), 3),
+                          resumed_vs_fresh=round(mad(CLIP / "segs" / "1" / "frames" / name, a), 3),
+                          from_killed_process=name == "0008.png" and len(pending) >= 8)
+    log["D2_resume_after_kill"] = dict(
+        pending_frames_when_killed=len(pending), rerun_seconds=r["seconds"], rerun_code=r["code"], rerun_states=states(r["out"]),
+        frames_total=len(list((CLIP / "segs" / "1" / "frames").glob("*.png"))), mean_abs_difference_0_255=rows)
+    EVID.write_text(json.dumps(log, indent=1), encoding="utf8")
+    print(json.dumps(log["D2_resume_after_kill"], indent=1))
+
+
 if __name__ == "__main__":
-    main()
+    resume_test() if "--resume-test" in sys.argv else main()
