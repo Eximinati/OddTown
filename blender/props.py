@@ -34,7 +34,7 @@ def _vcol_material(kind):
     nt.links.new(mul.outputs[2], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.65
     if kind == "neon":
-        nt.links.new(col.outputs["Color"], b.inputs["Emission Color"])
+        nt.links.new(col.outputs["Color"], b.inputs[BC_IN("Emission Color")])
         b.inputs["Emission Strength"].default_value = 3.0
     if kind == "glass":
         b.inputs["Roughness"].default_value = 0.08

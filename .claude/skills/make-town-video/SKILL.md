@@ -52,6 +52,31 @@ Then fill in every beat:
 - If no set fits a place in the script, you can build one (STORY_PIPELINE "Making and keeping new sets"), or pick
   the closest set. Tell the user which.
 
+### Cinematic staging (Phase 1B, proven on `bounce/clips/room204_loop` and `blackboard_1b`)
+- **Shots by purpose, not numbers:** `{"at": "w4", "type": "insert", "on": "prop:mug"}`. Types: establishing, wide,
+  medium, medium_close, close, extreme_close, two_shot, reaction, insert, object, reveal, low_angle, high_angle,
+  tracking, push_in, pull_back (list in `bounce/camera/cine.py`). `check` measures ceiling, furniture in the way,
+  cut-off board text, back-of-head, camera outside the room, captions covering faces.
+- **Hard-won fixes:** a prop/clock in a high place needs `el` about 2 and `width` 0.8 and a flat `frames` box
+  (height 0.5), or the camera climbs through the ceiling. Group shots (`two_shot`) need `fov` about 52-62 and
+  actors within about 4 studs of each other, or the camera backs out through the open front wall. Beats shorter
+  than 1 s cannot hold two shots: use one. Face names are limited (see `face_state.EXPRESSIONS`); an unknown
+  face stops `check`.
+- **Mood per beat:** `"lighting": "suspense"` (also bright_everyday, warm_afternoon, comedy, magical_discovery,
+  supernatural_mystery, dramatic_confrontation, emotional_closeup, night_interior). Unknown names are an error.
+- **Effects per beat:** `"fx": [{"kind": "glyph_burst" | "shockwave" | "motes" | "light_pulse" | "vanish_burst" |
+  "appear_burst" | "glow" | "clock" | "time_reset", "at": "w4", ...}]` (`bounce/render/fx.py`). The classroom clock's
+  real hands move with `clock` (`"from": "3:07", "to": "3:06"`); set the time in every beat that shows it.
+- **Pointing and looking** use real targets: `{"do": "point", "at_xyz": [x, y, z], "side": "l" | "r"}`,
+  `{"do": "look", "at_xyz": [...]}`.
+- **Picture waivers:** if the word check cannot be satisfied honestly, use `"not_shown": {"word": "reason"}` in the
+  beat and tell the user (waivers are printed).
+- **Captions:** `python bounce/tools/story_render.py ... --captions word|phrase|hybrid`.
+- **Which Blender:** `settings.json` `"blender"`. This computer's only working graphics chip is an old Intel card, so
+  it runs Blender 3.6 (see `docs/phase_1b/notes_blender36.md`). Never mix Blender versions inside one video.
+- **Audio check:** `python tools/audio_qa.py <file>` (loudness, peaks, clipping, silences). It cannot hear: ask the
+  user to listen.
+
 ## 4. Voice
 
 ```

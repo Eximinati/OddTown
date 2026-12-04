@@ -535,7 +535,8 @@ def storage(m, rng):
 
 
 def build(rng, lk, variant="bright_daytime_classroom"):
-    m = materials("mystery" in variant)
+    variant = (lk or {}).get("lighting") or variant
+    m = materials(variant in ("supernatural_mystery", "night_interior", "suspense") or "mystery" in variant)
     floor(m,rng)
     teaching_wall(m,rng)
     rear_wall(m)

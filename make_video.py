@@ -82,7 +82,7 @@ def cmd_voice(a):
     if not have or a.redo:
         make_voice(d)
     subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
-                    str(a.target)], check=True)
+                    str(a.target), str(a.max_pause)], check=True)
 
 
 def cmd_dub(a):
@@ -193,8 +193,40 @@ def cmd_check(a):
 
 
 def _render(a, extra):
-    d = clip_dir(a.name)
-    subprocess.run([sys.executable, os.path.join(B, "tools", "story_render.py"), d] + extra, check=True)
+    from bounce.tools import story_render
+
+    for name in ("force_segs", "segs", "grade", "music_db"):
+        value = getattr(a, name, None)
+        if value is not None:
+            extra += ["--" + name.replace("_", "-"), value]
+    if getattr(a, "list_changes", False):
+        extra += ["--list-changes"]
+    ambience = getattr(a, "ambience", None)
+    if ambience is not None:
+        extra += ["--ambience" if ambience else "--no-ambience"]
+    story_render.main([clip_dir(a.name)] + extra, command=f"make_video.py {a.cmd} {a.name}")
+
+
+def cmd_status(name):
+    from pathlib import Path
+    from bounce.core import joblock
+
+    print("GPU:", joblock.describe(joblock.status(joblock.GPU_LOCK)))
+    if name:
+        clip = Path(clip_dir(name))
+        if not clip.is_dir():
+            sys.exit(f"No clip named {name!r}. Check the name and rerun status.")
+        print(f"Clip {name}:", joblock.describe(joblock.status(clip / ".job.lock")))
+    else:
+        active = False
+        for clip in sorted(Path(CLIPS).iterdir()):
+            if clip.is_dir():
+                info = joblock.status(clip / ".job.lock")
+                if info["state"] == "held":
+                    active = True
+                    print(f"Clip {clip.name}:", joblock.describe(info))
+        if not active:
+            print("No clip jobs running.")
 
 
 def cmd_demo(a):
@@ -236,17 +268,32 @@ def cmd_cast():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo"])
+    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo", "status"])
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
     ap.add_argument("--target", type=float, default=89.0)
     ap.add_argument("--jobs", default=None)
+    ap.add_argument("--max-pause", type=float, default=0.22,
+                    help="voice: longest silence kept between phrases, seconds (0.22 = tight Shorts pace; 0.6+ keeps dramatic pauses)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
+    ap.add_argument("--force-segs", help="preview/final: redraw these zero-based segments (e.g. 0,3)")
+    ap.add_argument("--segs", help="preview/final: limit this run to these zero-based segments")
+    ap.add_argument("--list-changes", action="store_true", help="preview/final/post: report changes, do not render")
+    ap.add_argument("--grade", help="preview/final/post: grade preset, or none")
+    ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
+    ap.add_argument("--ambience", action=argparse.BooleanOptionalAction, default=None,
+                    help="preview/final/post: add or disable per-set ambience")
     a = ap.parse_args()
     if a.cmd == "cast":
         return cmd_cast()
+    if a.cmd == "status":
+        return cmd_status(a.name)
+    if a.list_changes:
+        if a.cmd not in ("preview", "final", "post"):
+            ap.error("--list-changes is only for preview, final or post.")
+        sys.dont_write_bytecode = True
     if a.jobs is None:
         sys.path.insert(0, ROOT)
         import settings
@@ -263,7 +310,8 @@ def main():
         cmd_check(a)
     elif a.cmd == "preview":
         _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
-        subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
+        if not a.list_changes:
+            subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
         _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":

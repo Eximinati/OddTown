@@ -143,14 +143,11 @@ def cheer(actor, t, scene=None, face=None):
         actor.move(t0 + 5 * F, 4 * F, {"root.z": 0.0}, ease="in")
 
 
-def point_once(actor, t, at_xy, scene=None, face=None):
+def point_once(actor, t, at_xy=None, scene=None, face=None, *, at_xyz=None, target_height=None, side=None):
     """Compact precise point (strict) or a long eager one."""
-    if face:
-        actor.face(t, face)
-    if profile(actor) == "strict":
-        actor.move(t, 8 * F, {"rarm.swing": 86, "rarm.twist": -8, "head.nod": -4}, ease="smooth")
-    else:
-        A.point(actor, t, at_xy=at_xy, face=None)
+    strict = profile(actor) == "strict"
+    return A.point(actor, t, at_xy=at_xy, at_xyz=at_xyz, target_height=target_height, side=side,
+                   controlled=strict, hold=12 * F if strict else 1., face=face, scene=scene)
 
 
 def write(actor, t, t_end, scene=None):

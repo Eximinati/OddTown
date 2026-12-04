@@ -134,11 +134,11 @@ def mat(name, color, rough=0.6, emit=0.0, spec=0.35):
     b.inputs["Base Color"].default_value = hexcol(color)
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = spec
+        b.inputs[BC_IN("Specular IOR Level")].default_value = spec
     except KeyError:
         pass
     if emit:
-        b.inputs["Emission Color"].default_value = hexcol(color)
+        b.inputs[BC_IN("Emission Color")].default_value = hexcol(color)
         b.inputs["Emission Strength"].default_value = emit
     return m
 
@@ -164,6 +164,9 @@ def emit_mat(name, color, strength=1.0, alpha=1.0):
             m.surface_render_method = "BLENDED"
         except Exception:
             pass
+        if hasattr(m, "blend_method") and bpy.app.version < (4, 2, 0):   # Blender 3.6 (old Intel card): alpha needs this
+            m.blend_method = "BLEND"
+            m.shadow_method = "NONE"
     else:
         nt.links.new(em.outputs[0], out.inputs["Surface"])
     m["no_haze"] = True
@@ -306,7 +309,7 @@ def baseplate(size=1600.0, pitch=STUD_PITCH):
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.62
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.3
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.3
     except KeyError:
         pass
     col, hgt = _stud_images()
@@ -343,7 +346,7 @@ def _noise_mat(name, c1, c2, scale=40.0, rough=0.85, speck=None, speck_scale=260
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.25
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.25
     except KeyError:
         pass
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -397,7 +400,7 @@ def tex_mat(name, kind, tile=10.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rou
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.25
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.25
     except KeyError:
         pass
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -1512,6 +1515,10 @@ def build_effects(data):
                     sc = rad * (1.0 + 0.45 * j / max(1, frames - 1))
                     ob.scale = (sc, sc, sc)
                     ob.keyframe_insert("scale", frame=f0 + j)
+        else:
+            import fx
+            if kind in fx.KINDS:                       # Phase 1B story effects (render/fx.py)
+                fx.build(e, fps)
 
 
 def update_effects(frame, data, fr):

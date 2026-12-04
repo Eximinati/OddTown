@@ -44,6 +44,12 @@ STYLES = {
 WORD_FONTS = [(os.path.join(ROOT, "assets", "fonts", "Fredoka-var.ttf"), (700, 100))] + TITLE_FONTS
 STYLES["word"] = dict(fonts=WORD_FONTS, cap=34.0 / 540, base=0.61, pitch=56 / 960, stroke=5.0 / 540, track=0.0,
                       wrap=0.9, color=(255, 255, 255), pop=True)
+# "phrase": two to four words at a time (Phase 1B, longer stories). Same face and outline as "word"; *starred* words are
+# emphasised in the accent colour (design tokens: one high-contrast highlight). Size and safe band follow tokens.json
+# studio.caption (insets left/top/right/bottom). The poster can move each caption's baseline (5th item) off faces.
+ACCENT = (255, 214, 74)
+STYLES["phrase"] = dict(fonts=WORD_FONTS, cap=30.0 / 540, base=0.74, pitch=50 / 960, stroke=4.6 / 540, track=0.0,
+                        wrap=0.80, color=(255, 255, 255), pop=True)
 _font_cache = {}
 
 
@@ -140,11 +146,33 @@ def _render(img, items, color, shadow=True):
                     d.text((x + cx, y), ch, font=font, anchor="ls", fill=color + (255,))
 
 
+def _emphasis(img, items, text):
+    """Redraw the *starred* words of a caption in the accent colour over the white fill."""
+    flags = []
+    for w in text.replace(chr(10), " ").split(" "):
+        if w:
+            flags.append(w.startswith("*") or w.endswith("*"))
+    d = ImageDraw.Draw(img)
+    k = 0
+    for ln, x, y, font, track, sw in items:
+        xs, _ = _advances(font, ln, track)
+        pos = 0
+        for word in ln.split(" "):
+            if word and k < len(flags) and flags[k]:
+                for j, ch in enumerate(word):
+                    d.text((x + xs[pos + j], y), ch, font=font, anchor="ls", fill=ACCENT + (255,), stroke_width=0)
+            if word:
+                k += 1
+            pos += len(word) + 1
+
+
 def _draw_caps(img, live, t, fps):
     """live: [(t0, t1, text, style)] -> draws title(s) first, then subs under the last title line."""
     last_title_base = None
     order = {"title": 0, "big": 1, "voice": 2, "scream": 2, "sub": 3}
-    for t0, t1, text, style in sorted(live, key=lambda c: order.get(c[3], 9)):
+    for cap in sorted(live, key=lambda c: order.get(c[3], 9)):
+        t0, t1, text, style = cap[:4]
+        fixed = cap[4] if len(cap) > 4 else None
         style = style if style in STYLES else "title"
         st = STYLES[style]
         scale = 1.0
@@ -156,10 +184,15 @@ def _draw_caps(img, live, t, fps):
         base = None
         if style == "sub" and last_title_base is not None:
             base = last_title_base + st["below"] * img.size[1]
-        items, lb = _layout(img, text, style, base, scale)
+        if fixed is not None and style in ("word", "phrase"):
+            base = fixed * img.size[1]
+        plain = text.replace("*", "")
+        items, lb = _layout(img, plain, style, base, scale)
         if style == "title":
             last_title_base = lb
         _render(img, items, st["color"])
+        if "*" in text:
+            _emphasis(img, items, text)
 
 
 def _flash_alpha(effects, t):

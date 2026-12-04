@@ -42,7 +42,7 @@ def _head_material(name, skin_color, face_path):
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Roughness"].default_value = 0.58
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.25
+        bsdf.inputs[BC_IN("Specular IOR Level")].default_value = 0.25
 
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(face_path, check_existing=True)
@@ -66,7 +66,7 @@ def _body_material(name, atlas_path):
     bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Roughness"].default_value = 0.78
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.20
+        bsdf.inputs[BC_IN("Specular IOR Level")].default_value = 0.20
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = bpy.data.images.load(atlas_path, check_existing=True)
     tex.interpolation = "Linear"
@@ -85,7 +85,7 @@ def _solid_material(name, color, roughness=0.55, specular=0.35, metallic=0.0):
     bsdf.inputs["Roughness"].default_value = roughness
     bsdf.inputs["Metallic"].default_value = metallic
     if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = specular
+        bsdf.inputs[BC_IN("Specular IOR Level")].default_value = specular
     return mat
 
 

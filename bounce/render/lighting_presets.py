@@ -4,6 +4,19 @@ Supports:
 - bright_daytime_classroom: Motivated warm window sunlight + cool sky fill + crisp shadows.
 - dramatic_mystery_classroom: Cool twilight exterior + motivated magic blackboard glow + readable room fill.
 - previous_standard_baseline: Legacy Standard view transform baseline for fair 3-way lighting comparison.
+
+Phase 1B story presets (one per mood; a beat picks one with "lighting": "<name>" in plan.json, which reaches the set as
+lk["lighting"]); every preset may also carry a "look" dict (saturation, contrast, lift, bloom) merged into the render look:
+  bright_everyday    clean daytime room, soft shadows (the opening)
+  warm_afternoon     low warm sun through the windows, golden room (calm payoff)
+  comedy             high-key, even, a little more colour, almost no shadow drama
+  magical_discovery  cool-violet room, warm gold magic from the board, rim in teal (wonder)
+  supernatural_mystery  twilight blue with a teal board glow (the old dramatic_mystery)
+  suspense           dim cool fill, one hard window key, desaturated, readable faces
+  dramatic_confrontation  hard warm key from the board side, cold fill, red-amber board glow (authority, threat)
+  emotional_closeup  wide soft warm wrap, low contrast, gentle bloom
+  night_interior     lights off: moonlight through the windows, warm desk lamp
+Mid-beat accents (a pulse of light at an event) are effects: bounce/render/fx.py kind "light_pulse".
 """
 import math
 import bpy
@@ -67,9 +80,71 @@ PRESETS = {
 }
 
 
+def _p(base, **kw):
+    d = dict(PRESETS[base])
+    look = dict(d.get("look_mix", {}))
+    look.update(kw.pop("look_mix", {}))
+    d.update(kw)
+    d["look_mix"] = look
+    return d
+
+
+PRESETS["bright_everyday"] = _p("bright_daytime_classroom", look_mix=dict(sat=1.03, contrast=0.03))
+PRESETS["warm_afternoon"] = _p("bright_daytime_classroom", exposure=0.35, world_color=(0.96, 0.80, 0.64),
+                               world_strength=0.5, sun_energy=7.0, sun_color=(1.0, 0.78, 0.52), sun_dir=(0.80, 0.18, -0.42),
+                               window_color=(1.0, 0.86, 0.66), window_energy=300.0, ceiling_energy=45.0,
+                               ceiling_color=(1.0, 0.90, 0.78), rim_color=(1.0, 0.78, 0.55), rim_energy=140.0,
+                               look_mix=dict(sat=1.08, contrast=0.05, lift=(0.012, 0.004, 0.0)))
+PRESETS["comedy"] = _p("bright_daytime_classroom", exposure=0.55, world_strength=0.85, sun_energy=4.2, ceiling_energy=105.0,
+                       rim_energy=70.0, look_mix=dict(sat=1.14, contrast=0.0, bloom=0.22))
+PRESETS["magical_discovery"] = _p("bright_daytime_classroom", exposure=0.1, world_color=(0.52, 0.50, 0.86), world_strength=0.5,
+                                  sun_energy=2.0, sun_color=(0.78, 0.78, 1.0), window_energy=150.0, window_color=(0.7, 0.72, 1.0),
+                                  ceiling_energy=48.0, ceiling_color=(0.86, 0.86, 1.0), rim_color=(0.35, 0.95, 0.9),
+                                  rim_energy=150.0, board_glow=130.0, board_glow_color=(1.0, 0.82, 0.38),
+                                  look_mix=dict(sat=1.1, contrast=0.07, bloom=0.5, lift=(0.0, 0.0, 0.012)))
+PRESETS["supernatural_mystery"] = _p("dramatic_mystery_classroom", look_mix=dict(sat=0.96, contrast=0.08, bloom=0.5))
+PRESETS["suspense"] = _p("dramatic_mystery_classroom", exposure=-0.02, world_color=(0.16, 0.22, 0.30), world_strength=0.34,
+                         sun_energy=5.2, sun_angle=0.03, sun_color=(0.7, 0.82, 1.0), sun_dir=(0.74, 0.08, -0.42),
+                         window_energy=70.0, ceiling_energy=24.0, ceiling_color=(0.72, 0.82, 0.92), rim_energy=90.0,
+                         rim_color=(0.5, 0.78, 0.95), board_glow=40.0, board_glow_color=(0.5, 0.9, 0.8),
+                         look_mix=dict(sat=0.9, contrast=0.12, bloom=0.3))
+PRESETS["dramatic_confrontation"] = _p("dramatic_mystery_classroom", exposure=0.0, world_color=(0.20, 0.22, 0.34),
+                                       world_strength=0.36, sun_energy=2.4, sun_color=(0.62, 0.74, 1.0),
+                                       window_energy=100.0, ceiling_energy=30.0, ceiling_color=(0.8, 0.82, 0.95),
+                                       rim_energy=170.0, rim_color=(1.0, 0.55, 0.32), board_glow=200.0,
+                                       board_glow_color=(1.0, 0.42, 0.22),
+                                       look_mix=dict(sat=1.02, contrast=0.14, bloom=0.5))
+PRESETS["emotional_closeup"] = _p("bright_daytime_classroom", exposure=0.3, world_color=(0.98, 0.88, 0.80), world_strength=0.7,
+                                  sun_energy=3.2, sun_color=(1.0, 0.88, 0.72), ceiling_energy=85.0,
+                                  ceiling_color=(1.0, 0.93, 0.86), rim_energy=90.0, rim_color=(1.0, 0.86, 0.72),
+                                  look_mix=dict(sat=1.0, contrast=-0.02, bloom=0.5, lift=(0.015, 0.006, 0.004)))
+PRESETS["night_interior"] = _p("dramatic_mystery_classroom", exposure=0.15, world_color=(0.08, 0.12, 0.26), world_strength=0.4,
+                               sun_energy=3.0, sun_color=(0.5, 0.64, 1.0), window_energy=95.0, window_color=(0.45, 0.6, 1.0),
+                               ceiling_energy=6.0, rim_energy=60.0, rim_color=(0.5, 0.7, 1.0), board_glow=0.0,
+                               look_mix=dict(sat=1.0, contrast=0.1, bloom=0.5, lift=(0.0, 0.0, 0.01)))
+ALIASES = {"bright_daytime": "bright_daytime_classroom", "dramatic_mystery": "dramatic_mystery_classroom",
+           "mystery": "supernatural_mystery"}
+
+
+def resolve(name):
+    """Preset name (or alias) -> (canonical name, settings). Unknown names are an error, never a silent fallback."""
+    name = ALIASES.get(name, name)
+    if name not in PRESETS:
+        raise ValueError("unknown lighting preset %r (have: %s)" % (name, ", ".join(sorted(PRESETS))))
+    return name, PRESETS[name]
+
+
+def look_mix(name):
+    """The render-look keys (sat, contrast, lift, bloom ...) a preset wants merged into the set's look."""
+    return dict(resolve(name)[1].get("look_mix", {}))
+
+
 def apply_color_management(scene, preset_name="bright_daytime_classroom"):
-    cfg = PRESETS.get(preset_name, PRESETS["bright_daytime_classroom"])
-    scene.view_settings.view_transform = cfg["view_transform"]
+    _, cfg = resolve(preset_name)
+    try:
+        scene.view_settings.view_transform = cfg["view_transform"]
+    except TypeError:                      # Blender 3.6 has no AgX: Standard is what the render script sets anyway
+        scene.view_settings.view_transform = "Standard"
     try:
         scene.view_settings.look = cfg["look"]
     except Exception:
@@ -120,7 +195,7 @@ def add_area_light(scene, col, name, loc, target, energy, size_x, size_y=None, c
 
 
 def add_classroom_lights(scene, col, preset_name="bright_daytime_classroom"):
-    cfg = PRESETS.get(preset_name, PRESETS["bright_daytime_classroom"])
+    _, cfg = resolve(preset_name)
     apply_color_management(scene, preset_name)
 
     # 1. Motivated Sun / Moonlight streaming through West Bay Windows (x = -11)
@@ -155,7 +230,7 @@ def add_classroom_lights(scene, col, preset_name="bright_daytime_classroom"):
         add_area_light(
             scene, col, "BlackboardMagicGlow",
             (0.0, -9.1, 5.2), (0.0, -1.0, 2.6),
-            cfg["board_glow"], 7.5, 2.6, (0.35, 0.96, 0.85), cast_shadow=True
+            cfg["board_glow"], 7.5, 2.6, cfg.get("board_glow_color", (0.35, 0.96, 0.85)), cast_shadow=True
         )
         # Subtle warm teacher desk lamp accent on mystery beat
         add_area_light(

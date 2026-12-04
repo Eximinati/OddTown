@@ -203,6 +203,11 @@ def check(S, fps=12):
                     if key not in seen:
                         seen.add(key)
                         msgs.append("shot %.1f-%.1fs %s" % (t0, t1, m))
+    try:                                        # composition over the whole shot (ceiling, hidden faces, board words, captions)
+        import cine
+        msgs += cine.check(S)
+    except ImportError:
+        pass
     # every named prop must be seen: centre in frame, big enough, in at least one shot (the line names it)
     seen_ok, missing = set(), []
     for pr in S.props:

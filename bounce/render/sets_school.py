@@ -54,7 +54,7 @@ def checker_mat(name, c1, c2, tile, rough=0.22):
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.5
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.5
     except KeyError:
         pass
     tc = nt.nodes.new("ShaderNodeTexCoord")

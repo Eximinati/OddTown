@@ -288,20 +288,44 @@ def _long(head, color):
     # profile a body of hair instead of one thin sheet.
     for side in (-1, 1):
         hair.lock([(side*.30, .02, .62, .03, .012), (side*.60, -.01, .44, .17, .07), (side*.69, -.14, .10, .23, .09),
-                   (side*.68, -.27, -.22, .21, .09), (side*.58, -.40, -.50, .004, .006)],
+                   (side*.68, -.27, -.20, .21, .09), (side*.58, -.40, -.37, .004, .006)],
                   outward=(side, 0, 0), grooves=3, steps=18, sides=18, wrap=.3, tint=.97)
         hair.lock([(side*.30, -.44, .46, .05, .03), (side*.52, -.66, .12, .20, .13), (side*.50, -.86, -.30, .22, .16),
                    (side*.42, -.99, -.74, .18, .13), (side*.34, -1.08, -1.20, .004, .006)],
                   outward=(side*.6, -1, 0), grooves=3, steps=18, sides=18, tint=1.0)
-    # Lead pass: keep the fall close to the head and at shoulder-blade length, so the profile reads as long hair
-    # rather than a ponytail held away from the neck. Rigid head: a nod above ~15 deg can still graze the back.
     for v in hair.verts:
         if v.z < 0 and v.y < -.56:
             w = min(1.0, -v.z / .45)
-            v.y += w * ((-.56 + (v.y + .56) * .55) - v.y)
+            v.y -= w * .69 * (v.y + .56)
         if v.z < -.60:
             v.z = -.60 + (v.z + .60) * .72
     return hair
+
+
+def _anchor_long_fall(obj, collection, name):
+    """Blend the lower fall into torso space while leaving the roots head-local.
+
+    The cast builds the head before the hair. Standalone hair studies have no
+    torso to bind, so they get the same unparented rest mesh as before.
+    """
+    if not name.endswith("_hair"):
+        return
+    joint_name = name.removesuffix("_hair") + "_Head_joint"
+    neck = next((item for item in collection.objects if item.type == "EMPTY"
+                 and (item.name == joint_name or item.name.startswith(joint_name + "."))), None)
+    if neck is None or neck.parent is None:
+        return
+    head = next(child for child in neck.children if child.type == "MESH")
+    group = obj.vertex_groups.new(name="Torso-following fall")
+    for vert in obj.data.vertices:
+        _, y, z = vert.co
+        if y < -.50 and z < -.08:
+            weight = min(1., (-.08 - z) / .34) * min(1., (-.50 - y) / .11)
+            group.add([vert.index], weight * weight * (3 - 2 * weight), "REPLACE")
+    hook = obj.modifiers.new("Nape to cardigan fall", "HOOK")
+    hook.object = neck.parent
+    hook.matrix_inverse = neck.matrix_basis @ head.matrix_basis
+    hook.vertex_group = group.name
 
 
 def _barrette(head, mesh):
@@ -437,4 +461,5 @@ def build(hair_id, color_hex, collection, head_variant="H1", name="hair"):
     if hair_id == "hair-s02-long-layered":
         objects.append(_barrette(head_variant, objects[0].data).object(
             collection, f"{name} barrette", "#81B8B3", "painted_metal"))
+        _anchor_long_fall(objects[0], collection, name)
     return objects

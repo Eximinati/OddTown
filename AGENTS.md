@@ -18,6 +18,14 @@ Produce original, high-quality, commercially monetizable 3D animated Shorts (~30
   - Inside `run_command`: use Cycles CPU (`scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`, `scene.render.compositor_device = 'CPU'`) for keyframe visual inspection.
   - On the host interactive desktop (`WinSta0\Default`): `BLENDER_EEVEE` renders full animations rapidly (~0.2–0.5 s/frame).
 
+### Update 2026-12-04 (Phase 1B): the RX 590 is dead
+- Windows now lists only the **Intel HD Graphics 4600**. Blender 5.3 crashes on it (missing OpenGL extensions).
+- **Blender 3.6** (`C:/Program Files/Blender Foundation/Blender 3.6/blender.exe`) runs on it: about 3 s per 540x960 frame.
+  `settings.json` points `blender` at it and sets `gentle_gpu` false. Old copy: `renders/phase_1b/settings.before_igpu.json`.
+- Blender 3.6 draws frame by frame (its animation mode ignores keyed `hide_render`) and has its own compositor path;
+  see `docs/phase_1b/notes_blender36.md`. Do not mix Blender versions inside one video. 1080x1920 is not authorized.
+- New Phase 1B systems: `docs/phase_1b/` (capability inventory, issue register, Phase 2 handoff, final report).
+
 ## Style 02 production candidates (Phase 1A, unapproved)
 - Cast `s02:kai`, `s02:nora`, `s02:vance` (records `assets/style02/cast/`). Faces `bounce/core/face_state.py`; movement `bounce/moves/persona.py`; loader `blender/style02_cast.py`; interfaces `docs/phase_1a/CONTRACTS.md`.
 - Extra plan verbs: `gaze`, `say` (that actor's dialogue only, never narration), `accent`, `pose: fear|cheer`; chalk words: `"style": "chalk"` on a sign.
@@ -40,3 +48,17 @@ python make_video.py check <name>
 python make_video.py preview <name>
 python make_video.py final <name>
 ```
+
+<!-- ARCHEUS:MEMORY:START -->
+## Project memory (archeus — auto-maintained)
+<!-- Written by archeus from this project's semantic memory graph. Do not edit here — the next pass replaces it. Rebuild: the project's Memory tab -> Build with Claude -->
+
+- **oddtown-studio** — Module for converting real Roblox assets (models, avatars, animations, clothing) into render-ready geometry and textures for Blender by parsing…
+  modules: rbx, docs/subphase_1_1b, renders, audio_tools, docs, docs/phase_1b (+17)
+- lessons: 13 learned
+  · Never fabricate approval or ratings; user must explicitly approve before marking — Project requirement: no approvals are real until the user states them explicitly. Test passes…
+  · Independent code review catches render-blocking bugs early — Having Codex review code before rendering large batches found critical bugs (board text…
+  · Render recovery with BOUNCE_RESUME — When renders interrupt, use `BOUNCE_RESUME=1 python bounce/tools/story_render.py` to resume…
+- depends: tools → rbx, (root) → rbx, tools → (root)
+Detail on demand: run `archeus recall "<topic>"` (Bash) for the task-relevant subgraph of this project's memory.
+<!-- ARCHEUS:MEMORY:END -->

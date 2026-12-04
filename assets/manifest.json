@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "studio": "Oddtown Studio",
-  "updated": "2026-12-02",
+  "updated": "2026-12-04",
   "assets": [
     {
       "asset_id": "upstream-town-story-engine",
@@ -494,6 +494,62 @@
       "modification_history": "Created in Phase 1A",
       "commercial_usage_status": "cleared-original",
       "review_status": "production-candidate-unapproved"
+    },
+    {
+      "asset_id": "phase1b-engine-modules",
+      "category": "engine",
+      "creator": "Oddtown Studio (with Claude and Codex assistance)",
+      "source_url": "local:bounce/camera/cine.py, bounce/render/fx.py, bounce/tools/captions.py, bounce/moves/aim.py, bounce/core/joblock.py, bounce/core/segcache.py, tools/audio_qa.py",
+      "license": "Original (MIT-compatible)",
+      "license_evidence": "Written in this repository during Phase 1B",
+      "download_date": "2026-12-04",
+      "version": "phase-1b",
+      "file_hash": "sha256:754df7194441d00d713be1b6307885459cd5d63c467d40d28a0f4c97091bf6ec",
+      "local_path": "bounce/",
+      "modification_history": "Phase 1B: shot types, effects, captions, targeting, render locks/cache, audio QA, Blender 3.6 support",
+      "commercial_usage_status": "cleared-original"
+    },
+    {
+      "asset_id": "story-room204-loop-script",
+      "category": "story",
+      "creator": "Oddtown Studio (Claude draft)",
+      "source_url": "local:bounce/clips/room204_loop/script.txt",
+      "license": "Original (Studio Owned)",
+      "license_evidence": "Original script written for Phase 1B; no third-party text",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "file_hash": "sha256:52380c9b7a1dc1862a3693d357b82b6652927fd285ab4b9343c44380bdc66594",
+      "local_path": "bounce/clips/room204_loop/",
+      "modification_history": "Created 2026-12-04; plan.json staged and checked (0 problems)",
+      "commercial_usage_status": "script-original; characters use restricted Roblox-origin avatars; voice rights unverified"
+    },
+    {
+      "asset_id": "voice-edge-tts-room204",
+      "category": "audio",
+      "creator": "Microsoft Edge online TTS (en-US-AndrewNeural) via edge-tts",
+      "source_url": "local:bounce/clips/room204_loop/audio/vo_raw.mp3",
+      "license": "Unverified",
+      "license_evidence": "No commercial-use terms checked",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "file_hash": "generated",
+      "local_path": "bounce/clips/room204_loop/audio/",
+      "modification_history": "Generated 2026-12-04; tightened by vo_prep",
+      "commercial_usage_status": "blocked-unverified-rights"
+    },
+    {
+      "asset_id": "tool-blender-3-6",
+      "category": "tool",
+      "creator": "Blender Foundation",
+      "source_url": "https://www.blender.org",
+      "license": "GPL-3.0-or-later (program); renders you make are yours",
+      "license_evidence": "Installed at C:/Program Files/Blender Foundation/Blender 3.6",
+      "download_date": "pre-installed",
+      "version": "3.6",
+      "file_hash": "n/a",
+      "local_path": "C:/Program Files/Blender Foundation/Blender 3.6",
+      "modification_history": "Used for Intel HD 4600 renders (see docs/phase_1b/notes_blender36.md)",
+      "commercial_usage_status": "tool-not-shipped"
     }
   ]
 }

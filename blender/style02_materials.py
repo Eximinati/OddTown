@@ -55,7 +55,7 @@ def token_mat(name, family, color=None, **over):
     bsdf.inputs["Base Color"].default_value = rgba
     mat.diffuse_color = rgba
     if recipe["emission_strength"] > 0:
-        bsdf.inputs["Emission Color"].default_value = rgba
+        bsdf.inputs[BC_IN("Emission Color")].default_value = rgba
     return mat
 
 

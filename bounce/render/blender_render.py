@@ -27,6 +27,17 @@ BOUNCE = os.path.dirname(HERE)
 ROOT = os.path.dirname(BOUNCE)
 sys.path.insert(0, os.path.join(ROOT, "blender"))
 sys.path.insert(0, HERE)
+import builtins  # noqa: E402
+_OLD_BLENDER = bpy.app.version < (4, 0, 0)      # Blender 3.6 (the only version that runs on the old Intel HD 4600 card)
+_OLD_NAMES = {"Emission Color": "Emission", "Specular IOR Level": "Specular", "Subsurface Weight": "Subsurface"}
+
+
+def _bc_in(name):
+    """Principled BSDF socket name for this Blender (Blender 4.0 renamed several). Same name on 4.0 and newer."""
+    return _OLD_NAMES.get(name, name) if _OLD_BLENDER else name
+
+
+builtins.BC_IN = _bc_in
 import rbx_import  # noqa: E402
 import sets as bsets  # noqa: E402  (bounce/render/sets.py)
 
@@ -57,6 +68,11 @@ frames = data["frames"]
 JOINT_ORDER = data.get("joint_order", {})
 SET_NAME = data.get("set", "baseplate")
 LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
+if data.get("lighting"):                    # story lighting preset: its colour-look mix joins the set's look
+    import lighting_presets as _lp
+    LOOK["lighting"] = _lp.resolve(data["lighting"])[0]
+    for _k, _v in _lp.look_mix(data["lighting"]).items():
+        LOOK[_k] = _v
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -99,6 +115,18 @@ try:
 except Exception:
     pass
 scene.render.film_transparent = False
+ENGINE = opt("--engine", "eevee")      # "cpu" = Cycles on the processor only: no graphics card (diagnostic stills)
+if ENGINE == "cpu":
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = SAMPLES
+    scene.cycles.use_denoising = True
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 6           # leave two threads for Windows
+    try:
+        scene.render.compositor_device = "CPU"
+    except Exception:
+        pass
 
 # ------------------------------------------------------------------ camera (first: billboards track it)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -494,7 +522,52 @@ def build_compositor(lk):
         pass
 
 
-build_compositor(LOOK)
+def build_compositor_legacy(lk):
+    """Blender 3.6 (old Intel card): built-in EEVEE bloom + a small saturation / contrast / lift node chain."""
+    ee = scene.eevee
+    for attr, val in (("use_gtao", True), ("use_soft_shadows", True), ("shadow_cube_size", "1024"),
+                      ("shadow_cascade_size", "1024"), ("use_shadow_high_bitdepth", True), ("use_ssr", False)):
+        try:
+            setattr(ee, attr, val)
+        except Exception:
+            pass
+    if lk.get("bloom"):
+        ee.use_bloom = True
+        ee.bloom_threshold = lk.get("bloom_threshold", 0.9)
+        ee.bloom_intensity = min(1.0, lk["bloom"] * 0.6)
+        ee.bloom_radius = 6.5 * lk.get("bloom_size", 0.55)
+    if lk.get("exposure"):
+        scene.view_settings.exposure = lk["exposure"]
+    scene.use_nodes = True
+    nt = scene.node_tree
+    nt.nodes.clear()
+    N, L = nt.nodes, nt.links.new
+    cur = N.new("CompositorNodeRLayers").outputs["Image"]
+    if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
+        hs = N.new("CompositorNodeHueSat")
+        hs.inputs["Saturation"].default_value = lk["sat"]
+        L(cur, hs.inputs["Image"])
+        cur = hs.outputs["Image"]
+    if abs(lk.get("contrast", 0.0)) > 1e-3:
+        bc = N.new("CompositorNodeBrightContrast")
+        bc.inputs["Contrast"].default_value = 100.0 * lk["contrast"]
+        L(cur, bc.inputs["Image"])
+        cur = bc.outputs["Image"]
+    lift = lk.get("lift") or (0, 0, 0)
+    if any(abs(v) > 1e-4 for v in lift):
+        mx = N.new("CompositorNodeMixRGB")
+        mx.blend_type = "ADD"
+        mx.inputs[0].default_value = 1.0
+        L(cur, mx.inputs[1])
+        mx.inputs[2].default_value = (lift[0] * 0.5, lift[1] * 0.5, lift[2] * 0.5, 1.0)
+        cur = mx.outputs[0]
+    L(cur, N.new("CompositorNodeComposite").inputs["Image"])
+
+
+if _OLD_BLENDER:
+    build_compositor_legacy(LOOK)
+else:
+    build_compositor(LOOK)
 
 
 # ------------------------------------------------------------------ DOF
@@ -684,7 +757,15 @@ def render_record():
 with open(os.path.join(os.path.dirname(outdir), "render_record.json"), "w", encoding="utf-8") as f:
     json.dump(render_record(), f, indent=2)
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
-if GENTLE < 0:
+STILLS = opt("--only", None)             # "12,40,77": render just these frames (1-based), nothing else
+if STILLS:
+    for f in [int(v) for v in STILLS.split(",")]:
+        path = os.path.join(outdir, "%04d.png" % f)
+        scene.frame_set(f)
+        scene.render.filepath = path
+        if "FINISHED" not in bpy.ops.render.render(write_still=True) or not os.path.isfile(path):
+            raise RuntimeError("frame %d was not drawn" % f)
+elif GENTLE < 0 and not _OLD_BLENDER:
     bpy.ops.render.render(animation=True)
 else:                                                  # one frame at a time, with a rest, so a crash loses little
     import time
@@ -702,5 +783,5 @@ else:                                                  # one frame at a time, wi
         scene.render.filepath = path
         if "FINISHED" not in bpy.ops.render.render(write_still=True) or not os.path.isfile(path):
             raise RuntimeError("frame %d was not drawn" % f)
-        time.sleep(GENTLE)
+        time.sleep(max(0.0, GENTLE))        # (Blender 3.6 draws frame by frame: animation mode ignores keyed hide_render)
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)

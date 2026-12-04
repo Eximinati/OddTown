@@ -604,6 +604,7 @@ class Scene:
         self.name = name
         self.duration = duration
         self.set = set_name
+        self.lighting = None  # optional story lighting preset (render/lighting_presets.py), e.g. "suspense"
         self.look = None     # optional look preset override for the renderer ("day" | "night" | "interior")
         self.actors = []
         self.cam = Camera()
@@ -682,6 +683,8 @@ class Scene:
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}
+        if self.lighting:
+            extra["lighting"] = self.lighting
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),

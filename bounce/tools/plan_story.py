@@ -50,6 +50,7 @@ import fall as FL  # noqa: E402
 import sit as SI  # noqa: E402
 import act as A  # noqa: E402
 import shots as C  # noqa: E402
+import cine  # noqa: E402
 import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
@@ -459,6 +460,8 @@ def build_beat(plan, i):
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     if b.get("look"):
         S.look = b["look"]
+    if b.get("lighting"):                 # story mood: render/lighting_presets.py (bright_everyday, suspense, ...)
+        S.lighting = b["lighting"]
     cast = plan.p["cast"]
     who = set(b.get("place", {})) | {d["who"] for d in b.get("do", []) if "who" in d}
     actors = {}
@@ -550,7 +553,7 @@ def build_beat(plan, i):
                 A.pose(a, t, ({"fear": "hands_on_head", "cheer": "both_arms_up"}.get(name, name) if isinstance(name, str) else name), face=d.get("face"))
             reactions.append((t, a))
         elif verb == "look":
-            A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0))
+            A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0), at_xyz=d.get("xyz"))   # xyz: aim the head
         elif verb == "nod":
             A.nod(a, t)
         elif verb == "shock":
@@ -562,10 +565,11 @@ def build_beat(plan, i):
         elif verb == "wave":
             A.wave(a, t, side=d.get("side", "r"), face=d.get("face", "happy"))
         elif verb == "point":
+            tgt = dict(at_xyz=d.get("xyz"), target_height=d.get("height"), side=d.get("side"))   # xyz: true 3-D aim (moves/aim.py)
             if persona.profile(a) == "strict":
-                persona.point_once(a, t, tuple(d.get("xy", (0.0, 8.0))), scene=S, face=d.get("face"))
+                persona.point_once(a, t, tuple(d.get("xy", (0.0, 8.0))), scene=S, face=d.get("face"), **tgt)
             else:
-                A.point(a, t, at_xy=tuple(d.get("xy", (0.0, 8.0))), face=d.get("face"))
+                A.point(a, t, at_xy=tuple(d.get("xy", (0.0, 8.0))), face=d.get("face"), **tgt)
         elif verb == "face":
             a.face(t, "%s@%s" % (d["face"], d["intensity"]) if "intensity" in d else d["face"])
         elif verb == "gaze":                         # {"dir": "left"|"right"|"up"|"down"|"center"} (picture side)
@@ -879,9 +883,28 @@ def build_beat(plan, i):
         bus_pass(S, at(b["bus"]), direction=b.get("bus_dir", 1))
     for name, tt, g in b.get("sfx", []):
         S.effect(at(tt), "sfx", name=name, gain=g)
+    for k_, fx in enumerate(b.get("fx", [])):      # story effects (bounce/render/fx.py): what, when, where
+        kw = {k: v for k, v in fx.items() if k not in ("kind", "at", "on", "region")}
+        tfx = at(fx.get("at", 0.0))
+        kw.setdefault("id", "b%d_%s_%d" % (i, fx["kind"], k_))
+        if "region" in fx:
+            kw["region"] = fx["region"]
+        if "pos" not in kw and fx.get("on"):
+            on = fx["on"]
+            if on.startswith("prop:"):
+                pr = next((q for q in S.props if on[5:].lower() in ((q.get("name") or "").lower(), (q.get("prop") or "").lower())), None)
+                if pr is None:
+                    raise ValueError("beat %d fx: unknown prop %r" % (i, on))
+                px, py, pz = pr["pos"]
+                kw["pos"] = (px, py, pz + pr["size"][2] * 0.5) if pr.get("size") else (px, py, pz)
+            else:
+                ac = actors[on]
+                kw["pos"] = (ac.value("root.x", tfx), ac.value("root.y", tfx), fx.get("z", 2.6))
+        S.effect(tfx, fx["kind"], **kw)
     # shots
     group = list(actors.values())
     if b.get("shots"):
+        shot_times = sorted(max(0.0, at(x.get("at", 0.0))) for x in b["shots"])
         for sh in b["shots"]:
             on = sh.get("on")
             if isinstance(on, dict):                 # frame a spot (e.g. a turkey): invisible stand-in actor there
@@ -895,6 +918,8 @@ def build_beat(plan, i):
                           height="chest" if sh.get("height") == "ground" else sh.get("height", "chest"))
             else:
                 def _res(n):                          # "prop:<name>" frames a prop (pos + size) like an actor
+                    if isinstance(n, dict) and "region" in n:     # {"region": {"pos": [x,y,z], "size": [w,d,h]}}: any box
+                        return dict(pos=tuple(n["region"]["pos"]), size=tuple(n["region"]["size"]), yaw=0)
                     if isinstance(n, str) and n.startswith("prop:"):
                         pn = n[5:].lower()
                         for pr in S.props:
@@ -905,6 +930,15 @@ def build_beat(plan, i):
                 subj = [_res(n) for n in on] if isinstance(on, list) else (_res(on) if on else group)
             t = at(sh.get("at", 0.0))
             t = 0.0 if t < 0.06 else t
+            if sh.get("type"):                        # semantic shot (bounce/camera/cine.py): purpose, not numbers
+                later = [x for x in shot_times if x > t + 1e-3]
+                c, rep = cine.build(S, t, later[0] if later else dur, subj if isinstance(subj, list) else subj, sh,
+                                    set_name=b.get("set"))
+                if "kick" in sh:
+                    C.kick(c, at(sh["kick"]))
+                if "punch" in sh:
+                    C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
+                continue
             subj_list = subj if isinstance(subj, list) else [subj]
             others = [x for x in actors.values() if x not in subj_list]
             c = None

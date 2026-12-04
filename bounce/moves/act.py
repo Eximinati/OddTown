@@ -23,7 +23,7 @@ How it is built
   takes over. No function leaves keys after the time it returns, except loop() which ends exactly at t1.
 - Arm geometry (R6, straight arms): swing = elevation forward (0 down, 90 horizontal forward, 180 up),
   raise = sideways out, twist = azimuth of a forward arm: twist + = across the chest, - = out to the side
-  (same sign for both arms). See ARM_AIM. Joint order = Roblox CFrame.Angles(raise, twist, swing) in the
+  (same sign for both arms). See aim.py. Joint order = Roblox CFrame.Angles(raise, twist, swing) in the
   shoulder frame (anim.JOINT_ORDER): swing first, then twist about the vertical (= the arm's own long axis on
   a hanging or raised arm), then raise about the body's forward axis through the shoulder pivot.
 - ARMS ABOVE THE SHOULDER: the R6 shoulder pivot is the arm's INNER edge (torso side, 0.5 below the top), so a
@@ -39,6 +39,10 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "core"))
 import anim  # noqa: E402
+if __package__:
+    from . import aim
+else:
+    import aim
 
 F = 1 / 30.0  # one reference frame
 
@@ -59,7 +63,6 @@ P = dict(
     point_hold_fr=1.0,       # the keyed overshoot is held this long
     point_sink_fr=5.0,
     point_elev=6.0,          # final elevation above horizontal
-    point_head_lag_fr=1.5,   # head/torso follow the arm (gesture: the arm drives)
     angry_amp=9.5,           # keyed wobble amplitude (deg) -> ~+-10 deg after the spring
     angry_period_fr=10.5,
     angry_decay=0.97,        # per half cycle (zeta ~0.05: "almost no damping")
@@ -244,50 +247,63 @@ def _drop(a, t, ch, dur=None):
     return t + dur + P["gravity_tail_fr"] * F
 
 
-def point(a, t, at_xy=None, angry=False, side=None, hold=1.0, face=None, scene=None):
-    """Whip an arm to point at world point at_xy (None = ahead-right). The arm drives: arm keys at t (visible
-    ~t+1.5), torso/head follow +1.5 fr. Arm: 1.5-fr whip keyed 15 % past the target, held 1 fr, sinking back over
-    5 fr ease-out -> visible: ~2 fr travel, peak ~+30 % ~1 fr after arrival, slow tail, no undershoot
-    (wQ f184-191). angry=True (wQ f185-197): after the peak a keyed +-8 deg wobble, period 10.5 fr, decay 0.97
-    per half (zeta ~0.05) -> ~+-10 deg sustained after the spring, until t+hold. Face 1 fr before (angry ->
-    "angry"). Returns t + hold (the arm is still out; pose() something to lower it)."""
-    ang = 25.0 if at_xy is None else _local_angle(a, t, at_xy)
-    if side is None:
-        side = "r" if ang >= -10 else "l"
-    arm = side + "arm"
-    out = ang if side == "r" else -ang                    # azimuth outward from the front
-    out = max(-35.0, min(115.0, out))
-    tw = -out
-    sw1 = 90 + P["point_elev"]
-    sw0 = a.ch[arm + ".swing"].sample(t)
-    over = sw1 + P["point_over"] * (sw1 - sw0)
+def point(a, t, at_xy=None, angry=False, side=None, hold=1.0, face=None, scene=None, *,
+          at_xyz=None, target_height=None, controlled=False):
+    """Look first, then point at an XYZ mark (or an XY mark with optional world height).
+
+    The legacy XY default is a shallow upward ray. Without a mark, aim ahead-right.
+    A controlled point eases in and releases; other points hold the arm out.
+    """
+    if at_xyz is None:
+        world = a.world(t)
+        x, y, z = world["loc"]
+        if at_xy is None:
+            angle = world["yaw"] - math.radians(25)
+            at_xy = (x - 6 * math.sin(angle), y + 6 * math.cos(angle))
+        if target_height is None:
+            distance = math.hypot(at_xy[0] - x, at_xy[1] - y)
+            target_height = z + anim.TORSO_H + .5 + distance * math.tan(math.radians(P["point_elev"]))
+        at_xyz = (*at_xy, target_height)
+
+    arm_start = t + (2 * F if controlled else F)
+    travel = 6 * F if controlled else P["point_fr"] * F
+    peak = arm_start + travel + (0 if controlled else P["point_hold_fr"] * F)
+    settled = peak + (0 if controlled else P["point_sink_fr"] * F)
+    result = aim.solve_point(a, settled, at_xyz, side)
+    torso = result["torso_lead"]
+    result = aim.solve_point(a, settled, at_xyz, side, torso_twist=torso)
+    arm = result["side"] + "arm"
+    pose = result["channels"]
+    rest = {c: a.value(c, arm_start) for c in pose}
+    sample_time = settled + a.lag.get(arm, 0.)
+    sampled = a.sample(sample_time)
+    pose = {c: aim._clamp(v - (sampled[c] - a._raw(c, sample_time)), *aim.ARM_LIMITS[c.split(".")[1]])
+            for c, v in pose.items()}
     if face or angry:
-        a.face(t - F, face or "angry")
-    tp = t + P["point_fr"] * F
-    a.move(t, P["point_fr"] * F, {arm + ".swing": over, arm + ".twist": tw, arm + ".raise": 0}, ease="in")
-    a.hold(tp + P["point_hold_fr"] * F, [arm + ".swing"])
-    ts = tp + P["point_hold_fr"] * F
+        a.face(t if controlled else t - F, face or "angry")
+    look_at(a, t, at_xyz, torso_twist=torso)
     t_end = t + hold
-    if not angry:
-        a.move(ts, P["point_sink_fr"] * F, {arm + ".swing": sw1}, ease="out")
-    else:
+    if controlled:
+        release = max(settled + 2 * F, t_end)
+        a.nospring(arm, t, release + 5 * F + a.lag.get(arm, 0.))
+        a.move(arm_start, travel, pose)
+        return a.move(release, 5 * F, rest)
+
+    swing = arm + ".swing"
+    sw1 = pose[swing]
+    over = aim._clamp(sw1 + P["point_over"] * (sw1 - rest[swing]), *aim.ARM_LIMITS["swing"])
+    a.move(arm_start, travel, pose | {swing: over}, ease="in")
+    if angry:
         half = P["angry_period_fr"] * F / 2
-        amp, sgn, tt = P["angry_amp"], -1, ts
+        amp, sgn, tt = P["angry_amp"], -1, peak
         while tt + half < t_end - 1e-6:
-            a.move(tt, half, {arm + ".swing": sw1 + sgn * amp}, ease="smooth")
+            a.move(tt, half, {swing: aim._clamp(sw1 + sgn * amp, *aim.ARM_LIMITS["swing"])})
             amp *= P["angry_decay"]
             tt += half
             sgn = -sgn
-        a.move(tt, max(F, t_end - tt), {arm + ".swing": sw1}, ease="smooth")
-    # the body follows the arm
-    sgn_side = 1 if side == "r" else -1
-    tb = t + P["point_head_lag_fr"] * F
-    body = {"torso.twist": -0.18 * ang, "torso.roll": 4 * sgn_side, "head.turn": -0.3 * ang,
-            "head.tilt": 14 * sgn_side}
-    if angry:
-        body.update({"torso.pitch": 8, "head.nod": 12})
-    a.move(tb, 2 * F, _legs_comp(body))
-    a.move(tb + 3 * F, 3 * F, {"head.tilt": 6 * sgn_side})   # the head tilt levels as the arm settles (f185-187)
+        a.move(tt, max(F, t_end - tt), {swing: sw1})
+    else:
+        a.move(peak, settled - peak, {swing: sw1}, ease="out")
     return t_end
 
 
@@ -414,15 +430,38 @@ def nod(a, t, deg=None, quick=False, scene=None):
     return t + (dn + hd + upf) * F
 
 
-def look(a, t, turn=0.0, nod=0.0, tilt=None, dur=3 * F, body=0.25, scene=None):
+def look(a, t, turn=0.0, nod=0.0, tilt=None, dur=3 * F, body=0.25, scene=None, *, at_xyz=None):
     """Look: the head turns/nods to the target in `dur` (default 3 fr, head spring -> ~15 % overshoot, still ~5
     fr later), the torso twists `body` x the turn 1 fr later. Returns t + dur."""
+    if at_xyz is not None:
+        return look_at(a, t, at_xyz, dur=dur, body=body, tilt=tilt)
     pose_ = {"head.turn": turn, "head.nod": nod}
     if tilt is not None:
         pose_["head.tilt"] = tilt
     a.move(t, dur, pose_)
     if body:
         a.move(t + F, dur, {"torso.twist": body * turn})
+    return t + dur
+
+
+def look_at(a, t, target_xyz, *, dur=3 * F, body=0.25, tilt=None, torso_twist=None):
+    """Lead with the eyes and head; key the torso one frame later."""
+    first = aim.aim_head(a, t, target_xyz)
+    if torso_twist is None and body:
+        torso_twist = a.sample(t)["torso.twist"] + body * first["head.turn"]
+    head = aim.aim_head(a, t + dur, target_xyz, torso_twist=torso_twist)
+    a.gaze_keys.append((t, first["entry_gaze"]))
+    a.gaze_keys.append((t + dur, head.pop("gaze")))
+    head.pop("entry_gaze")
+    if tilt is not None:
+        head["head.tilt"] = tilt
+    head_time = t + dur + a.lag.get("head", 0.)
+    sampled = a.sample(head_time)
+    a.move(t, dur, {c: v - (sampled[c] - a._raw(c, head_time)) for c, v in head.items()})
+    if torso_twist is not None:
+        body_time = t + F + dur + a.lag.get("torso", 0.)
+        layer = a.sample(body_time)["torso.twist"] - a._raw("torso.twist", body_time)
+        a.move(t + F, dur, {"torso.twist": torso_twist - layer})
     return t + dur
 
 
