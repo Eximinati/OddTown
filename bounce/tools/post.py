@@ -65,7 +65,7 @@ def _setvar(f, var):
 
 def _font(style, cap_px):
     """Font whose capital H is cap_px tall."""
-    key = (style, cap_px)
+    key = (style, cap_px, provenance.mode_from_env())      # a font chosen in one mode is never reused in the other
     if key in _font_cache:
         return _font_cache[key]
     for path, var in provenance.font_paths(STYLES[style]["fonts"], provenance.mode_from_env()):

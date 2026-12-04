@@ -1,0 +1,96 @@
+# Commercial-production gate and asset audit (2026-12-04)
+
+Code: `bounce/core/provenance.py`. Tests: `tests/test_commercial_gate.py` (26, including one real Blender 3.6 run).
+Records: `assets/manifest.json` (every cleared asset, its licence evidence and status).
+
+## How it works
+
+Two modes. Both are stamped into every render record, every cache key and `out.provenance.json`.
+
+| mode | what happens | default for |
+|---|---|---|
+| `commercial` | any avatar, file, font, voice or music that is unknown, restricted, uncleared or changed since clearing **stops the job** before Blender starts, and again inside Blender | `make_video.py final` |
+| `diagnostic` | nothing is blocked, the problems are printed, the output is stamped `publishable_assets: false` | `preview`, `demo`, `check` |
+
+`--mode commercial|diagnostic` overrides the default on `preview`, `final` and `post`
+(`python make_video.py preview my_video --mode commercial` shows the commercial look, see "Fonts").
+
+Where it bites (a bypass at one stage is caught by the next):
+
+1. `story_render.py` (`provenance.preflight`) after the bake and before any render or encode: every actor must be
+   `s02:<id>` with a cast record whose `dependencies` are all cleared manifest entries; the set must be a cleared
+   environment; the narration must have `audio/voice_provenance.json` naming a cleared provider and the exact bytes of
+   the file; any `audio/music.*` must match a manifest entry by sha256.
+2. `blender_render.py`: a non-`s02:` avatar raises in commercial mode, and after the scene is built
+   `provenance.check_blender` looks at **every image, font, sound, clip and library the scene really loaded**.
+   A file passes only if a manifest entry covers it and is cleared, and if its pinned hash still matches.
+3. Fonts: `sets_school.text` (3D board text) and `post.py` (captions) drop system fonts in commercial mode.
+4. `make_voice.py` writes `voice_provenance.json` naming the provider that **really** made the file (the old code fell
+   back from a failed first choice to another provider without saying so).
+5. Cache: `mode` is part of the segment cache key and the post keys, so frames drawn in diagnostic mode are never reused
+   for a commercial video. A stale `out.mp4` is re-stamped only by a run that passed the gate.
+
+Cleared means: status in `cleared-original, cleared-mit, cleared-cc0, cleared-ofl, cleared-cc0-verified-source,
+cleared-royalty-free-no-resale, cleared-apache-2.0`, **and** a real file hash (not `pending-download`).
+Source code under `bounce/ blender/ tools/ audio_tools/ docs/ tests/` is the engine (MIT upstream plus originals) and needs
+no entry; every other file needs one (default-deny).
+
+## What the Style 02 renderer really loads
+
+Measured by running the unmodified renderer on blackboard_1b beat 6 (2 characters plus the teacher, classroom set) with
+every Python `open()` and every Blender data-block recorded:
+
+| loaded | files | provenance |
+|---|---|---|
+| cast records `assets/style02/cast/{kai,nora,vance}.json`, `classroom.json`, `docs/subphase_1_1b/tokens.json` | 5 | original |
+| wardrobe textures `assets/style02/wardrobe/*.png` | 9 | original, drawn by `tools/build_wardrobe_textures.py` |
+| face pictures `assets/style02/face_cache/<id>/*.png` | 6 | original, composed by `bounce/core/face_state.py` |
+| posters `assets/style02/posters/*.png` | 2 | original, drawn by `blender/classroom_graphics.py` |
+| geometry (head, hair, outfits, classroom, props) | 2187 objects, 194 materials | procedural, no file |
+| fonts | Blender built-in, **`C:/Windows/Fonts/arialbd.ttf`** | built-in free; the Windows font has no record |
+| anything from `assets/avatars*`, `models`, `anims`, `cache`, `stylized` | **0** | not touched |
+
+### Findings
+
+1. **System font in the Style 02 path (fixed).** `sets_school.text` tried `ARLRDBD.TTF` then `arialbd.ttf`
+   (Microsoft fonts, not redistributable under any licence recorded here) before the bundled Montserrat. The board
+   text, clock numerals and signs used Arial Bold. Commercial mode now uses only `assets/fonts/` (SIL OFL). Captions
+   (`post.py`) use Fredoka (OFL) for the word and phrase styles and had system fallbacks for title/voice/scream: also fixed.
+2. **Three Style 02 asset groups had no manifest coverage (fixed):** posters, the generated face art, the cast records.
+   Added through `covers` patterns on the existing entries and one new entry (`posters-s02-classroom`).
+3. **Legacy and Roblox-origin assets are default-denied.** Gate run over `assets/`:
+   `avatars_classic` 145 files `restricted-roblox-terms`; `cache` 256, `models` 71, `anims` 2, `stylized` 7,
+   `generated` 14, `textures` 7: no manifest entry, therefore blocked. Cleared: `style02` 436, `sfx` 142, `fonts` 3,
+   `generated` 24 (face art).
+   `assets/textures/*` is documented as ambientCG CC0 in `LICENSES.md` only; it is not used by the classroom and stays
+   blocked until someone verifies the source pages.
+4. **Procedural code from the upstream engine** (built-in sets, `blender/props.py`) is MIT and creates no files, so it is
+   not a file-licence risk. It is still Roblox-*styled*. The gate only allows sets that have their own environment entry
+   (today only `classroom`), which keeps Roblox-style upstream sets out of commercial work until someone decides they
+   are original enough.
+5. **SFX.** Kenney is CC0. BigSoundBank is "free for commercial use, no raw resale": fine inside a mixed video, not
+   fine in a sound pack. The gate checks the folder, not each file's attribution (limit: `LICENSES.md` lists by pattern).
+6. **Music.** The built-in bed (`mix.py`) is synthesised and original. Any `audio/music.*` file must be recorded by hash.
+7. **Diagnostic assets stay usable.** `make_video.py demo` and anything with `--mode diagnostic` still render the Roblox
+   cast; their output says `publishable_assets: false`.
+
+## Narration providers
+
+| provider | status here | why |
+|---|---|---|
+| Edge TTS (`edge-tts` package -> Microsoft Edge Read Aloud) | `blocked-unverified-rights`. **Previews and prototypes only.** | The package README gives no terms for the audio. The Microsoft terms page we tried (learn.microsoft.com ... tts-terms-of-use) returned HTTP 404, so nothing was verified. The package is an unofficial route into a browser feature, not a licensed API. |
+| Kokoro-82M via `kokoro-onnx` | `candidate-pending-review` (the best local candidate) | Model card: Apache-2.0 weights, "welcome the deployment of the model in real use cases", no stated limits on audio. `kokoro-onnx` is MIT, `misaki` Apache-2.0. **Not cleared yet:** the two model files are not downloaded or hashed on this machine, each voice pack's licence was not read (VOICES.md not fetched), and the phonemiser fallback `espeak-ng` is GPL (not a problem for audio output in principle, but unreviewed). The package licence does **not** by itself grant rights over generated voices; the model card does, and it must be confirmed against the files actually used. |
+| ElevenLabs | `blocked-plan-terms-unrecorded` | Commercial rights depend on the subscription tier; none is recorded. |
+
+To clear Kokoro: download once (about 340 MB, ask first), record `sha256` of `kokoro-v1.0.onnx` and `voices-v1.0.bin`,
+read the voice-pack list for the chosen voice, then set `voice-provider-kokoro` to `cleared-apache-2.0` with that evidence.
+Providers stay interchangeable: `settings.json -> voice.provider`; the gate only reads the sidecar.
+
+## Limits (not bugs, but not covered)
+
+* The gate proves the **assets** are cleared. It does not prove the story, characters or voice are legally unique, and it
+  never publishes: publishing needs the user's explicit approval.
+* Procedural look-alikes: a Style 02 original that happens to resemble a Roblox item is a judgement call the gate cannot make.
+* The Blender-side check sees file-backed data-blocks. Anything generated in code is trusted to be covered by the engine entries.
+* Per-file SFX attribution is by folder.
+* Fonts: board text in commercial mode is Montserrat, not Arial Bold. Preview in commercial mode to see what ships.

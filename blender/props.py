@@ -5,6 +5,7 @@ place(model_id, loc=(x, y, z), yaw=0, scale=1) -> root object.   Models are in s
 import json
 import math
 import os
+import sys
 
 import bpy
 import numpy as np
@@ -94,6 +95,12 @@ def load(model_id):
     if model_id in _cache:
         return _cache[model_id]
     folder = os.path.join(MODELS, model_id)
+    if os.environ.get("ODDTOWN_MODE") == "commercial":       # converted Roblox models come in through numpy, not as images
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bounce", "core"))
+        import provenance
+        why = provenance.check_path(provenance.Manifest(), os.path.join(folder, "model.json"))
+        if why:
+            raise RuntimeError("Commercial gate: model %s: %s" % (model_id, why))
     meta = json.load(open(os.path.join(folder, "model.json")))
     d = np.load(os.path.join(folder, "model.npz"))
     parts = []

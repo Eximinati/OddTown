@@ -366,8 +366,7 @@ def clock(e, fps):
     turns = e.get("turns", 1.0 if moving else 0.0)
     for k in range(n + 1 if moving else 1):
         u = _ease(k / n, "inout") if moving else 1.0
-        minute = fr_m * 6 + (to_m * 6 - fr_m * 6) * u - 360 * turns * u
-        hour = (fr_h * 30 + fr_m * 0.5) + ((to_h * 30 + to_m * 0.5) - (fr_h * 30 + fr_m * 0.5)) * u - 30 * turns * u
+        hour, minute = clockmath.rewind_angles(fr_h, fr_m, to_h, to_m, turns, u)
         sec = (360 * turns * -4 * u) if moving else 0.0
         for nm, ang in (("Clock_Hand_Hour", hour), ("Clock_Hand_Minute", minute), ("Clock_Hand_Second", sec)):
             if nm in hands:

@@ -1,0 +1,128 @@
+{
+ "b36_eevee_suspense_old": {
+  "board_rgb": [
+   0,
+   0,
+   0
+  ],
+  "seconds": 25.3,
+  "rc": 0
+ },
+ "b36_eevee_suspense_new": {
+  "board_rgb": [
+   0,
+   54,
+   42
+  ],
+  "seconds": 24.9,
+  "rc": 0
+ },
+ "b36_eevee_dramatic_old": {
+  "board_rgb": [
+   0,
+   0,
+   0
+  ],
+  "seconds": 25.4,
+  "rc": 0
+ },
+ "b36_eevee_dramatic_new": {
+  "board_rgb": [
+   0,
+   43,
+   19
+  ],
+  "seconds": 25.2,
+  "rc": 0
+ },
+ "b36_eevee_mystery_old": {
+  "board_rgb": [
+   0,
+   16,
+   5
+  ],
+  "seconds": 25.1,
+  "rc": 0
+ },
+ "b36_eevee_mystery_new": {
+  "board_rgb": [
+   1,
+   55,
+   46
+  ],
+  "seconds": 25.3,
+  "rc": 0
+ },
+ "b36_eevee_bright_old": {
+  "board_rgb": [
+   34,
+   57,
+   53
+  ],
+  "seconds": 25.0,
+  "rc": 0
+ },
+ "b36_eevee_bright_new": {
+  "board_rgb": [
+   34,
+   57,
+   53
+  ],
+  "seconds": 24.8,
+  "rc": 0
+ },
+ "b36_eevee_warm_old": {
+  "board_rgb": [
+   8,
+   48,
+   39
+  ],
+  "seconds": 25.0,
+  "rc": 0
+ },
+ "b36_eevee_warm_new": {
+  "board_rgb": [
+   8,
+   48,
+   39
+  ],
+  "seconds": 24.5,
+  "rc": 0
+ },
+ "b36_cycles_suspense_old": {
+  "board_rgb": [
+   0,
+   0,
+   0
+  ],
+  "seconds": 19.8,
+  "rc": 0
+ },
+ "b53_cycles_suspense_old": {
+  "board_rgb": [
+   0,
+   4,
+   3
+  ],
+  "seconds": 28.2,
+  "rc": 0
+ },
+ "b36_cycles_suspense_new": {
+  "board_rgb": [
+   0,
+   3,
+   0
+  ],
+  "seconds": 22.5,
+  "rc": 0
+ },
+ "b53_cycles_suspense_new": {
+  "board_rgb": [
+   31,
+   60,
+   51
+  ],
+  "seconds": 23.7,
+  "rc": 0
+ }
+}

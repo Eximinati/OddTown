@@ -14,6 +14,15 @@ def hand_angles(hour, minute):
     return (hour % 12) * 30.0 + minute * 0.5, minute * 6.0
 
 
+def rewind_angles(fr_h, fr_m, to_h, to_m, turns, u):
+    """(hour, minute) clockwise degrees part-way (u = 0..1) through a move from H:MM to H:MM. The minute hand makes
+    `turns` extra backward turns; the hour hand is NOT dragged along (dragging it 30 degrees per turn landed
+    on 2:07 instead of 3:07). At u = 1 both hands are exactly on the target."""
+    h0, m0 = hand_angles(fr_h, fr_m)
+    h1, m1 = hand_angles(to_h, to_m)
+    return h0 + (h1 - h0) * u, m0 + (m1 - m0) * u - 360.0 * turns * u
+
+
 def blender_y_deg(clockwise_deg):
     """`rotation_euler.y` (degrees) that puts a hand `clockwise_deg` clockwise from 12 in the viewer's picture."""
     return -clockwise_deg

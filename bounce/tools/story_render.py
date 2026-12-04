@@ -52,7 +52,7 @@ def prepare(clip, story, args, forced):
         opts = run.render_settings(args, count, args.pause)
         if args.only_post:
             previous = segcache.read_record(out / "cache_key.json").get("settings")
-            if isinstance(previous, dict) and previous.get("frames") == opts["frames"]:
+            if isinstance(previous, dict) and previous.get("frames") == opts["frames"]                     and previous.get("mode") == opts["mode"]:       # frames drawn in another mode are never certified here
                 opts = previous
         inputs = source.snapshot(baked, opts)
         reason = segcache.segment_reason(out, inputs, opts)
@@ -145,7 +145,8 @@ def post_plan(clip, story, segments, args):
             mid = (cap[0] + min(cap[1], cap[0] + 1.2)) / 2
             near = [b for t, b in bands if t <= mid + 1e-6]
             cap.append(near[-1] if near else cine.caption_bands()[0])
-    (clip / "subtitles.srt").write_text(captions_mod.subtitles(caps), encoding="utf8")
+    if not getattr(args, "list_changes", False):            # a dry run must not touch the clip's files
+        (clip / "subtitles.srt").write_text(captions_mod.subtitles(caps), encoding="utf8")
     caption_data = dict(fps=story.FPS, captions=caps, effects=[])
     duration = "%.3f" % timings["duration"]
     ffmpeg = shutil.which("ffmpeg")

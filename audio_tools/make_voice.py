@@ -101,36 +101,53 @@ PROVIDERS = dict(edge=edge, kokoro=kokoro, elevenlabs=elevenlabs)
 
 def _write_provenance(out_dir, path, provider, voice, fell_back):
     """Records which provider REALLY made this file (a failed first choice falls back silently), so the commercial gate
-    (bounce/core/provenance.py) can judge it."""
+    (bounce/core/provenance.py) can judge it. For Kokoro it also records the exact model and voice-pack files."""
     import hashlib
     with open(path, "rb") as audio:
         h = hashlib.sha256(audio.read()).hexdigest()
+    rec = {"provider": provider, "voice": voice, "sha256": h, "fell_back_from_first_choice": fell_back}
+    if provider == "kokoro":
+        rec["voice_files"] = {}
+        for name in KOKORO_FILES:
+            with open(os.path.join(KOKORO_DIR, name), "rb") as model:
+                rec["voice_files"][name] = hashlib.sha256(model.read()).hexdigest()
     with open(os.path.join(out_dir, "voice_provenance.json"), "w", encoding="utf-8") as f:
-        json.dump({"provider": provider, "voice": voice, "sha256": h, "fell_back_from_first_choice": fell_back}, f, indent=1)
+        json.dump(rec, f, indent=1)
 
 
 def make(clip, provider=None, voice=None, speed=None):
+    """Writes into a scratch folder first: a failed or interrupted run never destroys the existing narration."""
+    import shutil
     cfg = settings.load()["voice"]
     provider = provider or cfg.get("provider", "edge")
     speed = float(speed or cfg.get("speed", 1.1))
     text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
     out_dir = os.path.join(clip, "audio")
     os.makedirs(out_dir, exist_ok=True)
-    for old in ("vo_raw.mp3", "vo_raw.wav", "voice_provenance.json"):
-        if os.path.exists(os.path.join(out_dir, old)):
-            os.remove(os.path.join(out_dir, old))
+    scratch = os.path.join(out_dir, ".new_voice")
     order = [provider] + [p for p in ("edge", "kokoro") if p != provider]
     for i, p in enumerate(order):
         v = (voice or cfg.get(p + "_voice")) if i == 0 else cfg.get(p + "_voice")
         v = (v or DEFAULT_VOICE[p]).split(" ")[0]
+        shutil.rmtree(scratch, ignore_errors=True)
+        os.makedirs(scratch)
         try:
-            path = PROVIDERS[p](text, v, speed, out_dir)
-            print("voice made with %s (%s) -> %s" % (p, v, path))
-            _write_provenance(out_dir, path, p, v, i > 0)
-            return path
+            path = PROVIDERS[p](text, v, speed, scratch)
+            _write_provenance(scratch, path, p, v, i > 0)
         except Exception as e:  # noqa: BLE001  (try the next free one)
             print("the %s voice did not work: %s" % (p, e))
-    sys.exit("No voice could be made. Check your internet, or record yourself and save it as "
+            continue
+        for old in ("vo_raw.mp3", "vo_raw.wav", "voice_provenance.json", "vo_attest.json"):      # only now is the old one replaced
+            if os.path.exists(os.path.join(out_dir, old)):
+                os.remove(os.path.join(out_dir, old))
+        final = os.path.join(out_dir, os.path.basename(path))
+        shutil.move(path, final)
+        shutil.move(os.path.join(scratch, "voice_provenance.json"), os.path.join(out_dir, "voice_provenance.json"))
+        shutil.rmtree(scratch, ignore_errors=True)
+        print("voice made with %s (%s) -> %s" % (p, v, final))
+        return final
+    shutil.rmtree(scratch, ignore_errors=True)
+    sys.exit("No voice could be made (your old narration, if any, was left alone). Check your internet, or record yourself and save it as "
              + os.path.join(out_dir, "vo_raw.mp3"))
 
 

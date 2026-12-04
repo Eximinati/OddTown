@@ -200,6 +200,134 @@ class Modes(Base):
         self.assertLess(sr.index("report.enforce()"), sr.index("render_segments(clip, selected"))
 
 
+class CodexReviewRegressions(Base):
+    """Each test is a hole found by the independent Codex review (2026-12-04) and now closed."""
+
+    def fake(self, entries, lock=None):
+        man = P.Manifest()
+        man.root = self.tmp
+        man.entries = entries
+        man.by_id = {e["asset_id"]: e for e in entries}
+        man.lock = lock or {}
+        return man
+
+    def test_a_specific_restriction_beats_a_broad_grant(self):
+        (self.tmp / "art").mkdir()
+        f = self.tmp / "art" / "a.png"
+        f.write_bytes(b"x")
+        broad = {"asset_id": "broad", "local_path": "art/*.png", "commercial_usage_status": "cleared-original", "file_hash": "procedural"}
+        narrow = {"asset_id": "narrow", "local_path": "art/a.png", "commercial_usage_status": "restricted-third-party", "file_hash": "x"}
+        man = self.fake([broad, narrow], {"art/a.png": sha(b"x")})
+        self.assertIn("restricted-third-party", P.check_path(man, f))
+
+    def test_files_under_a_wildcard_must_be_in_the_lock_with_the_same_bytes(self):
+        (self.tmp / "art").mkdir()
+        f = self.tmp / "art" / "a.png"
+        f.write_bytes(b"x")
+        entry = {"asset_id": "broad", "local_path": "art/*.png", "commercial_usage_status": "cleared-original", "file_hash": "procedural"}
+        self.assertIn("not in assets/provenance_lock.json", P.check_path(self.fake([entry]), f))
+        man = self.fake([entry], {"art/a.png": sha(b"x")})
+        self.assertIsNone(P.check_path(man, f))
+        f.write_bytes(b"third-party art")
+        self.assertIn("changed since it was locked", P.check_path(man, f))
+
+    def test_generated_at_render_time_files_are_exempt_from_the_lock(self):
+        (self.tmp / "gen").mkdir()
+        f = self.tmp / "gen" / "face.png"
+        f.write_bytes(b"x")
+        entry = {"asset_id": "g", "local_path": "x/none", "covers_unpinned": ["gen/*"], "commercial_usage_status": "cleared-original",
+                 "file_hash": "procedural"}
+        self.assertIsNone(P.check_path(self.fake([entry]), f))
+
+    def test_a_stray_sound_in_the_sfx_folder_is_caught_even_if_unused(self):
+        (self.tmp / "assets" / "sfx").mkdir(parents=True)
+        (self.tmp / "assets" / "sfx" / "boom.wav").write_bytes(b"x")
+        entry = {"asset_id": "sfx", "local_path": "assets/sfx/", "commercial_usage_status": "cleared-cc0", "file_hash": "bundled"}
+        self.assertTrue(P.check_dirs(self.fake([entry]), ("assets/sfx",)))
+        self.assertEqual(P.check_dirs(self.fake([entry], {"assets/sfx/boom.wav": sha(b"x")}), ("assets/sfx",)), [])
+
+    def test_the_real_lock_covers_every_current_sfx_font_and_poster(self):
+        self.assertEqual(P.check_dirs(self.man, ("assets/sfx", "assets/fonts", "assets/style02/posters", "assets/style02/wardrobe")), [])
+
+    def test_a_role_that_changes_avatar_between_beats_is_checked_in_every_beat(self):
+        bakes = [{"set": "classroom", "actors": {"hero": "red"}}, {"set": "classroom", "actors": {"hero": "s02:kai"}}]
+        rep = P.preflight(self.tmp, bakes, P.COMMERCIAL, need_audio=False)
+        self.assertIn("Roblox-origin", rep.text())
+
+    def test_a_face_picture_on_a_later_frame_is_checked(self):
+        bake = {"set": "classroom", "actors": {"k": "s02:kai"},
+                "frames": [{"actors": {"k": {"face": str(next((ROOT / "assets/style02/face_cache/kai").glob("*.png")))}}},
+                           {"actors": {"k": {"face": str(self.tmp / "stolen.png")}}}]}
+        rep = P.preflight(self.tmp, [bake], P.COMMERCIAL, need_audio=False)
+        self.assertIn("stolen.png", rep.text())
+
+    def test_roblox_model_props_are_blocked(self):
+        bake = {"set": "classroom", "actors": {}, "props": [{"id": "10904552162", "kind": "model"}]}
+        self.assertIn("model 10904552162", P.preflight(self.tmp, [bake], P.COMMERCIAL, need_audio=False).text())
+
+    def test_character_record_fields_are_checked_not_only_its_dependency_list(self):
+        man = copy.deepcopy(self.man)
+        man.by_id["acc-s02-glasses"]["commercial_usage_status"] = "restricted-roblox-terms"
+        rec = json.loads((ROOT / "assets/style02/cast/vance.json").read_text(encoding="utf-8"))
+        ids = [a["asset_id"] for a in rec["accessories"]]
+        if "acc-s02-glasses" not in ids:
+            self.skipTest("vance does not wear the glasses record")
+        self.assertIn("acc-s02-glasses", P.check_actor(man, "s02:vance"))
+
+    def test_prepared_vo_wav_must_match_the_cleared_raw_file(self):
+        man = copy.deepcopy(self.man)
+        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64)
+        clip = self.clip_with_voice("kokoro")
+        (clip / "audio" / "vo.wav").write_bytes(b"an edge preview left over")
+        self.assertIn("not the prepared version", P.check_voice(man, clip))
+        (clip / "audio" / "vo_attest.json").write_text(json.dumps({"raw_sha256": sha(b"RIFFfakevoice"), "vo_sha256": sha(b"an edge preview left over")}))
+        self.assertIsNone(P.check_voice(man, clip))
+
+    def test_two_raw_narration_files_are_ambiguous(self):
+        clip = self.clip_with_voice("edge")
+        (clip / "audio" / "vo_raw.mp3").write_bytes(b"other")
+        self.assertIn("ambiguous", P.check_voice(self.man, clip))
+
+    def test_model_and_voice_pack_files_must_match_the_cleared_ones(self):
+        man = copy.deepcopy(self.man)
+        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64,
+                                                  voice_files={"kokoro-v1.0.onnx": "aa"})
+        self.assertIn("not the ones cleared", P.check_voice(man, self.clip_with_voice("kokoro")))
+
+    def test_failed_voice_run_keeps_the_old_narration(self):
+        sys.path.insert(0, str(ROOT / "audio_tools"))
+        import make_voice
+        clip = self.clip_with_voice("edge")
+        (clip / "script.txt").write_text("hello", encoding="utf-8")
+        before = (clip / "audio" / "vo_raw.wav").read_bytes()
+        old = dict(make_voice.PROVIDERS)
+        make_voice.PROVIDERS.update({k: (lambda *a, **k: (_ for _ in ()).throw(RuntimeError("offline"))) for k in old})
+        try:
+            with self.assertRaises(SystemExit):
+                make_voice.make(str(clip))
+        finally:
+            make_voice.PROVIDERS.update(old)
+        self.assertEqual((clip / "audio" / "vo_raw.wav").read_bytes(), before)
+        self.assertTrue((clip / "audio" / "voice_provenance.json").exists())
+
+    def test_post_only_never_certifies_frames_drawn_in_another_mode(self):
+        src = (ROOT / "bounce/tools/story_render.py").read_text(encoding="utf8")
+        self.assertIn('previous.get("mode") == opts["mode"]', src)
+
+    def test_dry_run_does_not_write_subtitles_and_final_needs_authorization(self):
+        src = (ROOT / "bounce/tools/story_render.py").read_text(encoding="utf8")
+        self.assertIn('if not getattr(args, "list_changes", False)', src)
+        out = subprocess.run([sys.executable, str(ROOT / "make_video.py"), "final", "blackboard_1b"], capture_output=True, text=True)
+        self.assertNotEqual(out.returncode, 0)
+        self.assertIn("--authorize-1080p", out.stdout + out.stderr)
+
+    def test_caption_font_cache_is_per_mode_and_segment_keys_know_the_blender_build_and_3d_fonts(self):
+        self.assertIn("provenance.mode_from_env())", (ROOT / "bounce/tools/post.py").read_text(encoding="utf8"))
+        self.assertIn("blender_build=", (ROOT / "bounce/run.py").read_text(encoding="utf8"))
+        self.assertIn('"fonts"', (ROOT / "bounce/core/segcache.py").read_text(encoding="utf8"))
+
+
+
 @unittest.skipUnless(Path("C:/Program Files/Blender Foundation/Blender 3.6/blender.exe").exists(), "Blender 3.6 not installed")
 class InsideBlender(Base):
     """Real Blender: a texture loaded from outside the cleared set stops a commercial scene; a cleared one does not."""

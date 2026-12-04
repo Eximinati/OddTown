@@ -87,7 +87,7 @@ class SegmentInputs:
                            for path in (self.root / folder).rglob("*.py"))
         # faces are NOT listed here: baking creates new face pictures, so a directory listing taken before the bake differs
         # from one taken after it. The faces a segment really uses are added per bake below.
-        self.common_assets = {path for name in ("textures", "style02/posters", "props")
+        self.common_assets = {path for name in ("textures", "style02/posters", "props", "fonts")
                               for path in (self.root / "assets" / name).rglob("*") if path.is_file()}
 
     def hash_file(self, path):

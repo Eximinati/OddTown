@@ -155,6 +155,11 @@ for name, avatar in data["actors"].items():
         bad = [i for i, fr in enumerate(frames) if not os.path.isfile(fr["actors"][name].get("face") or "")]
         if bad:                                     # never borrow upstream face art on a later frame
             raise RuntimeError("%s: no composed face picture on frame %d" % (name, bad[0]))
+        if MODE == provenance.COMMERCIAL:           # every face picture of every frame, not only the first one loaded here
+            _man = provenance.Manifest()
+            _why = [w for w in (provenance.check_path(_man, p) for p in sorted({fr["actors"][name]["face"] for fr in frames})) if w]
+            if _why:
+                raise RuntimeError("Commercial gate: uncleared face picture(s): " + "; ".join(_why[:3]))
         rig = style02_cast.import_cast(avatar[4:], name, face_path=frames[0]["actors"][name]["face"])
     else:
         if MODE == provenance.COMMERCIAL:           # legacy Roblox-origin avatars are diagnostic only

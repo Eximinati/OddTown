@@ -26,12 +26,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "assets" / "manifest.json"
+LOCK = ROOT / "assets" / "provenance_lock.json"      # sha256 of every cleared file covered by a folder / wildcard entry
 COMMERCIAL, DIAGNOSTIC = "commercial", "diagnostic"
 CLEARED = {"cleared-original", "cleared-mit", "cleared-cc0", "cleared-ofl", "cleared-cc0-verified-source",
            "cleared-royalty-free-no-resale", "cleared-apache-2.0"}
 CODE_DIRS = ("bounce/", "blender/", "tools/", "audio_tools/", "docs/", "tests/")
 CODE_SUFFIX = {".py", ".md", ".txt"}
 PENDING_HASHES = ("pending-download", "pending", "")
+BLOCKING = ("restricted", "blocked", "candidate", "unverified")   # a specific entry with one of these beats any broad grant
+
+
+def _blocking(entry):
+    return str(entry.get("commercial_usage_status", "")).startswith(BLOCKING)
 
 
 def mode_from_env():
@@ -50,8 +56,9 @@ def sha256_file(path):
 
 
 class Manifest:
-    def __init__(self, path=MANIFEST, root=ROOT):
+    def __init__(self, path=MANIFEST, root=ROOT, lock=LOCK):
         self.root = Path(root)
+        self.lock = json.loads(Path(lock).read_text(encoding="utf-8")) if Path(lock).is_file() else {}
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         self.entries = data["assets"]
         self.by_id = {e["asset_id"]: e for e in self.entries}
@@ -62,11 +69,11 @@ class Manifest:
         except ValueError:
             return None
 
-    def find(self, rel):
-        """Every entry that claims this repo-relative path."""
+    def find(self, rel, unpinned=False):
+        """Every entry that claims this repo-relative path. unpinned=True also looks at generated-at-render-time patterns."""
         hits = []
         for e in self.entries:
-            patterns = [e.get("local_path", "")] + list(e.get("covers", []))
+            patterns = [e.get("local_path", "")] + list(e.get("covers", [])) + (list(e.get("covers_unpinned", [])) if unpinned else [])
             for p in patterns:
                 if not p:
                     continue
@@ -94,9 +101,12 @@ def check_path(man, path, extra_ok=()):
         return None
     if p.suffix.lower() in (".py", ".pyc"):
         return None
-    hits = man.find(rel)
+    hits = man.find(rel, unpinned=True)
     if not hits:
         return "%s has no entry in assets/manifest.json" % rel
+    if any(_blocking(e) or e.get("commercial_usage_status") == "restricted-roblox-terms" for e in hits):
+        e = next(e for e in hits if _blocking(e) or e.get("commercial_usage_status") == "restricted-roblox-terms")
+        return "%s is %s (%s)" % (rel, e.get("commercial_usage_status"), e["asset_id"])
     good = [e for e in hits if man.usable(e)]
     if not good:
         e = hits[0]
@@ -107,7 +117,44 @@ def check_path(man, path, extra_ok=()):
         h = str(e.get("file_hash", ""))
         if h.startswith("sha256:") and p.is_file() and sha256_file(p) != h[7:]:
             return "%s changed since it was cleared (%s)" % (rel, e["asset_id"])
+    pinned_here = man.find(rel)                        # matched by local_path / covers (not generated-at-render-time)
+    if pinned_here and not any(str(e.get("file_hash", "")).startswith("sha256:") for e in good):
+        want = man.lock.get(rel)
+        if want is None:
+            return "%s is not in assets/provenance_lock.json (new file: review it, then run `python bounce/core/provenance.py --lock`)" % rel
+        if p.is_file() and sha256_file(p) != want:
+            return "%s changed since it was locked (assets/provenance_lock.json)" % rel
     return None
+
+
+def check_dirs(man, rels=("assets/sfx", "assets/fonts")):
+    """Every file in these folders (a new or swapped file is caught whether or not the render uses it today)."""
+    out = []
+    for rel in rels:
+        for f in sorted((man.root / rel).rglob("*")):
+            if f.is_file():
+                why = check_path(man, f)
+                if why:
+                    out.append(why)
+    return out
+
+
+def write_lock(man=None):
+    """Re-pin every cleared file covered by a folder/wildcard entry. Run only after reviewing what changed."""
+    man = man or Manifest()
+    lock = {}
+    for e in man.entries:
+        if not man.usable(e) or _blocking(e) or str(e.get("file_hash", "")).startswith("sha256:"):
+            continue
+        for pat in [e.get("local_path", "")] + list(e.get("covers", [])):
+            if not pat or pat.startswith("<") or "#" in pat:
+                continue
+            base = man.root
+            for f in base.glob(pat + "**/*" if pat.endswith("/") else pat):
+                if f.is_file() and not man.rel(f).startswith(CODE_DIRS):
+                    lock[man.rel(f)] = sha256_file(f)
+    LOCK.write_text(json.dumps(dict(sorted(lock.items())), indent=0), encoding="utf-8")
+    return len(lock)
 
 
 def check_actor(man, avatar):
@@ -120,7 +167,12 @@ def check_actor(man, avatar):
         return "no Style 02 identity record for %r" % cid
     rec = json.loads(path.read_text(encoding="utf-8"))
     bad = []
-    for dep in rec.get("dependencies", []):
+    used = set(rec.get("dependencies", []))             # plus every id the loader (style02_cast.import_cast) really builds
+    for key in ("head", "face", "hair", "outfit"):
+        if isinstance(rec.get(key), dict) and rec[key].get("asset_id"):
+            used.add(rec[key]["asset_id"])
+    used.update(a["asset_id"] for a in rec.get("accessories", []) if a.get("asset_id"))
+    for dep in sorted(used):
         e = man.by_id.get(dep)
         if e is None:
             bad.append("%s (not in the manifest)" % dep)
@@ -151,6 +203,8 @@ def check_voice(man, clip):
     raw = sorted(audio.glob("vo_raw.*"))
     if not raw:
         return "no narration file (audio/vo_raw.*)"
+    if len(raw) > 1:
+        return "both %s exist: which one is the narration is ambiguous" % " and ".join(r.name for r in raw)
     side = audio / "voice_provenance.json"
     if not side.is_file():
         return "narration has no voice_provenance.json (who made this voice, under which terms, is unknown)"
@@ -163,6 +217,14 @@ def check_voice(man, clip):
     if not man.usable(entry):
         return "voice provider %r is %s: %s" % (rec.get("provider"), entry.get("commercial_usage_status"),
                                                entry.get("license_evidence"))
+    if entry.get("voice_files") and entry["voice_files"] != rec.get("voice_files"):
+        return "the %s model / voice files used are not the ones cleared in the manifest" % rec.get("provider")
+    prepared = audio / "vo.wav"                           # what the mixer really reads (made from the raw file by vo_prep)
+    if prepared.is_file():
+        att = audio / "vo_attest.json"
+        a = json.loads(att.read_text(encoding="utf-8")) if att.is_file() else {}
+        if a.get("raw_sha256") != sha256_file(raw[0]) or a.get("vo_sha256") != sha256_file(prepared):
+            return "audio/vo.wav is not the prepared version of the cleared narration (run `make_video.py voice` again)"
     return None
 
 
@@ -203,15 +265,26 @@ def preflight(clip, bakes, mode, need_audio=True, man=None):
     """bakes: iterable of bake.json texts/dicts for every segment."""
     man = man or Manifest()
     rep = Report(mode)
-    actors, sets = {}, set()
-    for b in bakes:
+    avatars, sets, faces, models = set(), set(), set(), set()
+    for b in bakes:                                      # every segment on its own: a role name can change avatar between beats
         d = json.loads(b) if isinstance(b, (str, bytes)) else b
-        actors.update(d.get("actors", {}))
+        avatars.update(d.get("actors", {}).values())
         sets.add(d.get("set", "baseplate"))
-    for name, avatar in sorted(actors.items()):
-        rep.add("actor " + name, check_actor(man, avatar))
+        for fr in d.get("frames", []):
+            faces.update(a["face"] for a in fr.get("actors", {}).values() if isinstance(a.get("face"), str) and a["face"])
+        models.update(str(p["id"]) for p in d.get("props", []) if isinstance(p, dict) and "id" in p)
+    for avatar in sorted(avatars):
+        rep.add("actor " + avatar, check_actor(man, avatar))
     for s in sorted(sets):
         rep.add("set", check_set(man, s))
+    for face in sorted(faces):                           # every face picture of every frame, not only the first
+        rep.add("face", check_path(man, face))
+    for mid in sorted(models):                           # converted Roblox models are loaded through numpy, not as images
+        folder = man.root / "assets" / "models" / mid
+        if folder.is_dir():
+            rep.add("model %s" % mid, check_path(man, folder / "model.json"))
+    for why in check_dirs(man):
+        rep.add("asset folder", why)
     if need_audio:
         rep.add("voice", check_voice(man, clip))
         rep.add("music", check_music(man, clip))
@@ -222,10 +295,14 @@ def font_paths(candidates, mode):
     """Commercial mode only uses fonts that are inside assets/fonts (cleared-ofl); system fonts are dropped."""
     if mode != COMMERCIAL:
         return list(candidates)
-    keep = [c for c in candidates if (Path(c[0]) if isinstance(c, (tuple, list)) else Path(c)).resolve().as_posix()
-            .startswith((ROOT / "assets" / "fonts").as_posix())]
+    man = Manifest()
+    keep, why = [], []
+    for c in candidates:
+        path = Path(c[0]) if isinstance(c, (tuple, list)) else Path(c)
+        reason = check_path(man, path) if path.resolve().as_posix().startswith((ROOT / "assets" / "fonts").as_posix())             else "%s is not in assets/fonts" % path
+        (why.append(reason) if reason else keep.append(c))
     if not keep:
-        raise RuntimeError("Commercial gate: no cleared font available (only assets/fonts may be used)")
+        raise RuntimeError("Commercial gate: no cleared font available: " + "; ".join(why))
     return keep
 
 
@@ -261,6 +338,9 @@ def stamp(clip, mode, report):
 
 def main(argv=None):
     import argparse
+    if argv is None and len(sys.argv) > 1 and sys.argv[1] == "--lock":
+        print("locked %d files -> %s" % (write_lock(), LOCK))
+        return 0
     ap = argparse.ArgumentParser(description="Report which assets of a clip are cleared for commercial use")
     ap.add_argument("clip")
     ap.add_argument("--mode", choices=(COMMERCIAL, DIAGNOSTIC), default=COMMERCIAL)

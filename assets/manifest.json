@@ -179,10 +179,12 @@
       "commercial_usage_status": "cleared-original",
       "review_status": "production-candidate-unapproved",
       "covers": [
-        "assets/style02/face_cache/*",
         "assets/style02/faces/*",
         "assets/style02/faces_v11/*",
         "assets/generated/faces/*"
+      ],
+      "covers_unpinned": [
+        "assets/style02/face_cache/*"
       ]
     },
     {

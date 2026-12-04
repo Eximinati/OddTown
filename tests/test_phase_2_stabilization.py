@@ -56,6 +56,33 @@ class ClockGeometry(unittest.TestCase):
         h, m = clockmath.read_time(ha, ma)
         self.assertEqual((h, round(m)), (8, 54))
 
+    def test_rewind_lands_exactly_on_the_target_for_any_number_of_turns(self):
+        """Codex review 2026-12-04: the hour hand was dragged 30 degrees per turn, so a one-turn rewind to 3:07 read 2:07."""
+        for turns in (0, 1, 2, 3):
+            for fr, to in (((3, 7), (3, 6)), ((12, 0), (9, 30)), ((5, 59), (6, 1))):
+                ha, ma = clockmath.rewind_angles(fr[0], fr[1], to[0], to[1], turns, 1.0)
+                h, m = clockmath.read_time(clockmath.blender_y_deg(ha), clockmath.blender_y_deg(ma))
+                self.assertEqual((h, round(m, 6)), (to[0], float(to[1])), (turns, fr, to))
+            ha, ma = clockmath.rewind_angles(3, 7, 3, 6, turns, 0.0)          # and starts on the `from` time
+            self.assertEqual(clockmath.read_time(clockmath.blender_y_deg(ha), clockmath.blender_y_deg(ma))[0], 3)
+
+    def test_the_default_pose_the_audit_assumes_is_the_props_pose(self):
+        """A beat that sets no clock is drawn with the prop's built-in hand angles (school_props.py): 1:50."""
+        src = (ROOT / "blender/school_props.py").read_text(encoding="utf8")
+        self.assertIn('("Clock_Hand_Hour",.30,.045,-54,', src)
+        self.assertIn('("Clock_Hand_Minute",.46,.029,62,', src)
+        h, m = clockmath.read_time(-54.0, 62.0)
+        self.assertEqual((h, round(m)), clock_audit.DEFAULT)
+
+    def test_each_beat_starts_with_the_default_clock(self):
+        """Every beat is a fresh Blender scene: a time set in one beat is gone in the next unless that beat sets it again."""
+        plan = {"beats": [{"text": "one two three", "fx": [{"kind": "clock", "to": "3:07", "at": 0}]},
+                          {"text": "three oh seven", "fx": []}]}
+        tm = {"words": "one two three three oh seven".split(), "times": [[i, i + .5] for i in range(6)], "duration": 6}
+        self.assertTrue(any("3:07" in p and "1:50" in p for p in clock_audit.audit(plan, tm)), clock_audit.audit(plan, tm))
+        plan["beats"][1]["fx"] = [{"kind": "clock", "to": "3:07", "at": 0}]
+        self.assertEqual(clock_audit.audit(plan, tm), [])
+
     def test_effects_use_the_helper(self):
         src = (ROOT / "bounce/render/fx.py").read_text(encoding="utf8")
         self.assertNotIn("rotation_euler.y = math.radians(ang)", src)

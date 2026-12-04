@@ -38,6 +38,9 @@ def _at(v, beat_t0, word_times, beat_w0):
     return word_times[beat_w0 + int(m.group(1))][0] + float(m.group(2) or 0)
 
 
+DEFAULT = (1, 50)           # the clock prop's pose when a beat sets nothing (blender/school_props.py: hands at -54/62 degrees)
+
+
 def _hm(txt):
     h, m = txt.split(":")[:2]
     return int(h) % 12 or 12, int(m)
@@ -50,13 +53,14 @@ def clock_events(plan, timings):
     ev = []
     for b, w0 in zip(plan["beats"], starts):
         t0 = wt[w0][0]
+        ev.append((t0, t0, None, DEFAULT, 0))          # every beat is drawn in a fresh Blender scene: the clock restarts
         for e in b.get("fx", []):
             if e.get("kind") not in ("clock", "time_reset"):
                 continue
             t = _at(e.get("at", 0), t0, wt, w0)
             dur = float(e.get("dur", 0.9 if e["kind"] == "time_reset" else 0.6)) if "from" in e else 0.0
-            ev.append((t, t + dur, _hm(e["from"]) if "from" in e else None, _hm(e["to"])))
-    return sorted(ev, key=lambda x: x[0])
+            ev.append((t, t + dur, _hm(e["from"]) if "from" in e else None, _hm(e["to"]), 1))
+    return [e[:4] for e in sorted(ev, key=lambda x: (x[0], x[4]))]
 
 
 def clock_at(events, t):

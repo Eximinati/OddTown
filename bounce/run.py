@@ -52,6 +52,15 @@ def bake_scene(scene, fps, index, *, read_only=False):
     return json.dumps(data).encode()
 
 
+def build_id(exe):
+    """Identity of the Blender program (size + modified time): replacing it at the same path must not reuse old frames."""
+    try:
+        st = os.stat(exe)
+        return "%d:%d" % (st.st_size, st.st_mtime_ns)
+    except (OSError, TypeError):
+        return "unknown"
+
+
 def render_settings(args, count, pause):
     first, last = map(int, args.frames.split("-")) if args.frames else (1, count)
     if not 1 <= first <= last <= count:
@@ -61,7 +70,8 @@ def render_settings(args, count, pause):
                 dof=float(args.dof), fps=args.fps, frames=[first, last], partial=bool(args.frames), gentle=pause,
                 final_quality=args.quality == "final" or (args.quality in (None, "auto") and auto_final),
                 painted=bool(os.environ.get("PAINTED")), blender=settings.blender_exe(required=False),
-                mode=os.environ.get("ODDTOWN_MODE", "diagnostic"))    # commercial vs diagnostic frames never share a cache entry
+                mode=os.environ.get("ODDTOWN_MODE", "diagnostic"),    # commercial vs diagnostic frames never share a cache entry
+                blender_build=build_id(settings.blender_exe(required=False)))
 
 
 def pending_dir(out, key):

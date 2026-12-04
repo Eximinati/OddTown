@@ -78,11 +78,19 @@ def cmd_voice(a):
     d = clip_dir(a.name)
     if not os.path.exists(os.path.join(d, "script.txt")):
         sys.exit("no script.txt in %s yet: run  python make_video.py new %s --script your_script.txt" % (d, a.name))
-    have = glob.glob(os.path.join(d, "audio", "vo_raw.*"))
-    if not have or a.redo:
-        make_voice(d)
-    subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
-                    str(a.target), str(a.max_pause)], check=True)
+    sys.path.insert(0, ROOT)
+    from bounce.core import joblock, provenance
+    with joblock.JobLock(__import__("pathlib").Path(d) / ".job.lock", f"make_video.py voice {a.name}"):   # not during a render
+        have = glob.glob(os.path.join(d, "audio", "vo_raw.*"))
+        if not have or a.redo:
+            make_voice(d)
+        subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
+                        str(a.target), str(a.max_pause)], check=True)
+        raws = sorted(glob.glob(os.path.join(d, "audio", "vo_raw.*")))          # bind the prepared vo.wav to its raw narration
+        prepared = os.path.join(d, "audio", "vo.wav")
+        if len(raws) == 1 and os.path.exists(prepared):
+            with open(os.path.join(d, "audio", "vo_attest.json"), "w", encoding="utf-8") as f:
+                json.dump({"raw_sha256": provenance.sha256_file(raws[0]), "vo_sha256": provenance.sha256_file(prepared)}, f)
 
 
 def cmd_dub(a):
@@ -260,11 +268,23 @@ def cmd_demo(a):
     cmd_check(a)
     print("3/3 drawing the video (about 1-5 minutes)...")
     if a.final:
+        _require_1080p_authorization(a)
         _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     else:
         _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
     print()
     print("YOUR TEST VIDEO IS READY: " + os.path.join(d, "out.mp4"))
+
+
+PROFILES = {"draft": ("360x640", "4"), "preview": ("540x960", "8")}     # docs/phase_2/render_profiles.md
+
+
+def _require_1080p_authorization(a):
+    """1080x1920 on the Intel HD 4600 is not qualified (not benchmarked, long and heavy): the user must ask for it."""
+    if not getattr(a, "authorize_1080p", False):
+        sys.exit("final draws 1080x1920, which has not been qualified on this computer's Intel HD 4600 (Blender 3.6) and needs "
+                 "your say-so. Use  preview  (540x960) or  preview --profile draft  (360x640) for now. When you have decided "
+                 "to draw the full size, add  --authorize-1080p.")
 
 
 def cmd_cast():
@@ -298,6 +318,8 @@ def main():
     ap.add_argument("--list-changes", action="store_true", help="preview/final/post: report changes, do not render")
     ap.add_argument("--grade", help="preview/final/post: grade preset, or none")
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
+    ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640, preview = 540x960 (default)")
+    ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
                     help="preview/final/post: commercial stops on any asset not cleared in assets/manifest.json "
                          "(default for final); diagnostic only reports and marks the video not publishable (default for preview)")
@@ -327,10 +349,12 @@ def main():
     elif a.cmd == "check":
         cmd_check(a)
     elif a.cmd == "preview":
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
+        res, samples = PROFILES[a.profile or "preview"]
+        _render(a, ["--res", res, "--samples", samples, "--jobs", "4"])
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
+        _require_1080p_authorization(a)
         _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)
