@@ -1,7 +1,11 @@
 # Commercial-production gate and asset audit (2026-12-04)
 
-Code: `bounce/core/provenance.py`. Tests: `tests/test_commercial_gate.py` (26, including one real Blender 3.6 run).
-Records: `assets/manifest.json` (every cleared asset, its licence evidence and status).
+Code: `bounce/core/provenance.py`. Tests: `tests/test_commercial_gate.py` (43, including one real Blender 3.6 run).
+Records: `assets/manifest.json` (every cleared asset, its licence evidence and status) and `assets/provenance_lock.json`
+(sha256 of the 186 cleared files that sit under a folder or wildcard entry; re-pin with `python bounce/core/provenance.py --lock`
+only after a human has reviewed what changed). **Status: the gate was reviewed by Codex once (`codex_review.md`); the hardening that
+followed was tested but is awaiting a second independent pass. No video has ever passed the gate end to end, because no cleared voice exists** (the
+"fully cleared clip" test uses a fake manifest).
 
 ## How it works
 
@@ -17,10 +21,12 @@ Two modes. Both are stamped into every render record, every cache key and `out.p
 
 Where it bites (a bypass at one stage is caught by the next):
 
-1. `story_render.py` (`provenance.preflight`) after the bake and before any render or encode: every actor must be
-   `s02:<id>` with a cast record whose `dependencies` are all cleared manifest entries; the set must be a cleared
-   environment; the narration must have `audio/voice_provenance.json` naming a cleared provider and the exact bytes of
-   the file; any `audio/music.*` must match a manifest entry by sha256.
+1. `story_render.py` (`provenance.preflight`) after the bake and before any render or encode, **per segment**: every avatar used
+   must be `s02:<id>` with a cast record whose dependencies *and* the ids the loader builds (head, face, hair, outfit, accessories)
+   are cleared; the set must be a cleared environment; **every face picture of every frame**, every `assets/models` prop id, and every
+   file in `assets/sfx` and `assets/fonts` is checked; the narration must have `audio/voice_provenance.json` naming a cleared provider
+   (a local model must also pin its model and voice-pack hashes: fail-closed) and `audio/vo_attest.json` binding the prepared
+   `vo.wav` to the raw narration; any `audio/music.*` must match a manifest entry by sha256.
 2. `blender_render.py`: a non-`s02:` avatar raises in commercial mode, and after the scene is built
    `provenance.check_blender` looks at **every image, font, sound, clip and library the scene really loaded**.
    A file passes only if a manifest entry covers it and is cleared, and if its pinned hash still matches.
@@ -30,6 +36,8 @@ Where it bites (a bypass at one stage is caught by the next):
 5. Cache: `mode` is part of the segment cache key and the post keys, so frames drawn in diagnostic mode are never reused
    for a commercial video. A stale `out.mp4` is re-stamped only by a run that passed the gate.
 
+Files under a folder or wildcard entry must also be in the lock with the same bytes (so swapped artwork is caught), a
+restricted/blocked entry always beats a broad grant, and face pictures generated at render time (`covers_unpinned`) are exempt.
 Cleared means: status in `cleared-original, cleared-mit, cleared-cc0, cleared-ofl, cleared-cc0-verified-source,
 cleared-royalty-free-no-resale, cleared-apache-2.0`, **and** a real file hash (not `pending-download`).
 Source code under `bounce/ blender/ tools/ audio_tools/ docs/ tests/` is the engine (MIT upstream plus originals) and needs
@@ -69,7 +77,8 @@ every Python `open()` and every Blender data-block recorded:
    (today only `classroom`), which keeps Roblox-style upstream sets out of commercial work until someone decides they
    are original enough.
 5. **SFX.** Kenney is CC0. BigSoundBank is "free for commercial use, no raw resale": fine inside a mixed video, not
-   fine in a sound pack. The gate checks the folder, not each file's attribution (limit: `LICENSES.md` lists by pattern).
+   fine in a sound pack. Every file in `assets/sfx` is pinned by the lock, so a stray or swapped sound is caught; attribution per
+   file is by folder entry only (limit: `LICENSES.md` lists by pattern).
 6. **Music.** The built-in bed (`mix.py`) is synthesised and original. Any `audio/music.*` file must be recorded by hash.
 7. **Diagnostic assets stay usable.** `make_video.py demo` and anything with `--mode diagnostic` still render the Roblox
    cast; their output says `publishable_assets: false`.
@@ -79,7 +88,7 @@ every Python `open()` and every Blender data-block recorded:
 | provider | status here | why |
 |---|---|---|
 | Edge TTS (`edge-tts` package -> Microsoft Edge Read Aloud) | `blocked-unverified-rights`. **Previews and prototypes only.** | The package README gives no terms for the audio. The Microsoft terms page we tried (learn.microsoft.com ... tts-terms-of-use) returned HTTP 404, so nothing was verified. The package is an unofficial route into a browser feature, not a licensed API. |
-| Kokoro-82M via `kokoro-onnx` | `candidate-pending-review` (the best local candidate) | Model card: Apache-2.0 weights, "welcome the deployment of the model in real use cases", no stated limits on audio. `kokoro-onnx` is MIT, `misaki` Apache-2.0. **Not cleared yet:** the two model files are not downloaded or hashed on this machine, each voice pack's licence was not read (VOICES.md not fetched), and the phonemiser fallback `espeak-ng` is GPL (not a problem for audio output in principle, but unreviewed). The package licence does **not** by itself grant rights over generated voices; the model card does, and it must be confirmed against the files actually used. |
+| Kokoro-82M via `kokoro-onnx` | `candidate-pending-review` (the best local candidate) | Model card: Apache-2.0 weights, "welcome the deployment of the model in real use cases", no stated limits on audio. `kokoro-onnx` is MIT, `misaki` Apache-2.0. **Not cleared yet:** the two model files are not downloaded or hashed on this machine, each voice pack's licence was not read (VOICES.md not fetched), the phonemiser fallback `espeak-ng` licence was not verified (no page I read stated it). The model card also lists CC BY 3.0 (Koniwa) and CC BY 4.0 (SIWIS) training data and "synthetic audio generated by closed TTS models from large providers": review attribution and terms before clearing. The code downloads `model-files-v1.0` while the kokoro-onnx README now points at `v1.1`: pin the hashes of whatever is really fetched. The package licence does **not** by itself grant rights over generated voices; the model card does, and it must be confirmed against the files actually used. |
 | ElevenLabs | `blocked-plan-terms-unrecorded` | Commercial rights depend on the subscription tier; none is recorded. |
 
 To clear Kokoro: download once (about 340 MB, ask first), record `sha256` of `kokoro-v1.0.onnx` and `voices-v1.0.bin`,
@@ -93,4 +102,6 @@ Providers stay interchangeable: `settings.json -> voice.provider`; the gate only
 * Procedural look-alikes: a Style 02 original that happens to resemble a Roblox item is a judgement call the gate cannot make.
 * The Blender-side check sees file-backed data-blocks. Anything generated in code is trusted to be covered by the engine entries.
 * Per-file SFX attribution is by folder.
+* The voice sidecar (`voice_provenance.json`) and `vo_attest.json` are honesty records written by our own code, not tamper-proof evidence: anyone with write access to the clip can edit them (Codex finding 5, accepted).
+* The segment cache stores no digest of frame bytes (Codex finding 10, open): a hand-swapped frame would be believed. Accidental mixing of diagnostic and commercial frames is prevented by `mode` in the cache key and the post-only mode check.
 * Fonts: board text in commercial mode is Montserrat, not Arial Bold. Preview in commercial mode to see what ships.

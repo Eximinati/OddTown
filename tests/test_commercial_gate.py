@@ -126,9 +126,20 @@ class Voice(Base):
 
     def test_a_cleared_provider_passes_and_a_tampered_file_does_not(self):
         man = copy.deepcopy(self.man)
-        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64)
-        self.assertIsNone(P.check_voice(man, self.clip_with_voice("kokoro")))
+        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64,
+                                                  voice_files={"kokoro-v1.0.onnx": "aa", "voices-v1.0.bin": "bb"})
+        clip = self.clip_with_voice("kokoro")
+        side = json.loads((clip / "audio" / "voice_provenance.json").read_text())
+        side["voice_files"] = {"kokoro-v1.0.onnx": "aa", "voices-v1.0.bin": "bb"}
+        (clip / "audio" / "voice_provenance.json").write_text(json.dumps(side))
+        self.assertIsNone(P.check_voice(man, clip))
         self.assertIn("changed after", P.check_voice(man, self.clip_with_voice("kokoro", tamper=True)))
+
+    def test_a_cleared_local_model_without_pinned_hashes_fails_closed(self):
+        """Flipping the status to cleared must not silently drop the model/voice-pack binding."""
+        man = copy.deepcopy(self.man)
+        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64)
+        self.assertIn("pins no model", P.check_voice(man, self.clip_with_voice("kokoro")))
 
     def test_missing_provenance_or_voice_is_blocked(self):
         self.assertIn("no narration", P.check_voice(self.man, self.tmp))
@@ -171,7 +182,8 @@ class Modes(Base):
 
     def test_a_fully_cleared_clip_passes(self):
         man = copy.deepcopy(self.man)
-        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64)
+        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64,
+                                                  local_model=False)       # (the real entry pins hashes; this test is about the rest)
         rep = P.preflight(self.clip_with_voice("kokoro"), [self.BAKE], P.COMMERCIAL, man=man)
         self.assertTrue(rep.ok, rep.text())
         rep.enforce()
@@ -276,7 +288,8 @@ class CodexReviewRegressions(Base):
 
     def test_prepared_vo_wav_must_match_the_cleared_raw_file(self):
         man = copy.deepcopy(self.man)
-        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64)
+        man.by_id["voice-provider-kokoro"].update(commercial_usage_status="cleared-apache-2.0", file_hash="sha256:" + "0" * 64,
+                                                  local_model=False)
         clip = self.clip_with_voice("kokoro")
         (clip / "audio" / "vo.wav").write_bytes(b"an edge preview left over")
         self.assertIn("not the prepared version", P.check_voice(man, clip))

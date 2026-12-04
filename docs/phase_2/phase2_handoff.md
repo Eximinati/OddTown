@@ -1,6 +1,6 @@
 # Phase 2 handoff: preparing `/oddtown` (the master skill is NOT implemented)
 
-Read first: `capability_inventory.md` (what exists, what is planned, the six styles), `render_profiles.md` (draft / preview / final
+Read first: `asset_ids.md` (all ids), `capability_inventory.md` (what exists, what is planned, the six styles), `render_profiles.md` (draft / preview / final
 on the Intel HD 4600), `commercial_gate.md` (what may ship), `reliability.md` (what survives a crash or a second process).
 Branch `phase-1b-cinematic-production`. Nothing is published. Nobody has approved any look, voice or rating.
 
@@ -31,8 +31,9 @@ python bounce/core/provenance.py <clip> --mode commercial          asset clearan
 python bounce/core/provenance.py --lock                re-pin cleared files after a human reviewed a change in assets/
 python bounce/tools/story_still.py <clip> <beat> <t1,t2> --out <dir>   one still of any moment; no full render
 python bounce/tools/clock_audit.py <clip>              clock vs narration
-python tools/reliability_demo.py                       the lock / interruption / cache demo (10-20 min)
-python -m unittest discover tests                      all tests (117, about 35 s)
+python tools/reliability_demo.py                       the lock / interruption / cache demo (about 35 min)
+python tools/asset_index.py > docs/phase_2/asset_ids.md   regenerate the id tables
+python -m unittest discover tests                      all tests (118, about 35 s)
 ```
 
 ## Instructions for each `/oddtown` step
@@ -45,7 +46,7 @@ Each row says what to do with what exists today. "missing" means a human or the 
 | Scriptwriting | Same skill; one idea per beat; every noun and verb must be drawable (`check` enforces picture words). If the user supplies a script, use it word for word | skill, `picture_check` | |
 | Mixed-genre storytelling | Pick a lighting preset per beat (`bounce/render/lighting_presets.py`: bright_everyday, warm_afternoon, comedy, suspense, dramatic_confrontation, night_interior, supernatural_mystery) and shot purposes (`bounce/camera/cine.py`); switch genre at a beat boundary, with a hook-style cut | presets, shot types | no genre-to-preset helper; dim presets are lit (see `diagnosis_board_black.md`) |
 | Hooks and re-hooks | Visible rule and a big movement in the first second (`check` enforces). Re-hook: a new reveal, reversal or effect at least every 10-15 s in a 60 s short | first-second check | re-hook spacing is a guideline, not checked |
-| Asset discovery | Search in this order: `assets/manifest.json` (cleared items), `python make_video.py cast`, `bounce/render/setlib/` (saved sets), `assets/style02/cast/`. Roblox catalogue search (`tools/`) is diagnostic only | manifest, cast, setlib | no single "search everything" command |
+| Asset discovery | Search in this order: `asset_ids.md` (generated: cast, sets, presets, shots, fx, manifest ids), `assets/manifest.json`, `assets/style02/cast/`, `bounce/render/setlib/`. **Do not use `make_video.py cast` or Roblox catalogue search for commercial work: they list restricted Roblox-origin avatars (diagnostic only)** | manifest, cast, setlib | no single "search everything" command |
 | Missing asset creation | Make it procedurally and original: characters/outfits/hair via `blender/style02_*.py` + a cast record in `assets/style02/cast/`; props via `blender/school_props.py`; sets via `bounce/render/setlib/<name>.py` + `.json`. Add a manifest entry (`cleared-original`, generator path) and run `provenance.py --lock` | generators | no generator for voxel (05), faceless (06), fantasy (03), robotic (04) |
 | Persistent asset reuse | Cast records, sets and manifest entries are the memory: refer to ids, never re-describe a character. Cached frames survive code-neutral changes (see `reliability.md`) | records, caches | no project-level story bible file; create `story_bible.json` per series when you start |
 | Character / world continuity | Same cast record every episode; keep outfits/accessories in the record (`continuity` field). `tests/test_phase_2_stabilization.py::Continuity` shows how to test board text and lighting per beat. Every beat is a fresh Blender scene: set clock times, board words and props again in each beat that shows them | cast records, tests | continuity of props between beats is manual |

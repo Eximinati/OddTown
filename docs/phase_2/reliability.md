@@ -23,8 +23,9 @@ and pass; this demo is the end-to-end version on the real command.)
   cached, because the forced redraw writes to a scratch folder and the old frames stayed valid). The visual post steps (grade, captions, video,
   encode) re-ran: by design, starting any redraw clears them, because frames are about to change.
 * D2: a changed plan (segment 1 must be redrawn) was killed 70 s into the redraw with **15 frames** already written. The rerun
-  said `segment 1 will re-render`, drew only the missing frames (431 s against 475 s for a complete redraw of the segment, measured in an
-  earlier run) and finished. **Resumed frames are pixel-identical to fresh renders**: frame 8 (written by the killed process), frame 25 and
+  said `segment 1 will re-render`, finished in 431 s, against 475 s for a complete redraw of the same segment (measured in an
+  earlier run). That 44 s saving is consistent with only the missing frames being drawn; I did not log which frames Blender drew (the clip
+  is deleted). **Resumed frames are pixel-identical to fresh renders**: frame 8 (written by the killed process), frame 25 and
   frame 73 (written by the resumed process) differ from a freshly drawn still of the same frame by a mean absolute difference of
   **0.000** out of 255. Two fresh stills of the same frame also differ by 0.000: rendering here is deterministic, but PNG *file bytes*
   of identical pictures can differ, so frames are compared by decoded pixels (an earlier byte-hash comparison reported a false

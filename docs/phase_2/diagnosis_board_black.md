@@ -1,8 +1,8 @@
 # Why the classroom board rendered near-black, and the fix (2026-12-04)
 
 Evidence: `renders/phase_2/diagnostics/board_matrix_before_after.jpg` (read the labels), numbers in
-`docs/phase_2/board_matrix_results.json`, script `tools/board_matrix.py` (rerunnable; needs a `git worktree` of the old
-commit), earlier single-factor runs in `grid1.jpg` / `grid2.jpg`.
+`docs/phase_2/board_matrix_results.json`, script `tools/board_matrix.py` (a record of how the run was made, **not** rerunnable as is: it hard-codes the session's scratch folder, a
+deleted `git worktree` of commit 98d7985 and the bakes stored there; adapt the paths to rerun), earlier single-factor runs in `grid1.jpg` / `grid2.jpg`.
 Every cell is the **same bake** (same frame, 360x640, 8 samples, same characters and camera); only the one thing named
 in the label changes. "Board RGB" is the mean colour of a patch of the board face (0-255, display-referred).
 

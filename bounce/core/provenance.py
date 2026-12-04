@@ -217,6 +217,8 @@ def check_voice(man, clip):
     if not man.usable(entry):
         return "voice provider %r is %s: %s" % (rec.get("provider"), entry.get("commercial_usage_status"),
                                                entry.get("license_evidence"))
+    if entry.get("local_model") and not entry.get("voice_files"):          # fail closed: a cleared local model must be pinned
+        return "voice provider %r is cleared on paper but the manifest pins no model / voice-pack hashes (voice_files)" % rec.get("provider")
     if entry.get("voice_files") and entry["voice_files"] != rec.get("voice_files"):
         return "the %s model / voice files used are not the ones cleared in the manifest" % rec.get("provider")
     prepared = audio / "vo.wav"                           # what the mixer really reads (made from the raw file by vo_prep)
