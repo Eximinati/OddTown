@@ -95,10 +95,11 @@ def load(model_id):
     if model_id in _cache:
         return _cache[model_id]
     folder = os.path.join(MODELS, model_id)
-    if os.environ.get("ODDTOWN_MODE") == "commercial":       # converted Roblox models come in through numpy, not as images
-        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bounce", "core"))
-        import provenance
-        why = provenance.check_path(provenance.Manifest(), os.path.join(folder, "model.json"))
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bounce", "core"))
+    import provenance
+    if provenance.mode_from_env() == provenance.COMMERCIAL:  # converted Roblox models come in through numpy, not as images
+        man = provenance.Manifest()
+        why = provenance.check_path(man, os.path.join(folder, "model.json")) or provenance.check_path(man, os.path.join(folder, "model.npz"))
         if why:
             raise RuntimeError("Commercial gate: model %s: %s" % (model_id, why))
     meta = json.load(open(os.path.join(folder, "model.json")))

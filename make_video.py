@@ -86,7 +86,7 @@ def cmd_voice(a):
             make_voice(d)
         subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
                         str(a.target), str(a.max_pause)], check=True)
-        raws = sorted(glob.glob(os.path.join(d, "audio", "vo_raw.*")))          # bind the prepared vo.wav to its raw narration
+        raws = sorted(glob.glob(os.path.join(d, "audio", "vo_raw*")))           # bind the prepared vo.wav to its raw narration
         prepared = os.path.join(d, "audio", "vo.wav")
         if len(raws) == 1 and os.path.exists(prepared):
             with open(os.path.join(d, "audio", "vo_attest.json"), "w", encoding="utf-8") as f:

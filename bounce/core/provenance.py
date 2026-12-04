@@ -47,7 +47,13 @@ def mode_from_env():
     return value
 
 
+TEXT_SUFFIX = {".md", ".txt", ".json"}
+
+
 def sha256_file(path):
+    """sha256 of the bytes; text files are hashed with LF line endings so a Windows / Git checkout does not change the digest."""
+    if Path(path).suffix.lower() in TEXT_SUFFIX:
+        return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
@@ -127,7 +133,8 @@ def check_path(man, path, extra_ok=()):
     return None
 
 
-def check_dirs(man, rels=("assets/sfx", "assets/fonts")):
+def check_dirs(man, rels=("assets/sfx", "assets/fonts", "assets/style02/posters", "assets/style02/wardrobe",
+                          "assets/style02/outfits", "assets/style02/cast")):
     """Every file in these folders (a new or swapped file is caught whether or not the render uses it today)."""
     out = []
     for rel in rels:
@@ -165,6 +172,9 @@ def check_actor(man, avatar):
     path = man.root / "assets" / "style02" / "cast" / (cid + ".json")
     if not path.is_file():
         return "no Style 02 identity record for %r" % cid
+    why = check_path(man, path)                           # the record itself must be a reviewed, locked file
+    if why:
+        return "identity record: " + why
     rec = json.loads(path.read_text(encoding="utf-8"))
     bad = []
     used = set(rec.get("dependencies", []))             # plus every id the loader (style02_cast.import_cast) really builds
@@ -200,7 +210,7 @@ def check_voice(man, clip):
     """The narration must come with audio/voice_provenance.json (written by make_voice) naming a cleared provider and
     the exact bytes of the voice file."""
     audio = Path(clip) / "audio"
-    raw = sorted(audio.glob("vo_raw.*"))
+    raw = sorted(audio.glob("vo_raw*"))                 # the same prefix vo_prep.py uses to pick the narration
     if not raw:
         return "no narration file (audio/vo_raw.*)"
     if len(raw) > 1:
@@ -284,7 +294,7 @@ def preflight(clip, bakes, mode, need_audio=True, man=None):
     for mid in sorted(models):                           # converted Roblox models are loaded through numpy, not as images
         folder = man.root / "assets" / "models" / mid
         if folder.is_dir():
-            rep.add("model %s" % mid, check_path(man, folder / "model.json"))
+            rep.add("model %s" % mid, check_path(man, folder / "model.json") or check_path(man, folder / "model.npz"))
     for why in check_dirs(man):
         rep.add("asset folder", why)
     if need_audio:

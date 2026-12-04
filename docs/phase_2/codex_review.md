@@ -33,7 +33,30 @@ before changing it.
 | 19 | Clock audit carried clock state across beats, but every beat is a fresh scene | medium | **fixed**: each beat restarts at the prop's own pose (1:50); room204 still passes because each beat sets the clock |
 | 20 | Sky check treats the floor apron as one solid square; some cut-away cameras read 0 % sky | medium | **open**: the check is conservative in the common cases (all stills checked agree); a camera aimed far to the side of the room at a narrow field of view can be missed. Look at stills for unusual cameras |
 
-## Not re-reviewed
+## Second Codex pass (diff `41fe5fd..ef8f7ec`, same day)
 
-The fixes were checked by tests and by running the code, not by a second Codex pass (cost and time). A second pass on the
-diff `41fe5fd..4a92507` is recommended before the first real commercial render.
+Codex reported 12 findings on the hardening itself (3 critical, 6 high, 3 medium). Fixed in the next commit, each with a test
+(`tests/test_commercial_gate.py::CodexPass2Regressions`, `tests/test_phase_2_stabilization.py`):
+
+| # | Finding (short) | Disposition |
+|---|---|---|
+| 1 | The mixer accepted `..` or an absolute path as a sound effect name, escaping the scanned `assets/sfx` | **fixed**: `mix.py` only accepts plain sample names |
+| 2 | Voice prep picks the first `vo_raw*` file, the gate looked at `vo_raw.*` | **fixed**: both use the `vo_raw*` prefix; two matches are an error |
+| 3 | A substituted PNG under `face_cache` passes (generated files are not pinned) | **open, accepted**: the face pictures are made at render time; pinning them needs regenerating from cleared layers. Needs write access to `assets/` |
+| 4 | Revoking a poster later does not stop cached commercial frames from being stamped | **fixed**: preflight, which runs on every command even when everything is cached, now scans posters, wardrobe textures, outfits and cast records too |
+| 5 | Model gate checked `model.json` only, and compared the raw mode string | **fixed**: both `model.json` and `model.npz`; mode normalised by `mode_from_env()` |
+| 6 | A new `s02:` cast record could copy cleared component ids | **fixed**: the record itself must be a locked file |
+| 7 | A cleared local voice model without pinned hashes skipped the check | **fixed** before this pass reached it (commit `d948412`, `local_model` fails closed); confirmed by test |
+| 8 | The lock pinned CRLF bytes of text files: an LF checkout would fail every run | **fixed**: text files are hashed with LF endings |
+| 9 | `voice --redo` is not transactional with voice prep (a failed prep can leave raw audio without its timing files) | **open, partly mitigated**: the raw swap itself is atomic and the clip is locked; a failed prep leaves the new raw file and a stale `vo.wav`, which the gate then rejects (`vo_attest.json` mismatch), so it fails closed |
+| 10 | Two clock effects in one beat: Blender interpolated a full extra spin across the hold (one-turn rewind ends at -318 degrees, the next effect starts at +42) | **fixed and verified in real Blender 3.6**: the end key is held. The test fails (4.9 radians of spin) without the fix and passes with it |
+| 11 | A rewind from 12:02 to 11:58 went 336 degrees forward; fractional turns changed the landing | **fixed**: shortest way round the dial; `turns` must be a whole number |
+| 12 | The clock audit assumed the default pose until the first clock event, but the renderer holds the first effect's pose from frame 1 | **fixed** |
+
+No third pass was run. The gate has now been reviewed twice, and every second-pass fix is tested, but the second-pass fixes themselves have
+not had an independent look.
+
+## Not re-reviewed after the second pass
+
+The second-pass fixes were checked by tests and by running the code. A third pass over `ef8f7ec..HEAD` is recommended before the first real
+commercial render; so is a deliberate attempt to break the gate by someone other than its author.

@@ -33,7 +33,7 @@ python bounce/tools/story_still.py <clip> <beat> <t1,t2> --out <dir>   one still
 python bounce/tools/clock_audit.py <clip>              clock vs narration
 python tools/reliability_demo.py                       the lock / interruption / cache demo (about 35 min)
 python tools/asset_index.py > docs/phase_2/asset_ids.md   regenerate the id tables
-python -m unittest discover tests                      all tests (118, about 35 s)
+python -m unittest discover tests                      all tests (127, about 37 s)
 ```
 
 ## Instructions for each `/oddtown` step

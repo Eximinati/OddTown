@@ -1,10 +1,10 @@
 # Commercial-production gate and asset audit (2026-12-04)
 
-Code: `bounce/core/provenance.py`. Tests: `tests/test_commercial_gate.py` (43, including one real Blender 3.6 run).
+Code: `bounce/core/provenance.py`. Tests: `tests/test_commercial_gate.py` (49, including one real Blender 3.6 run).
 Records: `assets/manifest.json` (every cleared asset, its licence evidence and status) and `assets/provenance_lock.json`
 (sha256 of the 186 cleared files that sit under a folder or wildcard entry; re-pin with `python bounce/core/provenance.py --lock`
-only after a human has reviewed what changed). **Status: the gate was reviewed by Codex once (`codex_review.md`); the hardening that
-followed was tested but is awaiting a second independent pass. No video has ever passed the gate end to end, because no cleared voice exists** (the
+only after a human has reviewed what changed). **Status: the gate was reviewed by Codex twice (`codex_review.md`); the fixes of
+the second pass are tested but have not had a third independent look. No video has ever passed the gate end to end, because no cleared voice exists** (the
 "fully cleared clip" test uses a fake manifest).
 
 ## How it works

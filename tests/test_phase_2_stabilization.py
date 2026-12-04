@@ -66,6 +66,24 @@ class ClockGeometry(unittest.TestCase):
             ha, ma = clockmath.rewind_angles(3, 7, 3, 6, turns, 0.0)          # and starts on the `from` time
             self.assertEqual(clockmath.read_time(clockmath.blender_y_deg(ha), clockmath.blender_y_deg(ma))[0], 3)
 
+    def test_rewind_takes_the_short_way_round_the_dial(self):
+        """Codex pass 2: 12:02 -> 11:58 moved the minute hand 336 degrees forward."""
+        h, m = clockmath.rewind_angles(12, 2, 11, 58, 0, 0.5)
+        self.assertLess(m, clockmath.hand_angles(12, 2)[1])                      # going back
+        h1, m1 = clockmath.rewind_angles(12, 2, 11, 58, 0, 1.0)
+        self.assertEqual(clockmath.read_time(clockmath.blender_y_deg(h1), clockmath.blender_y_deg(m1))[0], 11)
+        h2, m2 = clockmath.rewind_angles(11, 58, 12, 2, 0, 1.0)                  # and forward the short way
+        self.assertAlmostEqual((m2 - clockmath.hand_angles(11, 58)[1]), 24.0, places=6)
+        for bad in (0.5, -1):
+            with self.assertRaises(ValueError):
+                clockmath.rewind_angles(3, 7, 3, 6, bad, 1.0)
+
+    def test_a_delayed_clock_set_shows_from_the_first_frame(self):
+        """fx.clock keys a plain set at frame 1, so a beat whose only clock effect comes late already shows that time."""
+        plan = {"beats": [{"text": "three oh seven", "fx": [{"kind": "clock", "to": "3:07", "at": 2.0}]}]}
+        tm = {"words": ["three", "oh", "seven"], "times": [[0, .4], [.5, .8], [.9, 1.3]], "duration": 3}
+        self.assertEqual(clock_audit.audit(plan, tm), [])
+
     def test_the_default_pose_the_audit_assumes_is_the_props_pose(self):
         """A beat that sets no clock is drawn with the prop's built-in hand angles (school_props.py): 1:50."""
         src = (ROOT / "blender/school_props.py").read_text(encoding="utf8")
@@ -235,6 +253,39 @@ class Continuity(unittest.TestCase):
             for i, b in enumerate(_load(clip / "plan.json")["beats"]):
                 if b.get("lighting"):
                     LP.resolve(b["lighting"])
+
+
+PROBE = r'''
+import sys, bpy
+sys.path[:0] = [%(render)r, %(core)r, %(blender)r]
+import fx
+for n in ("Clock_Hand_Hour", "Clock_Hand_Minute", "Clock_Hand_Second"):
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new(n, None))
+fx.clock({"kind": "clock", "from": "3:08", "to": "3:07", "turns": 1, "t": 0.5, "dur": 0.6}, 24)
+fx.clock({"kind": "clock", "from": "3:07", "to": "3:06", "turns": 0, "t": 3.0, "dur": 0.6}, 24)
+sc = bpy.context.scene
+def ang(f):
+    sc.frame_set(f)
+    return bpy.data.objects["Clock_Hand_Minute"].rotation_euler.y
+vals = [ang(f) for f in range(40, 70)]          # after the first move ends (about frame 27), before the second starts (about frame 73)
+print("RESULT", max(vals) - min(vals))
+'''
+
+
+@unittest.skipUnless(Path("C:/Program Files/Blender Foundation/Blender 3.6/blender.exe").exists(), "Blender 3.6 not installed")
+class ClockInsideBlender(unittest.TestCase):
+    def test_hands_do_not_spin_between_two_clock_effects(self):
+        """Codex pass 2: a one-turn rewind ends at -318 degrees and the next effect starts at +42: without a held key Blender
+        interpolates a full extra spin across the hold."""
+        import subprocess
+        import tempfile
+        script = Path(tempfile.mkdtemp()) / "probe.py"
+        script.write_text(PROBE % dict(render=str(ROOT / "bounce/render"), core=str(ROOT / "bounce/core"), blender=str(ROOT / "blender")))
+        out = subprocess.run(["C:/Program Files/Blender Foundation/Blender 3.6/blender.exe", "-b", "--python", str(script)],
+                             capture_output=True, text=True, timeout=120)
+        line = next((l for l in out.stdout.splitlines() if l.startswith("RESULT")), out.stdout[-600:] + out.stderr[-600:])
+        self.assertTrue(line.startswith("RESULT"), line)
+        self.assertLess(float(line.split()[1]), 1e-4, line)           # held: the hand does not move during the hold
 
 
 if __name__ == "__main__":

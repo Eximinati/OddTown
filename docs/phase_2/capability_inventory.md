@@ -27,7 +27,7 @@ New styles: character records follow `assets/style02/cast/*.json` (`id`, `style`
 | Capability | Status | Where | Evidence / limit |
 |---|---|---|---|
 | Script -> plan.json -> animated segments -> mp4 (540x960) | verified | `bounce/tools/plan_story.py`, `story_render.py`, `make_video.py` | benchmark 30 s and room204 55 s drawn on 3.6 |
-| Commercial gate (manifest allowlist, voice provenance, scene file check, mode in cache keys) | verified | `bounce/core/provenance.py`, `docs/phase_2/commercial_gate.md` | 43 tests incl. a real Blender run; reviewed once by Codex, hardening awaiting a second pass |
+| Commercial gate (manifest allowlist, voice provenance, scene file check, mode in cache keys) | verified | `bounce/core/provenance.py`, `docs/phase_2/commercial_gate.md` | 49 tests incl. a real Blender run; two Codex passes, second-pass fixes not independently re-reviewed |
 | Shot types + composition `check` (ceiling, occlusion, text, back-of-head, sky, named-prop occlusion, captions) | verified | `bounce/camera/cine.py`, `shot_check.py` | benchmark 36 -> 0; old plan kept as positive control |
 | Clock vs narration audit | verified | `bounce/tools/clock_audit.py` | `docs/phase_2/diagnosis_effects_clock.md` |
 | Lighting presets (board lit under dim presets) | verified (3.6 look) | `bounce/render/lighting_presets.py` | `docs/phase_2/diagnosis_board_black.md` |

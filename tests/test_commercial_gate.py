@@ -341,6 +341,48 @@ class CodexReviewRegressions(Base):
 
 
 
+class CodexPass2Regressions(Base):
+    def test_text_files_hash_the_same_with_windows_or_unix_line_endings(self):
+        a, b = self.tmp / "a.md", self.tmp / "b.md"
+        a.write_bytes(b"one\r\ntwo\r\n")
+        b.write_bytes(b"one\ntwo\n")
+        self.assertEqual(P.sha256_file(a), P.sha256_file(b))
+        c, d = self.tmp / "c.wav", self.tmp / "d.wav"
+        c.write_bytes(b"x\r\ny")
+        d.write_bytes(b"x\ny")
+        self.assertNotEqual(P.sha256_file(c), P.sha256_file(d))                    # binary files are exact
+
+    def test_a_new_cast_record_cannot_borrow_cleared_component_ids(self):
+        rec = ROOT / "assets" / "style02" / "cast" / "_probe.json"
+        rec.write_text(json.dumps({"id": "probe", "dependencies": ["head-s02-h1"]}), encoding="utf-8")
+        try:
+            self.assertIn("identity record", P.check_actor(self.man, "s02:_probe"))
+        finally:
+            rec.unlink()
+
+    def test_the_mixer_only_accepts_plain_sample_names(self):
+        src = (ROOT / "audio_tools" / "mix.py").read_text(encoding="utf8")
+        self.assertIn('re.fullmatch(r"[A-Za-z0-9_]+", str(name))', src)
+
+    def test_voice_prep_and_the_gate_pick_the_narration_the_same_way(self):
+        clip = self.clip_with_voice("edge")
+        (clip / "audio" / "vo_raw-backup.wav").write_bytes(b"other")
+        self.assertIn("ambiguous", P.check_voice(self.man, clip))
+
+    def test_a_restricted_poster_is_caught_even_when_every_frame_is_cached(self):
+        """Cached segments skip the Blender scan, so preflight (run every time) scans the Style 02 asset folders itself."""
+        man = copy.deepcopy(self.man)
+        man.entries.append({"asset_id": "poster-revoked", "local_path": "assets/style02/posters/poster_science.png",
+                            "commercial_usage_status": "restricted-third-party", "file_hash": "x"})
+        rep = P.preflight(self.tmp, [{"set": "classroom", "actors": {}}], P.COMMERCIAL, need_audio=False, man=man)
+        self.assertIn("poster_science.png", rep.text())
+
+    def test_models_check_the_geometry_file_and_normalise_the_mode(self):
+        src = (ROOT / "blender" / "props.py").read_text(encoding="utf8")
+        self.assertIn("provenance.mode_from_env()", src)
+        self.assertIn('"model.npz"', src)
+
+
 @unittest.skipUnless(Path("C:/Program Files/Blender Foundation/Blender 3.6/blender.exe").exists(), "Blender 3.6 not installed")
 class InsideBlender(Base):
     """Real Blender: a texture loaded from outside the cleared set stops a commercial scene; a cleared one does not."""

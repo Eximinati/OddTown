@@ -1,7 +1,7 @@
 # python audio_tools/mix.py [total_seconds]   run inside the clip folder   (reads audio/vo.wav, sfx.json, optional audio/music.(wav|mp3)) -> audio/final_audio.wav
 # numpy only. Builds a quiet upbeat bed if no music file exists, places sound effects, ducks the bed under the voice,
 # then masters to the reference loudness (-14 LUFS, true peak -1 dB).
-import json, os, sys, wave, subprocess, glob
+import json, os, re, sys, wave, subprocess, glob
 import numpy as np
 SR = 48000
 def load(p):
@@ -50,6 +50,8 @@ ALIAS = {"thud": "hit_soft", "pop": "ui_pop", "tick": "ui_toggle", "whoosh": "wh
 _lib = {}
 def sample(name, t):
     name = ALIAS.get(name, name)
+    if not re.fullmatch(r"[A-Za-z0-9_]+", str(name)):        # a name is a sample name, never a path (clearance covers assets/sfx only)
+        raise ValueError("sound effect name %r is not a plain sample name" % (name,))
     if name not in _lib:
         fs = sorted(glob.glob(os.path.join(LIB, name + "_[0-9]*.wav"))) or sorted(glob.glob(os.path.join(LIB, name + ".wav")))
         _lib[name] = [load(f) for f in fs]

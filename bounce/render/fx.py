@@ -372,6 +372,15 @@ def clock(e, fps):
             if nm in hands:
                 hands[nm].rotation_euler.y = math.radians(clockmath.blender_y_deg(ang))
                 hands[nm].keyframe_insert("rotation_euler", index=1, frame=f0 + k)
+    if moving:                                        # hold the end pose: the next clock effect starts at the same pose written as
+        for nm in hands:                              # a different number of turns, and Blender must not spin the hand between them
+            fc = hands[nm].animation_data.action.fcurves.find("rotation_euler", index=1) if hands[nm].animation_data else None
+            if fc is None:
+                print("WARNING: clock hand %s has no curve to hold" % nm)
+                continue
+            for kp in fc.keyframe_points:
+                if abs(kp.co[0] - (f0 + n)) < 1e-6:
+                    kp.interpolation = "CONSTANT"
     if not moving:                                    # a plain "set": also hold it from frame 1
         for nm, ang in (("Clock_Hand_Hour", to_h * 30 + to_m * 0.5), ("Clock_Hand_Minute", to_m * 6)):
             hands[nm].rotation_euler.y = math.radians(clockmath.blender_y_deg(ang))
