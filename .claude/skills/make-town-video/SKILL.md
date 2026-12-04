@@ -117,7 +117,7 @@ Tell the user: "Now drawing the full-quality video. This is the slow part: rough
 length and your computer. I'll tell you when it's done."
 
 ```
-python make_video.py final <name>
+python make_video.py final <name> --authorize-1080p   # only when the user has decided; 1080x1920 is unqualified on this computer. Final is a commercial-gated render (see docs/phase_2/commercial_gate.md); use `preview` otherwise
 ```
 
 Run it in the background if you can. If the computer struggles, set `"render_jobs": 1` in settings.json.
