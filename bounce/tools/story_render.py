@@ -20,7 +20,7 @@ B = HERE.parent
 ROOT = B.parent
 sys.path.insert(0, str(ROOT))
 from bounce import run
-from bounce.core import joblock, segcache
+from bounce.core import joblock, provenance, segcache
 import settings
 import foley
 import post
@@ -156,7 +156,7 @@ def post_plan(clip, story, segments, args):
              segcache.file_hash(clip / "audio/vo.wav"), [music.name, segcache.file_hash(music)] if music else None,
              {sample.name: segcache.file_hash(sample) for sample in (ROOT / "assets/sfx").glob("*.wav")}]
     keys = segcache.post_keys(sources=sources, grade=[args.grade, segcache.file_hash(HERE / "grade.py")],
-                             captions=[caption_data, post_code, [(font, segcache.file_hash(font))
+                             captions=[caption_data, post_code, getattr(args, "mode", None) or provenance.mode_from_env(), [(font, segcache.file_hash(font))
                                                                 for font, _ in post.WORD_FONTS]],
                              audio=audio, encode=[story.FPS, ffmpeg_id, post_code])
     return keys, pairs, caption_data, duration, sfx, ambience
@@ -267,7 +267,13 @@ def main(argv=None, command=None):
     ap.add_argument("--cap-placement", choices=["auto", "fixed"],
                     help="auto: each caption goes where no face is (default); fixed: the old mid-frame position")
     ap.add_argument("--music-db")
+    ap.add_argument("--mode", choices=["commercial", "diagnostic"],
+                    help="commercial blocks every asset not cleared in assets/manifest.json (default for final); "
+                         "diagnostic only reports and stamps the output not publishable (default for previews)")
     args = ap.parse_args(argv)
+    if args.mode is None:
+        args.mode = "commercial" if args.quality == "final" else "diagnostic"
+    os.environ["ODDTOWN_MODE"] = args.mode          # read by the draw program, caption fonts and cache keys
     args.frames = None
     args.pause = settings.gpu_pause()
     clip = Path(args.clip).resolve()
@@ -297,6 +303,9 @@ def main(argv=None, command=None):
             for segment in segments:
                 state = f"will re-render: {segment.reason}" if segment.reason else "cached"
                 print(f"segment {segment.index} {state} (key {segment.key[:8]})", flush=True)
+            report = provenance.preflight(clip, [segment.baked for segment in segments], args.mode)
+            print(report.text(), flush=True)
+            report.enforce()                        # commercial: stops here, before any Blender job or encode
             pending = [segment for segment in segments if segment.reason]
             selected = [segment for segment in pending if segment.index in chosen | forced]
             if args.list_changes:
@@ -320,7 +329,9 @@ def main(argv=None, command=None):
                           cap_placement=args.cap_placement)
             if segcache.read_record(post_settings) != config:
                 segcache.write_record(post_settings, config)
-            print("done ->", clip / "out.mp4")
+            stamp = provenance.stamp(clip, args.mode, report)
+            print("done ->", clip / "out.mp4", "| asset clearance:", "cleared" if stamp["publishable_assets"] else
+                  "NOT cleared for publishing (%s mode)" % args.mode)
     except KeyboardInterrupt:
         print(joblock.STOPPED, file=sys.stderr)
         raise SystemExit(130) from None

@@ -60,7 +60,8 @@ def render_settings(args, count, pause):
     return dict(res=args.res, samples=args.samples, quality=args.quality, look=args.look, blur=float(args.blur),
                 dof=float(args.dof), fps=args.fps, frames=[first, last], partial=bool(args.frames), gentle=pause,
                 final_quality=args.quality == "final" or (args.quality in (None, "auto") and auto_final),
-                painted=bool(os.environ.get("PAINTED")), blender=settings.blender_exe(required=False))
+                painted=bool(os.environ.get("PAINTED")), blender=settings.blender_exe(required=False),
+                mode=os.environ.get("ODDTOWN_MODE", "diagnostic"))    # commercial vs diagnostic frames never share a cache entry
 
 
 def pending_dir(out, key):

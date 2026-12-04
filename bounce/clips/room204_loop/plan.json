@@ -1319,6 +1319,34 @@
      "az": 10,
      "world_az": true
     }
+   ],
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
+    }
    ]
   },
   {
@@ -1453,6 +1481,34 @@
      "az": 30,
      "world_az": true
     }
+   ],
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
+    }
    ]
   },
   {
@@ -1564,7 +1620,35 @@
    ],
    "not_shown": {
     "hands": "his hands tremble (shock pose); nothing is handed over"
-   }
+   },
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
+    }
+   ]
   },
   {
    "text": "I have never seen three oh eight, he whispered.",
@@ -1650,6 +1734,34 @@
      "on": "kai",
      "az": 15,
      "world_az": true
+    }
+   ],
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
     }
    ]
   },
@@ -1787,6 +1899,34 @@
      "on": "kai",
      "az": 20,
      "world_az": true
+    }
+   ],
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
     }
    ]
   },
@@ -1935,6 +2075,34 @@
      "az": 20,
      "world_az": true
     }
+   ],
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
+    }
    ]
   },
   {
@@ -2024,6 +2192,34 @@
      "on": "nora",
      "az": -20,
      "world_az": true
+    }
+   ],
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
     }
    ]
   },
@@ -2210,7 +2406,45 @@
    ],
    "not_shown": {
     "jumped": "the clock hands whirl back on screen (time_reset effect)"
-   }
+   },
+   "signs": [
+    {
+     "text": "WHO IS\nDOING THIS?",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      5.9
+     ],
+     "show": 0,
+     "color": "#fde68a",
+     "size": 0.85,
+     "write": 0
+    },
+    {
+     "text": "ASK HIM.",
+     "style": "chalk",
+     "pos": [
+      0.0,
+      -9.71,
+      3.9
+     ],
+     "show": 0,
+     "color": "#93c5fd",
+     "size": 1.0,
+     "write": 0
+    }
+   ]
+  }
+ ],
+ "clock_waivers": [
+  {
+   "word": 126,
+   "reason": "hypothetical: Kai asks what happens at 3:08, a time the clock has never shown (beat 11)"
+  },
+  {
+   "word": 136,
+   "reason": "hypothetical: Vance says he has never seen 3:08 (beat 12); the clock correctly still shows 3:06"
   }
  ]
 }

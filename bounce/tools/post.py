@@ -16,12 +16,15 @@ import glob
 import math
 import os
 import subprocess
+import sys
 
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "bounce", "core"))
+import provenance  # noqa: E402  (commercial mode: caption fonts only from assets/fonts)
 WINF = os.environ.get("WINDIR", r"C:\Windows") + r"\Fonts"
 TITLE_FONTS = [(os.path.join(WINF, "SegUIVar.ttf"), "Semibold Display"), (os.path.join(WINF, "seguisb.ttf"), None),
                (os.path.join(ROOT, "assets", "fonts", "Montserrat-800.ttf"), None)]
@@ -65,7 +68,7 @@ def _font(style, cap_px):
     key = (style, cap_px)
     if key in _font_cache:
         return _font_cache[key]
-    for path, var in STYLES[style]["fonts"]:
+    for path, var in provenance.font_paths(STYLES[style]["fonts"], provenance.mode_from_env()):
         if not os.path.exists(path):
             continue
         try:

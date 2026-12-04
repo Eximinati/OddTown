@@ -160,6 +160,12 @@ def cmd_check(a):
                 print("beat %2d picture waiver %r: %s   <- show the user" % (i, word, why))
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
+    tp = os.path.join(d, "timings.json")
+    if os.path.exists(pp) and os.path.exists(tp):    # the wall clock must agree with every clock time the narrator says
+        import clock_audit
+        for problem in clock_audit.audit(json.load(open(pp, encoding="utf8")), json.load(open(tp, encoding="utf8"))):
+            bad += 1
+            print("CLOCK:", problem)
     for i, seg in enumerate(st.SEGMENTS):
         name, t0, t1, set_name = seg[:4]
         os.environ["SEG"] = str(i)
@@ -189,13 +195,21 @@ def cmd_check(a):
         for m in msgs:
             print("    - " + m)
         bad += len(msgs)
+    try:                                   # asset clearance: advisory here; `final` enforces it (--mode commercial)
+        from bounce.core import provenance
+        from bounce import run as _run
+        os.environ.pop("SEG", None)
+        bakes = [_run.bake_scene(st.build(i), st.FPS, i, read_only=True) for i in range(len(st.SEGMENTS))]
+        print("\n" + provenance.preflight(d, bakes, "diagnostic").text())
+    except Exception as e:                 # noqa: BLE001  (never hide the staging result behind a clearance error)
+        print("\nPROVENANCE: could not be checked (%s)" % e)
     print("\n%d problem(s)" % bad)
 
 
 def _render(a, extra):
     from bounce.tools import story_render
 
-    for name in ("force_segs", "segs", "grade", "music_db"):
+    for name in ("force_segs", "segs", "grade", "music_db", "mode"):
         value = getattr(a, name, None)
         if value is not None:
             extra += ["--" + name.replace("_", "-"), value]
@@ -239,6 +253,7 @@ def cmd_demo(a):
     if not os.path.exists(os.path.join(d, "story.py")):
         open(os.path.join(d, "story.py"), "w").write(STUB)
     a.name, a.target, a.redo = "demo", 15.0, False
+    a.mode = "diagnostic"      # the demo uses the bundled Roblox-origin characters: a test video, never for publishing
     print("1/3 making the voice...")
     cmd_voice(a)
     print("2/3 checking the staging...")
@@ -283,6 +298,9 @@ def main():
     ap.add_argument("--list-changes", action="store_true", help="preview/final/post: report changes, do not render")
     ap.add_argument("--grade", help="preview/final/post: grade preset, or none")
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
+    ap.add_argument("--mode", choices=["commercial", "diagnostic"],
+                    help="preview/final/post: commercial stops on any asset not cleared in assets/manifest.json "
+                         "(default for final); diagnostic only reports and marks the video not publishable (default for preview)")
     ap.add_argument("--ambience", action=argparse.BooleanOptionalAction, default=None,
                     help="preview/final/post: add or disable per-set ambience")
     a = ap.parse_args()

@@ -826,7 +826,8 @@ def build_beat(plan, i):
     for fr in b.get("frames", []):                   # invisible framing box for "prop:<name>" shots (aerials):
         S.props.append(dict(kind="frame", name=fr["name"], pos=tuple(fr["pos"]), size=tuple(fr["size"]), yaw=0))
     for sg in b.get("signs", []):                    # floating sign: {"text": "3 DAYS", "over": "lily" | "pos": [x,y,z],
-        show = at(sg.get("show", 0.0))               #   "show": "w0", "hide": "w5", "color": "#facc15", "size": 1.0}
+        show = at(sg.get("show", 0.0))               #   "show": "w0", "hide": "w5", "color": "#facc15", "size": 1.0,
+                                                     #   "focus": true = old words the line is about: shot checks count them}
         if sg.get("over") in actors:
             o = actors[sg["over"]]
             pos = (o.value("root.x", show), o.value("root.y", show), sg.get("z", 6.4))
@@ -836,7 +837,8 @@ def build_beat(plan, i):
         if "hide" in sg:
             vis.append([at(sg["hide"]), False])
         S.props.append(dict(kind="sign", text=sg["text"], pos=pos, vis=vis, show=show, color=sg.get("color", "#facc15"),
-                            size=sg.get("size", 1.0), name="sign", style=sg.get("style"), write=sg.get("write", 0.5)))
+                            size=sg.get("size", 1.0), name="sign", style=sg.get("style"), write=sg.get("write", 0.5),
+                            focus=bool(sg.get("focus", False))))
         S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=0.5)
     for pr in b.get("props", []):
         if pr.get("prop"):                           # prop library: {"prop": "cookie_jar", "on": "dining_table", "x"}
@@ -924,7 +926,7 @@ def build_beat(plan, i):
                         pn = n[5:].lower()
                         for pr in S.props:
                             if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
-                                return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
+                                return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0), name=pr.get("name") or pn)
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]
                 subj = [_res(n) for n in on] if isinstance(on, list) else (_res(on) if on else group)

@@ -22,9 +22,14 @@ import random
 import bpy
 from mathutils import Vector
 
+import clockmath
+
 KINDS = ("glow", "glyph_burst", "shockwave", "motes", "light_pulse", "vanish_burst", "appear_burst", "clock", "time_reset")
 CLOCK_POS = (0.0, -9.6, 8.46)         # the classroom wall clock (render/setlib/classroom.py)
 _cache = {}
+GLOW_STRENGTH = 1.1                    # peak emission of a glow disc (centre ~ 0.9 x this x intensity)
+RING_PEAK = 2.5                        # peak brightness factor of a shockwave ring (was 6.0)
+TIME_RESET_PEAK = 45.0                 # watts of the time_reset flash, 2 units from the wall (was 700: a white wall)
 
 
 def _sets():
@@ -71,7 +76,7 @@ def _glow_mat(color, name="fx_glow"):
     mul.operation = "MULTIPLY"
     em = N.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = s.hexcol(color)
-    em.inputs["Strength"].default_value = 3.0
+    em.inputs["Strength"].default_value = GLOW_STRENGTH      # was 3.0: whited out mugs and walls (see docs/phase_2/diagnosis_effects_clock.md)
     tr = N.new("ShaderNodeBsdfTransparent")
     mix = N.new("ShaderNodeMixShader")
     L(uv.outputs["UV"], sub.inputs[0])
@@ -189,7 +194,7 @@ def shockwave(e, fps):
         sc = max(0.05, rad * _ease(u, "out"))
         ring.scale = (sc, sc, sc)
         ring.keyframe_insert("scale", frame=f0 + k)
-        _key_ring(ring, f0 + k, (1 - u) ** 1.6 * 6.0 * e.get("intensity", 1.0))
+        _key_ring(ring, f0 + k, (1 - u) ** 1.6 * RING_PEAK * e.get("intensity", 1.0))
     return ring
 
 
@@ -334,7 +339,7 @@ def appear_burst(e, fps):
     n = e.get("dur", 0.9)
     motes(dict(base, mode="inflow", n=e.get("n", 20), dur=n, id=base["id"] + "i", spread=1.6), fps)
     land = dict(base, t=e["t"] + n * 0.85)
-    glow(dict(land, dur=0.8, id=base["id"] + "g"), fps, radius=2.6)
+    glow(dict(land, dur=0.8, id=base["id"] + "g", intensity=0.6 * e.get("intensity", 1.0)), fps, radius=2.6)
     shockwave(dict(land, radius=e.get("radius", 3.0), dur=0.5, floor=0.08, pos=(_pos(e).x, _pos(e).y, 0.08)), fps)
 
 
@@ -366,11 +371,11 @@ def clock(e, fps):
         sec = (360 * turns * -4 * u) if moving else 0.0
         for nm, ang in (("Clock_Hand_Hour", hour), ("Clock_Hand_Minute", minute), ("Clock_Hand_Second", sec)):
             if nm in hands:
-                hands[nm].rotation_euler.y = math.radians(ang)
+                hands[nm].rotation_euler.y = math.radians(clockmath.blender_y_deg(ang))
                 hands[nm].keyframe_insert("rotation_euler", index=1, frame=f0 + k)
     if not moving:                                    # a plain "set": also hold it from frame 1
         for nm, ang in (("Clock_Hand_Hour", to_h * 30 + to_m * 0.5), ("Clock_Hand_Minute", to_m * 6)):
-            hands[nm].rotation_euler.y = math.radians(ang)
+            hands[nm].rotation_euler.y = math.radians(clockmath.blender_y_deg(ang))
             hands[nm].keyframe_insert("rotation_euler", index=1, frame=1)
     return hands
 
@@ -379,9 +384,9 @@ def time_reset(e, fps):
     """The story's rewind: the clock's hands whirl back, a cool pulse of light, rings in the camera plane."""
     base = dict(e, id=str(e.get("id", "tr")), pos=e.get("pos", CLOCK_POS))
     clock(dict(base, dur=e.get("dur", 0.7)), fps)
-    glow(dict(base, scale=1.2, dur=0.9, id=base["id"] + "g"), fps, color=e.get("color", "#8fd0ff"), radius=2.2)
+    glow(dict(base, scale=1.2, dur=0.9, id=base["id"] + "g", intensity=0.7 * e.get("intensity", 1.0)), fps, color=e.get("color", "#8fd0ff"), radius=2.2)
     shockwave(dict(base, plane="billboard", radius=2.8, dur=0.7, id=base["id"] + "r"), fps)
-    light_pulse(dict(base, peak=e.get("peak", 700.0), dur=0.8, shadow=False, id=base["id"] + "l",
+    light_pulse(dict(base, peak=e.get("peak", TIME_RESET_PEAK), dur=0.8, shadow=False, id=base["id"] + "l",
                      pos=(base["pos"][0], base["pos"][1] + 2.0, base["pos"][2] - 1.0)), fps)
 
 

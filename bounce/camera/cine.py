@@ -110,6 +110,57 @@ def _surface(pos, d):
     return kind
 
 
+APRON = 40.0        # the ground carries on this far past the room on every side (setlib classroom aprons)
+
+
+def _hits_room_box(pos, d):
+    """Does the ray pos + t d (t > 0) pass through the room's box?"""
+    t0, t1 = 1e-6, 1e9
+    for k, a in enumerate("xyz"):
+        lo, hi = ROOM[a]
+        if abs(d[k]) < 1e-9:
+            if pos[k] < lo or pos[k] > hi:
+                return False
+            continue
+        ta, tb = (lo - pos[k]) / d[k], (hi - pos[k]) / d[k]
+        if ta > tb:
+            ta, tb = tb, ta
+        t0, t1 = max(t0, ta), min(t1, tb)
+        if t0 > t1:
+            return False
+    return True
+
+
+def _ray_is_sky(pos, d):
+    """For a camera OUTSIDE the cut-away room: the ray ends in sky/void (misses the room and the ground apron)."""
+    if _hits_room_box(pos, d):
+        return False
+    if d[2] < -1e-9:                                   # heading down: lands on the ground apron?
+        t = -pos[2] / d[2] if pos[2] > 0 else 0.0
+        if t >= 0 and abs(pos[0] + t * d[0]) <= APRON and abs(pos[1] + t * d[1]) <= APRON:
+            return False
+    return True
+
+
+def sky_fraction(c, nx=10, ny=20):
+    """Share of the frame (0..1) that shows sky or void for a camera that is outside the cut-away classroom
+    (cut-away walls are invisible, so being outside is fine; seeing past the room is the defect). 0 for cameras inside."""
+    pos = c["pos"]
+    if _inside_room(pos, 0.0):
+        return 0.0
+    f, r, up = C._basis(c["pos"], c["target"], c["roll"])
+    th = math.tan(math.radians(c["fov"]) / 2)
+    n = hit = 0
+    for iy in range(ny):
+        for ix in range(nx):
+            u, v = (ix + 0.5) / nx, (iy + 0.5) / ny
+            xh, yh = (u - 0.5) * ASPECT + c["sx"], (0.5 - v) + c["sy"]
+            d = [f[k] + 2 * th * (xh * r[k] + yh * up[k]) for k in range(3)]
+            n += 1
+            hit += _ray_is_sky(pos, d)
+    return hit / n
+
+
 def _inside_room(p, m=0.3):
     return all(ROOM[a][0] + m < p[i] < ROOM[a][1] - m for i, a in enumerate("xyz"))
 
@@ -167,12 +218,18 @@ def _target_pts(tg):
 
 
 def text_regions(S, t):
-    """World boxes (pos = bottom centre, size) of chalk/board words visible at t: the `frame` prop that backs a visible sign."""
+    """World boxes (pos = bottom centre, size) of chalk/board words visible at t: the `frame` prop that backs a visible sign.
+    Only words that are this beat's subject count: written/revealed during the beat (`show` > 0 or a list) or marked
+    `"focus": true`. Words left over from an earlier beat behind an actor are background (Phase 2 stabilization, see
+    docs/phase_2/validation_classification.md)."""
     out = []
     frames = [p for p in S.props if p.get("kind") == "frame"]
     for p in S.props:
         if p.get("kind") != "sign":
             continue
+        if float(p.get("show") or 0.0) <= 0.05 and not p.get("focus"):
+            continue        # words already on the board when the beat starts are set dressing, not this beat's subject;
+            #               plan "focus": true on the sign makes them count (checked like words written in the beat)
         vis = True
         for tv, on in (p.get("vis") or [[0.0, True]]):
             if t >= tv:
@@ -207,10 +264,20 @@ def analyse(S, cam, t0, t1, subs, targets=(), allow_occlusion=False, set_name=No
         c = cam.sample(t)
         # ---- surfaces: ceiling / empty floor / bare wall
         pos = c["pos"]
-        if not _inside_room(pos, 0.0) and (set_name or "").startswith("classroom") and not allow_occlusion:
-            score += 0.8
-            issues.append("EXTERIOR: the camera is outside the room (cut-away walls, sky) at %.1fs" % t)
+        if not _inside_room(pos, 0.0) and (set_name or "").startswith("classroom"):
+            sky = sky_fraction(c)                     # was: any camera outside the room (flagged shots that showed no sky)
+            if sky > 0.03:
+                score += 6.0 * sky
+                issues.append("EXTERIOR: %d%% of the frame shows sky or void past the cut-away room at %.1fs" % (
+                    round(sky * 100), t))
         rects = [r for r in (_actor_rect(a, t, c) for a in cast if a.visible_at(t)) if r]
+        for tg in targets:                          # the shot's own focus prop/board is not "empty" floor or wall
+            pts_ = _target_pts(tg)
+            if pts_:
+                pr_ = [C.project(c, q) for q in pts_]
+                if all(q[2] > 0.1 for q in pr_) and (max(q[0] for q in pr_) - min(q[0] for q in pr_)) * (
+                        max(q[1] for q in pr_) - min(q[1] for q in pr_)) >= 0.03:     # a speck does not count
+                    rects.append((min(q[0] for q in pr_), min(q[1] for q in pr_), max(q[0] for q in pr_), max(q[1] for q in pr_)))
         if _inside_room(pos):
             f, r, up = C._basis(c["pos"], c["target"], c["roll"])
             th = math.tan(math.radians(c["fov"]) / 2)
@@ -298,6 +365,23 @@ def analyse(S, cam, t0, t1, subs, targets=(), allow_occlusion=False, set_name=No
                 continue
             us, vs = [p[0] for p in pr], [p[1] for p in pr]
             vis = _frac_in_frame(us, vs)
+            if explicit and tg.get("name") and not allow_occlusion:       # a named prop: is a body or furniture in the way?
+                cx, cy, cz = tg["pos"][0], tg["pos"][1], tg["pos"][2] + tg["size"][2] / 2
+                hit = None
+                for nm, lo, hi in boxes:
+                    w = _seg_box(pos, (cx, cy, cz), lo, hi)
+                    if w is not None and 0.02 < w < 0.97 and hi[2] > cz + 0.2:
+                        hit = nm
+                for o in cast:
+                    if not o.visible_at(t):
+                        continue
+                    ob = o.bounds(t, hair=0.0)
+                    w = _seg_box(pos, (cx, cy, cz), [q + 0.1 for q in ob["min"]], [q - 0.1 for q in ob["max"]])
+                    if w is not None and w < 0.97:               # w ~ 0: the lens is inside the body's box
+                        hit = o.name
+                if hit:
+                    score += 3.0
+                    issues.append("OCCLUDED: %s hides the %s at %.1fs" % (hit, tg["name"], t))
             if explicit and vis < 0.9:
                 score += 4.0 * (1 - vis) + 0.5
                 issues.append("TEXT: a focus target is cut by the frame edge (%d%% visible) at %.1fs" % (round(vis * 100), t))

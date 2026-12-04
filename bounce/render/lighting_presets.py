@@ -16,6 +16,10 @@ lk["lighting"]); every preset may also carry a "look" dict (saturation, contrast
   dramatic_confrontation  hard warm key from the board side, cold fill, red-amber board glow (authority, threat)
   emotional_closeup  wide soft warm wrap, low contrast, gentle bloom
   night_interior     lights off: moonlight through the windows, warm desk lamp
+`board_fill` (watts, default 0) adds a soft shadowless "BoardWash" area light in front of the teaching wall. Why: the board is a
+dark vertical surface facing +Y; the ceiling fills point straight down and the window light and sun run along the wall, so under
+the dim presets nothing lit it and it rendered black (measured, docs/phase_2/diagnosis_board_black.md). The bright presets
+reach the board through ambient + window light and keep 0, so their look does not change.
 Mid-beat accents (a pulse of light at an event) are effects: bounce/render/fx.py kind "light_pulse".
 """
 import math
@@ -102,17 +106,18 @@ PRESETS["magical_discovery"] = _p("bright_daytime_classroom", exposure=0.1, worl
                                   ceiling_energy=48.0, ceiling_color=(0.86, 0.86, 1.0), rim_color=(0.35, 0.95, 0.9),
                                   rim_energy=150.0, board_glow=130.0, board_glow_color=(1.0, 0.82, 0.38),
                                   look_mix=dict(sat=1.1, contrast=0.07, bloom=0.5, lift=(0.0, 0.0, 0.012)))
-PRESETS["supernatural_mystery"] = _p("dramatic_mystery_classroom", look_mix=dict(sat=0.96, contrast=0.08, bloom=0.5))
+PRESETS["supernatural_mystery"] = _p("dramatic_mystery_classroom", board_fill=300.0,
+                                     look_mix=dict(sat=0.96, contrast=0.08, bloom=0.5))
 PRESETS["suspense"] = _p("dramatic_mystery_classroom", exposure=-0.02, world_color=(0.16, 0.22, 0.30), world_strength=0.34,
                          sun_energy=5.2, sun_angle=0.03, sun_color=(0.7, 0.82, 1.0), sun_dir=(0.74, 0.08, -0.42),
                          window_energy=70.0, ceiling_energy=24.0, ceiling_color=(0.72, 0.82, 0.92), rim_energy=90.0,
-                         rim_color=(0.5, 0.78, 0.95), board_glow=40.0, board_glow_color=(0.5, 0.9, 0.8),
+                         rim_color=(0.5, 0.78, 0.95), board_glow=40.0, board_glow_color=(0.5, 0.9, 0.8), board_fill=520.0,
                          look_mix=dict(sat=0.9, contrast=0.12, bloom=0.3))
 PRESETS["dramatic_confrontation"] = _p("dramatic_mystery_classroom", exposure=0.0, world_color=(0.20, 0.22, 0.34),
                                        world_strength=0.36, sun_energy=2.4, sun_color=(0.62, 0.74, 1.0),
                                        window_energy=100.0, ceiling_energy=30.0, ceiling_color=(0.8, 0.82, 0.95),
                                        rim_energy=170.0, rim_color=(1.0, 0.55, 0.32), board_glow=200.0,
-                                       board_glow_color=(1.0, 0.42, 0.22),
+                                       board_glow_color=(1.0, 0.42, 0.22), board_fill=520.0,
                                        look_mix=dict(sat=1.02, contrast=0.14, bloom=0.5))
 PRESETS["emotional_closeup"] = _p("bright_daytime_classroom", exposure=0.3, world_color=(0.98, 0.88, 0.80), world_strength=0.7,
                                   sun_energy=3.2, sun_color=(1.0, 0.88, 0.72), ceiling_energy=85.0,
@@ -120,7 +125,7 @@ PRESETS["emotional_closeup"] = _p("bright_daytime_classroom", exposure=0.3, worl
                                   look_mix=dict(sat=1.0, contrast=-0.02, bloom=0.5, lift=(0.015, 0.006, 0.004)))
 PRESETS["night_interior"] = _p("dramatic_mystery_classroom", exposure=0.15, world_color=(0.08, 0.12, 0.26), world_strength=0.4,
                                sun_energy=3.0, sun_color=(0.5, 0.64, 1.0), window_energy=95.0, window_color=(0.45, 0.6, 1.0),
-                               ceiling_energy=6.0, rim_energy=60.0, rim_color=(0.5, 0.7, 1.0), board_glow=0.0,
+                               ceiling_energy=6.0, rim_energy=60.0, rim_color=(0.5, 0.7, 1.0), board_glow=0.0, board_fill=400.0,
                                look_mix=dict(sat=1.0, contrast=0.1, bloom=0.5, lift=(0.0, 0.0, 0.01)))
 ALIASES = {"bright_daytime": "bright_daytime_classroom", "dramatic_mystery": "dramatic_mystery_classroom",
            "mystery": "supernatural_mystery"}
@@ -237,6 +242,14 @@ def add_classroom_lights(scene, col, preset_name="bright_daytime_classroom"):
             scene, col, "TeacherDeskAccent",
             (7.8, -4.2, 5.2), (7.8, -4.2, 2.55),
             45.0, 1.6, 1.6, (1.0, 0.84, 0.58), cast_shadow=False
+        )
+
+    # 4b. Board wash: a soft shadowless light in front of the teaching wall (see the module docstring)
+    if cfg.get("board_fill", 0) > 0:
+        add_area_light(
+            scene, col, "BoardWash",
+            (0.0, -3.5, 9.4), (0.0, -9.8, 5.2),
+            cfg["board_fill"], 9.0, 3.0, cfg.get("board_fill_color", (1.0, 0.97, 0.92)), cast_shadow=False
         )
 
     # 5. Subtle Rim Separation Light

@@ -176,10 +176,11 @@
    "shots": [
     {
      "at": 0,
-     "type": "medium",
+     "type": "medium_close",
      "on": "kai",
      "az": -35,
-     "world_az": true
+     "world_az": true,
+     "follow": true
     },
     {
      "at": "w4",
@@ -206,14 +207,15 @@
     },
     {
      "at": "w5",
-     "type": "establishing",
+     "type": "two_shot",
      "on": [
       "kai",
       "nora"
      ],
-     "az": -15,
+     "az": -45,
      "world_az": true,
-     "occlusion": true
+     "el": 0,
+     "fov": 50
     },
     {
      "at": "w8",
@@ -427,7 +429,7 @@
      "world_az": true
     },
     {
-     "at": "w7",
+     "at": "w6",
      "type": "insert",
      "on": [
       {
@@ -445,9 +447,12 @@
        }
       }
      ],
-     "az": -18,
+     "az": -40,
      "world_az": true,
-     "fov": 34
+     "fov": 46,
+     "move": "hold",
+     "auto_az": false,
+     "occlusion": true
     },
     {
      "at": "w9",
@@ -456,9 +461,10 @@
       "kai",
       "nora"
      ],
-     "az": 8,
+     "az": 40,
      "world_az": true,
-     "el": -6
+     "el": 2,
+     "occlusion": true
     },
     {
      "at": "w13",
@@ -658,7 +664,7 @@
       "kai",
       "nora"
      ],
-     "az": -20,
+     "az": 10,
      "world_az": true
     },
     {
@@ -819,12 +825,9 @@
     },
     {
      "at": "w9",
-     "type": "two_shot",
-     "on": [
-      "kai",
-      "nora"
-     ],
-     "az": 0,
+     "type": "reaction",
+     "on": "nora",
+     "az": -20,
      "world_az": true
     }
    ],
@@ -993,8 +996,9 @@
       "kai",
       "nora"
      ],
-     "az": 0,
-     "world_az": true
+     "az": 20,
+     "world_az": true,
+     "fov": 56
     },
     {
      "at": "w9",
@@ -1380,20 +1384,16 @@
     },
     {
      "at": "w7",
-     "type": "wide",
-     "on": [
-      "kai",
-      "nora"
-     ],
+     "type": "reaction",
+     "on": "nora",
      "az": -60,
-     "world_az": true,
-     "occlusion": true
+     "world_az": true
     },
     {
      "at": "w10",
      "type": "insert",
      "on": "prop:mug",
-     "az": -80,
+     "az": 40,
      "world_az": true
     },
     {
@@ -1404,7 +1404,7 @@
       "nora",
       "prop:mug"
      ],
-     "az": -80,
+     "az": -110,
      "world_az": true,
      "occlusion": true
     }

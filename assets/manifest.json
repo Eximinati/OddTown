@@ -35,7 +35,11 @@
         "props-s02-school"
       ],
       "generator": "bounce/render/setlib/classroom.py",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "bounce/render/setlib/classroom.json",
+        "assets/style02/posters/*"
+      ]
     },
     {
       "asset_id": "sfx-kenney-bundled",
@@ -173,7 +177,13 @@
       "attachment_convention": "front head UV, 1024 px composed PNG",
       "modification_history": "1.1 F1 design rebuilt as registered layers: 23 emotions, gaze, blink, speech mouths, accents",
       "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "assets/style02/face_cache/*",
+        "assets/style02/faces/*",
+        "assets/style02/faces_v11/*",
+        "assets/generated/faces/*"
+      ]
     },
     {
       "asset_id": "hair-s02-kai-layered",
@@ -194,7 +204,10 @@
       "attachment_convention": "head-local, H1",
       "modification_history": "Created in Phase 1A",
       "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "assets/style02/cast/*.json"
+      ]
     },
     {
       "asset_id": "hair-s02-short-textured",
@@ -299,7 +312,10 @@
       "attachment_convention": "R6 part-local, studs (docs/phase_1a/CONTRACTS.md)",
       "modification_history": "Created in Phase 1A (geometry + original 1024 px atlases)",
       "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "assets/style02/outfits/*"
+      ]
     },
     {
       "asset_id": "tex-s02-wardrobe-kai",
@@ -339,7 +355,10 @@
       "attachment_convention": "R6 part-local, studs (docs/phase_1a/CONTRACTS.md)",
       "modification_history": "Created in Phase 1A (geometry + original 1024 px atlases)",
       "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "assets/style02/outfits/*"
+      ]
     },
     {
       "asset_id": "tex-s02-wardrobe-nora",
@@ -379,7 +398,10 @@
       "attachment_convention": "R6 part-local, studs (docs/phase_1a/CONTRACTS.md)",
       "modification_history": "Created in Phase 1A (geometry + original 1024 px atlases)",
       "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "assets/style02/outfits/*"
+      ]
     },
     {
       "asset_id": "tex-s02-wardrobe-vance",
@@ -493,7 +515,10 @@
       "attachment_convention": "origin bottom centre, studs",
       "modification_history": "Created in Phase 1A",
       "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved"
+      "review_status": "production-candidate-unapproved",
+      "covers": [
+        "assets/style02/posters/clock_dial.png"
+      ]
     },
     {
       "asset_id": "phase1b-engine-modules",
@@ -550,6 +575,83 @@
       "local_path": "C:/Program Files/Blender Foundation/Blender 3.6",
       "modification_history": "Used for Intel HD 4600 renders (see docs/phase_1b/notes_blender36.md)",
       "commercial_usage_status": "tool-not-shipped"
+    },
+    {
+      "creator": "Oddtown Studio",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "review_status": "n/a",
+      "asset_id": "posters-s02-classroom",
+      "category": "texture",
+      "source_url": "local:blender/classroom_graphics.py",
+      "license": "Original (Studio Owned)",
+      "license_evidence": "Drawn by blender/classroom_graphics.py with Pillow primitives and the Pillow default bitmap font; no external art",
+      "file_hash": "procedural (git history of the generator)",
+      "local_path": "assets/style02/posters/*.png",
+      "generator": "blender/classroom_graphics.py",
+      "modification_history": "Phase 1A",
+      "commercial_usage_status": "cleared-original",
+      "style": "style_02_roblox_like"
+    },
+    {
+      "creator": "Blender Foundation",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "review_status": "n/a",
+      "asset_id": "blender-builtin-font",
+      "category": "font",
+      "source_url": "https://www.blender.org",
+      "license": "Blender built-in font (Bitstream Vera derivative, free licence)",
+      "license_evidence": "Not a file on disk: Blender loads it from inside the program (filepath \"<builtin>\")",
+      "file_hash": "n/a-builtin",
+      "local_path": "<builtin>",
+      "modification_history": "none",
+      "commercial_usage_status": "tool-not-shipped"
+    },
+    {
+      "creator": "Microsoft (Edge Read Aloud service, reached with the unofficial edge-tts package)",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "review_status": "n/a",
+      "asset_id": "voice-provider-edge",
+      "category": "voice-provider",
+      "source_url": "https://github.com/rany2/edge-tts",
+      "license": "No commercial grant found",
+      "license_evidence": "2026-12-04: edge-tts README gives no terms for the audio; the Microsoft terms page could not be fetched (HTTP 404). Treated as prototype/preview only.",
+      "file_hash": "n/a-service",
+      "local_path": "audio_tools/make_voice.py#edge",
+      "modification_history": "none",
+      "commercial_usage_status": "blocked-unverified-rights"
+    },
+    {
+      "creator": "hexgrad (Kokoro-82M); kokoro-onnx by thewh1teagle",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "review_status": "n/a",
+      "asset_id": "voice-provider-kokoro",
+      "category": "voice-provider",
+      "source_url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Model weights Apache-2.0; kokoro-onnx MIT; misaki Apache-2.0",
+      "license_evidence": "2026-12-04: model card says \"Apache-licensed weights ... production environments\" and states no limits on generated audio. NOT yet cleared here: the model files (kokoro-v1.0.onnx, voices-v1.0.bin) are not downloaded or hashed, the voice-pack licences and the espeak-ng (GPL) phonemiser dependency are unreviewed. Set status to cleared-apache-2.0 only after that review, recording file hashes.",
+      "file_hash": "pending-download",
+      "local_path": "audio_tools/make_voice.py#kokoro",
+      "modification_history": "none",
+      "commercial_usage_status": "candidate-pending-review"
+    },
+    {
+      "creator": "ElevenLabs",
+      "download_date": "2026-12-04",
+      "version": "1",
+      "review_status": "n/a",
+      "asset_id": "voice-provider-elevenlabs",
+      "category": "voice-provider",
+      "source_url": "https://elevenlabs.io",
+      "license": "Paid-plan terms",
+      "license_evidence": "Commercial rights depend on the subscription tier; no plan or terms are recorded for this project.",
+      "file_hash": "n/a-service",
+      "local_path": "audio_tools/make_voice.py#elevenlabs",
+      "modification_history": "none",
+      "commercial_usage_status": "blocked-plan-terms-unrecorded"
     }
   ]
 }

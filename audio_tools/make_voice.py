@@ -99,6 +99,16 @@ def elevenlabs(text, voice, speed, out_dir):
 PROVIDERS = dict(edge=edge, kokoro=kokoro, elevenlabs=elevenlabs)
 
 
+def _write_provenance(out_dir, path, provider, voice, fell_back):
+    """Records which provider REALLY made this file (a failed first choice falls back silently), so the commercial gate
+    (bounce/core/provenance.py) can judge it."""
+    import hashlib
+    with open(path, "rb") as audio:
+        h = hashlib.sha256(audio.read()).hexdigest()
+    with open(os.path.join(out_dir, "voice_provenance.json"), "w", encoding="utf-8") as f:
+        json.dump({"provider": provider, "voice": voice, "sha256": h, "fell_back_from_first_choice": fell_back}, f, indent=1)
+
+
 def make(clip, provider=None, voice=None, speed=None):
     cfg = settings.load()["voice"]
     provider = provider or cfg.get("provider", "edge")
@@ -106,7 +116,7 @@ def make(clip, provider=None, voice=None, speed=None):
     text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
     out_dir = os.path.join(clip, "audio")
     os.makedirs(out_dir, exist_ok=True)
-    for old in ("vo_raw.mp3", "vo_raw.wav"):
+    for old in ("vo_raw.mp3", "vo_raw.wav", "voice_provenance.json"):
         if os.path.exists(os.path.join(out_dir, old)):
             os.remove(os.path.join(out_dir, old))
     order = [provider] + [p for p in ("edge", "kokoro") if p != provider]
@@ -116,6 +126,7 @@ def make(clip, provider=None, voice=None, speed=None):
         try:
             path = PROVIDERS[p](text, v, speed, out_dir)
             print("voice made with %s (%s) -> %s" % (p, v, path))
+            _write_provenance(out_dir, path, p, v, i > 0)
             return path
         except Exception as e:  # noqa: BLE001  (try the next free one)
             print("the %s voice did not work: %s" % (p, e))

@@ -26,6 +26,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BOUNCE = os.path.dirname(HERE)
 ROOT = os.path.dirname(BOUNCE)
 sys.path.insert(0, os.path.join(ROOT, "blender"))
+sys.path.insert(0, os.path.join(ROOT, "bounce", "core"))
+import provenance  # noqa: E402
+MODE = provenance.mode_from_env()                   # ODDTOWN_MODE: "commercial" blocks every uncleared asset (see provenance.py)
 sys.path.insert(0, HERE)
 import builtins  # noqa: E402
 _OLD_BLENDER = bpy.app.version < (4, 0, 0)      # Blender 3.6 (the only version that runs on the old Intel HD 4600 card)
@@ -154,6 +157,8 @@ for name, avatar in data["actors"].items():
             raise RuntimeError("%s: no composed face picture on frame %d" % (name, bad[0]))
         rig = style02_cast.import_cast(avatar[4:], name, face_path=frames[0]["actors"][name]["face"])
     else:
+        if MODE == provenance.COMMERCIAL:           # legacy Roblox-origin avatars are diagnostic only
+            raise RuntimeError("Commercial gate: avatar %r is a legacy Roblox-origin asset; only s02:<id> may be used" % avatar)
         cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
         adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
         rig = rbx_import.import_avatar(adir, name)
@@ -724,6 +729,9 @@ for ob in list(bpy.data.objects) + [cam.data]:
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
+PROVENANCE_PROBLEMS = provenance.check_blender(bpy, MODE)    # raises in commercial mode if any loaded file is uncleared
+
+
 def render_record():
     """What was actually used, saved beside the frames so evidence stays traceable."""
     import subprocess
@@ -751,7 +759,8 @@ def render_record():
             "engine": scene.render.engine, "device": device, "samples": SAMPLES, "resolution": RES, "quality": QUALITY,
             "view": {"transform": v.view_transform, "look": v.look, "exposure": v.exposure, "gamma": v.gamma},
             "set": SET_NAME, "look": LOOK["name"], "token_revision": token_rev, "fps": data["fps"],
-            "frames": [scene.frame_start, scene.frame_end], "cast": cast}
+            "frames": [scene.frame_start, scene.frame_end], "cast": cast,
+            "production_mode": MODE, "uncleared_files_loaded": PROVENANCE_PROBLEMS}
 
 
 with open(os.path.join(os.path.dirname(outdir), "render_record.json"), "w", encoding="utf-8") as f:

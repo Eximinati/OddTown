@@ -1,0 +1,48 @@
+"""Pure clock geometry for the classroom wall clock (no Blender needed, so tests can check it).
+
+The clock hangs on the teaching wall at -Y and faces +Y; the viewer looks along -Y, so the viewer's RIGHT is world -X.
+A hand is a box whose tip points along local +Z (blender/school_props.py `clock`). Rotating it by `rotation_euler.y = r`
+sends the tip to world (sin r, cos r) in (x, z). So a hand that must lie `a` degrees CLOCKWISE from 12 as the viewer sees it
+needs r = -a. (Before this module the effect code set r = +a, which drew every hand mirrored: 3:06 read as 9:54.)
+The numerals are placed at x = -R sin(a), z = R cos(a), the same convention.
+"""
+import math
+
+
+def hand_angles(hour, minute):
+    """(hour hand, minute hand) in degrees clockwise from 12 as the viewer sees them."""
+    return (hour % 12) * 30.0 + minute * 0.5, minute * 6.0
+
+
+def blender_y_deg(clockwise_deg):
+    """`rotation_euler.y` (degrees) that puts a hand `clockwise_deg` clockwise from 12 in the viewer's picture."""
+    return -clockwise_deg
+
+
+def tip_xz(rotation_y_deg, length=1.0):
+    """World (x, z) offset of the hand tip for a given rotation_euler.y."""
+    r = math.radians(rotation_y_deg)
+    return (length * math.sin(r), length * math.cos(r))
+
+
+def viewer_clock_position(clockwise_deg):
+    """Where a mark `clockwise_deg` clockwise from 12 sits in the picture: (right, up), unit length."""
+    a = math.radians(clockwise_deg)
+    return (math.sin(a), math.cos(a))
+
+
+def tip_in_picture(rotation_y_deg):
+    """(right, up) of the hand tip in the viewer's picture for a given rotation_euler.y (right = -world x)."""
+    x, z = tip_xz(rotation_y_deg)
+    return (-x, z)
+
+
+def read_time(hour_rot_y_deg, minute_rot_y_deg):
+    """What time the picture shows for two rotation_euler.y values -> (hour, minute) as the viewer reads the dial."""
+    def clockwise(rot):
+        right, up = tip_in_picture(rot)
+        return math.degrees(math.atan2(right, up)) % 360.0
+    m = clockwise(minute_rot_y_deg) / 6.0
+    h_deg = clockwise(hour_rot_y_deg)
+    h = int(round((h_deg - m * 0.5) / 30.0)) % 12
+    return (h or 12), m
