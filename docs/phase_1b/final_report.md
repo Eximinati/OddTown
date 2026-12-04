@@ -16,7 +16,8 @@ approval has been given by the user, and none is claimed. I cannot hear audio, s
 
 ## 2. Actual branch and commit
 - Branch `phase-1b-cinematic-production`. Starting commit `06e91c6`. Phase 1B work is committed on top as one
-  checkpoint (hash in the git log; see section 23 for how to undo it: `git revert` or reset to `06e91c6`). Not pushed.
+  checkpoint, `b397808` (this report was corrected in a later small commit on the same branch; see `git log`). Undo with
+  `git revert` (see section 23). Not pushed.
 
 ## 3. Initial problems found
 Phase 1A left: a render that could be started twice and corrupt itself, no way to redraw only changed shots, cameras
@@ -35,7 +36,11 @@ exists.** The coffee mug is a built hero prop. Listed as open (issue G).
 ## 6. Lighting and grading
 `bounce/render/lighting_presets.py`: warm_afternoon, bright_everyday, comedy, suspense, supernatural_mystery,
 dramatic_confrontation, magical_discovery, applied per beat in B. Grading: "cinematic" (bloom, saturation, lift) with a
-separate path for Blender 3.6. One close-up (benchmark mug) is over-bright (issue E).
+separate path for Blender 3.6. One close-up (benchmark mug) is over-bright (issue E). **Regression seen:** in many 1B frames the classroom board looks
+near-black, while in Phase 1A it is green in every sampled frame (B at 28-40 s; A "straight"/"pure" frames). It is
+green in other 1B shots. Cause not established: either an angle-dependent reflection on Blender 3.6, or the darker
+suspense/confrontation lighting presets. A fix needs a renderer change and therefore a full redraw (about 2 hours);
+that is left as a decision for the user (issue K).
 
 ## 7. Cinematography
 `bounce/camera/cine.py`: typed shots (establishing, medium, insert, reaction, ...), azimuth search, checks for ceiling,
@@ -87,19 +92,31 @@ pre-change resumes (not re-measured on the final code). Weakness: any change to 
 
 ## 15. Codex and Advisor contributions
 Codex-assisted work: aim/targeting, hair clearance, render-infra pieces (notes in `notes_aim.md`, `notes_infra.md`,
-`briefs/`). **An independent Codex review of the final combined diff was not run.** Advisor: see section 21 for what it
-flagged before this report was finalized.
+`briefs/`). **An independent Codex review of the final combined diff was not run.** Advisor (one review of this package before finishing) flagged: the benchmark's `check` count was missing
+(it is 36, see 20); the board turning near-black; fixes not verified on the final B video (now checked, see 17b); report
+claims not backed by a check (corrected); omitted deliverables not listed (now in 21).
 
 ## 16. Asset provenance status
 `assets/manifest.json` now lists the new modules, the Room 204 script, the Edge voice (blocked: rights unverified) and
-Blender 3.6. Roblox-origin avatars/assets are unclear-license and **must not be in a publishable video**. No silent
-fallback exists to hide that: the production gate is a human decision (see decision (c)).
+Blender 3.6. Roblox-origin avatars/assets are unclear-license and **must not be in a publishable video**. Whether the code blocks or
+warns when a restricted asset is used was **not audited**; the gate is a human decision (see decision (c)).
 
 ## 17. Existing story before-and-after evidence
 `renders/phase_1b/sheets/A_before_after_1A_vs_1B.jpg` (top row Phase 1A, bottom row Phase 1B, same timestamps).
-Seen: tighter faces, richer lights, readable chalk, glow and sparkles. Not clearly better: the 1B 3-second hook frame
+Seen: tighter faces, more light variety, readable chalk, glow and sparkles. **Also seen: the board often turns
+near-black (issue K), which Phase 1A did not do.** Not clearly better: the 1B 3-second hook frame
 shows a door and sign with no character; the cuts differ, so frames are not like-for-like. Whether it is "better" is the
 user's call.
+
+### 17b. Timestamped review of B (from `renders/phase_1b/sheets/B_dense_every2s.jpg`, one frame every 2 s; my reading, not an approval)
+- 0-2 s: two near-identical clock close-ups; the hook is weak (rule is "something big moves in the first second").
+- 4-10 s: character close-ups, readable captions; Kai's pose repeats arms-wide.
+- 18-20 s: mug close-up visible and unblocked ("his desk"); 20 s is overexposed (glow).
+- 22 s: chalk "WHO IS DOING" is being written on the board; chalk text works in the final video.
+- 28-40 s: board near-black (issue K); Vance and Kai look good but acting is similar frame to frame.
+- 46 s: wide shot of the "light flooded the windows" beat shows little light change (effect is weak).
+- 52-54 s: mug (coffee) clear; ending clock/Vance shot readable.
+- Fixed in the final video, seen: chalk writing (A and B), glow discs gone, mug inserts unblocked.
 
 ## 18. New story summary
 "Room 204 Loop" (original script, first person): at 3:07 every day the clock in Room 204 jumps back one minute and
@@ -119,12 +136,18 @@ in the plan (room, jumps twice, desk, steps, sit, hands, jumped).
 ## 20. Tests executed and results
 - `python -m unittest discover tests`: 48 tests, OK.
 - `make_video.py check room204_loop`: 0 problems.
+- `make_video.py check blackboard_1b`: **36 problems** (all camera-shot items, e.g. empty-floor "CEILING" at 3.4 s). The
+  benchmark has NOT been cleaned to 0, which CLAUDE.md requires before a final render.
 - `tools/audio_qa.py` on both previews: PASS.
 - ffprobe: both 540x960, 24 fps, H.264 + AAC.
 - Not run: tests on a 5.3 machine; full-length frame-by-frame human review of all 1,325 + 720 frames (I viewed sheets and
   test stills, not every frame).
 
 ## 21. Remaining weaknesses and blockers
+**Asked for in the brief but not done:** reusable material recipes with stable IDs; Earshot evaluation; A5 blackboard
+continuity and A4 furniture-occlusion regression results; the 1-2 refinement passes on B (the redraw only fixed defects);
+an independent Codex review of the final diff; a benchmark with `check` = 0; any 1080x1920 render; listening to audio.
+
 See `issue_register.md` (open items A-J). The big ones: the dead graphics card, 3.6 vs 5.3 look gap, unverified voice
 rights, unheard audio, no material recipes, repeated reaction poses, old benchmark staging (64 problems), no Codex final
 review.

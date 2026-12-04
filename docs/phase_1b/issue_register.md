@@ -27,3 +27,6 @@ Only things seen on this computer. "Fixed" means re-checked after the fix (test,
 | H | `ASPECT` hard-coded 9/16 | no landscape | parameterize `bounce/camera/shots.py` |
 | I | The independent Codex review of the final diff was not run | possible hidden bugs | run it before merging |
 | J | The original `blackboard_s02` still has 64 `check` problems (Phase 1A staging) | not fixed | restage or retire it |
+| K | The classroom board looks near-black in many 1B shots (B 28-40 s; A mid-clip); green in Phase 1A | visible look regression | find cause (3.6 reflection vs dark lighting preset), then redraw (about 2 h): needs a user decision |
+| L | The new benchmark `blackboard_1b` has 36 `check` problems (camera shots) | not clean | restage the 36 shots, then redraw |
+| M | B hook: first 4 s are clock close-ups with little movement; "light flooded" beat is weak | weaker hook | restage the first beat, strengthen the light effect |
