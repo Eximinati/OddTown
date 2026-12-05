@@ -6,7 +6,7 @@
  "workflow": "video",
  "state": "preview_ready",
  "created": "2026-12-05T01:31:49",
- "updated": "2026-12-05T14:13:11",
+ "updated": "2026-12-05T14:19:54",
  "history": [
   {
    "ts": "2026-12-05T01:31:49",
@@ -269,7 +269,7 @@
    "ts": "2026-12-05T13:44:34",
    "text": "Make the moment Nora's name is spoken darker and more suspenseful (test D: stand-in note written by the assistant, not by the user)",
    "scope": "seg:1",
-   "change": "beat 1 lighting dramatic_mystery_classroom -> suspense",
+   "change": "beat 1 lighting dramatic_mystery_classroom -> night_interior (a first try, \"suspense\", was drawn as a still and rejected: it did not look darker)",
    "revision": 2
   }
  ],
@@ -329,6 +329,6 @@
   "cache_hits": 9,
   "refinements": 1,
   "regenerated_segments": 1,
-  "render_seconds_note": "not measured: the render ran across several sessions and two memory stops; frames drawn: 1,273 (diagnostic preview, 540x960)"
+  "render_seconds_note": "not measured: the render ran across several sessions and was interrupted three times by memory trouble (two stopped on purpose, one process disappeared); frames drawn: 1,273 + 79 redrawn (diagnostic preview, 540x960)"
  }
 }

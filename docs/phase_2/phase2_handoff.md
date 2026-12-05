@@ -81,7 +81,7 @@ Full report: `oddtown_final_report.md`.
 
 | Test | State | Evidence |
 |---|---|---|
-| A: original 53 s Style 02 Short (`present_roll`) | **drawn** (540x960, diagnostic, not publishable: voice not cleared); unwatched, unheard | `bounce/clips/present_roll/out.mp4`, `sheet_*.jpg`; 1,273 frames, render stopped twice for low memory and resumed |
+| A: original 53 s Style 02 Short (`present_roll`) | **drawn** (540x960, diagnostic, not publishable: voice not cleared); unwatched, unheard | `bounce/clips/present_roll/out.mp4`, `sheet_*.jpg`; 1,273 frames, render interrupted three times for low memory and resumed |
 | B: reuse (`roll_call_e02`) | staged, check = 0, 14 assets reused / 0 new, 3 stills; no video | `renders/phase_2/oddtown_demos` |
 | C: user script exact (`user_script_demo`) | stand-in script (written for the test) locked, check ok, 3 stills; no video | same |
 | D: refinement | **done**: one segment redrawn (79 frames), 9 cached | `renders/phase_2/oddtown_test_a/stills_d` |

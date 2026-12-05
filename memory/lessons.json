@@ -1,28 +1,28 @@
 {
- "lessons": [
-  {
-   "id": 1,
-   "kind": "verified-fact",
-   "text": "Four parallel Blender jobs (about 1.3 GB each) plus a browser and editors left under 1 GB of free RAM on this 16 GB machine; the render was stopped, and later the process disappeared. Use preview --jobs 1 or 2 and check free memory before and during a render.",
-   "scope": "render",
-   "evidence": "Test A, 2026-12-05: free RAM 0.69 GB with 4 jobs; 1 job ran for hours with 3-4 GB free",
-   "ts": "2026-12-05T14:14:49"
-  },
-  {
-   "id": 2,
-   "kind": "verified-fact",
-   "text": "A lighting-preset swap changes wide shots visibly but barely changes a close-up; for a 'darker' note, check a wide still and a close still before redrawing.",
-   "scope": "direction",
-   "evidence": "Test D before/after stills, renders/phase_2/oddtown_test_a/stills_d",
-   "ts": "2026-12-05T14:14:50"
-  },
-  {
-   "id": 3,
-   "kind": "verified-fact",
-   "text": "Moving a plan to 16:9 changes which shots fail check (ceiling/wall share, focus targets cut at the edges): re-stage shots per aspect, do not just change --res.",
-   "scope": "landscape",
-   "evidence": "landscape_demo: 4 problems after switching aspect, 0 after changing 2 shots",
-   "ts": "2026-12-05T14:14:50"
-  }
- ]
+  "lessons": [
+    {
+      "id": 1,
+      "kind": "verified-fact",
+      "text": "Four parallel Blender jobs (about 1.3 GB each) plus a browser and editors left under 1 GB of free RAM on this 16 GB machine; the render was stopped, and later the process disappeared. Use preview --jobs 1 or 2 and check free memory before and during a render. (This happened three times in Test A.)",
+      "scope": "render",
+      "evidence": "Test A, 2026-12-05: free RAM 0.69 GB with 4 jobs; 1 job ran for hours with 3-4 GB free",
+      "ts": "2026-12-05T14:14:49"
+    },
+    {
+      "id": 2,
+      "kind": "verified-fact",
+      "text": "Swapping a lighting preset changes wide shots visibly but a close-up only slightly, and a darker preset can flatten dark hair to solid black. For a 'darker' note, look at a wide still and a close still, and check hair, before redrawing.",
+      "scope": "direction",
+      "evidence": "Test D stills and redrawn frame segs/1/frames/0073.png (night_interior; first try 'suspense' looked unchanged)",
+      "ts": "2026-12-05T14:14:50"
+    },
+    {
+      "id": 3,
+      "kind": "verified-fact",
+      "text": "Moving a plan to 16:9 changes which shots fail check (ceiling/wall share, focus targets cut at the edges): re-stage shots per aspect, do not just change --res.",
+      "scope": "landscape",
+      "evidence": "landscape_demo: 4 problems after switching aspect, 0 after changing 2 shots",
+      "ts": "2026-12-05T14:14:50"
+    }
+  ]
 }
