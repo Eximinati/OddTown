@@ -74,3 +74,18 @@ fonts from `assets/fonts`, and a voice whose provider is cleared.
 4. Nobody has watched or listened to anything.
 5. Styles 05, 06, 01 (production), 03 and 04 do not exist yet; only one cleared set (`classroom`).
 6. Open Codex items: (frame digests: done in Phase 2 /oddtown), legacy `run.py` paths (13-15), sky apron geometry (20).
+
+## Status of the Phase 2 demos (2026-12-05, written when the work was paused)
+
+| Test | State | Evidence / what is missing |
+|---|---|---|
+| A: autonomous original 50-75 s Style 02 Short (`present_roll`, 53 s, 10 beats) | staged, `check` = 0, stills viewed; **preview NOT finished**: segments 0-3 drawn (467 of 1,273 frames), segments 4-9 not drawn | the render was stopped by me on memory pressure (free RAM 0.7 GB with 4 Blender jobs), resumed with `--jobs 2`, then the process vanished (system low on memory, other programs held the RAM). Resume: `python make_video.py preview present_roll --jobs 2` (finished segments and partial frames are kept) |
+| B: reuse (`roll_call_e02`, series The Roll Call) | script, voice, plan, `check` = 0, project record: 14 pinned assets reused, 0 new | no stills drawn, no render (would exceed the authorised frame budget) |
+| C: user-supplied script exact (`user_script_demo`) | 35-word stand-in script (written for the test, not by the user) locked; `script check` ok; plan `check` = 0 | no stills, no render |
+| D: natural-language refinement, selective redraw | not run | needs the finished Test A cache |
+| E: resume from a fresh session | not run end to end; `tools/oddtown.py project resume` works on the recorded state | |
+| F: landscape | aspect plumbing tested; **no landscape still drawn** | |
+| G: commercial gate rejections | **done**: 17 cases (14 refusals, 3 controls), `renders/phase_2/oddtown_gate/report.json` | |
+
+Narration for A, B, C is a Kokoro *guide* voice (diagnostic: not cleared for commercial); the user's own recording replaces it with `--own-audio --rights`.
+Nobody has watched or listened to anything. The full test suite passes (182) except the one class that launches real Blender, which was not run because of memory.
