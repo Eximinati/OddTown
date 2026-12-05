@@ -1,0 +1,55 @@
+{
+  "commit": "03a5e72",
+  "uncommitted_changes": true,
+  "blender": "3.6.23",
+  "engine": "BLENDER_EEVEE",
+  "device": "unknown",
+  "samples": 8,
+  "resolution": [
+    270,
+    480
+  ],
+  "quality": "preview",
+  "view": {
+    "transform": "Standard",
+    "look": "None",
+    "exposure": 0.30000001192092896,
+    "gamma": 1.0
+  },
+  "set": "classroom",
+  "look": "room",
+  "token_revision": "1.1B.1",
+  "fps": 24,
+  "frames": [
+    1,
+    79
+  ],
+  "cast": {
+    "kai": {
+      "avatar": "s02:kai",
+      "assets": [
+        "head-s02-h1",
+        "face-s02-f1",
+        "hair-s02-kai-layered",
+        "outfit-s02-kai-hoodie",
+        "acc-s02-backpack"
+      ],
+      "status": "production-candidate-unapproved"
+    },
+    "vance": {
+      "avatar": "s02:vance",
+      "assets": [
+        "head-s02-h1",
+        "face-s02-f1",
+        "hair-s02-teacher",
+        "outfit-s02-vance-waistcoat",
+        "acc-s02-glasses"
+      ],
+      "status": "production-candidate-unapproved"
+    }
+  },
+  "production_mode": "diagnostic",
+  "uncleared_files_loaded": [
+    "font: C:\\Windows\\Fonts\\arialbd.ttf is outside the project (a system or personal file: no licence record)"
+  ]
+}

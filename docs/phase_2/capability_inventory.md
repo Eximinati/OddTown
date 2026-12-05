@@ -44,10 +44,10 @@ New styles: character records follow `assets/style02/cast/*.json` (`id`, `style`
 | Blender 3.6 on the Intel HD 4600 | verified | `docs/phase_1b/notes_blender36.md` | legacy EEVEE look |
 | Blender 5.3 | Cycles CPU only (about 28 s per 540x960 frame); EEVEE crashes on the HD 4600 | | code stays 5.x-compatible (`BC_IN`) but 5.3 EEVEE is untested after Phase 1B |
 | 1080x1920 final | blocked: not qualified on this hardware, not authorized | | see `render_profiles.md` |
-| Landscape 16:9 | plumbing **verified by tests** (shot planner, checker, captions, `--res`); a drawn landscape still is **pending** (not rendered yet) | `bounce/camera/aspect.py`, `"aspect": "16:9"` in plan.json | no full landscape video drawn; 1080p unqualified |
+| Landscape 16:9 | plumbing **verified by tests** (shot planner, checker, captions, `--res`); four landscape stills drawn (`renders/phase_2/landscape`); no full landscape video | `bounce/camera/aspect.py`, `"aspect": "16:9"` in plan.json | no full landscape video drawn; 1080p unqualified |
 | Hero-prop material recipes, acting library | planned / experimental | | issue G |
 | Mixed-genre looks | partial | lighting presets: bright_everyday, warm_afternoon, comedy, suspense, dramatic_confrontation, night_interior, supernatural_mystery | no genre-to-preset helper |
-| `/oddtown` master skill (routing, project memory, asset search, script lock, approvals) | tools and gates **verified by tests** (57); Claude Code lists the skill in a live session; a fresh headless run, Codex and Antigravity discovery are **unverified**; Test A preview **not finished** (see handoff) | `.claude/skills/oddtown`, `tools/oddtown.py`, `production/` | see `oddtown_guide.md` |
+| `/oddtown` master skill (routing, project memory, asset search, script lock, approvals) | tools and gates **verified by tests** (57); Claude Code lists the skill in a live session; a fresh headless session found the skill and read the project state (verified); Codex and Antigravity discovery **unverified**; Test A diagnostic preview drawn (see `oddtown_final_report.md`) | `.claude/skills/oddtown`, `tools/oddtown.py`, `production/` | see `oddtown_guide.md` |
 | Segment cache frame digests, face-cache verification | verified (tests) | `bounce/core/segcache.py`, `face_state.verify_cached` | closes Codex item 10 |
 | Earshot sound-effect generator | **deferred** with reasons | `production/audio/earshot_and_foley.md` | not installed |
 | Public publication | blocked | | rights, quality approval and the user's approval are all missing |

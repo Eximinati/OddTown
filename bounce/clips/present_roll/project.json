@@ -4,9 +4,9 @@
  "title": "Present",
  "request": "Phase 2 Test A: autonomous original Short, Style 02, mixed genre (supernatural + emotional drama + mystery + school life)",
  "workflow": "video",
- "state": "storyboard_ready",
+ "state": "preview_ready",
  "created": "2026-12-05T01:31:49",
- "updated": "2026-12-05T02:02:58",
+ "updated": "2026-12-05T14:13:11",
  "history": [
   {
    "ts": "2026-12-05T01:31:49",
@@ -47,6 +47,11 @@
    "ts": "2026-12-05T02:02:48",
    "state": "storyboard_ready",
    "note": "stills viewed and fixed"
+  },
+  {
+   "ts": "2026-12-05T13:43:57",
+   "state": "preview_ready",
+   "note": "preview drawn 540x960, diagnostic mode (voice not cleared); not yet watched or heard by the user"
   }
  ],
  "style": "style_02",
@@ -212,11 +217,6 @@
    "sha256": null,
    "commercial": true
   },
-  "light:dramatic_mystery_classroom": {
-   "version": null,
-   "sha256": null,
-   "commercial": true
-  },
   "light:emotional_closeup": {
    "version": null,
    "sha256": null,
@@ -264,7 +264,15 @@
   }
  },
  "approvals": {},
- "feedback": [],
+ "feedback": [
+  {
+   "ts": "2026-12-05T13:44:34",
+   "text": "Make the moment Nora's name is spoken darker and more suspenseful (test D: stand-in note written by the assistant, not by the user)",
+   "scope": "seg:1",
+   "change": "beat 1 lighting dramatic_mystery_classroom -> suspense",
+   "revision": 2
+  }
+ ],
  "revisions": [
   {
    "n": 1,
@@ -280,6 +288,33 @@
    "music": null,
    "captions": null,
    "video": null
+  },
+  {
+   "n": 2,
+   "ts": "2026-12-05T13:43:57",
+   "changed": [
+    "video"
+   ],
+   "plan": "351e0240f52059f5a4dcc0f69af3910eb5279bd09cc157efb163abd2874dfd8b",
+   "script": "b10c5bcf874a7f0e999ede8166082a49cf51fab68f63684188e107ad01fba7d1",
+   "voice": "57a2d6c90da39de7e871506a39fe4e62a86305774d9657db2c86bdb1cc7b7514",
+   "music": null,
+   "captions": null,
+   "video": "206d8a0a0f498fef3c3a4e553d488cac721a37de5a1ed9ee701738a6710fa614"
+  },
+  {
+   "n": 3,
+   "ts": "2026-12-05T14:02:41",
+   "changed": [
+    "plan",
+    "video"
+   ],
+   "plan": "3e7b67351a46e927b86c01ee1162e93050ff830828c8057547e1b0004420bf03",
+   "script": "b10c5bcf874a7f0e999ede8166082a49cf51fab68f63684188e107ad01fba7d1",
+   "voice": "57a2d6c90da39de7e871506a39fe4e62a86305774d9657db2c86bdb1cc7b7514",
+   "music": null,
+   "captions": null,
+   "video": "37ad63e5396e8abf8010742f12dcd0ef6dcc5dbf8f5656dafdc8943d4ed8ecd2"
   }
  ],
  "exports": [],
@@ -291,8 +326,9 @@
   "new_assets": 1,
   "reused_assets": 28,
   "render_seconds": 0.0,
-  "cache_hits": 0,
-  "refinements": 0,
-  "regenerated_segments": 0
+  "cache_hits": 9,
+  "refinements": 1,
+  "regenerated_segments": 1,
+  "render_seconds_note": "not measured: the render ran across several sessions and two memory stops; frames drawn: 1,273 (diagnostic preview, 540x960)"
  }
 }
