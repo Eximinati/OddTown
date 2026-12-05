@@ -46,6 +46,16 @@ Just talk to Claude:
 
 Your finished video appears at `bounce/clips/<name>/out.mp4` (1080x1920, ready for Shorts / TikTok / Reels).
 
+
+### Oddtown Studio (this copy): `/oddtown`
+
+This copy is the Oddtown Studio production line. Type **`/oddtown`** in Claude Code, then say what you want in your own words:
+*"Surprise me with a 60 second school mystery"*, *"use my script exactly"*, *"I recorded my own voice"*, *"make scene 3 darker"*, *"resume my last project"*.
+It chooses the steps, reuses what already exists, builds only what is missing, and asks you before anything paid, big, or public.
+Guide: [docs/phase_2/oddtown_guide.md](docs/phase_2/oddtown_guide.md). What is verified and what is not: [docs/phase_2/capability_inventory.md](docs/phase_2/capability_inventory.md).
+
+Honest limits of this copy (2026-12-05): only **Style 02** characters are implemented (five other styles are planned); this computer draws at 540x960 (960x540 landscape);
+**1080p is not qualified yet** and is only drawn after you authorise it; nobody can judge the sound but you, so you must listen before publishing.
 ---
 
 ## Free vs paid options

@@ -14,6 +14,7 @@ PROPS = {
     # hand props
     "controller":   dict(size=(1.4, 0.8, 0.45), hand=True),
     "mug":          dict(size=(0.9, 0.7, 0.9), hand=True),
+    "roll_book":    dict(size=(1.1, 1.45, 0.22), hand=True),          # Style 02 class roll register (new 2026-12-05)
     "knife":        dict(size=(0.25, 2.0, 0.12), hand=True),
     "soda":         dict(size=(0.55, 0.55, 1.0), hand=True),
     "toothbrush":   dict(size=(0.18, 1.5, 0.2), hand=True),

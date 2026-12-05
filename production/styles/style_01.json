@@ -1,0 +1,40 @@
+{
+ "id": "style_01",
+ "name": "Blocky",
+ "launch_priority": "future (demand-driven)",
+ "implementation_status": "prototype-only",
+ "identity": "Chunky toy-brick people: plain colour blocks, simple painted faces, strong silhouettes.",
+ "design_system": "docs/subphase_1_1b/STYLE_02.md and tokens.json for shared studio defaults; style overrides to be written when built",
+ "character_architecture": "Boxy torso, cube head, cylinder or box limbs; may share the R6-6joint rig of Style 02 with different mesh",
+ "geometry_language": "hard boxes, tiny bevels, no organic curves",
+ "material_language": "flat matte colour, optional subtle plastic sheen",
+ "environment_compat": [
+  "any set whose props are original; classroom (Style 02 set) works as a neutral stage"
+ ],
+ "facial_capabilities": [
+  "painted face texture (reuse face_state with a blockier trait set)"
+ ],
+ "body_animation": [
+  "R6 walk/run/jump/fall/sit via bounce/moves"
+ ],
+ "outfit_compat": "colour-block outfits only (no cloth detail)",
+ "effects_compat": [
+  "all in bounce/render/fx.py"
+ ],
+ "camera_notes": "same shot library; 9:16 and 16:9",
+ "asset_generation": "would clone blender/style02_import.py with a blockier head/torso; reuse cast-record schema",
+ "technical_requirements": [
+  "manifest entries for every part",
+  "tokens.json colours",
+  "render check on Blender 3.6"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used. Existing assets/stylized/ prototype has NO manifest entry: blocked by the gate.",
+ "minimum_capabilities_for_a_video": [
+  "one cast record",
+  "head+body+outfit generator",
+  "face set",
+  "a cleared set"
+ ],
+ "qualification_evidence": [],
+ "commercial_status": "blocked-no-manifest"
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "studio": "Oddtown Studio",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "assets": [
     {
       "asset_id": "upstream-town-story-engine",
@@ -655,6 +655,50 @@
       "local_path": "audio_tools/make_voice.py#elevenlabs",
       "modification_history": "none",
       "commercial_usage_status": "blocked-plan-terms-unrecorded"
+    },
+    {
+      "asset_id": "voice-provider-user-supplied",
+      "category": "voice-provider",
+      "creator": "the user (whoever records the narration)",
+      "source_url": "local:bounce/clips/<clip>/audio/vo_raw.*",
+      "license": "Owned by the person who recorded it (their own statement)",
+      "license_evidence": "Policy entry, 2026-12-05. A user's own recording is accepted by the commercial gate only when voice_provenance.json carries a rights_attestation written from the USER's own words (make_video.py voice <clip> --own-audio <file> --rights \"...\"). The gate cannot verify the statement: it is the user's claim, recorded with date and file hash. Does not cover a recording of someone else's voice or a cloned voice without that person's written permission.",
+      "download_date": "2026-12-05",
+      "version": "1",
+      "file_hash": "n/a-per-clip-hash-in-voice_provenance.json",
+      "local_path": "audio_tools/make_voice.py#register_own_audio",
+      "modification_history": "none",
+      "commercial_usage_status": "user-attested-own-recording"
+    },
+    {
+      "asset_id": "prop-s02-roll-book",
+      "category": "props",
+      "creator": "Oddtown Studio",
+      "source_url": "local:blender/school_props.py#roll_book",
+      "license": "Original (Studio Owned)",
+      "license_evidence": "Procedural, authored 2026-12-05 for this repository (blender/school_props.py roll_book, bounce/render/proplib.py roll_book); no external, upstream or Roblox art",
+      "download_date": "2026-12-05",
+      "version": "1.0.0",
+      "file_hash": "procedural (git history of the generator)",
+      "local_path": "blender/school_props.py#roll_book",
+      "generator": "blender/school_props.py",
+      "dependencies": [
+        "props-s02-school"
+      ],
+      "style": "style_02_roblox_like",
+      "attachment_convention": "origin bottom centre, studs; front edge +Y; hand-held (propinfo roll_book)",
+      "tags": [
+        "book",
+        "register",
+        "attendance",
+        "roll call",
+        "school",
+        "hand-held",
+        "hero-prop"
+      ],
+      "modification_history": "Created in Phase 2 for the first /oddtown production",
+      "commercial_usage_status": "cleared-original",
+      "review_status": "production-candidate-unapproved"
     }
   ]
 }

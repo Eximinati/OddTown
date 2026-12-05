@@ -67,30 +67,40 @@ def cmd_new(a):
           "   (or put your own recording at audio/vo_raw.mp3 first)")
 
 
-def make_voice(d):
+def make_voice(d, dest=None, provider=None, voice=None, speed=None):
     sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
     import make_voice as MV
-    MV.make(d)
+    MV.make(d, provider=provider, voice=voice, speed=speed, dest=dest)
     return True
 
 
 def cmd_voice(a):
+    """Narration + prepared vo.wav + word timings, all-or-nothing (bounce/core/voicetxn.py): a failure leaves the clip as it was.
+    Your own recording: --own-audio file.mp3 --rights "<what YOU say about who owns it>" (the words must be yours: the commercial
+    gate refuses a recording that has no rights statement; previews still work)."""
     d = clip_dir(a.name)
     if not os.path.exists(os.path.join(d, "script.txt")):
         sys.exit("no script.txt in %s yet: run  python make_video.py new %s --script your_script.txt" % (d, a.name))
     sys.path.insert(0, ROOT)
-    from bounce.core import joblock, provenance
+    from bounce.core import joblock, voicetxn
+    own = getattr(a, "own_audio", None)
     with joblock.JobLock(__import__("pathlib").Path(d) / ".job.lock", f"make_video.py voice {a.name}"):   # not during a render
         have = glob.glob(os.path.join(d, "audio", "vo_raw.*"))
-        if not have or a.redo:
-            make_voice(d)
-        subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
-                        str(a.target), str(a.max_pause)], check=True)
-        raws = sorted(glob.glob(os.path.join(d, "audio", "vo_raw*")))           # bind the prepared vo.wav to its raw narration
-        prepared = os.path.join(d, "audio", "vo.wav")
-        if len(raws) == 1 and os.path.exists(prepared):
-            with open(os.path.join(d, "audio", "vo_attest.json"), "w", encoding="utf-8") as f:
-                json.dump({"raw_sha256": provenance.sha256_file(raws[0]), "vo_sha256": provenance.sha256_file(prepared)}, f)
+        if own:
+            sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
+            import make_voice as MV
+            def make_raw(dest):
+                MV.register_own_audio(own, str(dest), getattr(a, "rights", None))
+        elif not have or a.redo:
+            def make_raw(dest):
+                make_voice(d, dest=str(dest), provider=getattr(a, "provider", None), voice=getattr(a, "voice_name", None), speed=getattr(a, "speed", None))
+        else:
+            make_raw = None
+
+        def prep(staging):
+            subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), str(staging),
+                            os.path.join(str(staging), "script.txt"), str(a.target), str(a.max_pause)], check=True)
+        voicetxn.transact(d, make_raw, prep)
 
 
 def cmd_dub(a):
@@ -279,12 +289,40 @@ def cmd_demo(a):
 PROFILES = {"draft": ("360x640", "4"), "preview": ("540x960", "8")}     # docs/phase_2/render_profiles.md
 
 
+def plan_aspect(name):
+    """"9:16" (default) or "16:9": plan.json -> "aspect" (see bounce/camera/aspect.py)."""
+    try:
+        return json.load(open(os.path.join(clip_dir(name), "plan.json"), encoding="utf8")).get("aspect") or "9:16"
+    except (OSError, ValueError):
+        return "9:16"
+
+
+def res_for(profile, name):
+    sys.path.insert(0, os.path.join(B, "camera"))
+    import aspect
+    return aspect.RESOLUTIONS[profile][plan_aspect(name)]
+
+
 def _require_1080p_authorization(a):
     """1080x1920 on the Intel HD 4600 is not qualified (not benchmarked, long and heavy): the user must ask for it."""
     if not getattr(a, "authorize_1080p", False):
-        sys.exit("final draws 1080x1920, which has not been qualified on this computer's Intel HD 4600 (Blender 3.6) and needs "
+        sys.exit("final draws 1080x1920 (1920x1080 for a 16:9 project), which has not been qualified on this computer's Intel HD 4600 (Blender 3.6) and needs "
                  "your say-so. Use  preview  (540x960) or  preview --profile draft  (360x640) for now. When you have decided "
                  "to draw the full size, add  --authorize-1080p.")
+
+
+def _require_project_approvals(a):
+    """A clip that has a /oddtown project record (bounce/clips/<name>/project.json) may only be finalised when the user's look, audio and
+    final approvals exist and still match the files as they are NOW. --authorize-1080p is permission to spend the render time, not
+    approval of the video. Clips without a project record are the old workflow: unchanged."""
+    if not os.path.isfile(os.path.join(clip_dir(a.name), "project.json")):
+        return
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import oddtown
+    problems = oddtown.final_gate(a.name)
+    if problems:
+        sys.exit("final is blocked until the user has approved this exact version:" + chr(10) + "  - " + (chr(10) + "  - ").join(problems) +
+                 chr(10) + "(the assistant records an approval only from the user's own words: tools/oddtown.py project approve)")
 
 
 def cmd_cast():
@@ -312,6 +350,11 @@ def main():
     ap.add_argument("--max-pause", type=float, default=0.22,
                     help="voice: longest silence kept between phrases, seconds (0.22 = tight Shorts pace; 0.6+ keeps dramatic pauses)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
+    ap.add_argument("--provider", choices=["edge", "kokoro", "elevenlabs"], help="voice: pick the voice provider for this run (default: settings.json)")
+    ap.add_argument("--voice-name", help="voice: pick the voice (e.g. am_michael, en-US-AndrewNeural)")
+    ap.add_argument("--speed", type=float, help="voice: speaking speed for a made voice (1.0 normal, 0.9 slower; default settings.json)")
+    ap.add_argument("--own-audio", help="voice: use YOUR recording of the script (mp3/wav/m4a...) instead of a made voice")
+    ap.add_argument("--rights", help="voice --own-audio: your own words about who owns the recording (the commercial gate needs them)")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
     ap.add_argument("--force-segs", help="preview/final: redraw these zero-based segments (e.g. 0,3)")
     ap.add_argument("--segs", help="preview/final: limit this run to these zero-based segments")
@@ -350,12 +393,14 @@ def main():
         cmd_check(a)
     elif a.cmd == "preview":
         res, samples = PROFILES[a.profile or "preview"]
-        _render(a, ["--res", res, "--samples", samples, "--jobs", "4"])
+        res = res_for(a.profile or "preview", a.name)
+        _render(a, ["--res", res, "--samples", samples, "--jobs", str(a.jobs or "4")])   # --jobs 2 halves the memory (each Blender job holds about 1.3 GB)
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
         _require_1080p_authorization(a)
-        _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
+        _require_project_approvals(a)
+        _render(a, ["--res", res_for("final", a.name), "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":

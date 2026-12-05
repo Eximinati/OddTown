@@ -1034,6 +1034,8 @@ def _auto_shots(S, i, group, falls, walkers, reactions, dur):
 
 def load(clip):
     plan = Plan(clip)
+    import aspect                                  # bounce/camera/aspect.py: "aspect": "9:16" (default) or "16:9" in plan.json
+    aspect.apply(plan.p.get("aspect"))
     segs = plan.segments()
 
     def build(index=None):

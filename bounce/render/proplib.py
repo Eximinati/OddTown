@@ -109,6 +109,14 @@ def mug(k):
     cup.location.x = -.105
 
 
+def roll_book(k):
+    """Class roll register (blender/school_props.py roll_book): the new reusable hero prop, asset id prop-s02-roll-book."""
+    from school_props import roll_book as school_roll_book
+
+    book = school_roll_book()
+    book.parent = k.root
+
+
 def knife(k):
     k.box((0.16, 0.8, 0.12), (0, -0.55, 0.06), "#3a2416", bevel=0.05)            # handle
     k.box((0.2, 0.08, 0.16), (0, -0.13, 0.06), "#9ca3af", bevel=0.02)            # bolster
@@ -607,7 +615,7 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "controller mug roll_book knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker chalk pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "

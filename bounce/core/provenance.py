@@ -203,7 +203,7 @@ def check_set(man, set_name):
 
 
 VOICE_PROVIDERS = {"edge": "voice-provider-edge", "kokoro": "voice-provider-kokoro",
-                   "elevenlabs": "voice-provider-elevenlabs"}
+                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied"}
 
 
 def check_voice(man, clip):
@@ -224,7 +224,15 @@ def check_voice(man, clip):
     entry = man.by_id.get(VOICE_PROVIDERS.get(rec.get("provider"), "-"))
     if entry is None:
         return "voice provider %r has no manifest entry" % rec.get("provider")
-    if not man.usable(entry):
+    if rec.get("provider") == "user-supplied":          # the user's own recording: cleared only by the user's own written statement
+        if entry.get("commercial_usage_status") != "user-attested-own-recording":
+            return "the user-supplied voice policy entry is %s" % entry.get("commercial_usage_status")
+        stmt = rec.get("rights_attestation")
+        if (rec.get("attested_by") != "user" or not isinstance(stmt, str) or len(stmt.strip()) < 12
+                or rec.get("attested_sha256") != rec.get("sha256")):
+            return ("your own recording has no rights statement from you (rerun: make_video.py voice <clip> --own-audio <file> "
+                    "--rights \"<who recorded it and owns it, in your words>\"). Previews still work without it.")
+    elif not man.usable(entry):
         return "voice provider %r is %s: %s" % (rec.get("provider"), entry.get("commercial_usage_status"),
                                                entry.get("license_evidence"))
     if entry.get("local_model") and not entry.get("voice_files"):          # fail closed: a cleared local model must be pinned
@@ -291,6 +299,8 @@ def preflight(clip, bakes, mode, need_audio=True, man=None):
         rep.add("set", check_set(man, s))
     for face in sorted(faces):                           # every face picture of every frame, not only the first
         rep.add("face", check_path(man, face))
+        if mode == COMMERCIAL:                           # generated at render time: prove it is what the generator draws
+            rep.add("face", check_generated_face(face))
     for mid in sorted(models):                           # converted Roblox models are loaded through numpy, not as images
         folder = man.root / "assets" / "models" / mid
         if folder.is_dir():
@@ -301,6 +311,20 @@ def preflight(clip, bakes, mode, need_audio=True, man=None):
         rep.add("voice", check_voice(man, clip))
         rep.add("music", check_music(man, clip))
     return rep
+
+
+def check_generated_face(face):
+    """Face pictures under assets/style02/face_cache are generated, so they cannot be pinned by hash: redraw and compare."""
+    cache = (ROOT / "assets" / "style02" / "face_cache").resolve()
+    p = Path(face).resolve()
+    if cache not in p.parents:
+        return None
+    try:
+        sys.path.insert(0, str(ROOT / "bounce" / "core"))
+        import facecheck
+        return facecheck.verify(str(p))
+    except Exception as e:  # noqa: BLE001  (fail closed)
+        return "%s: could not be verified (%s)" % (p.name, e)
 
 
 def font_paths(candidates, mode):

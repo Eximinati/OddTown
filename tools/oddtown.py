@@ -1,0 +1,857 @@
+"""/oddtown production helper: the deterministic half of the master skill (no AI, no Blender).
+
+The skill (`.claude/skills/oddtown/SKILL.md`) decides WHAT to do; this tool answers questions and keeps records, so a model never has to
+scan the repository. Every command prints compact text (or JSON with --json). Pure Python, no extra packages.
+
+    python tools/oddtown.py route "make a 60 second regression story"      which workflow does this request mean?
+    python tools/oddtown.py assets [--q words] [--category c] [--style s] [--tag t] [--id x] [--commercial] [--limit n]
+    python tools/oddtown.py styles [style_02]                              the six style contracts and their real status
+    python tools/oddtown.py prefs [show | set <key> <value> | reset]       editable production preferences (memory/preferences.json)
+    python tools/oddtown.py project new <name> --request "..." [--style style_02] [--aspect 9:16] [--workflow video]
+    python tools/oddtown.py project status <name> | list | resume [name]
+    python tools/oddtown.py project state <name> <state> [--note "..."]    lifecycle (see STATES)
+    python tools/oddtown.py project sync <name>                            record plan / script / audio / asset versions + a revision when they changed
+    python tools/oddtown.py project approve <name> <look|audio|final> --user-said "their words"     only ever the USER's words
+    python tools/oddtown.py project feedback <name> "text" [--scope seg:2,3|audio|captions|look] [--change "..."]
+    python tools/oddtown.py project budget <name> --res 540x960 --frames 1500 --max-s-per-frame 60 --user-said "..."
+    python tools/oddtown.py project usage <name> [--model m] [--new-assets n] [--reused-assets n] [--render-s s] [--cache-hits n]
+    python tools/oddtown.py script check <name>                            the beats' words must equal script.txt, which must equal the locked original
+    python tools/oddtown.py script lock <name>                             keep an immutable copy of the script (script.original.txt)
+    python tools/oddtown.py ideas add|list|seen ...                        idea history (memory/ideas.json): nothing is pitched twice
+    python tools/oddtown.py lessons add|list ...                           distilled production lessons with evidence and scope
+    python tools/oddtown.py performance add|list ...                       manual channel results (no API)
+    python tools/oddtown.py series show|continuity <series>                the series bible, loaded in compact form
+    python tools/oddtown.py estimate <name> [--res WxH]                    frames, hours on this computer, authorization text
+
+Files: memory/*.json (preferences, ideas, lessons, performance), series/<id>/, bounce/clips/<name>/project.json.
+"""
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import re
+import sys
+import types
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MEMORY = ROOT / "memory"
+CLIPS = ROOT / "bounce" / "clips"
+SERIES = ROOT / "series"
+STYLES_DIR = ROOT / "production" / "styles"
+sys.path[:0] = [str(ROOT)]
+
+STATES = ["requested", "researching", "idea_selected", "script_prepared", "script_locked", "production_planned", "assets_resolving",
+          "assets_ready", "audio_ready", "storyboard_ready", "preview_ready", "refinement_requested", "preview_approved",
+          "commercial_checks_pending", "final_authorized", "final_completed", "delivery_ready"]
+REWORK = {"script_prepared", "production_planned", "assets_resolving", "audio_ready", "storyboard_ready", "refinement_requested",
+          "preview_ready"}                     # a project may step back to these (feedback, a changed script, a new voice)
+NEXT_ACTION = {
+    "requested": "research or pick an idea (production/workflows/ideas.md), or take the user's script as it is",
+    "researching": "finish research, write the idea into the project (ideas add), pick one",
+    "idea_selected": "write the script (production/writing/), run the originality review, then `script lock`",
+    "script_prepared": "review the script (production/qa/script_review.md), then `script lock`",
+    "script_locked": "break the script into beats and stage plan.json (production/direction/), run `make_video.py check` to 0 problems",
+    "production_planned": "resolve assets: `oddtown.py assets` for every id; build only what is missing (production/workflows/missing_assets.md)",
+    "assets_resolving": "finish missing assets, register them (manifest + lock), then state assets_ready",
+    "assets_ready": "make the narration: `make_video.py voice` (or the user's own recording with --own-audio --rights)",
+    "audio_ready": "stills of the hook and every new insert (`story_still.py`), look at them, fix, then state storyboard_ready",
+    "storyboard_ready": "render the preview inside the authorised budget (`make_video.py preview`, one Blender job at a time)",
+    "preview_ready": "self-review with the sampled contact sheets, bounded fixes (max 2 passes), then show the user",
+    "refinement_requested": "translate the note into a plan.json / voice / caption change, `preview --list-changes`, redraw only what changed",
+    "preview_approved": "commercial checks: `provenance.py <clip> --mode commercial`, audio QA; then ask the user to authorise the final",
+    "commercial_checks_pending": "fix what the commercial report names; never weaken the gate",
+    "final_authorized": "`make_video.py final <name> --authorize-1080p` inside the authorised scope",
+    "final_completed": "verify out.mp4 and out.provenance.json, then prepare the publishing package (manual publication only)",
+    "delivery_ready": "done: the user publishes by hand",
+    "blocked": "read project.json -> blockers and ask the user for exactly that",
+}
+
+
+# ------------------------------------------------------------------ small helpers
+
+def now():
+    return datetime.datetime.now().isoformat(timespec="seconds")
+
+
+def sha(path):
+    path = Path(path)
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    if path.suffix.lower() in (".json", ".txt", ".md", ".py"):
+        data = data.replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
+def read_json(path, default=None):
+    try:
+        return json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {} if default is None else default
+
+
+def write_json(path, data):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".%d.tmp" % os.getpid())
+    tmp.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def words(text):
+    return re.findall(r"[^\s]+", text)
+
+
+def norm_text(text):
+    return " ".join(text.split())
+
+
+def out(data, as_json=False):
+    if as_json or not isinstance(data, str):
+        print(json.dumps(data, indent=1, ensure_ascii=False))
+    else:
+        print(data)
+
+
+# ------------------------------------------------------------------ intent routing (deterministic, tested)
+
+ROUTES = [   # first match wins; (workflow, regex). `scope` tells the skill what NOT to do.
+    ("resume", r"\b(resume|continue|carry on|pick up)\b.*\b(previous|last|project|video|where)\b|\bresume\b"),
+    ("series_continue", r"\b(continue|next|sequel)\b.*\b(episode|season|series|part)\b|\bepisode \d+"),
+    ("final", r"\b(final|export|deliver)\b.*\b(video|render|export|version)?\b"),
+    ("thumbnail_title", r"\b(thumbnail|title|description|tags)\b"),
+    ("dub", r"\b(dub|translate|another language|in (spanish|hindi|urdu|french|german|arabic))\b"),
+    ("replace_music", r"\b(music|soundtrack)\b.*\b(replace|change|only|swap|remove|no)\b|\b(replace|change|swap)\b.*\bmusic\b"),
+    ("change_wardrobe", r"\b(clothes|outfit|wardrobe|costume|hair)\b.*\b(change|replace|new|different)\b|\b(change|replace)\b.*\b(clothes|outfit|hair)\b"),
+    ("refine", r"\b(scene \d+|beat \d+|ending|opening|hook|camera|darker|brighter|longer|shorter|cinematic|dramatic|more scared|slower|faster|captions?)\b.*"
+              r"|\b(make|improve|change|fix)\b.*\b(scene|ending|opening|shot|effect|clock|lighting)\b"),
+    ("preview", r"\b(preview|draft|render a test)\b"),
+    ("styles", r"\b(show|list|what)\b.*\bstyles?\b"),
+    ("characters_list", r"\b(show|list|see|which)\b.*\b(characters?|cast|actors?)\b"),
+    ("character", r"\b(create|make|build|design|new)\b.*\bcharacters?\b"),
+    ("environment", r"\b(build|create|make|design|new)\b.*\b(environment|set|location|room|hospital|school|town|forest|house|city|place)\b"),
+    ("own_script", r"\b(use|here is|here's|my)\b.*\b(script|story text)\b.*\b(exactly|word for word|as is|as it is)\b|\bexactly\b.*\bscript\b"),
+    ("improve_script", r"\b(improve|edit|rewrite|polish|fix)\b.*\b(my )?script\b"),
+    ("own_audio", r"\b(from|use|with)\b.*\b(my|own|recorded)\b.*\b(audio|voice|recording)\b"),
+    ("ideas", r"\b(ideas?|brainstorm|pitch|premises?|concepts?)\b"),
+    ("script", r"\b(write|draft)\b.*\b(script|story)\b"),
+    ("video", r"\b(make|create|produce|start|let's start|lets start|generate)\b.*\b(video|short|story|episode|film)\b"),
+    ("surprise", r"\bsurprise\b"),
+    ("video", r"\b(suspense|horror|comedy|romance|mystery|regression|isekai|time loop|thriller|drama|fantasy)\b"),
+]
+SCOPE = {   # what each workflow may produce; anything else is out of scope unless the user asks
+    "ideas": "ideas only: no script, no render", "script": "script only: no render", "improve_script": "edit the script, keep the original",
+    "own_script": "use the words exactly; stage, voice and render only what is asked", "own_audio": "keep the audio; derive timings from it",
+    "character": "build and register the character only", "environment": "build and register the environment only",
+    "styles": "read-only", "characters_list": "read-only", "resume": "continue the recorded project from its state",
+    "series_continue": "load only the series bible and the characters needed", "preview": "preview render inside the authorised budget",
+    "refine": "scoped change: redraw only affected segments", "replace_music": "audio-only: frames untouched",
+    "change_wardrobe": "wardrobe variant (new id), then redraw only affected segments", "final": "needs preview approval and 1080p authorisation",
+    "thumbnail_title": "publishing package pieces only", "dub": "voice + captions; staging reused", "video": "full production through preview",
+    "surprise": "full production with autonomous creative choices; explain the significant ones",
+}
+
+
+def route(text):
+    """-> dict(workflow=<primary>, also=[other intents found], scope=<what to do>, constraints=[rules that ride along]).
+    Every matching intent is reported: 'use my script exactly and I will record my own audio' is own_script AND own_audio."""
+    t = text.strip().lower()
+    if not t or t in ("start", "begin", "hello", "hi", "help"):
+        return dict(workflow="menu", also=[], constraints=[], scope="ask what they want: ideas, a video, a character, resume a project, show styles")
+    found = []
+    whole = bool(re.search(r"\b(video|short|story|episode|film)\b", t))
+    for name, rx in ROUTES:
+        if name == "environment" and whole:             # "a video set in a school" is a video, not a request to build a set
+            continue
+        if re.search(rx, t) and name not in found:
+            found.append(name)
+    if not found:
+        return dict(workflow="ask", also=[], constraints=[], scope="request not understood: ask one short question")
+    primary = found[0]
+    if primary in ("script", "ideas", "own_script", "own_audio", "improve_script", "surprise") and "video" in found:
+        primary = "video"                                 # a whole video includes its script and ideas
+    if primary == "surprise" and "video" not in found:
+        primary = "surprise"
+    also = [f for f in found if f != primary]
+    constraints = [SCOPE[c] for c in ("own_script", "own_audio") if c in found and c != primary]
+    scope = SCOPE.get(primary, "")
+    if primary == "video" and "own_script" in found:
+        scope = "full production through preview, with the script untouched"
+    return dict(workflow=primary, also=also, constraints=constraints, scope=scope)
+
+
+# ------------------------------------------------------------------ asset index (derived; manifest stays the authority)
+
+def _stub_bpy():
+    for name in ("bpy", "mathutils", "bmesh"):
+        sys.modules.setdefault(name, types.ModuleType(name))
+    sys.modules["mathutils"].Vector = lambda *a: a
+
+
+def _load_engine():
+    _stub_bpy()
+    sys.path[:0] = [str(ROOT / "bounce/core"), str(ROOT / "bounce/camera"), str(ROOT / "bounce/render"), str(ROOT / "bounce/moves")]
+    import cine, fx, lighting_presets, propinfo, provenance  # noqa: E401
+    return cine, fx, lighting_presets, propinfo, provenance
+
+
+def build_index():
+    """Every discoverable thing as a small record: id, category, style, tags, commercial, status, note."""
+    cine, fx, presets, propinfo, provenance = _load_engine()
+    man = provenance.Manifest()
+    recs = []
+
+    def add(id_, category, style, tags, commercial, status="", note="", **extra):
+        recs.append(dict(id=id_, category=category, style=style, tags=sorted({str(t).lower() for t in tags if t}), commercial=commercial,
+                         status=status, note=note, **extra))
+
+    for f in sorted((ROOT / "assets/style02/cast").glob("*.json")):
+        r = read_json(f)
+        bad = provenance.check_actor(man, "s02:" + r["id"])
+        tags = ["character", "style_02", "student" if r["id"] in ("kai", "nora") else "teacher", r["id"], r.get("body", {}).get("type", ""),
+                r.get("personality", "").split(".")[0], r["outfit"]["asset_id"], r["hair"]["asset_id"], r.get("series", "")]
+        tags += [a["asset_id"] for a in r.get("accessories", [])] + r.get("capabilities", []) + r.get("performance", {}).get("gestures", [])
+        add("s02:" + r["id"], "character", "style_02", tags, bad is None, r.get("status", ""), r.get("personality", ""),
+            rig=r.get("body", {}).get("rig"), version=r.get("version"), actions=r.get("capabilities", []), sha256=sha(f),
+            wardrobe=[r["outfit"]["asset_id"]] + [a["asset_id"] for a in r.get("accessories", [])], reason=bad)
+    for f in sorted((ROOT / "bounce/render/setlib").glob("*.py")):
+        bad = provenance.check_set(man, f.stem)
+        meta = read_json(f.with_suffix(".json"))
+        spots = meta.get("spots", {})
+        spot_names = list(spots.keys()) if isinstance(spots, dict) else [str(x) for x in spots]
+        add("set:" + f.stem, "environment", "style_02" if f.stem == "classroom" else "legacy", [f.stem, "environment", meta.get("use", ""),
+            meta.get("look", "")] + spot_names[:12], bad is None,
+            "cleared" if bad is None else "blocked", meta.get("use", ""), reason=bad, spots=spot_names)
+    proplib = (ROOT / "bounce/render/proplib.py").read_text(encoding="utf-8")
+    school = set(re.findall(r"def (\w+)\(k\):\n(?:    .*\n)*?    from school_props import", proplib))
+    for name, info in sorted(propinfo.PROPS.items()):
+        s02 = name in school
+        add("prop:" + name, "prop", "style_02" if s02 else "legacy", [name.replace("_", " "), "prop", "hand-held" if info.get("hand") else "placed",
+            "school" if s02 else ""], True if s02 else "engine-procedural", "built in code" if s02 else "Roblox-styled engine prop",
+            "size studs %s" % (info["size"],), size=info["size"], hand=bool(info.get("hand")))
+    for kind in fx.KINDS:
+        add("fx:" + kind, "visual effect", "any", [kind, "effect"], True, "verified", "bounce/render/fx.py")
+    for name, t in cine.TYPES.items():
+        add("shot:" + name, "camera", "any", [name, "shot", t.get("purpose", "")], True, "verified", t.get("purpose", ""))
+    for name in sorted(presets.PRESETS):
+        add("light:" + name, "lighting", "any", [name, "lighting", "mood"] + name.split("_"), True, "verified")
+    src = (ROOT / "bounce/tools/plan_story.py").read_text(encoding="utf-8")
+    verbs = sorted(set(re.findall(r'verb == "(\w+)"', src)) | {v for grp in re.findall(r'verb in \(([^)]*)\)', src) for v in re.findall(r'"(\w+)"', grp)})
+    for v in verbs:
+        add("verb:" + v, "animation", "style_02", [v, "action", "animation"], True, "verified", "plan.json do:%s" % v)
+    import face_state
+    for e in sorted(set(face_state.EMOTIONS) | set(face_state.ALIASES)):
+        add("face:" + e, "expression", "style_02", [e, "emotion", "face"], True, "verified", "bounce/core/face_state.py")
+    for f in sorted((ROOT / "assets/sfx").glob("*.wav")):
+        bad = provenance.check_path(man, f)                     # the same test the gate applies: manifest entry + locked hash
+        add("sfx:" + f.stem, "sound effect", "any", [f.stem.replace("_", " "), "sfx", "sound"], bad is None, "cleared" if bad is None else "NOT CLEARED",
+            "assets/sfx", reason=bad)
+    for f in sorted((ROOT / "assets/fonts").glob("*.ttf")):
+        bad = provenance.check_path(man, f)
+        add("font:" + f.stem, "typography", "any", [f.stem, "font"], bad is None, "cleared-ofl" if bad is None else "NOT CLEARED", reason=bad)
+    for e in man.entries:
+        cat = e.get("category", "")
+        status = e.get("commercial_usage_status", "")
+        if cat in ("voice-provider", "audio", "story", "tool", "engine", "environment", "texture", "clothing", "hair", "accessory", "face",
+                   "character-head", "props", "character", "font"):
+            add("manifest:" + e["asset_id"], cat, e.get("style", ""), [e["asset_id"], cat] + list(e.get("tags", [])), man.usable(e), status,
+                (e.get("license_evidence", "") or "")[:140], version=e.get("version"), generator=e.get("generator"))
+    for f in sorted(STYLES_DIR.glob("*.json")) if STYLES_DIR.is_dir() else []:
+        s = read_json(f)
+        add("style:" + s["id"], "style", s["id"], [s["id"], s.get("name", ""), "style"], s.get("commercial_status") == "cleared-original",
+            s.get("implementation_status", ""), s.get("identity", "")[:140])
+    return recs
+
+
+def search(recs, q="", category=None, style=None, tag=None, id_=None, commercial=False, limit=30):
+    qs = [w for w in re.split(r"\W+", q.lower()) if w]
+    res = []
+    for r in recs:
+        if id_ and r["id"] != id_ and not r["id"].endswith(":" + id_):
+            continue
+        if category and category.lower() not in r["category"].lower():
+            continue
+        if style and style.lower() not in str(r["style"]).lower():
+            continue
+        if tag and tag.lower() not in r["tags"]:
+            continue
+        if commercial and r["commercial"] is not True:
+            continue
+        hay = " ".join([r["id"], r["category"], r["note"]] + r["tags"]).lower()
+        score = sum(hay.count(w) for w in qs)
+        if qs and any(w not in hay for w in qs):
+            continue
+        res.append((-score, r["id"], r))
+    res.sort(key=lambda x: (x[0], x[1]))
+    return [r for _, _, r in res[:limit]]
+
+
+def fmt_asset(r):
+    com = {True: "commercial-ok", False: "BLOCKED"}.get(r["commercial"], str(r["commercial"]))
+    return "%-34s %-14s %-9s %-13s %s" % (r["id"], r["category"], str(r["style"])[:9], com, (r["status"] or "")[:28])
+
+
+# ------------------------------------------------------------------ preferences
+
+DEFAULT_PREFS = {
+    "_doc": "Editable production preferences. Defaults are suggestions, NOT approvals. Change with `oddtown.py prefs set key value`.",
+    "effort": "balanced", "preferred_styles": ["style_02"], "typical_duration_s": 60, "language": "en",
+    "narration": {"mode": "own-recording-preferred", "guide_voice": "kokoro:am_michael"}, "music": "none-by-default",
+    "captions": "word", "preferred_genres": [], "research_depth": "focused", "preview": {"profile": "preview", "draft_first": False},
+    "approved_rendering": {"note": "set per project with `project budget`; nothing is pre-approved"},
+    "publishing": "manual", "artistic_feedback": [],
+}
+EFFORT = {
+    "economy": "prefer existing assets; one agent; compact plan; deterministic checks; targeted stills only",
+    "balanced": "focused research when useful; strong story; relevant specialist review; build missing assets; selective refinement",
+    "premium": "deeper research; advisor for key decisions; several specialist views when justified; up to 2 bounded refinement passes",
+}
+
+
+def load_prefs():
+    p = read_json(MEMORY / "preferences.json")
+    merged = dict(DEFAULT_PREFS)
+    merged.update(p)
+    return merged
+
+
+def cmd_prefs(a):
+    path = MEMORY / "preferences.json"
+    if a.action in (None, "show"):
+        p = load_prefs()
+        p["_effort_meaning"] = EFFORT.get(p.get("effort"), "")
+        return out(p, True)
+    if a.action == "reset":
+        write_json(path, DEFAULT_PREFS)
+        return out("preferences reset to the editable defaults")
+    p = load_prefs()
+    key, value = a.args[0], a.args[1]
+    if key == "effort" and value not in EFFORT:
+        sys.exit("effort must be economy, balanced or premium")
+    try:
+        value = json.loads(value)
+    except ValueError:
+        pass
+    cur = p
+    parts = key.split(".")
+    for part in parts[:-1]:
+        cur = cur.setdefault(part, {})
+    cur[parts[-1]] = value
+    write_json(path, p)
+    out("saved %s" % key)
+
+
+# ------------------------------------------------------------------ projects
+
+def pdir(name):
+    d = CLIPS / name
+    if not d.is_dir():
+        sys.exit("no project %r (bounce/clips/%s). Create it: oddtown.py project new %s --request \"...\"" % (name, name, name))
+    return d
+
+
+def load_project(name):
+    d = pdir(name)
+    p = read_json(d / "project.json")
+    if not p:
+        sys.exit("%s has no project.json yet: oddtown.py project new %s --request \"...\"" % (name, name))
+    return p
+
+
+def save_project(name, p):
+    from bounce.core import joblock
+    d = pdir(name)
+    p["updated"] = now()
+    lock = joblock.JobLock(d / ".project.lock", "oddtown.py project write %s" % name)
+    with lock:
+        write_json(d / "project.json", p)
+
+
+def new_project(name, request, style="style_02", aspect="9:16", workflow="video", series=None):
+    d = CLIPS / name
+    if (d / "project.json").exists():
+        sys.exit("project %s already exists (use `project resume %s`)" % (name, name))
+    d.mkdir(parents=True, exist_ok=True)
+    p = dict(schema=1, id=name, title=name.replace("_", " ").title(), request=request, workflow=workflow, state="requested",
+             created=now(), updated=now(), history=[dict(ts=now(), state="requested", note="project created")], style=style, aspect=aspect, aspect_requested=aspect,
+             series=series, genre={}, idea={}, research=[], script=dict(versions=[]), cast=[], environments=[], assets={}, audio={}, render={},
+             approvals={}, feedback=[], revisions=[], exports=[], blockers=[],
+             usage=dict(models=[], new_assets=0, reused_assets=0, render_seconds=0.0, cache_hits=0, refinements=0, regenerated_segments=0))
+    save_project(name, p)
+    return p
+
+
+def set_state(name, state, note=""):
+    p = load_project(name)
+    cur = p["state"]
+    if state != "blocked" and state not in STATES:
+        sys.exit("unknown state %r (states: %s, blocked)" % (state, ", ".join(STATES)))
+    if state == "blocked":
+        if not note:
+            sys.exit("a blocked project needs the exact blocker: --note \"...\"")
+        p["blockers"].append(dict(ts=now(), blocker=note, was=cur if cur != "blocked" else p.get("blocked_from")))
+        p["blocked_from"] = cur if cur != "blocked" else p.get("blocked_from")
+    else:
+        if cur == "blocked":
+            p["blockers"] = [dict(b, cleared=now()) if "cleared" not in b else b for b in p["blockers"]]
+            p.pop("blocked_from", None)
+        elif STATES.index(state) < STATES.index(cur) and state not in REWORK:
+            sys.exit("cannot move back from %s to %s (rework states: %s)" % (cur, state, ", ".join(sorted(REWORK))))
+        if state in ("final_authorized", "final_completed", "delivery_ready"):
+            probs = final_gate(name)
+            if probs:
+                sys.exit("%s is not allowed yet: %s. (project approve %s look|audio|final --user-said \"<their words>\")" % (state, "; ".join(probs), name))
+    p["state"] = state
+    p["history"].append(dict(ts=now(), state=state, note=note))
+    save_project(name, p)
+    return p
+
+
+COVERS = {"look": ["plan", "video"], "audio": ["voice", "script", "music"],
+          "final": ["plan", "voice", "script", "music", "captions", "video"]}
+NEGATIVE = re.compile(r"\b(no|nope|not|never|don'?t|do not|stop|wait|reject(ed)?|bad|wrong|redo|cancel|disapprove|refuse)\b", re.I)
+
+
+def current_hashes(name):
+    """Fingerprints of everything an approval can be about: plan, script, narration, music, captions, the rendered preview."""
+    d = pdir(name)
+    music = [sha(f) for f in sorted((d / "audio").glob("music.*"))]
+    caps = [sha(f) for f in (d / "captions.json", d / "post.json") if f.is_file()]
+    return dict(plan=sha(d / "plan.json"), script=sha(d / "script.txt"), voice=sha(d / "audio" / "vo.wav"),
+                music=hashlib.sha256("|".join(music).encode()).hexdigest() if music else None,
+                captions=hashlib.sha256("|".join(caps).encode()).hexdigest() if caps else None, video=sha(d / "out.mp4"))
+
+
+def approval_problem(p, scope, live):
+    """Why this approval is not valid right now (None = valid): missing, or any covered fingerprint changed since it was given."""
+    a = p["approvals"].get(scope)
+    if not a:
+        return "no %s approval from the user yet" % scope
+    changed = [k for k in COVERS[scope] if a.get("hashes", {}).get(k) != live.get(k)]
+    if changed:
+        return "the %s approval is out of date: %s changed since the user gave it" % (scope, ", ".join(changed))
+    return None
+
+
+def final_gate(name):
+    """Everything the user must have approved, checked against the files as they are NOW (not a cached flag). -> list of problems."""
+    p = load_project(name)
+    live = current_hashes(name)
+    probs = [approval_problem(p, sc, live) for sc in ("look", "audio", "final")]
+    if not live["video"]:
+        probs.append("there is no rendered preview (out.mp4) for the user to have approved")
+    return [x for x in probs if x]
+
+
+def sync(name):
+    """Record what the project is made of NOW: asset versions + hashes, script/plan/audio hashes; a new revision when plan, script or audio changed."""
+    p = load_project(name)
+    d = pdir(name)
+    plan = read_json(d / "plan.json")
+    h = current_hashes(name)
+    recs = {r["id"]: r for r in build_index()}
+    cast = sorted(set((plan.get("cast") or {}).values()))
+    sets = sorted({b.get("set") for b in plan.get("beats", []) if b.get("set")})
+    props = sorted({pr.get("prop") for b in plan.get("beats", []) for pr in b.get("props", []) if pr.get("prop")}
+                   | {x.get("item") for b in plan.get("beats", []) for x in b.get("do", []) if x.get("do") == "hold" and x.get("item")})
+    fx = sorted({e.get("kind") for b in plan.get("beats", []) for e in b.get("fx", []) if e.get("kind")})
+    shots = sorted({s.get("type") for b in plan.get("beats", []) for s in b.get("shots", []) if s.get("type")})
+    lights = sorted({b.get("lighting") for b in plan.get("beats", []) if b.get("lighting")})
+    pinned = {}
+    for key in [c for c in cast] + ["set:" + s for s in sets] + ["prop:" + x for x in props] + ["fx:" + x for x in fx] + \
+               ["shot:" + x for x in shots] + ["light:" + x for x in lights]:
+        r = recs.get(key)
+        pinned[key] = dict(version=r.get("version") if r else None, sha256=r.get("sha256") if r else None, commercial=r["commercial"] if r else None) if r \
+            else dict(missing=True)
+    p["cast"], p["environments"], p["assets"] = cast, ["set:" + s for s in sets], pinned
+    p["aspect"] = plan.get("aspect") or "9:16"                   # what the render will really use (make_video reads plan.json only)
+    prov = read_json(d / "audio" / "voice_provenance.json")
+    if prov:
+        p["audio"] = dict(provider=prov.get("provider"), voice=prov.get("voice"), raw_sha256=prov.get("sha256"), vo_sha256=h["voice"],
+                          rights_attestation=prov.get("rights_attestation"), script_sha256=prov.get("script_sha256"))
+    tm = read_json(d / "timings.json")
+    if tm:
+        p["audio"]["duration_s"] = tm.get("duration")
+        p["audio"]["words"] = len(tm.get("words", []))
+    prev = p["revisions"][-1] if p["revisions"] else {}
+    keys = ("plan", "script", "voice", "music", "captions", "video")
+    changed = [k for k in keys if prev.get(k) != h[k]]
+    if changed or not p["revisions"]:
+        p["revisions"].append(dict(n=len(p["revisions"]) + 1, ts=now(), changed=changed or ["initial"], **{k: h[k] for k in keys}))
+    stale = []
+    for scope, appr in list(p["approvals"].items()):
+        if approval_problem(p, scope, h):
+            appr["stale"] = True
+            stale.append(scope)
+        else:
+            appr.pop("stale", None)
+    warnings = []
+    asked = p.get("aspect_requested")
+    if asked and asked != p["aspect"]:
+        warnings.append("the project was created as %s but plan.json says %s (the render follows plan.json): fix whichever is wrong" % (asked, p["aspect"]))
+    save_project(name, p)
+    missing = [k for k, v in pinned.items() if v.get("missing")]
+    return dict(revision=p["revisions"][-1]["n"], changed=changed, stale_approvals=stale, missing_assets=missing, pinned=len(pinned), warnings=warnings)
+
+
+def approve(name, scope, said):
+    """Records the USER's approval. Code cannot know who typed the words: the skill rule is that `said` is a quote of the user's own
+    message. What code CAN do: refuse empty or negative words, refuse approval of something that does not exist, and bind the approval
+    to the exact files it was about."""
+    if scope not in COVERS:
+        sys.exit("scope must be look, audio or final")
+    if not isinstance(said, str) or len(said.strip()) < 2:
+        sys.exit("an approval is only ever the USER's own words: --user-said \"...\" (never write one for them)")
+    if NEGATIVE.search(said):
+        sys.exit("those words do not read as an approval (%r). Ask the user again; record only a clear yes." % said.strip())
+    d = pdir(name)
+    need = {"look": d / "out.mp4", "audio": d / "audio" / "vo.wav", "final": d / "out.mp4"}[scope]
+    if not need.is_file():
+        sys.exit("there is nothing to approve yet: %s does not exist" % need.relative_to(d))
+    sync(name)
+    p = load_project(name)
+    if scope == "final":
+        early = [approval_problem(p, sc, current_hashes(name)) for sc in ("look", "audio")]
+        if any(early):
+            sys.exit("the final approval needs valid look and audio approvals first: %s" % "; ".join(x for x in early if x))
+    p["approvals"][scope] = dict(user_said=said.strip(), ts=now(), revision=p["revisions"][-1]["n"], hashes=current_hashes(name))
+    save_project(name, p)
+    return "recorded the user's %s approval for revision %d" % (scope, p["revisions"][-1]["n"])
+
+
+def valid_approval(p, scope, live=None):
+    a = p["approvals"].get(scope)
+    if not a or a.get("stale"):
+        return False
+    return live is None or approval_problem(p, scope, live) is None
+
+
+def project_status(name):
+    p = load_project(name)
+    d = pdir(name)
+    from bounce.core import joblock
+    lock = joblock.describe(joblock.status(d / ".job.lock"))
+    segs = sorted((d / "segs").glob("*/cache_key.json")) if (d / "segs").is_dir() else []
+    return dict(id=p["id"], title=p["title"], state=p["state"], next=NEXT_ACTION.get(p["state"] if p["state"] != "blocked" else "blocked"),
+                style=p["style"], aspect=p["aspect"], series=p.get("series"), cast=p["cast"], environments=p["environments"],
+                revision=(p["revisions"][-1]["n"] if p["revisions"] else 0), segments_cached=len(segs),
+                approvals={k: ("valid" if approval_problem(p, k, current_hashes(name)) is None else "STALE (changed since)") for k, v in p["approvals"].items()},
+                blockers=[b for b in p["blockers"] if "cleared" not in b], lock=lock, usage=p["usage"], updated=p["updated"],
+                budget=p.get("render", {}).get("authorized_budget"))
+
+
+def list_projects():
+    rows = []
+    for d in sorted(CLIPS.iterdir()) if CLIPS.is_dir() else []:
+        pj = d / "project.json"
+        if pj.is_file():
+            p = read_json(pj)
+            rows.append((p.get("updated", ""), p.get("id"), p.get("state"), p.get("title")))
+    return sorted(rows, reverse=True)
+
+
+def cmd_project(a):
+    c = a.action
+    if c == "new":
+        p = new_project(a.name, a.request or "", a.style, a.aspect, a.workflow, a.series)
+        return out("created bounce/clips/%s/project.json (state %s)" % (a.name, p["state"]))
+    if c == "list":
+        rows = list_projects()
+        return out("\n".join("%-20s %-26s %s  %s" % (r[1], r[2], r[0], r[3]) for r in rows) or "no projects yet")
+    if c == "resume":
+        name = a.name
+        if not name:
+            open_ = [r for r in list_projects() if r[2] != "delivery_ready"]
+            if not open_:
+                return out("nothing to resume: no unfinished project")
+            name = open_[0][1]
+        s = project_status(name)
+        return out(s, True)
+    if not a.name:
+        sys.exit("give the project name")
+    if c == "status":
+        return out(project_status(a.name), a.json)
+    if c == "state":
+        p = set_state(a.name, a.value, a.note or "")
+        return out("%s -> %s. Next: %s" % (a.name, p["state"], NEXT_ACTION.get(p["state"], "")))
+    if c == "sync":
+        return out(sync(a.name), True)
+    if c == "approve":
+        return out(approve(a.name, a.value, a.user_said))
+    if c == "feedback":
+        p = load_project(a.name)
+        p["feedback"].append(dict(ts=now(), text=a.value, scope=a.scope, change=a.change, revision=(p["revisions"][-1]["n"] if p["revisions"] else 0)))
+        p["usage"]["refinements"] += 1
+        save_project(a.name, p)
+        return out("recorded feedback #%d" % len(p["feedback"]))
+    if c == "budget":
+        if not a.user_said:
+            sys.exit("a render budget is the user's decision: --user-said \"...\"")
+        p = load_project(a.name)
+        p["render"]["authorized_budget"] = dict(renderer="Blender 3.6 legacy EEVEE on Intel HD 4600", resolution=a.res, frames=a.frames,
+                                                max_seconds_per_frame=a.max_s_per_frame, stop_conditions=["first driver reset or crash",
+                                                "a frame slower than max_seconds_per_frame", "memory pressure"], user_said=a.user_said, ts=now())
+        save_project(a.name, p)
+        return out("budget recorded: %s, up to %s frames" % (a.res, a.frames))
+    if c == "usage":
+        p = load_project(a.name)
+        u = p["usage"]
+        if a.model and a.model not in u["models"]:
+            u["models"].append(a.model)
+        u["new_assets"] += a.new_assets or 0
+        u["reused_assets"] += a.reused_assets or 0
+        u["render_seconds"] = round(u["render_seconds"] + (a.render_s or 0), 1)
+        u["cache_hits"] += a.cache_hits or 0
+        u["regenerated_segments"] += a.regen or 0
+        save_project(a.name, p)
+        return out(u, True)
+    sys.exit("unknown project action %r" % c)
+
+
+# ------------------------------------------------------------------ scripts
+
+def beat_text(plan):
+    return norm_text(" ".join(b.get("text", "") for b in plan.get("beats", [])))
+
+
+def active_script_file(d, p):
+    """The script that counts: the latest recorded revision (asked for by the user), else the locked original."""
+    versions = [v for v in p.get("script", {}).get("versions", []) if v.get("n", 0) > 0]
+    return (d / ("script.v%d.txt" % versions[-1]["n"])) if versions else (d / "script.original.txt")
+
+
+def script_check(name, require_plan=False):
+    d = pdir(name)
+    p = read_json(d / "project.json")
+    problems = []
+    script = norm_text((d / "script.txt").read_text(encoding="utf-8")) if (d / "script.txt").is_file() else None
+    plan = read_json(d / "plan.json")
+    if script is None:
+        return ["no script.txt"]
+    beats = plan.get("beats") or []
+    if require_plan and not beats:
+        problems.append("plan.json has no beats: the staged story cannot be compared with the script")
+    if beats and beat_text(plan) != script:
+        a, b = words(beat_text(plan)), words(script)
+        i = next((k for k, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+        problems.append("plan.json beats do not spell script.txt: first difference at word %d (%r vs %r)" % (
+            i, " ".join(a[max(0, i - 2):i + 3]), " ".join(b[max(0, i - 2):i + 3])))
+    locked = bool(p.get("script", {}).get("locked"))
+    orig = d / "script.original.txt"
+    if locked and not orig.is_file():
+        problems.append("the script was locked but script.original.txt is gone: restore it (the lock is meaningless without it)")
+    elif locked:
+        if p["script"].get("original_sha256") and sha(orig) != p["script"]["original_sha256"]:
+            problems.append("script.original.txt was changed after it was locked")
+        active = active_script_file(d, p)
+        if not active.is_file():
+            problems.append("the recorded script revision %s is missing" % active.name)
+        elif norm_text(active.read_text(encoding="utf-8")) != script:
+            problems.append("script.txt differs from the locked script (%s): the user did not ask for edits? Restore it, or record their "
+                            "request with `script lock --revise`" % active.name)
+    tm = read_json(d / "timings.json")
+    if tm and [w for w in tm.get("words", [])] != words(script):
+        problems.append("timings.json was made for a different script: run `make_video.py voice` again")
+    prov = read_json(d / "audio" / "voice_provenance.json")
+    if prov.get("script_sha256") and prov["script_sha256"] != hashlib.sha256(script.encode("utf-8")).hexdigest():
+        problems.append("the narration was made for an earlier version of the script")
+    return problems
+
+
+def script_lock(name, revise_note=None):
+    d = pdir(name)
+    text = (d / "script.txt").read_text(encoding="utf-8")
+    orig = d / "script.original.txt"
+    p = load_project(name)
+    if orig.is_file() and norm_text(active_script_file(d, p).read_text(encoding="utf-8")) != norm_text(text):
+        if not revise_note:
+            sys.exit("script.txt differs from the locked script. Keep it only if the USER asked for changes: --revise \"what they asked\"")
+        n = max([v.get("n", 0) for v in p["script"]["versions"]] + [0]) + 1
+        (d / ("script.v%d.txt" % n)).write_text(text, encoding="utf-8")
+        p["script"]["versions"].append(dict(n=n, ts=now(), note=revise_note, sha256=sha(d / ("script.v%d.txt" % n))))
+    elif not orig.is_file():
+        orig.write_text(text, encoding="utf-8")
+        p["script"]["versions"].append(dict(n=0, ts=now(), note="original", sha256=sha(orig)))
+    p["script"]["original_sha256"] = sha(orig)
+    p["script"]["locked"] = True
+    save_project(name, p)
+    return "script locked (%d words)" % len(words(text))
+
+
+# ------------------------------------------------------------------ memory stores
+
+def store(name):
+    return MEMORY / (name + ".json")
+
+
+def cmd_ideas(a):
+    s = read_json(store("ideas"), {"ideas": []})
+    s.setdefault("ideas", [])
+    if a.action == "add":
+        key = re.sub(r"\W+", " ", a.text.lower()).strip()
+        for i in s["ideas"]:
+            if i["key"] == key:
+                return out("already recorded (%s): do not pitch it again" % i["status"])
+        s["ideas"].append(dict(key=key, text=a.text, status=a.status, genres=a.genres, ts=now(), sources=a.source or [], note=a.note))
+        write_json(store("ideas"), s)
+        return out("recorded (%s)" % a.status)
+    if a.action == "seen":
+        words_q = set(re.findall(r"\w+", a.text.lower()))
+        hits = []
+        for i in s["ideas"]:
+            w = set(re.findall(r"\w+", i["key"]))
+            if words_q and len(words_q & w) / max(1, len(words_q | w)) >= 0.5:
+                hits.append(i)
+        return out("\n".join("SIMILAR (%s): %s" % (i["status"], i["text"]) for i in hits) or "not seen before")
+    rows = [i for i in s["ideas"] if not a.status or i["status"] == a.status]
+    out("\n".join("%-9s %s" % (i["status"], i["text"][:110]) for i in rows) or "no ideas recorded")
+
+
+def cmd_lessons(a):
+    s = read_json(store("lessons"), {"lessons": []})
+    s.setdefault("lessons", [])
+    if a.action == "add":
+        if a.kind not in ("verified-fact", "user-preference", "hypothesis", "experimental", "deprecated"):
+            sys.exit("kind must be verified-fact, user-preference, hypothesis, experimental or deprecated")
+        if a.kind == "user-preference" and not a.evidence:
+            sys.exit("a user preference needs the user's own words as --evidence")
+        s["lessons"].append(dict(id=len(s["lessons"]) + 1, kind=a.kind, text=a.text, scope=a.scope, evidence=a.evidence, ts=now()))
+        write_json(store("lessons"), s)
+        return out("lesson #%d recorded as %s" % (len(s["lessons"]), a.kind))
+    rows = [x for x in s["lessons"] if (not a.kind or x["kind"] == a.kind) and (not a.scope or a.scope in x["scope"])]
+    out("\n".join("#%d [%s | %s] %s" % (x["id"], x["kind"], x["scope"], x["text"]) for x in rows) or "no lessons")
+
+
+def cmd_performance(a):
+    s = read_json(store("performance"), {"videos": []})
+    s.setdefault("videos", [])
+    if a.action == "add":
+        rec = dict(ts=now(), published_id=a.video_id, style=a.style, genre=a.genre, hook_type=a.hook, duration_s=a.duration, title=a.title,
+                   thumbnail=a.thumbnail, published=a.published, views=a.views, avg_view_duration_s=a.avd, retention=a.retention,
+                   swiped_away_pct=a.swiped, subs_gained=a.subs, comments=a.comments, notes=a.notes, source="manual entry")
+        s["videos"].append({k: v for k, v in rec.items() if v is not None})
+        write_json(store("performance"), s)
+        return out("recorded %d video(s). %s" % (len(s["videos"]), "Too few results to draw creative conclusions yet." if len(s["videos"]) < 10 else ""))
+    out("\n".join("%s | %s | %s | views %s | avg %s s" % (v.get("published_id"), v.get("style"), v.get("genre"), v.get("views"),
+                                                       v.get("avg_view_duration_s")) for v in s["videos"]) or "no results recorded (enter them by hand; nothing is invented)")
+
+
+def cmd_series(a):
+    d = SERIES / a.series
+    if not d.is_dir():
+        sys.exit("no series %r in series/: %s" % (a.series, ", ".join(x.name for x in SERIES.iterdir() if x.is_dir())))
+    if a.action == "show":
+        bible = (d / "series-bible.md").read_text(encoding="utf-8") if (d / "series-bible.md").is_file() else ""
+        chars = read_json(d / "characters.json")
+        rules = read_json(d / "world-rules.json")
+        return out(dict(id=a.series, bible_head=bible[:1200], characters=chars if len(json.dumps(chars)) < 2500 else list(chars)[:20],
+                        world_rules=rules if len(json.dumps(rules)) < 2500 else list(rules)[:20]), True)
+    out(read_json(d / "continuity.json"), True)
+
+
+# ------------------------------------------------------------------ cost estimate
+
+def estimate(name, res=None):
+    d = pdir(name)
+    tm = read_json(d / "timings.json")
+    plan = read_json(d / "plan.json")
+    dur = tm.get("duration") or len(words(beat_text(plan))) / 2.6
+    frames = int(round(dur * 24))
+    segs = len(plan.get("beats", []))
+    cached = sum(1 for s in (d / "segs").glob("*/cache_key.json")) if (d / "segs").is_dir() else 0
+    p = read_json(d / "project.json")
+    res = res or ("960x540" if plan.get("aspect") == "16:9" else "540x960")
+    lo, hi = frames * 3.0, frames * 4.2
+    text = ("%.0f s of video = %d frames in %d segments (%d already cached). On this computer (Blender 3.6, Intel HD 4600, one job): about %.0f-%.0f minutes "
+            "at %s, plus about 20 s start-up per segment. 1080p is unqualified and needs its own authorisation.") % (
+        dur, frames, segs, cached, lo / 60, hi / 60 + segs / 3.0, res)
+    return dict(seconds=round(dur, 1), frames=frames, segments=segs, segments_cached=cached, resolution=res,
+                minutes_low=round(lo / 60), minutes_high=round(hi / 60 + segs / 3.0), authorization_text=text,
+                budget=p.get("render", {}).get("authorized_budget"))
+
+
+# ------------------------------------------------------------------ styles
+
+def cmd_styles(a):
+    files = sorted(STYLES_DIR.glob("*.json")) if STYLES_DIR.is_dir() else []
+    if not files:
+        sys.exit("production/styles/ is missing")
+    if a.style:
+        f = STYLES_DIR / (a.style + ".json")
+        return out(read_json(f) or "no such style", True) if f.exists() else sys.exit("styles: " + ", ".join(x.stem for x in files))
+    rows = []
+    for f in files:
+        s = read_json(f)
+        rows.append("%-10s %-30s %-16s %s" % (s["id"], s["name"], s["implementation_status"], s.get("launch_priority", "")))
+    out("\n".join(rows))
+
+
+# ------------------------------------------------------------------ CLI
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("route"); s.add_argument("text", nargs="+"); s.add_argument("--json", action="store_true")
+    s = sub.add_parser("assets")
+    s.add_argument("--q", default=""); s.add_argument("--category"); s.add_argument("--style"); s.add_argument("--tag"); s.add_argument("--id")
+    s.add_argument("--commercial", action="store_true"); s.add_argument("--limit", type=int, default=30); s.add_argument("--json", action="store_true")
+    s = sub.add_parser("styles"); s.add_argument("style", nargs="?")
+    s = sub.add_parser("prefs"); s.add_argument("action", nargs="?"); s.add_argument("args", nargs="*")
+    s = sub.add_parser("project"); s.add_argument("action"); s.add_argument("name", nargs="?"); s.add_argument("value", nargs="?")
+    s.add_argument("--request"); s.add_argument("--style", default="style_02"); s.add_argument("--aspect", default="9:16")
+    s.add_argument("--workflow", default="video"); s.add_argument("--series"); s.add_argument("--note"); s.add_argument("--user-said")
+    s.add_argument("--scope"); s.add_argument("--change"); s.add_argument("--res"); s.add_argument("--frames", type=int)
+    s.add_argument("--max-s-per-frame", type=float, default=60.0); s.add_argument("--model"); s.add_argument("--new-assets", type=int)
+    s.add_argument("--reused-assets", type=int); s.add_argument("--render-s", type=float); s.add_argument("--cache-hits", type=int)
+    s.add_argument("--regen", type=int); s.add_argument("--json", action="store_true")
+    s = sub.add_parser("script"); s.add_argument("action", choices=["check", "lock"]); s.add_argument("name"); s.add_argument("--revise")
+    s.add_argument("--require-plan", action="store_true", help="check: also fail when plan.json has no beats (use before voice/preview/final)")
+    s = sub.add_parser("ideas"); s.add_argument("action", choices=["add", "list", "seen"]); s.add_argument("text", nargs="?", default="")
+    s.add_argument("--status", default=None); s.add_argument("--genres", nargs="*", default=[]); s.add_argument("--source", nargs="*"); s.add_argument("--note")
+    s = sub.add_parser("lessons"); s.add_argument("action", choices=["add", "list"]); s.add_argument("text", nargs="?", default="")
+    s.add_argument("--kind"); s.add_argument("--scope", default="project"); s.add_argument("--evidence")
+    s = sub.add_parser("performance"); s.add_argument("action", choices=["add", "list"])
+    for f in ("video-id", "style", "genre", "hook", "title", "thumbnail", "published", "retention", "comments", "notes"):
+        s.add_argument("--" + f)
+    for f, t in (("duration", float), ("views", int), ("avd", float), ("swiped", float), ("subs", int)):
+        s.add_argument("--" + f, type=t)
+    s = sub.add_parser("series"); s.add_argument("action", choices=["show", "continuity"]); s.add_argument("series")
+    s = sub.add_parser("estimate"); s.add_argument("name"); s.add_argument("--res")
+    a = ap.parse_args(argv)
+    if a.cmd == "route":
+        return out(route(" ".join(a.text)), a.json)
+    if a.cmd == "assets":
+        res = search(build_index(), a.q, a.category, a.style, a.tag, a.id, a.commercial, a.limit)
+        return out(res, True) if a.json else out("\n".join(fmt_asset(r) for r in res) or "nothing found: this may need to be built (production/workflows/missing_assets.md)")
+    if a.cmd == "styles":
+        return cmd_styles(a)
+    if a.cmd == "prefs":
+        return cmd_prefs(a)
+    if a.cmd == "project":
+        return cmd_project(a)
+    if a.cmd == "script":
+        if a.action == "check":
+            probs = script_check(a.name, a.require_plan)
+            text = "script ok: the words are exactly the script" if not probs else "\n".join("PROBLEM: " + x for x in probs)
+            out(text)
+            if probs:
+                sys.exit(1)
+            return
+        return out(script_lock(a.name, a.revise))
+    if a.cmd == "ideas":
+        a.status = a.status or ("pitched" if a.action == "add" else None)
+        return cmd_ideas(a)
+    if a.cmd == "lessons":
+        return cmd_lessons(a)
+    if a.cmd == "performance":
+        return cmd_performance(a)
+    if a.cmd == "series":
+        return cmd_series(a)
+    if a.cmd == "estimate":
+        return out(estimate(a.name, a.res), True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,132 @@
+{
+ "schema": 1,
+ "id": "user_script_demo",
+ "title": "User Script Demo",
+ "request": "Test C: use the user's script exactly (stand-in script written for the test, not from the user)",
+ "workflow": "own_script",
+ "state": "requested",
+ "created": "2026-12-05T01:44:47",
+ "updated": "2026-12-05T01:44:49",
+ "history": [
+  {
+   "ts": "2026-12-05T01:44:47",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-05T01:44:47",
+    "note": "original",
+    "sha256": "2d4dd9f92042bd236bb4f115e8b1ab4d319f299b60ddc62e8e9f54b4bdfc58cc"
+   }
+  ],
+  "original_sha256": "2d4dd9f92042bd236bb4f115e8b1ab4d319f299b60ddc62e8e9f54b4bdfc58cc",
+  "locked": true
+ },
+ "cast": [
+  "s02:kai",
+  "s02:vance"
+ ],
+ "environments": [
+  "set:classroom"
+ ],
+ "assets": {
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:vance": {
+   "version": "1.0.0",
+   "sha256": "60a6995c0a8b4183ac87760ebc82b2d2b48833755b7bd8323d603bc49dad945d",
+   "commercial": true
+  },
+  "set:classroom": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:mug": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:insert": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:warm_afternoon": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "kokoro",
+  "voice": "am_michael",
+  "raw_sha256": "226f78391f22bbc0a745e93ee12d1ae805414ae34e9530ae6de2abcf9193c84b",
+  "vo_sha256": "6afb7e579bdc632946facb7f6892b7f1dadc95fbdf0ffae51acac2cd140e190f",
+  "rights_attestation": null,
+  "script_sha256": "2d4dd9f92042bd236bb4f115e8b1ab4d319f299b60ddc62e8e9f54b4bdfc58cc",
+  "duration_s": 11.097,
+  "words": 35
+ },
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-05T01:44:49",
+   "changed": [
+    "plan",
+    "script",
+    "voice"
+   ],
+   "plan": "af65fc2479a0524249537267e4aad90bdbab69ffd57a4549e124ae35e0394c2f",
+   "script": "2d4dd9f92042bd236bb4f115e8b1ab4d319f299b60ddc62e8e9f54b4bdfc58cc",
+   "voice": "6afb7e579bdc632946facb7f6892b7f1dadc95fbdf0ffae51acac2cd140e190f"
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

@@ -1,0 +1,325 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "vance": "s02:vance"
+ },
+ "aspect": "9:16",
+ "beats": [
+  {
+   "text": "In this town, the coffee never gets cold.",
+   "set": "classroom",
+   "lighting": "warm_afternoon",
+   "place": {
+    "vance": [
+     1.0,
+     -6.6,
+     -60
+    ],
+    "kai": [
+     -3.3,
+     6.0,
+     180
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "run",
+     "to": [
+      5.2,
+      -4.8
+     ],
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "mug",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "tracking",
+     "on": "vance",
+     "az": -60,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w4",
+     "type": "medium_close",
+     "on": "vance",
+     "az": -60,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Mr. Vance sets his mug on the desk and walks to the board.",
+   "set": "classroom",
+   "lighting": "warm_afternoon",
+   "place": {
+    "vance": [
+     6.2,
+     -5.0,
+     -60
+    ],
+    "kai": [
+     -3.3,
+     6.0,
+     180
+    ]
+   },
+   "props": [
+    {
+     "prop": "mug",
+     "name": "mug",
+     "pos": [
+      7.8,
+      -4.2,
+      2.55
+     ],
+     "yaw": 0
+    }
+   ],
+   "do": [
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "walk",
+     "to": [
+      1.5,
+      -6.4
+     ],
+     "at": "w7"
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": "w7"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": "vance",
+     "az": -60,
+     "world_az": true
+    },
+    {
+     "at": "w7",
+     "type": "tracking",
+     "on": "vance",
+     "az": 105,
+     "world_az": true,
+     "follow": true
+    }
+   ]
+  },
+  {
+   "text": "Kai touches the mug. Still warm.",
+   "set": "classroom",
+   "lighting": "warm_afternoon",
+   "place": {
+    "vance": [
+     1.5,
+     -6.4,
+     -2
+    ],
+    "kai": [
+     5.4,
+     -2.4,
+     150
+    ]
+   },
+   "props": [
+    {
+     "prop": "mug",
+     "name": "mug",
+     "pos": [
+      7.8,
+      -4.2,
+      2.55
+     ],
+     "yaw": 0
+    }
+   ],
+   "do": [
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "surprised",
+     "at": "w4"
+    },
+    {
+     "who": "kai",
+     "do": "point",
+     "at": "w1"
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "kai",
+     "az": 150,
+     "world_az": true
+    },
+    {
+     "at": "w1",
+     "type": "insert",
+     "on": "prop:mug",
+     "az": 20,
+     "world_az": true,
+     "el": 22,
+     "fov": 26
+    },
+    {
+     "at": "w4",
+     "type": "close",
+     "on": "kai",
+     "az": 150,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Vance writes one word on the board: Late.",
+   "set": "classroom",
+   "lighting": "warm_afternoon",
+   "place": {
+    "vance": [
+     1.5,
+     -6.4,
+     -2
+    ],
+    "kai": [
+     5.4,
+     -2.4,
+     150
+    ]
+   },
+   "props": [
+    {
+     "prop": "mug",
+     "name": "mug",
+     "pos": [
+      7.8,
+      -4.2,
+      2.55
+     ],
+     "yaw": 0
+    }
+   ],
+   "do": [
+    {
+     "who": "vance",
+     "do": "draw",
+     "at": "w1",
+     "until": "w6",
+     "item": "chalk"
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "signs": [
+    {
+     "color": "#fde68a",
+     "pos": [
+      0.0,
+      -9.71,
+      5.2
+     ],
+     "size": 1.0,
+     "style": "chalk",
+     "text": "LATE",
+     "show": "w6",
+     "write": 0.7,
+     "sfx": "ui_confirm"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w6",
+     "type": "insert",
+     "on": [
+      {
+       "region": {
+        "pos": [
+         0,
+         -9.7,
+         5.0
+        ],
+        "size": [
+         4.4,
+         0.1,
+         1.6
+        ]
+       }
+      }
+     ],
+     "az": 0,
+     "world_az": true,
+     "fov": 48
+    },
+    {
+     "at": "w8",
+     "type": "medium_close",
+     "on": "kai",
+     "az": 150,
+     "world_az": true
+    }
+   ]
+  }
+ ]
+}

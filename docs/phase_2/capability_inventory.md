@@ -1,4 +1,4 @@
-# Capability inventory for `/oddtown` (updated 2026-12-04, after Phase 2 stabilization)
+# Capability inventory for `/oddtown` (updated 2026-12-05, after the /oddtown master skill)
 
 Status words: **verified** = ran and was checked on this computer (Intel HD 4600, Blender 3.6) and has a test or a still;
 **awaiting approval** = built, needs a human decision; **experimental** = ran once or only partly checked;
@@ -37,12 +37,17 @@ New styles: character records follow `assets/style02/cast/*.json` (`id`, `style`
 | Captions (word / phrase / hybrid), SRT | verified in code and tests | `bounce/tools/captions.py`, `post.py` | commercial mode uses only `assets/fonts` |
 | Audio QA (loudness, peak, silence) | verified | `tools/audio_qa.py` | measures only; a person must listen |
 | Voice: Edge TTS | runs; **blocked for commercial** | `audio_tools/make_voice.py` | previews only |
-| Voice: Kokoro (local) | package installed (`kokoro-onnx` 0.4.7); model **not downloaded**; `candidate-pending-review` | `audio_tools/make_voice.py` | needs permission for the ~340 MB download and a licence review |
+| Voice: Kokoro (local) | package + model files downloaded with the user's permission (hashes in `kokoro_review.md`); works offline for guide tracks; **`candidate-pending-review`**, not cleared | `audio_tools/make_voice.py` | clearance is the user's decision after `kokoro_review.md` |
+| Voice: the user's own recording | **verified** (gate + tests): `voice --own-audio f --rights "..."`; accepted by the commercial gate only with the user's own rights statement | `make_voice.register_own_audio`, `provenance.check_voice` | whether it sounds right: only the user can say |
+| Voice commit is all-or-nothing and bound to the script text | verified (tests) | `bounce/core/voicetxn.py` | |
 | Voice: ElevenLabs | needs key; `blocked-plan-terms-unrecorded` | | |
 | Blender 3.6 on the Intel HD 4600 | verified | `docs/phase_1b/notes_blender36.md` | legacy EEVEE look |
 | Blender 5.3 | Cycles CPU only (about 28 s per 540x960 frame); EEVEE crashes on the HD 4600 | | code stays 5.x-compatible (`BC_IN`) but 5.3 EEVEE is untested after Phase 1B |
 | 1080x1920 final | blocked: not qualified on this hardware, not authorized | | see `render_profiles.md` |
-| Landscape 16:9 | planned | `bounce/camera/shots.py` `ASPECT` is 9/16 | |
+| Landscape 16:9 | plumbing **verified by tests** (shot planner, checker, captions, `--res`); a drawn landscape still is **pending** (not rendered yet) | `bounce/camera/aspect.py`, `"aspect": "16:9"` in plan.json | no full landscape video drawn; 1080p unqualified |
 | Hero-prop material recipes, acting library | planned / experimental | | issue G |
 | Mixed-genre looks | partial | lighting presets: bright_everyday, warm_afternoon, comedy, suspense, dramatic_confrontation, night_interior, supernatural_mystery | no genre-to-preset helper |
+| `/oddtown` master skill (routing, project memory, asset search, script lock, approvals) | tools and gates **verified by tests** (57); Claude Code lists the skill in a live session; a fresh headless run, Codex and Antigravity discovery are **unverified**; Test A preview **not finished** (see handoff) | `.claude/skills/oddtown`, `tools/oddtown.py`, `production/` | see `oddtown_guide.md` |
+| Segment cache frame digests, face-cache verification | verified (tests) | `bounce/core/segcache.py`, `face_state.verify_cached` | closes Codex item 10 |
+| Earshot sound-effect generator | **deferred** with reasons | `production/audio/earshot_and_foley.md` | not installed |
 | Public publication | blocked | | rights, quality approval and the user's approval are all missing |

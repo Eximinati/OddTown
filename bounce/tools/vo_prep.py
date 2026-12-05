@@ -58,5 +58,7 @@ T = N.fill(T, toks, dur)
 json.dump(dict(words=toks, times=[[round(s, 3), round(e, 3)] for s, e in T], duration=round(dur, 3)),
           open(os.path.join(clip, "timings.json"), "w"), indent=0)
 miss = sum(1 for x in align(a, toks) if x is None)
+if miss > max(3, 0.2 * len(toks)):
+    sys.exit("only %d of %d script words were found in the narration: it does not match this script" % (len(toks) - miss, len(toks)))
 print("raw %.1fs  tidy %.1fs  speed %.3f  final %.1fs  words %d  unaligned %d" % (
     len(read(raw, SR)) / SR, d0, speed, dur, len(toks), miss))

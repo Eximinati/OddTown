@@ -1,0 +1,37 @@
+{
+ "id": "style_06",
+ "name": "Faceless",
+ "launch_priority": "3rd",
+ "implementation_status": "planned",
+ "identity": "Smooth mannequin-like characters with no face; emotion carried by posture, colour, props and camera.",
+ "design_system": "Studio tokens + Style 06 override to be written",
+ "character_architecture": "Same body rig as Style 02 with a blank head; optional accent colour per character",
+ "geometry_language": "rounded capsules and boxes",
+ "material_language": "matte single-colour skins, one accent",
+ "environment_compat": [
+  "classroom (cleared set works as is)"
+ ],
+ "facial_capabilities": [
+  "NONE required: expression through posture, head tilt, gesture, colour pulse, camera"
+ ],
+ "body_animation": [
+  "all R6 verbs; acting leans on posture (persona.py profiles)"
+ ],
+ "outfit_compat": "Style 02 outfits are reusable if the face is removed",
+ "effects_compat": [
+  "all"
+ ],
+ "camera_notes": "no BACK check needed for faces (no face): shots may be taken from any side; compose by silhouette",
+ "asset_generation": "reuse blender/style02_import.py with the face disabled and a new head asset id (head-s06-blank)",
+ "technical_requirements": [
+  "new head asset + manifest",
+  "shot_check face rules waived by capability, never globally"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "head-s06-blank",
+  "cast record with capabilities without graphic_face"
+ ],
+ "qualification_evidence": [],
+ "commercial_status": "none"
+}

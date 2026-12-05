@@ -1,6 +1,6 @@
-# Phase 2 handoff: preparing `/oddtown` (the master skill is NOT implemented)
+# Phase 2 handoff: `/oddtown` (the master skill IS implemented; this file keeps the engine-level instructions)
 
-Read first: `asset_ids.md` (all ids), `capability_inventory.md` (what exists, what is planned, the six styles), `render_profiles.md` (draft / preview / final
+Start with `oddtown_guide.md` (how to use it) and `.claude/skills/oddtown/SKILL.md` (how the agent works). Then: `asset_ids.md` (all ids), `capability_inventory.md` (what exists, what is planned, the six styles), `render_profiles.md` (draft / preview / final
 on the Intel HD 4600), `commercial_gate.md` (what may ship), `reliability.md` (what survives a crash or a second process).
 Branch `phase-1b-cinematic-production`. Nothing is published. Nobody has approved any look, voice or rating.
 
@@ -67,10 +67,10 @@ fonts from `assets/fonts`, and a voice whose provider is cleared.
 
 ## Remaining blockers (see the final report for the short list)
 
-1. No cleared narration voice. Kokoro needs a permission-gated download (about 340 MB), file hashes and a voice-pack licence check.
+1. No cleared narration voice. Two ways forward: the user's own recording with a rights statement (works today), or Kokoro after the user reads `kokoro_review.md` (files are downloaded and hashed).
 2. 1080x1920 is unqualified on the HD 4600.
 3. The existing 30 s and 55 s previews were drawn before the board-light, clock and effect fixes; they must be redrawn to show them
    (about 2 h for both on this hardware; not done, not authorised).
 4. Nobody has watched or listened to anything.
 5. Styles 05, 06, 01 (production), 03 and 04 do not exist yet; only one cleared set (`classroom`).
-6. Open Codex items: frame digests in the segment cache (10), legacy `run.py` paths (13-15), sky apron geometry (20).
+6. Open Codex items: (frame digests: done in Phase 2 /oddtown), legacy `run.py` paths (13-15), sky apron geometry (20).

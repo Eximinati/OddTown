@@ -257,6 +257,7 @@
    ],
    "need": [
     "set:bedroom",
+    "set:classroom",
     "prop:desk"
    ]
   },

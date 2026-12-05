@@ -1,0 +1,38 @@
+{
+ "id": "style_05",
+ "name": "Voxel",
+ "launch_priority": "2nd",
+ "implementation_status": "planned",
+ "identity": "Cube-built people and worlds: every surface is made of small cubes, crisp shadows.",
+ "design_system": "Studio tokens + Style 05 override to be written",
+ "character_architecture": "Voxel body parts at a fixed grid (e.g. 1/8 stud); same joint names as R6 so bounce/moves still drive it",
+ "geometry_language": "axis-aligned cubes; merged greedy meshes for speed",
+ "material_language": "flat colour palette, nearest-neighbour textures (no filtering), no bevel",
+ "environment_compat": [
+  "voxel classroom/town (to build)"
+ ],
+ "facial_capabilities": [
+  "pixel faces: 8x8 grids per emotion (new)"
+ ],
+ "body_animation": [
+  "R6 verbs with stepped (snappier) easing"
+ ],
+ "outfit_compat": "palette swaps and voxel add-ons",
+ "effects_compat": [
+  "voxel burst particles (new), motes, glow"
+ ],
+ "camera_notes": "orthographic-feel with long lens works well; avoid heavy DoF",
+ "asset_generation": "a voxelizer for existing records is NOT allowed to copy Roblox art; model from original shapes",
+ "technical_requirements": [
+  "texture filtering OFF (Closest)",
+  "merged meshes to keep scene objects low on the HD 4600"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "voxel body generator",
+  "pixel-face set",
+  "one cleared voxel set"
+ ],
+ "qualification_evidence": [],
+ "commercial_status": "none"
+}

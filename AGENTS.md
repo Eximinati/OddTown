@@ -11,20 +11,20 @@ Produce original, high-quality, commercially monetizable 3D animated Shorts (~30
 - **Style 05**: **Voxel characters — SECOND launch priority**
 - **Style 06**: **Faceless characters — THIRD launch priority**
 
-## Hardware & Render Environment
-- **CPU**: Intel Core i7-4790 (4C/8T @ 3.60 GHz), **RAM**: 16 GB, **GPU**: AMD Radeon RX 590 GME, **OS**: Windows 10.
-- **Blender**: Blender 5.3.0 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`), FFmpeg 2026-09-10 (`C:\ffmpeg\bin\ffmpeg.exe`), Python 3.14 (`C:\Python314\python.exe`) / Python 3.12 (`oddtown-studio\.venv`).
-- **Important Sandbox Note**: Antigravity's `run_command` executes in an isolated Windows desktop (`WinSta0\exebox-*`) where WGL ICD / Vulkan cannot bind to the GPU (`WGL_ARB_extensions_string` missing), causing `BLENDER_EEVEE` and GPU Compositor to crash.
-  - Inside `run_command`: use Cycles CPU (`scene.render.engine = 'CYCLES'`, `scene.cycles.device = 'CPU'`, `scene.render.compositor_device = 'CPU'`) for keyframe visual inspection.
-  - On the host interactive desktop (`WinSta0\Default`): `BLENDER_EEVEE` renders full animations rapidly (~0.2–0.5 s/frame).
+## Hardware & Render Environment (current, 2026-12-05)
+- **CPU** Intel Core i7-4790 (4C/8T), **RAM** 16 GB, **GPU** Intel HD Graphics 4600 (the only GPU Windows lists; do not investigate the old RX 590), Windows 10.
+- **Renderer**: **Blender 3.6.23** legacy EEVEE (`C:/Program Files/Blender Foundation/Blender 3.6/blender.exe`, set in `settings.json`): about 3-20 s per 540x960 frame.
+  Blender 5.3 crashes on this GPU (missing OpenGL extensions): do not use it. Never mix Blender versions inside one video. Details: `docs/phase_1b/notes_blender36.md`.
+- **One Blender job at a time** (the tools take a GPU lock); previews are 540x960 (960x540 landscape). **1080p is unqualified**: it needs its own bounded authorization, and a full final is not run without it.
+- FFmpeg `C:/ffmpeg/bin/ffmpeg.exe`, Python 3.12 (`oddtown-studio/.venv`) or the system Python.
+- Antigravity's `run_command` runs in an isolated desktop where Blender cannot open a GPU context: launch renders from a normal terminal, or let the person run them.
 
-### Update 2026-12-04 (Phase 1B): the RX 590 is dead
-- Windows now lists only the **Intel HD Graphics 4600**. Blender 5.3 crashes on it (missing OpenGL extensions).
-- **Blender 3.6** (`C:/Program Files/Blender Foundation/Blender 3.6/blender.exe`) runs on it: about 3 s per 540x960 frame.
-  `settings.json` points `blender` at it and sets `gentle_gpu` false. Old copy: `renders/phase_1b/settings.before_igpu.json`.
-- Blender 3.6 draws frame by frame (its animation mode ignores keyed `hide_render`) and has its own compositor path;
-  see `docs/phase_1b/notes_blender36.md`. Do not mix Blender versions inside one video. 1080x1920 is not authorized.
-- New Phase 1B systems: `docs/phase_1b/` (capability inventory, issue register, Phase 2 handoff, final report).
+## The /oddtown master skill (Phase 2)
+- **Claude Code**: type `/oddtown <what you want>` (`.claude/skills/oddtown/SKILL.md`). **Codex / Antigravity**: `.agents/skills/oddtown/SKILL.md` and `.agent/skills/oddtown/SKILL.md` point at the same file; both use the same tools.
+  Discovery was verified for Claude Code only; the other two read a shared skills folder by convention and are unverified here.
+- Deterministic tools: `python tools/oddtown.py route|assets|styles|prefs|project|script|ideas|lessons|performance|series|estimate` (docstring lists every command).
+- Knowledge (load only what the task needs): `production/README.md`. Memory: `memory/*.json`, `series/<id>/`, `bounce/clips/<name>/project.json`. Guide: `docs/phase_2/oddtown_guide.md`.
+- Gates: user approvals are the user's own words only; paid/large downloads/new render workloads/commercial asset approval/final approval/publication need a question first; nothing is pushed or published automatically.
 
 ## Style 02 production candidates (Phase 1A, unapproved)
 - Cast `s02:kai`, `s02:nora`, `s02:vance` (records `assets/style02/cast/`). Faces `bounce/core/face_state.py`; movement `bounce/moves/persona.py`; loader `blender/style02_cast.py`; interfaces `docs/phase_1a/CONTRACTS.md`.
@@ -46,7 +46,8 @@ python make_video.py new <name> --text "..."
 python make_video.py voice <name> --target 30
 python make_video.py check <name>
 python make_video.py preview <name>
-python make_video.py final <name>
+python make_video.py final <name> --authorize-1080p   # unqualified: only with the user's explicit authorization
+python tools/oddtown.py project resume
 ```
 
 <!-- ARCHEUS:MEMORY:START -->
@@ -54,11 +55,11 @@ python make_video.py final <name>
 <!-- Written by archeus from this project's semantic memory graph. Do not edit here — the next pass replaces it. Rebuild: the project's Memory tab -> Build with Claude -->
 
 - **oddtown-studio** — Module for converting real Roblox assets (models, avatars, animations, clothing) into render-ready geometry and textures for Blender by parsing…
-  modules: rbx, docs/subphase_1_1b, renders, audio_tools, docs, docs/phase_1b (+17)
-- lessons: 13 learned
+  modules: rbx, docs/subphase_1_1b, renders, audio_tools, docs, tools (+20)
+- lessons: 26 learned
   · Never fabricate approval or ratings; user must explicitly approve before marking — Project requirement: no approvals are real until the user states them explicitly. Test passes…
   · Independent code review catches render-blocking bugs early — Having Codex review code before rendering large batches found critical bugs (board text…
   · Render recovery with BOUNCE_RESUME — When renders interrupt, use `BOUNCE_RESUME=1 python bounce/tools/story_render.py` to resume…
-- depends: tools → rbx, (root) → rbx, tools → (root)
+- depends: tools → rbx, (root) → rbx, tests → bounce/core
 Detail on demand: run `archeus recall "<topic>"` (Bash) for the task-relevant subgraph of this project's memory.
 <!-- ARCHEUS:MEMORY:END -->

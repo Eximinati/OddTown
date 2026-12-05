@@ -1,0 +1,42 @@
+{
+ "id": "style_03",
+ "name": "Fantasy",
+ "launch_priority": "future (demand-driven)",
+ "implementation_status": "planned",
+ "identity": "Storybook fantasy heroes, creatures and costumes: cloaks, pointed hats, staffs, glowing runes.",
+ "design_system": "Studio tokens + a new Style 03 override file to be written with the first fantasy video",
+ "character_architecture": "Needs different silhouettes (capes, hoods, long hair): R6 body plus cloth-flap secondary motion layer (does not exist yet)",
+ "geometry_language": "softer, taller shapes; layered cloth shells",
+ "material_language": "velvet, leather, metal, glowing runes (new token families needed)",
+ "environment_compat": [
+  "new cleared sets: forest, castle hall, village"
+ ],
+ "facial_capabilities": [
+  "reuse face_state with fantasy trait sets"
+ ],
+ "body_animation": [
+  "R6 base verbs; cloak sway = new"
+ ],
+ "outfit_compat": "costume ids",
+ "effects_compat": [
+  "glow",
+  "glyph_burst",
+  "motes",
+  "shockwave",
+  "light_pulse"
+ ],
+ "camera_notes": "wider establishing shots; low angles for power",
+ "asset_generation": "new generator modelled on style02_wardrobe.py; Quaternius/Kenney CC0 packs possible after verifying source pages",
+ "technical_requirements": [
+  "manifest + lock",
+  "Blender 3.6 render check"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "1-2 cast records",
+  "one cleared fantasy set",
+  "cloak or hat attachment"
+ ],
+ "qualification_evidence": [],
+ "commercial_status": "none"
+}

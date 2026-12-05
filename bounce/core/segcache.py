@@ -177,12 +177,27 @@ def segment_reason(folder, inputs, settings):
     size = tuple(map(int, settings["res"].split("x")))
     if not frames_match(folder / "frames", frame_names(*settings["frames"]), size):
         return "missing, extra or invalid PNG frames"
+    digests = old.get("frame_digests")
+    if digests is None:
+        if settings.get("mode") == "commercial":      # a commercial frame set must carry the bytes it was drawn with
+            return "no frame digests recorded (redraw this segment in commercial mode)"
+        return None                                   # diagnostic frames drawn before digests existed stay usable
+    if not isinstance(digests, dict) or set(digests) != set(frame_names(*settings["frames"])):
+        return "frame digest record does not match the frame list"
+    for name in sorted(digests):
+        if file_hash(folder / "frames" / name) != digests[name]:
+            return "frame %s was changed after it was drawn (digest mismatch)" % name
     return None
 
 
+def frame_digests(folder, names):
+    return {name: file_hash(Path(folder) / name) for name in names}
+
+
 def save_segment(folder, inputs, settings):
+    names = frame_names(*settings["frames"])
     write_record(Path(folder) / "cache_key.json", dict(key=key_for(inputs), inputs=inputs, settings=settings,
-                 frames=len(frame_names(*settings["frames"])), completed_at=time.time()))
+                 frames=len(names), frame_digests=frame_digests(Path(folder) / "frames", names), completed_at=time.time()))
 
 
 def post_keys(*, sources, grade, captions, audio, encode):

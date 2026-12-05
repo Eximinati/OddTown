@@ -113,11 +113,13 @@ def _layout(img, text, style, baseline_px=None, scale=1.0):
     """-> list of (line, x, baseline_y, font, track_px, stroke) and the last baseline."""
     W, H = img.size
     st = STYLES[style]
-    cap = st["cap"] * W * scale
+    ref = min(W, H * 9 / 16.0)                     # sizes are tuned on a 9:16 frame: landscape uses the same type size per frame height
+    wrap_w = st["wrap"] * (W if W <= H else min(W, ref * 1.9))     # landscape lines may be wider, never the full frame
+    cap = st["cap"] * ref * scale
     font = _font(style, round(cap * 4) / 4)
     track = st["track"] * font.size
-    sw = max(1, int(round(st["stroke"] * W * scale)))
-    lines = _wrap(font, text, track, st["wrap"] * W)
+    sw = max(1, int(round(st["stroke"] * ref * scale)))
+    lines = _wrap(font, text, track, wrap_w)
     y = baseline_px if baseline_px is not None else st["base"] * H
     out = []
     for i, ln in enumerate(lines):

@@ -352,6 +352,64 @@ def compose(record, emotion, intensity=0.5, gaze="center", blink="open", mouth="
     return path
 
 
+# ------------------------------------------------------------------ verification of cached pictures
+
+_VERIFIED = os.path.join(CACHE, ".verified.json")
+
+
+def verify_cached(path, tolerance=1.5):
+    """A cached face picture is generated at render time, so no manifest hash can pin it. Instead: its file name says exactly how it
+    was made (emotion, level, gaze, blink, mouth, accent, trait tag); redraw that face from the identity record and compare the
+    pixels. -> None when the picture is what our code draws for that name, else a reason. Results are remembered by file hash
+    + face_state.py hash (assets/style02/face_cache/.verified.json), so each picture is redrawn once."""
+    import numpy as np
+    path = os.path.abspath(path)
+    name = os.path.basename(path)
+    cast_id = os.path.basename(os.path.dirname(path))
+    if os.path.dirname(os.path.dirname(path)) != os.path.abspath(CACHE) or not name.endswith(".png"):
+        return "%s is not inside the face cache" % path
+    parts = name[:-4].split("-")
+    if len(parts) != 7:
+        return "%s: not a name our face generator produces" % name
+    emotion, level, gaze, blink, mouth, accent, tag = parts
+    try:
+        rec = load_record(cast_id)
+    except ValueError as e:
+        return "%s: %s" % (name, e)
+    want = hashlib.sha1(json.dumps([VERSION, rec["face"]["traits"]], sort_keys=True).encode()).hexdigest()[:8]
+    if tag != want:
+        return "%s was made for different face traits than the identity record has now" % name
+    try:
+        with open(path, "rb") as f:
+            digest = hashlib.sha256(f.read()).hexdigest()
+        with open(__file__, "rb") as f:
+            code = hashlib.sha256(f.read()).hexdigest()
+    except OSError as e:
+        return "%s: %s" % (name, e)
+    try:
+        memo = json.load(open(_VERIFIED, encoding="utf-8"))
+    except (OSError, ValueError):
+        memo = {}
+    key = "%s/%s" % (cast_id, name)
+    if memo.get(key) == [digest, code]:
+        return None
+    try:
+        intensity = 0.9 if level == "hi" else 0.5
+        fresh = draw(rec["face"]["traits"], emotion, intensity, gaze, blink, mouth, None if accent == "auto" else accent)
+        fresh = np.asarray(fresh.resize((1024, 1024), Image.LANCZOS).convert("RGBA"), dtype=np.int16)
+        have = np.asarray(Image.open(path).convert("RGBA"), dtype=np.int16)
+    except Exception as e:  # noqa: BLE001
+        return "%s: could not be compared with a fresh drawing (%s)" % (name, e)
+    if have.shape != fresh.shape or float(np.abs(have - fresh).mean()) > tolerance:
+        return "%s does not match what the face generator draws for that name (substituted or edited picture)" % name
+    memo[key] = [digest, code]
+    tmp = _VERIFIED + ".%d.tmp" % os.getpid()
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(memo, f)
+    os.replace(tmp, _VERIFIED)
+    return None
+
+
 # ------------------------------------------------------------------ timeline
 
 def _at(keys, t, default):

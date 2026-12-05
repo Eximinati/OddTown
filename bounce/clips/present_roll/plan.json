@@ -1,0 +1,1362 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "nora": "s02:nora",
+  "vance": "s02:vance"
+ },
+ "aspect": "9:16",
+ "beats": [
+  {
+   "text": "Every morning, Professor Vance calls a name nobody answers.",
+   "set": "classroom",
+   "lighting": "bright_everyday",
+   "place": {
+    "kai": [
+     -3.3,
+     -8.2,
+     0
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "kai",
+     "do": "run",
+     "to": [
+      -3.3,
+      7.0
+     ],
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "nervous",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    }
+   ],
+   "signs": [
+    {
+     "color": "#fde68a",
+     "pos": [
+      0.0,
+      -9.71,
+      5.2
+     ],
+     "size": 1.1,
+     "style": "chalk",
+     "text": "ROLL\nCALL",
+     "show": 0.0,
+     "write": 0.6,
+     "sfx": "ui_confirm"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "tracking",
+     "on": "kai",
+     "az": 0,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w3",
+     "type": "medium_close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w6",
+     "type": "medium",
+     "on": "vance",
+     "az": 15,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Nora. Her desk has been empty for three years.",
+   "set": "classroom",
+   "lighting": "dramatic_mystery_classroom",
+   "place": {
+    "kai": [
+     -3.3,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "sad",
+     "at": "w6"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "gaze",
+     "dir": "right",
+     "at": 0
+    }
+   ],
+   "signs": [
+    {
+     "color": "#fde68a",
+     "pos": [
+      0.0,
+      -9.71,
+      5.2
+     ],
+     "size": 1.4,
+     "style": "chalk",
+     "text": "NORA",
+     "show": 0.0,
+     "write": 0.5,
+     "sfx": "ui_confirm"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w1",
+     "type": "wide",
+     "on": [
+      {
+       "region": {
+        "pos": [
+         6.6,
+         7.6,
+         2.4
+        ],
+        "size": [
+         2.6,
+         1.8,
+         1.2
+        ]
+       }
+      }
+     ],
+     "az": 180,
+     "world_az": true,
+     "fov": 42
+    },
+    {
+     "at": "w5",
+     "type": "close",
+     "on": "kai",
+     "az": 180,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "But I can see her, raising her hand in the back row. And every morning, her glow fades a little more.",
+   "set": "classroom",
+   "lighting": "night_interior",
+   "place": {
+    "kai": [
+     -3.3,
+     7.6,
+     180
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "show",
+     "at": "w3"
+    },
+    {
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 165,
+      "rarm.raise": -6,
+      "head.tilt": 6
+     },
+     "keep": true,
+     "who": "nora",
+     "at": "w5"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "sad",
+     "at": "w5"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "gaze",
+     "dir": "right",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "worried",
+     "at": "w12"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "appear_burst",
+     "at": "w3",
+     "on": "nora",
+     "color": "#bcd8ff"
+    },
+    {
+     "kind": "glow",
+     "at": "w3",
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 5.5,
+     "intensity": 1.2000000000000002,
+     "z": 3.4,
+     "scale": 1.9
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "kai",
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w5",
+     "type": "reveal",
+     "on": "nora",
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w8",
+     "type": "two_shot",
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w12",
+     "type": "close",
+     "on": "nora",
+     "az": 175,
+     "world_az": true
+    },
+    {
+     "at": "w16",
+     "type": "push_in",
+     "on": "nora",
+     "az": 185,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Every day, Vance marks her absent in his roll book. Every day, she keeps raising her hand.",
+   "set": "classroom",
+   "lighting": "night_interior",
+   "place": {
+    "kai": [
+     -3.3,
+     7.6,
+     180
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "tired",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "look",
+     "nod": 18,
+     "at": "w3"
+    },
+    {
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 165,
+      "rarm.raise": -6,
+      "head.tilt": 6
+     },
+     "keep": true,
+     "who": "nora",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 5.5,
+     "intensity": 0.8999999999999999,
+     "z": 3.4,
+     "scale": 1.9
+    }
+   ],
+   "signs": [
+    {
+     "color": "#fda4af",
+     "pos": [
+      0.0,
+      -9.71,
+      5.2
+     ],
+     "size": 0.8,
+     "style": "chalk",
+     "text": "ABSENT",
+     "show": "w5",
+     "write": 0.7,
+     "sfx": "ui_error"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w3",
+     "type": "close",
+     "on": "vance",
+     "az": 5,
+     "world_az": true
+    },
+    {
+     "at": "w5",
+     "type": "insert",
+     "on": [
+      {
+       "region": {
+        "pos": [
+         0,
+         -9.7,
+         5.0
+        ],
+        "size": [
+         4.4,
+         0.1,
+         1.6
+        ]
+       }
+      }
+     ],
+     "az": 0,
+     "world_az": true,
+     "fov": 48
+    },
+    {
+     "at": "w10",
+     "type": "close",
+     "on": "nora",
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w13",
+     "type": "medium_close",
+     "on": "nora",
+     "az": 170,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "So I asked him why he never stops calling. He stared at her empty desk.",
+   "set": "classroom",
+   "lighting": "night_interior",
+   "place": {
+    "kai": [
+     -3.3,
+     7.6,
+     180
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "run",
+     "to": [
+      -1.0,
+      -2.6
+     ],
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "turn",
+     "yaw": 5,
+     "at": "w8"
+    },
+    {
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 165,
+      "rarm.raise": -6,
+      "head.tilt": 6
+     },
+     "keep": true,
+     "who": "nora",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "sad",
+     "at": "w9"
+    },
+    {
+     "who": "vance",
+     "do": "gaze",
+     "dir": "down",
+     "at": "w9"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 5.2,
+     "intensity": 0.75,
+     "z": 3.4,
+     "scale": 1.9
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "tracking",
+     "on": "kai",
+     "az": 150,
+     "world_az": true,
+     "follow": true
+    },
+    {
+     "at": "w5",
+     "type": "medium",
+     "on": "kai",
+     "az": 165,
+     "world_az": true
+    },
+    {
+     "at": "w8",
+     "type": "two_shot",
+     "on": [
+      "kai",
+      "vance"
+     ],
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w10",
+     "type": "close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w13",
+     "type": "medium_close",
+     "on": "nora",
+     "az": 175,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "If I stop, he whispered, she is really gone. I had never seen a teacher cry without making a sound.",
+   "set": "classroom",
+   "lighting": "emotional_closeup",
+   "place": {
+    "kai": [
+     -1.0,
+     -2.6,
+     5
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "teary",
+     "at": "w9"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "worried",
+     "at": "w9"
+    },
+    {
+     "who": "kai",
+     "do": "gaze",
+     "dir": "right",
+     "at": 0
+    },
+    {
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 165,
+      "rarm.raise": -6,
+      "head.tilt": 6
+     },
+     "keep": true,
+     "who": "nora",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 6.4,
+     "intensity": 0.6000000000000001,
+     "z": 3.4,
+     "scale": 1.9
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w3",
+     "type": "close",
+     "on": "vance",
+     "az": 8,
+     "world_az": true
+    },
+    {
+     "at": "w8",
+     "type": "two_shot",
+     "on": [
+      "kai",
+      "vance"
+     ],
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w9",
+     "type": "extreme_close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w16",
+     "type": "close",
+     "on": "kai",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w18",
+     "type": "pull_back",
+     "on": [
+      "kai",
+      "vance"
+     ],
+     "az": 0,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Her hand was shaking. She was almost gone. So I stepped forward. Present, I shouted.",
+   "set": "classroom",
+   "lighting": "night_interior",
+   "place": {
+    "kai": [
+     -1.0,
+     -2.6,
+     5
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 165,
+      "rarm.raise": -6,
+      "head.tilt": 6
+     },
+     "keep": true,
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 150,
+      "rarm.raise": -2,
+      "head.tilt": 8
+     },
+     "keep": true,
+     "at": "w2"
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 168,
+      "rarm.raise": -8,
+      "head.tilt": 5
+     },
+     "keep": true,
+     "at": "w3"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "scared",
+     "at": "w1"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "determined",
+     "at": "w8"
+    },
+    {
+     "who": "kai",
+     "do": "walk",
+     "to": [
+      -1.2,
+      -1.6
+     ],
+     "at": "w9"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "shocked",
+     "at": "w12",
+     "intensity": 1.0
+    },
+    {
+     "who": "kai",
+     "do": "say",
+     "at": "w12",
+     "until": "w14+0.5"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 5.4,
+     "intensity": 0.44999999999999996,
+     "z": 3.4,
+     "scale": 1.9,
+     "pulse": 1.0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "close",
+     "on": "nora",
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w3",
+     "type": "extreme_close",
+     "on": "nora",
+     "az": 175,
+     "world_az": true
+    },
+    {
+     "at": "w4",
+     "type": "medium",
+     "on": "nora",
+     "az": 185,
+     "world_az": true
+    },
+    {
+     "at": "w8",
+     "type": "medium_close",
+     "on": "kai",
+     "az": 5,
+     "world_az": true
+    },
+    {
+     "at": "w12",
+     "type": "low_angle",
+     "on": "kai",
+     "az": 0,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Light poured out of her desk. For one second, he could see her. She waved. The roll book fell from his hands.",
+   "set": "classroom",
+   "lighting": "magical_discovery",
+   "not_shown": {
+    "fell": "the roll book falls as a moving prop (path keys), not as a person",
+    "hands": "the book leaves Vance's hand (held item released); no handover"
+   },
+   "place": {
+    "kai": [
+     -1.2,
+     -1.6,
+     5
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "props": [
+    {
+     "prop": "roll_book",
+     "name": "roll_book",
+     "path": [
+      [
+       0.0,
+       1.8,
+       -3.8000000000000003,
+       0,
+       -50.0
+      ],
+      [
+       "w15-0.02",
+       1.8,
+       -3.8000000000000003,
+       0,
+       -50.0
+      ],
+      [
+       "w15",
+       1.8,
+       -3.8000000000000003,
+       0,
+       3.0
+      ],
+      [
+       "w16",
+       2.0,
+       -3.6,
+       35,
+       0.12
+      ]
+     ],
+     "pos": [
+      2.0,
+      -3.6,
+      0.12
+     ],
+     "yaw": 35
+    }
+   ],
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0,
+     "until": "w15"
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "shocked",
+     "at": "w9",
+     "intensity": 1.0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "happy",
+     "at": "w6"
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "happy",
+     "at": "w6"
+    },
+    {
+     "who": "nora",
+     "do": "wave",
+     "at": "w13"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "light_pulse",
+     "at": 0,
+     "pos": [
+      1.5,
+      7.1,
+      3.0
+     ],
+     "color": "#cfe3ff",
+     "dur": 1.6,
+     "peak": 900,
+     "z": 3
+    },
+    {
+     "kind": "shockwave",
+     "at": 0,
+     "pos": [
+      3.9,
+      7.6,
+      0.08
+     ],
+     "color": "#bcd8ff",
+     "radius": 5.5
+    },
+    {
+     "kind": "motes",
+     "at": "w1",
+     "on": "nora",
+     "color": "#bcd8ff",
+     "mode": "rise",
+     "n": 24,
+     "dur": 3.0,
+     "z": 1.2
+    },
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#e6f0ff",
+     "dur": 6.5,
+     "intensity": 1.4,
+     "z": 3.4,
+     "scale": 2.0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "nora",
+     "az": 180,
+     "world_az": true,
+     "fov": 42
+    },
+    {
+     "at": "w6",
+     "type": "close",
+     "on": "nora",
+     "az": 175,
+     "world_az": true
+    },
+    {
+     "at": "w9",
+     "type": "medium_close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w13",
+     "type": "medium_close",
+     "on": "nora",
+     "az": 185,
+     "world_az": true
+    },
+    {
+     "at": "w16",
+     "type": "insert",
+     "on": "prop:roll_book",
+     "az": -50,
+     "world_az": true,
+     "el": 30,
+     "fov": 26
+    },
+    {
+     "at": "w18",
+     "type": "low_angle",
+     "on": "vance",
+     "az": 5,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Then he took his chalk and wrote present, for the first time in three years.",
+   "set": "classroom",
+   "lighting": "warm_afternoon",
+   "place": {
+    "kai": [
+     -1.2,
+     -1.6,
+     5
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -6.4,
+     2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "draw",
+     "at": "w5",
+     "until": "w8",
+     "item": "chalk"
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "relieved",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "pose",
+     "pose": "wave",
+     "keep": true,
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glyph_burst",
+     "at": "w7",
+     "color": "#ffd36e",
+     "region": [
+      0,
+      -9.7,
+      5.2,
+      3.2,
+      1.2
+     ]
+    },
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 4.5,
+     "intensity": 1.35,
+     "z": 3.4,
+     "scale": 1.9
+    }
+   ],
+   "signs": [
+    {
+     "color": "#fde68a",
+     "pos": [
+      0.0,
+      -9.71,
+      5.2
+     ],
+     "size": 0.7,
+     "style": "chalk",
+     "text": "PRESENT",
+     "show": "w6",
+     "write": 0.8,
+     "sfx": "ui_confirm"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w5",
+     "type": "insert",
+     "on": [
+      {
+       "region": {
+        "pos": [
+         0,
+         -9.7,
+         5.0
+        ],
+        "size": [
+         4.4,
+         0.1,
+         1.6
+        ]
+       }
+      }
+     ],
+     "az": 0,
+     "world_az": true,
+     "fov": 48
+    },
+    {
+     "at": "w8",
+     "type": "medium_close",
+     "on": "nora",
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w10",
+     "type": "close",
+     "on": "vance",
+     "az": 5,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "text": "Now every morning he calls her name. And this time, she answers.",
+   "set": "classroom",
+   "lighting": "warm_afternoon",
+   "place": {
+    "kai": [
+     -3.3,
+     7.6,
+     180
+    ],
+    "nora": [
+     3.9,
+     7.6,
+     180
+    ],
+    "vance": [
+     1.5,
+     -5.2,
+     -2
+    ]
+   },
+   "do": [
+    {
+     "who": "vance",
+     "do": "hold",
+     "item": "roll_book",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "vance",
+     "do": "face",
+     "face": "happy",
+     "at": "w6"
+    },
+    {
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 165,
+      "rarm.raise": -6,
+      "head.tilt": 6
+     },
+     "keep": true,
+     "who": "nora",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "nora",
+     "do": "nod",
+     "at": "w10"
+    },
+    {
+     "who": "kai",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "kai",
+     "do": "gaze",
+     "dir": "right",
+     "at": 0
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": 0,
+     "on": "nora",
+     "color": "#6fb2ff",
+     "dur": 4.3,
+     "intensity": 1.5,
+     "z": 3.4,
+     "scale": 1.9
+    },
+    {
+     "kind": "motes",
+     "at": "w10",
+     "on": "nora",
+     "color": "#ffe6a8",
+     "mode": "rise",
+     "n": 18,
+     "dur": 2.0,
+     "z": 1.2
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "vance",
+     "az": 0,
+     "world_az": true
+    },
+    {
+     "at": "w4",
+     "type": "two_shot",
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w7",
+     "type": "push_in",
+     "on": "nora",
+     "az": 180,
+     "world_az": true
+    },
+    {
+     "at": "w11",
+     "type": "wide",
+     "on": [
+      "kai",
+      "nora"
+     ],
+     "az": 180,
+     "world_az": true
+    }
+   ]
+  }
+ ]
+}

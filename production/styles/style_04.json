@@ -1,0 +1,41 @@
+{
+ "id": "style_04",
+ "name": "Robotic",
+ "launch_priority": "future (optional series: The Forbidden Protocol)",
+ "implementation_status": "planned",
+ "identity": "Mechanical characters with display faces or visors, servo posture, panel seams.",
+ "design_system": "Studio tokens + series/forbidden-protocol; Style 04 override to be written",
+ "character_architecture": "Rigid segmented body; face = emissive display or visor (no mouth shapes needed); candidates: Quaternius animated robot (CC0, not downloaded)",
+ "geometry_language": "panels, cylinders, bolts",
+ "material_language": "brushed metal, emissive displays",
+ "environment_compat": [
+  "lab, corridor, server room (to build)"
+ ],
+ "facial_capabilities": [
+  "display glyphs (new), colour states"
+ ],
+ "body_animation": [
+  "stiff walk, head scan, tool use (new)"
+ ],
+ "outfit_compat": "armour plates / modules",
+ "effects_compat": [
+  "glow",
+  "light_pulse",
+  "glyph_burst",
+  "shockwave"
+ ],
+ "camera_notes": "hard angles, push-ins on displays",
+ "asset_generation": "procedural or verified CC0 (manifest candidates quaternius-*; hashes pending download)",
+ "technical_requirements": [
+  "download only with the user's permission",
+  "hash and license-page evidence"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "one robot cast record",
+  "display face states",
+  "one cleared set"
+ ],
+ "qualification_evidence": [],
+ "commercial_status": "candidate-pending-download"
+}

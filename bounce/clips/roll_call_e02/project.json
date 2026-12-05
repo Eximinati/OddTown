@@ -1,0 +1,144 @@
+{
+ "schema": 1,
+ "id": "roll_call_e02",
+ "title": "Roll Call E02",
+ "request": "Test B: episode two of The Roll Call, reusing cast, set and props; nothing new built",
+ "workflow": "video",
+ "state": "requested",
+ "created": "2026-12-05T01:44:49",
+ "updated": "2026-12-05T01:44:54",
+ "history": [
+  {
+   "ts": "2026-12-05T01:44:49",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "series": "the-roll-call",
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": []
+ },
+ "cast": [
+  "s02:kai",
+  "s02:nora",
+  "s02:vance"
+ ],
+ "environments": [
+  "set:classroom"
+ ],
+ "assets": {
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:nora": {
+   "version": "1.0.0",
+   "sha256": "8be2ed58a8c7d5615c8c267d57b65f6a254646e3a21ef5ef4b0c717103eabc82",
+   "commercial": true
+  },
+  "s02:vance": {
+   "version": "1.0.0",
+   "sha256": "60a6995c0a8b4183ac87760ebc82b2d2b48833755b7bd8323d603bc49dad945d",
+   "commercial": true
+  },
+  "set:classroom": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:roll_book": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glow": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:insert": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:wide": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:night_interior": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:supernatural_mystery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "kokoro",
+  "voice": "am_michael",
+  "raw_sha256": "6d358a4e04f5d26095f2d69dd9d81e906ec5db520fd9164b837adbb551ff1ae2",
+  "vo_sha256": "967927e3600c37cadba1619e633c3460fcf4a1eb9f934c03d7e316d9801b61a1",
+  "rights_attestation": null,
+  "script_sha256": "755aea7a39a5851ea1ef06150e49b4118bc3b5316aabd4bab5f6572c280c6a6c",
+  "duration_s": 12.079,
+  "words": 36
+ },
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-05T01:44:50",
+   "changed": [
+    "plan",
+    "script",
+    "voice"
+   ],
+   "plan": "647a075bc7097a5bf34d905e04767b3aacb217eb269af92189c641bf572326dd",
+   "script": "755aea7a39a5851ea1ef06150e49b4118bc3b5316aabd4bab5f6572c280c6a6c",
+   "voice": "967927e3600c37cadba1619e633c3460fcf4a1eb9f934c03d7e316d9801b61a1"
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 14,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

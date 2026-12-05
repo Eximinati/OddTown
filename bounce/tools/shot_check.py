@@ -13,7 +13,11 @@ Flags, per shot (sampled just after the cut and at its middle):
 """
 import math
 
-ASPECT = 9 / 16.0
+try:                                   # frame shape of the project (bounce/camera/aspect.py); portrait when not set
+    import aspect as _aspect
+    ASPECT = _aspect.ratio(_aspect.CURRENT)
+except ImportError:
+    ASPECT = 9 / 16.0
 
 
 def _sub(a, b):

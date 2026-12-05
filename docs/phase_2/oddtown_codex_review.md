@@ -1,0 +1,25 @@
+# Independent Codex review of the `/oddtown` changes (2026-12-05)
+
+Reviewer: `codex exec --sandbox read-only` (Codex CLI 0.169.0), one pass, read-only (the user authorised one pass). It read the uncommitted working tree on top of `9863eda`,
+did not run tests, renders or Blender, and reported 15 findings (8 critical, 4 high, 3 medium) plus what it found sound. Every fix below has a test (`tests/test_phase_2_oddtown.py`) that passes now;
+I did not run each test against the old code to watch it fail, so they prove the new behaviour, not the exact shape of the old hole. The fixes themselves were NOT re-reviewed by Codex (one pass only).
+
+| # | Finding (short) | Severity | Disposition |
+|---|---|---|---|
+| 1 | a rights statement like "I do not own this" cleared the user-supplied voice; JSON `null` passed | critical | **fixed**: `make_voice.rights_problem` (text, length, plain negations refused); the statement is bound to the recording's hash (`attested_sha256`); the gate requires a string of real length and the same hash. Limit: code cannot judge the law or know who typed the words. The skill rule is that the statement is the user's own sentence |
+| 2 | resuming an interrupted commercial job trusts PNG size, so a substituted same-size frame would get a digest | critical | **fixed after the Test A render finished** (it changes `bounce/run.py`, which the running render uses): in commercial mode work frames left by an interrupted run are redrawn, never trusted. Diagnostic previews keep fast resume |
+| 3 | edited face texture passes: mean threshold lets a 64x64 patch through; the memo file is writable | critical | **fixed without touching `face_state.py`** (that file is part of every segment's cache key; editing it would have forced a redraw of Test A, outside the authorised budget): new `bounce/core/facecheck.py` demands pixel agreement (real faces differ by 0; limit 3), no memo; the gate calls it. `face_state.verify_cached` is left in place, unused by the gate, and should be removed with the next planned redraw |
+| 4 | final approval accepted "No" and an unrendered project | critical | **fixed**: negative words refused; nothing to approve unless the file exists (out.mp4 / vo.wav); final needs valid look and audio approvals first. Limit: code cannot prove the words are the user's |
+| 5 | an obsolete approval still authorises final; `make_video final` never checked the project | critical | **fixed**: approvals are compared with the files as they are now (no cached flag); `set_state(final_*)` and `make_video.py final` (via `_require_project_approvals`) both use `final_gate` |
+| 6 | approval survives a music or caption change | critical | **fixed**: music, captions and the rendered video are fingerprinted; look/audio/final cover the right sets |
+| 7 | a Windows replace failure leaves a mixed old/new voice clip | critical | **fixed**: `voicetxn._commit` parks the old generation and puts it back on any failure (test with an injected failure) |
+| 8 | a torn `READY` marker blocks every later voice run | critical | **fixed**: READY is written to a temp file and renamed; a malformed READY is discarded |
+| 9 | "script ok" did not prove a lock; revisions could not pass | high | **fixed**: lock, original hash, active revision, optional `--require-plan` |
+| 10 | forced alignment is not an exact-script check (it aligns against the requested words) | high | **not fixed, documented**: `vo_prep` only detects gross mismatch. An exactness check for a human recording needs speech recognition (a model we do not ship) or the user's confirmation. The skill and guide tell the assistant to ask the user to confirm they read the script as written |
+| 11 | standalone commercial preflight rejects a clean (not yet drawn) face cache | high | **fixed** in `facecheck` (a not-yet-drawn face is fine if its name is one our generator writes for the current identity record) |
+| 12 | asset search listed unregistered sounds/fonts as cleared | high | **fixed**: file-backed entries use `provenance.check_path`; test drops a stray wav |
+| 13 | project aspect can disagree with the render | medium | **fixed** (as a warning): `sync` reports when the project's requested aspect differs from plan.json, which is what the render follows |
+| 14 | routing took only the first match | medium | **fixed**: `route` returns the primary workflow, `also`, and `constraints`; "a video set in a school" is not an environment request |
+| 15 | vacuous tests; control without prepared audio; face test needs an ignored PNG | medium | **fixed**: positive and negative commercial-search assertions; complete attestation fixture in the gate demo; the face fixture is generated in a temp cache |
+
+Found sound by Codex: the normal `voice` command shares the clip lock; a failure before READY leaves the old narration; the gate rejects raw bytes that no longer match their provenance; completed commercial segments require full digest lists and reject standalone PNG edits; 16:9 dimensions follow an explicit plan aspect.

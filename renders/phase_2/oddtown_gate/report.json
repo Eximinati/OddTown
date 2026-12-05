@@ -1,0 +1,107 @@
+{
+ "note": "temp manifests/clips only; assets/manifest.json untouched",
+ "cases": [
+  {
+   "case": "preview-only cloud voice (edge)",
+   "expected": "refused",
+   "result": "refused: voice provider 'edge' is blocked-unverified-rights: 2026-12-04: edge-tts README gives no terms for the audio; the Microsoft terms page could not be fetched (HTTP 404). Treated as prototype/preview only.",
+   "pass_": true
+  },
+  {
+   "case": "local voice not yet cleared (kokoro)",
+   "expected": "refused",
+   "result": "refused: voice provider 'kokoro' is candidate-pending-review: 2026-12-04: model card says \"Apache-licensed weights ... production environments\" and states no limits on generated audio. NOT cleared: (1) the two model files are not downloade",
+   "pass_": true
+  },
+  {
+   "case": "own recording without the user's rights statement",
+   "expected": "refused",
+   "result": "refused: your own recording has no rights statement from you (rerun: make_video.py voice <clip> --own-audio <file> --rights \"<who recorded it and owns it, in your words>\"). Previews still work without it.",
+   "pass_": true
+  },
+  {
+   "case": "own recording, then the file is swapped",
+   "expected": "refused",
+   "result": "refused: narration file changed after voice_provenance.json was written",
+   "pass_": true
+  },
+  {
+   "case": "rights statement not attributed to the user",
+   "expected": "refused",
+   "result": "refused: your own recording has no rights statement from you (rerun: make_video.py voice <clip> --own-audio <file> --rights \"<who recorded it and owns it, in your words>\"). Previews still work without it.",
+   "pass_": true
+  },
+  {
+   "case": "legacy Roblox-origin avatar",
+   "expected": "refused",
+   "result": "refused: avatar 'classic:builderman' is a legacy Roblox-origin asset (restricted-roblox-terms): only Style 02 originals (s02:<id>) may be used commercially",
+   "pass_": true
+  },
+  {
+   "case": "invented Style 02 actor with no record",
+   "expected": "refused",
+   "result": "refused: no Style 02 identity record for 'ghost'",
+   "pass_": true
+  },
+  {
+   "case": "set with no cleared environment entry",
+   "expected": "refused",
+   "result": "refused: set 'dining_room' has no cleared environment entry (cleared sets: classroom)",
+   "pass_": true
+  },
+  {
+   "case": "music file nobody recorded",
+   "expected": "refused",
+   "result": "refused: audio/music.mp3 is not recorded as cleared (add a manifest entry with file_hash sha256:82c36d8ffa43...)",
+   "pass_": true
+  },
+  {
+   "case": "cleared sound file edited after review (hash no longer matches the lock)",
+   "expected": "refused",
+   "result": "refused: assets/sfx/amb_house.wav changed since it was locked (assets/provenance_lock.json)",
+   "pass_": true
+  },
+  {
+   "case": "CONTROL: Style 02 cast member Nora",
+   "expected": "accepted",
+   "result": "accepted",
+   "pass_": true
+  },
+  {
+   "case": "CONTROL: classroom set",
+   "expected": "accepted",
+   "result": "accepted",
+   "pass_": true
+  },
+  {
+   "case": "CONTROL: user voice with a real statement and untouched file",
+   "expected": "accepted",
+   "result": "accepted",
+   "pass_": true
+  },
+  {
+   "case": "CONTROL: user voice with prepared audio and attestation",
+   "expected": "accepted",
+   "result": "accepted",
+   "pass_": true
+  },
+  {
+   "case": "prepared narration edited after attestation",
+   "expected": "refused",
+   "result": "refused: audio/vo.wav is not the prepared version of the cleared narration (run `make_video.py voice` again)",
+   "pass_": true
+  },
+  {
+   "case": "rights statement of null (not text)",
+   "expected": "refused",
+   "result": "refused: your own recording has no rights statement from you (rerun: make_video.py voice <clip> --own-audio <file> --rights \"<who recorded it and owns it, in your words>\"). Previews still work without it.",
+   "pass_": true
+  },
+  {
+   "case": "rights statement that says the opposite",
+   "expected": "refused",
+   "result": "refused: that rights statement says you do NOT have the rights (or is unclear): say plainly who recorded it and that you may use it",
+   "pass_": true
+  }
+ ]
+}

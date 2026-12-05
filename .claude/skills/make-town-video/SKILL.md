@@ -30,7 +30,8 @@ python make_video.py cast
 ```
 
 That makes `bounce/clips/<name>/` with `script.txt` and a starter `plan.json` (one beat per sentence).
-Look at `assets/cast_lineup.jpg` to choose who plays whom. Ask the user only if they care ("Want to pick the
+**Two kinds of cast.** For ANY video you may publish or sell (commercial work, the `/oddtown` skill, `final`), use only the original Style 02 cast and sets: `python tools/oddtown.py assets --category character --commercial` (today `s02:kai`, `s02:nora`, `s02:vance`; set `classroom`). `make_video.py cast` and `cast_lineup.jpg` show the Roblox-origin avatars: those are for private tests only and the commercial gate blocks them. For everything beyond a quick test, prefer the `oddtown` skill.
+For a quick private test, look at `assets/cast_lineup.jpg` to choose who plays whom. Ask the user only if they care ("Want to pick the
 characters, or should I?"). Need someone who doesn't exist (a coach, a robot kid)? Use the `new-character` skill.
 
 ## 3. Stage it: write plan.json
@@ -124,7 +125,7 @@ Run it in the background if you can. If the computer struggles, set `"render_job
 
 ## 8. Done!
 
-- Tell them the file: `bounce/clips/<name>/out.mp4` (1080x1920, ready for YouTube Shorts / TikTok). Open the
+- Tell them the file: `bounce/clips/<name>/out.mp4`. On this computer a preview is 540x960; a 1080x1920 final only exists after the user authorised it (`final --authorize-1080p`). Open the
   folder for them if you can.
 - Say what you checked (the pictures) and what you could not (you can't hear it): ask them to listen to the voice.
 - **Music (optional):** without a music file, a soft background bed is made automatically. For real music: free

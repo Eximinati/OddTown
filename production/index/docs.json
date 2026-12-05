@@ -1,0 +1,92 @@
+{
+ "generated": "2026-12-05",
+ "note": "load only the row you need",
+ "docs": [
+  {
+   "path": "production/audio/earshot_and_foley.md",
+   "bytes": 1573,
+   "when": "sound effects, Earshot decision"
+  },
+  {
+   "path": "production/audio/voice_and_music.md",
+   "bytes": 1602,
+   "when": "narration, own recording, music"
+  },
+  {
+   "path": "production/direction/acting_effects_lighting.md",
+   "bytes": 1116,
+   "when": "acting, effects, lighting presets"
+  },
+  {
+   "path": "production/direction/staging_and_camera.md",
+   "bytes": 1535,
+   "when": "staging plan.json, shots, check problems"
+  },
+  {
+   "path": "production/genres/README.md",
+   "bytes": 1899,
+   "when": "choosing/mixing genres"
+  },
+  {
+   "path": "production/qa/review_checklists.md",
+   "bytes": 1290,
+   "when": "self-review before showing/final"
+  },
+  {
+   "path": "production/roles.md",
+   "bytes": 2876,
+   "when": "choosing who does what / delegating"
+  },
+  {
+   "path": "production/workflows/README.md",
+   "bytes": 1344,
+   "when": "routing a request"
+  },
+  {
+   "path": "production/workflows/final_publish.md",
+   "bytes": 1314,
+   "when": "final export / publishing package"
+  },
+  {
+   "path": "production/workflows/ideas.md",
+   "bytes": 1428,
+   "when": "ideas, research, premise selection"
+  },
+  {
+   "path": "production/workflows/landscape_longform_series.md",
+   "bytes": 1592,
+   "when": "16:9, long-form, series, resume"
+  },
+  {
+   "path": "production/workflows/missing_assets.md",
+   "bytes": 1821,
+   "when": "an asset is missing"
+  },
+  {
+   "path": "production/workflows/refine.md",
+   "bytes": 1602,
+   "when": "user feedback on a preview"
+  },
+  {
+   "path": "production/workflows/video.md",
+   "bytes": 2044,
+   "when": "making a full video"
+  },
+  {
+   "path": "production/writing/craft.md",
+   "bytes": 1883,
+   "when": "writing or reviewing a script"
+  },
+  {
+   "path": "production/writing/hooks_rehooks.md",
+   "bytes": 871,
+   "when": "hook, rehook, ending"
+  },
+  {
+   "path": "production/writing/originality_review.md",
+   "bytes": 973,
+   "when": "any AI-written script before lock"
+  }
+ ],
+ "styles": "production/styles/*.json via tools/oddtown.py styles"
+}

@@ -1,0 +1,298 @@
+{
+ "schema": 1,
+ "id": "present_roll",
+ "title": "Present",
+ "request": "Phase 2 Test A: autonomous original Short, Style 02, mixed genre (supernatural + emotional drama + mystery + school life)",
+ "workflow": "video",
+ "state": "storyboard_ready",
+ "created": "2026-12-05T01:31:49",
+ "updated": "2026-12-05T02:02:58",
+ "history": [
+  {
+   "ts": "2026-12-05T01:31:49",
+   "state": "requested",
+   "note": "project created"
+  },
+  {
+   "ts": "2026-12-05T02:02:47",
+   "state": "idea_selected",
+   "note": "premise written for Test A"
+  },
+  {
+   "ts": "2026-12-05T02:02:47",
+   "state": "script_prepared",
+   "note": "script written"
+  },
+  {
+   "ts": "2026-12-05T02:02:47",
+   "state": "script_locked",
+   "note": "script locked"
+  },
+  {
+   "ts": "2026-12-05T02:02:48",
+   "state": "production_planned",
+   "note": "plan.json passes check (0 problems)"
+  },
+  {
+   "ts": "2026-12-05T02:02:48",
+   "state": "assets_ready",
+   "note": "all assets reused, one new prop (roll_book) registered"
+  },
+  {
+   "ts": "2026-12-05T02:02:48",
+   "state": "audio_ready",
+   "note": "guide narration (kokoro, diagnostic: not cleared for commercial)"
+  },
+  {
+   "ts": "2026-12-05T02:02:48",
+   "state": "storyboard_ready",
+   "note": "stills viewed and fixed"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "series": "the-roll-call",
+ "genre": {
+  "primary": "supernatural",
+  "flavours": [
+   "emotional drama",
+   "mystery",
+   "school life"
+  ]
+ },
+ "idea": {
+  "premise": "A teacher keeps marking a ghost student absent because saying she is present would admit she is gone; a classmate says 'Present' for her.",
+  "originality": {
+   "checked": "self-review by the assistant on 2026-12-05 (not legal advice)",
+   "conventions_used": "ghost-in-the-classroom, roll call, unfinished grief",
+   "specific_expressions_copied": "none known",
+   "characters": "Kai/Nora/Vance are this studio's own cast"
+  },
+  "origin": "written by the assistant for Test A; not supplied by the user"
+ },
+ "research": [],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-05T02:02:46",
+    "note": "original",
+    "sha256": "b10c5bcf874a7f0e999ede8166082a49cf51fab68f63684188e107ad01fba7d1"
+   }
+  ],
+  "original_sha256": "b10c5bcf874a7f0e999ede8166082a49cf51fab68f63684188e107ad01fba7d1",
+  "locked": true
+ },
+ "cast": [
+  "s02:kai",
+  "s02:nora",
+  "s02:vance"
+ ],
+ "environments": [
+  "set:classroom"
+ ],
+ "assets": {
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:nora": {
+   "version": "1.0.0",
+   "sha256": "8be2ed58a8c7d5615c8c267d57b65f6a254646e3a21ef5ef4b0c717103eabc82",
+   "commercial": true
+  },
+  "s02:vance": {
+   "version": "1.0.0",
+   "sha256": "60a6995c0a8b4183ac87760ebc82b2d2b48833755b7bd8323d603bc49dad945d",
+   "commercial": true
+  },
+  "set:classroom": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:roll_book": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:appear_burst": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glow": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glyph_burst": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:light_pulse": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:shockwave": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:extreme_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:insert": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:low_angle": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:pull_back": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:push_in": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:reveal": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:two_shot": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:wide": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:bright_everyday": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:dramatic_mystery_classroom": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:emotional_closeup": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:magical_discovery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:night_interior": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:warm_afternoon": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "kokoro",
+  "voice": "am_michael",
+  "raw_sha256": "cad4afdd02662db471931a720ee97e79a448c00145d381d0fcd790f6431b2e3b",
+  "vo_sha256": "57a2d6c90da39de7e871506a39fe4e62a86305774d9657db2c86bdb1cc7b7514",
+  "rights_attestation": null,
+  "script_sha256": "ae3a4eba53a6eca15e0d2289f44805fba1cfed2206e8241abd3d6416e1d9bbd6",
+  "duration_s": 53.037,
+  "words": 155
+ },
+ "render": {
+  "authorized_budget": {
+   "renderer": "Blender 3.6 legacy EEVEE on Intel HD 4600",
+   "resolution": "540x960",
+   "frames": 1500,
+   "max_seconds_per_frame": 60.0,
+   "stop_conditions": [
+    "first driver reset or crash",
+    "a frame slower than max_seconds_per_frame",
+    "memory pressure"
+   ],
+   "user_said": "Yes, authorise this budget (Recommended): 540x960 preview, up to ~1,500 frames for Test A (+ one selective redraw), up to ~40 stills, stop conditions as stated",
+   "ts": "2026-12-05T01:31:50"
+  }
+ },
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-05T02:02:52",
+   "changed": [
+    "plan",
+    "script",
+    "voice"
+   ],
+   "plan": "351e0240f52059f5a4dcc0f69af3910eb5279bd09cc157efb163abd2874dfd8b",
+   "script": "b10c5bcf874a7f0e999ede8166082a49cf51fab68f63684188e107ad01fba7d1",
+   "voice": "57a2d6c90da39de7e871506a39fe4e62a86305774d9657db2c86bdb1cc7b7514",
+   "music": null,
+   "captions": null,
+   "video": null
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "new_assets": 1,
+  "reused_assets": 28,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

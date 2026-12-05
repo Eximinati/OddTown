@@ -95,5 +95,7 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `voice-provider-edge` | voice-provider | blocked-unverified-rights |  |
 | `voice-provider-kokoro` | voice-provider | candidate-pending-review |  |
 | `voice-provider-elevenlabs` | voice-provider | blocked-plan-terms-unrecorded |  |
+| `voice-provider-user-supplied` | voice-provider | user-attested-own-recording |  |
+| `prop-s02-roll-book` | props | cleared-original | style_02_roblox_like |
 
 186 files are pinned in `assets/provenance_lock.json`.

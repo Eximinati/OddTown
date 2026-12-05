@@ -346,6 +346,31 @@ def mug(loc=(0,0,0), yaw=0, scale=1):
     return group("Ceramic coffee mug",[cup,handle,liquid,highlight],loc,yaw,scale)
 
 
+def roll_book(loc=(0,0,0), yaw=0, scale=1):
+    """Hardbound class roll register, closed: green cloth boards, rounded spine, gold corners, a rust ribbon and a label plate.
+    About 1.1 x 1.45 studs, 0.22 thick, lying flat. Local +Y is the front edge. (Oddtown original, 2026-12-05.)"""
+    cloth = grain(surface("cotton","#2F5A4E",roughness=.74),"#2F5A4E",(22,22,30),.1,.005)
+    edge = surface("paper","#CDB896")
+    plate = surface("paper",CREAM)
+    brass = surface("paper",GOLD)
+    ribbon = surface("cotton",RUST)
+    w,d,h = 1.1,1.45,.22
+    parts = [box("Page block",(.014,0,h*.5),(w-.075,d-.07,h-.07),edge,.01),
+             box("Back board",(0,0,.02),(w,d,.04),cloth,.012),
+             box("Front board",(0,0,h-.02),(w,d,.04),cloth,.012),
+             box("Rounded spine",(-w/2+.03,0,h*.5),(.075,d,h),cloth,.032)]
+    for sx in (-1,1):
+        for sy in (-1,1):
+            parts.append(box("Brass corner",(sx*(w/2-.055),sy*(d/2-.055),h-.04),(.11,.11,.012),brass,.004))
+    for z in (h*.3,h*.5,h*.7):
+        parts.append(box("Leaf edge line",(w/2-.012,0,z),(.002,d-.1,.003),surface("paper","#B09A7A"),0))
+    parts.append(box("Label plate",(.06,.18,h+.003),(.62,.4,.008),plate,.003))
+    parts.append(box("Label frame",(.06,.18,h+.001),(.68,.46,.006),brass,.003))
+    parts.append(label("ROLL",(.06,.2,h+.012),.15,surface("paper",INK)))
+    parts.append(box("Ribbon bookmark",(.1,-d/2-.055,h*.45),(.09,.12,.016),ribbon,.004))
+    return group("Class roll register",parts,loc,yaw,scale)
+
+
 def chalk(loc=(0,0,0), color="#F4EEDF"):
     ob = lathe("White chalk",[(.046,0),(.058,.015),(.058,.36),(.050,.409),(.036,.426)],
                surface("paper",color),16,wobble=.002)

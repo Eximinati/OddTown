@@ -1,0 +1,69 @@
+{
+ "id": "style_02",
+ "name": "Roblox-like (independently designed)",
+ "launch_priority": "1st",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Original blocky-friendly students and teachers with expressive painted faces, soft school-room realism, warm tokens. Not Roblox art.",
+ "design_system": "docs/subphase_1_1b/STYLE_02.md, FACE_1_2.md, LOOK_AND_SETS.md, tokens.json (Studio -> Style -> Series -> Scene)",
+ "character_architecture": "R6-6joint compact-broad bodies; head-s02-h1 + face-s02-f1 graphic face; outfit/hair/accessory ids per cast record (assets/style02/cast/*.json)",
+ "geometry_language": "bevelled boxes, rounded hair shells, procedural cloth panels",
+ "material_language": "token_mat families (cotton, ceramic, paper, painted_wood, tile) from blender/style02_materials.py",
+ "environment_compat": [
+  "classroom (cleared)"
+ ],
+ "facial_capabilities": [
+  "23 emotions",
+  "gaze x5",
+  "blink x3",
+  "speech mouths",
+  "accents blush/sweat/tear"
+ ],
+ "body_animation": [
+  "walk",
+  "run",
+  "jump",
+  "fall",
+  "sit (set seats only)",
+  "hold",
+  "draw (chalk)",
+  "point",
+  "wave",
+  "pose (channel dicts)",
+  "fly",
+  "nod",
+  "look",
+  "shock",
+  "turn"
+ ],
+ "outfit_compat": "a new outfit = new outfit-s02-* manifest id + cast record version; never edit a record in place",
+ "effects_compat": [
+  "glow",
+  "glyph_burst",
+  "shockwave",
+  "motes",
+  "light_pulse",
+  "vanish_burst",
+  "appear_burst",
+  "clock",
+  "time_reset"
+ ],
+ "camera_notes": "Faces are flat pictures: any shot subject must face within 70 degrees of the lens (check BACK). Students face the board -> film them from the board side; teachers facing the class -> film from the back of the room.",
+ "asset_generation": "blender/style02_{import,hair,wardrobe,cast,materials,faces}.py, tools/build_wardrobe_textures.py, blender/school_props.py; props in bounce/render/proplib.py + core/propinfo.py",
+ "technical_requirements": [
+  "every id in assets/manifest.json + provenance_lock.json",
+  "python make_video.py check = 0 problems",
+  "stills looked at"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "s02: cast records",
+  "classroom or another cleared set"
+ ],
+ "qualification_evidence": [
+  "renders/phase_1a",
+  "renders/phase_2/stills",
+  "docs/phase_2/commercial_gate.md",
+  "renders/phase_2/oddtown_test_a (Test A, unapproved)"
+ ],
+ "commercial_status": "cleared-original"
+}

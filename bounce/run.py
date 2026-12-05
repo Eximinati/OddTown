@@ -89,9 +89,25 @@ def missing_ranges(folder, first, last, size):
             start = None
 
 
+def discard_untrusted_work(folder, opts):
+    """Commercial mode: frames left by an interrupted run were not drawn by THIS run, and a PNG of the right size could be anything
+    (Codex finding 2). Redraw them; their bytes are what the digests will certify. Diagnostic previews keep fast resume."""
+    if opts.get("mode") != "commercial":
+        return 0
+    first, last = opts["frames"]
+    gone = 0
+    for name in segcache.frame_names(first, last):
+        if (folder / name).is_file():
+            (folder / name).unlink()
+            gone += 1
+    return gone
+
+
 def draw_frames(work, opts, *, legacy_resume=None):
     folder = work / "frames"
     folder.mkdir(exist_ok=True)
+    if legacy_resume is None:
+        discard_untrusted_work(folder, opts)
     bake = work / "bake.json"
     first, last = opts["frames"]
     size = tuple(map(int, opts["res"].split("x")))
