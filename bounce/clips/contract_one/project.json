@@ -1,0 +1,540 @@
+{
+ "schema": 1,
+ "id": "contract_one",
+ "title": "Contract One",
+ "request": "story script and preview about dragons, powers, manhwa glass guild buildings, game system, and Style 02 Roblox-like characters",
+ "workflow": "video",
+ "state": "preview_ready",
+ "created": "2026-12-06T21:26:05",
+ "updated": "2026-12-06T22:21:23",
+ "history": [
+  {
+   "ts": "2026-12-06T21:26:05",
+   "state": "requested",
+   "note": "project created"
+  },
+  {
+   "ts": "2026-12-06T21:26:24",
+   "state": "script_locked",
+   "note": "Script locked for Contract: One"
+  },
+  {
+   "ts": "2026-12-06T21:50:56",
+   "state": "storyboard_ready",
+   "note": "Refined Iron Dragon horns/plume, tapered Dragon Scale, Captain gold armor, HUD sizing, and dragon hero framing; all 11 beats ok in make_video.py check"
+  },
+  {
+   "ts": "2026-12-06T22:16:43",
+   "state": "preview_ready",
+   "note": "Rendered 540x960 diagnostic preview (1051 frames, 11 segments, 0 empty frames); Kokoro am_puck guide audio unapproved for publishing"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-06T21:26:24",
+    "note": "original",
+    "sha256": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f"
+   }
+  ],
+  "original_sha256": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+  "locked": true
+ },
+ "cast": [
+  "s02:captain",
+  "s02:kai",
+  "s02:nora"
+ ],
+ "environments": [
+  "set:guild_rooftop"
+ ],
+ "assets": {
+  "s02:captain": {
+   "version": "1.0.0",
+   "sha256": "4bff1f71636cb617fa829621b4cd441f72fea83edace8a39282c74706fd587d5",
+   "commercial": true
+  },
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:nora": {
+   "version": "1.0.0",
+   "sha256": "8be2ed58a8c7d5615c8c267d57b65f6a254646e3a21ef5ef4b0c717103eabc82",
+   "commercial": true
+  },
+  "set:guild_rooftop": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:dragon_collar_broken": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:dragon_scale": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glow": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glyph_burst": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:light_pulse": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:shockwave": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:object": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:reaction": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:two_shot": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:wide": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:dramatic_confrontation": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:magical_discovery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:supernatural_mystery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:suspense": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:warm_afternoon": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "kokoro",
+  "voice": "am_puck",
+  "raw_sha256": "eae9cbc29b0e486150ba3af8271460bd4a8673c16a3f38190e24d8b94bfc8d3d",
+  "vo_sha256": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+  "rights_attestation": null,
+  "script_sha256": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+  "duration_s": 43.794,
+  "words": 151
+ },
+ "render": {
+  "authorized_budget": {
+   "renderer": "Blender 3.6 legacy EEVEE on Intel HD 4600",
+   "resolution": "540x960",
+   "frames": 1550,
+   "max_seconds_per_frame": 60.0,
+   "stop_conditions": [
+    "first driver reset or crash",
+    "a frame slower than max_seconds_per_frame",
+    "memory pressure"
+   ],
+   "user_said": "Now turn this into a video. I want perfect dragon style and every object perfect. You may make preview first.",
+   "ts": "2026-12-06T21:26:05"
+  }
+ },
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-06T21:31:00",
+   "changed": [
+    "plan",
+    "script",
+    "voice"
+   ],
+   "plan": "a410aba3d45c37042d44aea8c7461fe47b0d80c7211ed73ed6b37f9cca181004",
+   "script": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+   "voice": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 2,
+   "ts": "2026-12-06T21:50:55",
+   "changed": [
+    "plan"
+   ],
+   "plan": "d5a131fd7c66dd132267499c4f5a14010bd64200f6d38d8109cfb0edba9519ec",
+   "script": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+   "voice": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 3,
+   "ts": "2026-12-06T22:16:42",
+   "changed": [
+    "video"
+   ],
+   "plan": "d5a131fd7c66dd132267499c4f5a14010bd64200f6d38d8109cfb0edba9519ec",
+   "script": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+   "voice": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+   "music": null,
+   "captions": null,
+   "video": "fdbfa0d29fd133a220851c9201aacf0b6dd9103f6b8607ada411c6c9b03e55ad"
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ },
+ "breakdown": {
+  "story_id": "contract_one",
+  "title": "Contract One",
+  "genre": {},
+  "duration_s": 43.8,
+  "format": "short",
+  "aspect": "9:16",
+  "visual_style": "style_02",
+  "characters": [
+   {
+    "role": "captain",
+    "id": "s02:captain",
+    "wardrobe": [
+     "outfit-s02-captain-armor"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "kai",
+    "id": "s02:kai",
+    "wardrobe": [
+     "outfit-s02-kai-hoodie",
+     "acc-s02-backpack"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "nora",
+    "id": "s02:nora",
+    "wardrobe": [
+     "outfit-s02-nora-cardigan",
+     "acc-s02-satchel"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   }
+  ],
+  "character_relationships": {},
+  "locations": [
+   "guild_rooftop"
+  ],
+  "lighting_progression": [
+   "supernatural_mystery",
+   "supernatural_mystery",
+   "magical_discovery",
+   "dramatic_confrontation",
+   "suspense",
+   "dramatic_confrontation",
+   "suspense",
+   "suspense",
+   "magical_discovery",
+   "magical_discovery",
+   "warm_afternoon"
+  ],
+  "important_objects": [
+   "dragon_collar_broken",
+   "dragon_scale"
+  ],
+  "actions": [
+   "face",
+   "gaze",
+   "hold",
+   "jump",
+   "point",
+   "pose",
+   "run",
+   "walk"
+  ],
+  "facial_expressions": [
+   "confident",
+   "curious",
+   "determined",
+   "determined@1.0",
+   "happy",
+   "nervous",
+   "relieved",
+   "scared",
+   "scared@1.0",
+   "shocked@1.0",
+   "smug",
+   "surprised",
+   "surprised@1.0",
+   "worried"
+  ],
+  "gazes": [
+   "left",
+   "up"
+  ],
+  "camera_requirements": [
+   "close",
+   "medium",
+   "medium_close",
+   "object",
+   "reaction",
+   "tracking",
+   "two_shot",
+   "wide"
+  ],
+  "effects": [
+   "glow",
+   "glyph_burst",
+   "light_pulse",
+   "motes",
+   "shockwave"
+  ],
+  "signs": [
+   "CONTRACT: 1",
+   "DEBT: 0",
+   "DEBT: 999",
+   "RANK: F",
+   "RANK: S",
+   "RETURN: FIRE",
+   "SKILL: RETURN",
+   "TIMER: 3..2"
+  ],
+  "sound_requirements": {
+   "narration_words": 151,
+   "dialogue_actors": [],
+   "sfx": [],
+   "audio": {
+    "provider": "kokoro",
+    "voice": "am_puck",
+    "raw_sha256": "eae9cbc29b0e486150ba3af8271460bd4a8673c16a3f38190e24d8b94bfc8d3d",
+    "vo_sha256": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+    "rights_attestation": null,
+    "script_sha256": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+    "duration_s": 43.794,
+    "words": 151
+   },
+   "music": false
+  },
+  "continuity_states": [
+   {
+    "beat": 0,
+    "set": "guild_rooftop",
+    "lighting": "supernatural_mystery",
+    "props": [],
+    "signs": [
+     "DEBT: 0"
+    ],
+    "fx": [
+     "glow"
+    ]
+   },
+   {
+    "beat": 1,
+    "set": "guild_rooftop",
+    "lighting": "supernatural_mystery",
+    "props": [],
+    "signs": [
+     "RANK: F",
+     "RANK: S"
+    ],
+    "fx": []
+   },
+   {
+    "beat": 2,
+    "set": "guild_rooftop",
+    "lighting": "magical_discovery",
+    "props": [],
+    "signs": [
+     "SKILL: RETURN"
+    ],
+    "fx": [
+     "glow",
+     "motes"
+    ]
+   },
+   {
+    "beat": 3,
+    "set": "guild_rooftop",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "dragon_scale"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 4,
+    "set": "guild_rooftop",
+    "lighting": "suspense",
+    "props": [
+     "dragon_scale"
+    ],
+    "signs": [
+     "DEBT: 999"
+    ],
+    "fx": [
+     "light_pulse",
+     "glyph_burst"
+    ]
+   },
+   {
+    "beat": 5,
+    "set": "guild_rooftop",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "dragon_scale"
+    ],
+    "signs": [],
+    "fx": [
+     "glow",
+     "motes"
+    ]
+   },
+   {
+    "beat": 6,
+    "set": "guild_rooftop",
+    "lighting": "suspense",
+    "props": [
+     "dragon_scale"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 7,
+    "set": "guild_rooftop",
+    "lighting": "suspense",
+    "props": [
+     "dragon_scale"
+    ],
+    "signs": [
+     "TIMER: 3..2"
+    ],
+    "fx": [
+     "glow"
+    ]
+   },
+   {
+    "beat": 8,
+    "set": "guild_rooftop",
+    "lighting": "magical_discovery",
+    "props": [
+     "dragon_scale"
+    ],
+    "signs": [
+     "RETURN: FIRE"
+    ],
+    "fx": [
+     "light_pulse",
+     "glow"
+    ]
+   },
+   {
+    "beat": 9,
+    "set": "guild_rooftop",
+    "lighting": "magical_discovery",
+    "props": [
+     "dragon_collar_broken"
+    ],
+    "signs": [],
+    "fx": [
+     "shockwave",
+     "glyph_burst",
+     "light_pulse"
+    ]
+   },
+   {
+    "beat": 10,
+    "set": "guild_rooftop",
+    "lighting": "warm_afternoon",
+    "props": [],
+    "signs": [
+     "CONTRACT: 1"
+    ],
+    "fx": [
+     "motes",
+     "glow"
+    ]
+   }
+  ],
+  "missing_capabilities": [],
+  "blocked_commercial": []
+ }
+}

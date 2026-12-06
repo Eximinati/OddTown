@@ -221,11 +221,11 @@ def build_index():
         meta = read_json(f.with_suffix(".json"))
         spots = meta.get("spots", {})
         spot_names = list(spots.keys()) if isinstance(spots, dict) else [str(x) for x in spots]
-        add("set:" + f.stem, "environment", "style_02" if f.stem == "classroom" else "legacy", [f.stem, "environment", meta.get("use", ""),
+        add("set:" + f.stem, "environment", "style_02" if (f.stem == "classroom" or bad is None) else "legacy", [f.stem, "environment", meta.get("use", ""),
             meta.get("look", "")] + spot_names[:12], bad is None,
             "cleared" if bad is None else "blocked", meta.get("use", ""), reason=bad, spots=spot_names)
     proplib = (ROOT / "bounce/render/proplib.py").read_text(encoding="utf-8")
-    school = set(re.findall(r"def (\w+)\(k\):\n(?:    .*\n)*?    from school_props import", proplib))
+    school = set(re.findall(r"def (\w+)\(k\):\n(?:    .*\n)*?    from (?:school|dragon)_props import", proplib))
     for name, info in sorted(propinfo.PROPS.items()):
         s02 = name in school
         add("prop:" + name, "prop", "style_02" if s02 else "legacy", [name.replace("_", " "), "prop", "hand-held" if info.get("hand") else "placed",

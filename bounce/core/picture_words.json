@@ -99,7 +99,8 @@
     "lamp"
    ],
    "need": [
-    "prop:lamp"
+    "prop:lamp",
+    "set:school_library"
    ]
   },
   {
@@ -203,6 +204,7 @@
     "set:bedroom",
     "set:maze_deadend",
     "set:maze_exit",
+    "set:school_library",
     "prop:door_leaf"
    ]
   },
@@ -258,6 +260,7 @@
    "need": [
     "set:bedroom",
     "set:classroom",
+    "set:school_library",
     "prop:desk"
    ]
   },
@@ -313,7 +316,8 @@
     "staircase"
    ],
    "need": [
-    "prop:stairs"
+    "prop:stairs",
+    "set:guild_rooftop"
    ]
   },
   {
@@ -323,7 +327,27 @@
    "need": [
     "set:dining_room",
     "set:cafeteria",
+    "set:school_library",
     "prop:table"
+   ]
+  },
+  {
+   "words": [
+    "folder"
+   ],
+   "need": [
+    "held:exam_folder",
+    "prop:exam_folder"
+   ]
+  },
+  {
+   "words": [
+    "slip",
+    "bookmark"
+   ],
+   "need": [
+    "held:library_slip",
+    "prop:library_slip"
    ]
   },
   {
@@ -788,7 +812,8 @@
    "need": [
     "verb:fly",
     "verb:land",
-    "creature:firefly"
+    "creature:firefly",
+    "creature:iron_dragon"
    ]
   },
   {
@@ -995,6 +1020,56 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "dragon",
+    "dragons",
+    "beast"
+   ],
+   "need": [
+    "creature:iron_dragon"
+   ]
+  },
+  {
+   "words": [
+    "scale"
+   ],
+   "need": [
+    "prop:dragon_scale",
+    "held:dragon_scale"
+   ]
+  },
+  {
+   "words": [
+    "collar"
+   ],
+   "need": [
+    "prop:dragon_collar",
+    "prop:dragon_collar_broken",
+    "creature:iron_dragon"
+   ]
+  },
+  {
+   "words": [
+    "tower",
+    "towers",
+    "plaza",
+    "rooftop"
+   ],
+   "need": [
+    "set:guild_rooftop"
+   ]
+  },
+  {
+   "words": [
+    "screen",
+    "screens",
+    "window"
+   ],
+   "need": [
+    "sign"
    ]
   }
  ]

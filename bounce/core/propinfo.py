@@ -15,6 +15,11 @@ PROPS = {
     "controller":   dict(size=(1.4, 0.8, 0.45), hand=True),
     "mug":          dict(size=(0.9, 0.7, 0.9), hand=True),
     "roll_book":    dict(size=(1.1, 1.45, 0.22), hand=True),          # Style 02 class roll register (new 2026-12-05)
+    "exam_folder":  dict(size=(1.2, 1.55, 0.18), hand=True),          # Style 02 crimson exam folder (new 2026-12-06)
+    "library_slip": dict(size=(0.85, 1.15, 0.05), hand=True),         # Style 02 torn reserve slip (new 2026-12-06)
+    "dragon_scale": dict(size=(0.85, 0.35, 1.15), hand=True, grip=(0.0, -0.45, -1.65)),
+    "dragon_collar": dict(size=(3.2, 3.2, 1.1)),
+    "dragon_collar_broken": dict(size=(3.8, 3.4, 1.1)),
     "knife":        dict(size=(0.25, 2.0, 0.12), hand=True),
     "soda":         dict(size=(0.55, 0.55, 1.0), hand=True),
     "toothbrush":   dict(size=(0.18, 1.5, 0.2), hand=True),
@@ -82,6 +87,10 @@ SURFACES = {
     "bedroom": {"desk": (8.7, -0.5, 11.6, 5.3, 3.15), "bed": (-11.4, -8.0, -5.4, 2.0, 2.5)},
     "cafeteria": {"caf_table_l": (-26.0, 3.8, -17.0, 6.2, 3.1), "caf_table_r": (17.0, 3.8, 26.0, 6.2, 3.1)},
     "map_room": {"desk": (-4.0, -4.4, 4.0, -1.6, 3.1)},
+    "school_library": {
+        "study_table": (-5.8, -2.5, -0.8, -0.1, 2.45),
+        "reserve_counter": (6.0, -6.4, 9.8, -4.6, 2.65),
+    },
 }
 
 
@@ -92,6 +101,11 @@ SEATS = {
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
+    "school_library": {
+        "chair_kai": (-3.3, -3.5, 0.0, 1.55),
+        "chair_west": (-5.0, -3.5, 0.0, 1.55),
+        "chair_east": (-1.6, -3.5, 0.0, 1.55),
+    },
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 

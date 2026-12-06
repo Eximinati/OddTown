@@ -19,6 +19,7 @@ OUTFITS = {
     "outfit-s02-kai-hoodie": {"label": "Kai / zip hoodie"},
     "outfit-s02-nora-cardigan": {"label": "Nora / longline cardigan"},
     "outfit-s02-vance-waistcoat": {"label": "Vance / tailored waistcoat"},
+    "outfit-s02-captain-armor": {"label": "Captain / gold-trimmed guild armor"},
 }
 ACCESSORIES = {
     "acc-s02-backpack": {"label": "Canvas backpack", "part": "Torso"},
@@ -303,13 +304,18 @@ def _kai(g):
 
 
 def _sleeve(g, style, side, skin):
-    fabrics = {"kai":("kai-sleeve", "#BF832A"), "nora":("nora-sleeve", "#61447F"),
-               "vance":("vance-sleeve", "#DAD5C8")}
-    key, color = fabrics[style]
-    mat = _atlas(key)
-    rib = _rib(key,color) if style != "vance" else _flat("Poplin cuffs","cotton",color)
-    widths = {"kai":(.556,.478,.487), "nora":(.482,.444,.466), "vance":(.505,.452,.461)}
-    shoulder, wrist, elbow = widths[style]
+    if style == "captain":
+        mat = _flat("Captain sleeve", "cotton", "#1E3A5F")
+        rib = _flat("Captain cuff", "ceramic", "#F59E0B")
+        shoulder, wrist, elbow = (.53, .45, .47)
+    else:
+        fabrics = {"kai":("kai-sleeve", "#BF832A"), "nora":("nora-sleeve", "#61447F"),
+                   "vance":("vance-sleeve", "#DAD5C8")}
+        key, color = fabrics[style]
+        mat = _atlas(key)
+        rib = _rib(key,color) if style != "vance" else _flat("Poplin cuffs","cotton",color)
+        widths = {"kai":(.556,.478,.487), "nora":(.482,.444,.466), "vance":(.505,.452,.461)}
+        shoulder, wrist, elbow = widths[style]
 
     def xs(out, inner):
         return (-inner,out) if side > 0 else (-out,inner)
@@ -325,7 +331,13 @@ def _sleeve(g, style, side, skin):
         (-.574,xs(wrist-.022,.416),-.433,.435,.069),
         (-.552,xs(wrist+.009,.451),-.457,.464,.077),
         (-.427,xs(wrist+.017,.456),-.461,.47,.084),
-        (-.407,xs(wrist-.008,.438),-.432,.445,.079)],rib,ribs=37 if style != "vance" else 0)
+        (-.407,xs(wrist-.008,.438),-.432,.445,.079)],rib,ribs=37 if style not in ("vance", "captain") else 0)
+    if style == "captain":
+        gold = _flat("Captain bracer gold", "ceramic", "#F59E0B")
+        g.ring_band("armored bracer", [
+            (-.46,xs(wrist+.03,.47),-.47,.48,.07),
+            (-.14,xs(elbow+.03,.48),-.49,.50,.08)], _flat("Captain bracer steel", "brushed_metal", "#334155"))
+        g.box("bracer crest", (side*.34, .49, -.30), (.16, .05, .28), gold, .015)
     if style == "vance":
         _button(g,"cuff button",side*.287,.464,-.487,.028,
                 _flat("Cuff pearl","ceramic","#EEE8D6"),rib)
@@ -340,11 +352,16 @@ def _leg_x(half, side, inward=.49):
 
 
 def _leg(g, style, side):
-    pants = _atlas({"kai":"kai-denim","nora":"nora-trouser","vance":"vance-trouser"}[style],
-                   "denim" if style == "kai" else "cotton")
-    x = lambda w: _leg_x(w,side)
-    bottom, ankle, knee, hip = {"kai":(-.599,.482,.504,.508),"nora":(-.46,.393,.411,.482),
-                                "vance":(-.73,.443,.463,.488)}[style]
+    if style == "captain":
+        pants = _flat("Captain greaves", "leather", "#1E293B")
+        x = lambda w: _leg_x(w,side)
+        bottom, ankle, knee, hip = (-.70, .46, .48, .50)
+    else:
+        pants = _atlas({"kai":"kai-denim","nora":"nora-trouser","vance":"vance-trouser"}[style],
+                       "denim" if style == "kai" else "cotton")
+        x = lambda w: _leg_x(w,side)
+        bottom, ankle, knee, hip = {"kai":(-.599,.482,.504,.508),"nora":(-.46,.393,.411,.482),
+                                    "vance":(-.73,.443,.463,.488)}[style]
     rows = [(bottom,x(ankle-.026),-.371,.382,.065),(bottom+.052,x(ankle),-.411,.422,.069),
             (-.26,x(knee),-.442,.466,.082),(-.03,x(knee+.009),-.453,.479,.078),
             (.34,x(knee+.005),-.457,.452,.081),(.76,x(hip),-.473,.485,.082),
@@ -359,7 +376,7 @@ def _leg(g, style, side):
         g.rings("pressed trouser leg",rings,pants,(.98,.98,1-bottom))
     else:
         g.loft("trouser leg",rows,pants,(.98,.98,1-bottom))
-    if style != "vance":
+    if style not in ("vance", "captain"):
         cuff = _flat("Washed denim turnup","denim","#56677A") if style == "kai" else _flat(
             "Trouser turnup","cotton","#354C50")
         g.ring_band("turned hem", [
@@ -370,15 +387,19 @@ def _leg(g, style, side):
         thread = _flat("Turnup topstitch","cotton","#A18A6B" if style == "kai" else "#637479")
         g.tube("cuff topstitch",[(q,y,bottom+.052) for q,y,_ in _ring(_leg_x(ankle+.016,side,.483),-.444,.456,0,.072)],
                .0045,thread,cyclic=True,smooth=False)
+    if style == "captain":
+        gold = _flat("Captain knee gold", "ceramic", "#F59E0B")
+        g.box("knee guard", (side*.03, .49, -.16), (.42, .12, .24), gold, .03)
     _shoe(g,style,side)
 
 
 def _shoe(g, style, side):
     x = lambda w: _leg_x(w,side)
-    sneaker, boot = style == "kai", style == "nora"
+    sneaker, boot = style == "kai", style in ("nora", "captain")
     spec = {"kai":("#2C414D","#EEE5D1","#C36643","#243239"),
             "nora":("#6E493B","#926A4E","#C29B77","#322923"),
-            "vance":("#1A2026","#222930","#353E43","#171B20")}
+            "vance":("#1A2026","#222930","#353E43","#171B20"),
+            "captain":("#1E293B","#D97706","#FACC15","#111827")}
     color, trim, accent, rubber = spec[style]
     main = _flat(style+" upper","cotton" if sneaker else "leather",color)
     toe = _flat(style+" toe","plastic" if sneaker else "leather",trim)
@@ -563,10 +584,35 @@ def _vance(g):
     g.tube("buckle pin",[(-.005,.551,-.954),(.069,.551,-.954)],.008,silver,smooth=False)
 
 
+def _captain(g):
+    """Guild Captain: cobalt coat, sculpted warm gold chestplate, pauldrons and crimson guild capelet."""
+    navy = _flat("Guild tunic", "cotton", "#1E3A5F")
+    white = _flat("High collar", "cotton", "#F1F5F9")
+    gold = _flat("Captain gold plate", "ceramic", "#F59E0B")
+    amber = _flat("Captain gold trim", "ceramic", "#FDE047")
+    crimson = _flat("Guild cape", "cotton", "#991B1B")
+    belt = _flat("Armor belt", "leather", "#292524")
+    g.loft("guild tunic torso", [
+        (-1.0, .92, -.48, .50, .08), (-.78, .96, -.51, .53, .09), (-.25, .95, -.50, .52, .09),
+        (.35, .98, -.52, .54, .09), (.86, .99, -.51, .53, .08), (1.0, .91, -.45, .46, .07)
+    ], navy, (2, 1, 2))
+    _neck(g, "standing guild collar", white, .90, 1.08, .51, .46, .08)
+    g.box("gold chestplate", (0, .54, .34), (1.68, .18, .92), gold, .04)
+    g.box("chestplate crest", (0, .64, .36), (.44, .10, .62), amber, .025)
+    g.box("chestplate core", (0, .68, .44), (.20, .08, .22), _flat("Core gem", "ceramic", "#38BDF8"), .02)
+    for s in (-1, 1):
+        g.box("gold pauldron", (s * .88, .02, .88), (.54, 1.18, .38), gold, .05)
+        g.box("pauldron ridge", (s * .96, .02, 1.04), (.46, 1.08, .14), amber, .03)
+    g.plate("crimson guild cape", [(-.88, -.56, .92), (.88, -.56, .92), (.98, -.64, -.85),
+            (0, -.68, -.96), (-.98, -.64, -.85)], .06, crimson, .02)
+    g.ring_band("armor belt", [(-.98, .96, -.52, .55, .07), (-.76, .98, -.53, .56, .07)], belt)
+    g.box("guild belt buckle", (0, .57, -.87), (.32, .08, .22), gold, .02)
+
+
 def build(outfit_id, skin_hex, collection, name):
     """Build the five dressed R6 parts, primary mesh first in each list."""
     torso_builder = {"outfit-s02-kai-hoodie":_kai, "outfit-s02-nora-cardigan":_nora,
-                     "outfit-s02-vance-waistcoat":_vance}.get(outfit_id)
+                     "outfit-s02-vance-waistcoat":_vance, "outfit-s02-captain-armor":_captain}.get(outfit_id)
     if torso_builder is None:
         raise ValueError(f"Unknown Style 02 outfit: {outfit_id!r}")
     style = outfit_id.split("-")[2]

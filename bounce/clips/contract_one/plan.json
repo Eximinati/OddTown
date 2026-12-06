@@ -1,0 +1,302 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "captain": "s02:captain",
+  "nora": "s02:nora"
+ },
+ "aspect": "9:16",
+ "beats": [
+  {
+   "text": "In this town, every power you unlock hangs a glowing debt above your head, and dragons collect.",
+   "set": "guild_rooftop",
+   "lighting": "supernatural_mystery",
+   "place": {
+    "kai": [-2.0, -3.5, -20],
+    "nora": [6.5, 1.0, 15]
+   },
+   "do": [
+    {"who": "kai", "do": "run", "to": [0.0, 1.5], "at": 0},
+    {"who": "kai", "do": "face", "face": "nervous", "at": 0},
+    {"who": "kai", "do": "gaze", "dir": "up", "at": "w6"},
+    {"who": "nora", "do": "face", "face": "worried", "at": 0},
+    {"who": "nora", "do": "gaze", "dir": "up", "at": "w4"}
+   ],
+   "signs": [
+    {"text": "DEBT: 0", "over": "kai", "z": 6.7, "color": "#38BDF8", "size": 0.60, "show": 0, "focus": true}
+   ],
+   "turkeys": [
+    {"id": "d0", "style": "iron_dragon", "at": [4.5, -10.5, 65], "z": 5.0, "scale": 1.35, "hover": 0.4,
+     "walk": [["w16", -4.0, -10.5]], "speed": 4.2, "flap": 2.0}
+   ],
+   "fx": [
+    {"kind": "glow", "at": 0, "on": "kai", "color": "#38BDF8", "scale": 2.0, "intensity": 1.4, "dur": 4.0}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "kai", "az": -15, "world_az": true, "follow": true, "fov": 52},
+    {"at": "w11", "type": "wide", "on": [{"region": {"pos": [-0.5, -10.5, 5.0], "size": [10.0, 6.0, 6.0]}}], "az": 15, "world_az": true, "fov": 60}
+   ]
+  },
+  {
+   "text": "Above the glass guild towers, an iron dragon circled while floating blue screens tracked every fighter below.",
+   "set": "guild_rooftop",
+   "lighting": "supernatural_mystery",
+   "place": {
+    "kai": [-3.0, 1.0, 0],
+    "nora": [4.5, 2.0, 15],
+    "captain": [0.5, -2.5, -15]
+   },
+   "do": [
+    {"who": "kai", "do": "face", "face": "curious", "at": 0},
+    {"who": "kai", "do": "gaze", "dir": "up", "at": 0},
+    {"who": "nora", "do": "face", "face": "nervous", "at": 0},
+    {"who": "captain", "do": "face", "face": "confident", "at": 0}
+   ],
+   "signs": [
+    {"text": "RANK: F", "over": "kai", "z": 6.7, "color": "#38BDF8", "size": 0.58, "show": 0, "focus": true},
+    {"text": "RANK: S", "over": "captain", "z": 6.7, "color": "#FACC15", "size": 0.58, "show": 0}
+   ],
+   "turkeys": [
+    {"id": "d1", "style": "iron_dragon", "at": [-3.5, -11.0, -55], "z": 5.6, "scale": 1.35, "hover": 0.35,
+     "walk": [["w15", 4.5, -11.5]], "speed": 4.2, "flap": 2.0}
+   ],
+   "shots": [
+    {"at": 0, "type": "wide", "on": [{"region": {"pos": [-1.2, -11.0, 5.4], "size": [10.0, 6.0, 6.0]}}], "az": -15, "world_az": true, "fov": 60},
+    {"at": "w7", "type": "wide", "on": ["kai", "captain", "nora"], "az": 0, "world_az": true, "fov": 56},
+    {"at": "w14", "type": "medium", "on": "captain", "az": -15, "world_az": true}
+   ]
+  },
+  {
+   "text": "Kai only held one F-rank skill: Return. He could hand back any borrowed power before its timer hit zero.",
+   "set": "guild_rooftop",
+   "lighting": "magical_discovery",
+   "place": {
+    "kai": [0.0, 0.0, 0]
+   },
+   "do": [
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "kai", "do": "point", "at_xyz": [0.0, 4.0, 3.8], "at": "w3", "until": "w11"},
+    {"who": "kai", "do": "face", "face": "confident", "at": "w8"}
+   ],
+   "signs": [
+    {"text": "SKILL: RETURN", "over": "kai", "z": 6.7, "color": "#38BDF8", "size": 0.56, "show": 0, "focus": true}
+   ],
+   "fx": [
+    {"kind": "glow", "at": "w3", "on": "kai", "color": "#38BDF8", "scale": 2.2, "intensity": 1.5, "dur": 4.0},
+    {"kind": "motes", "at": "w4", "on": "kai", "mode": "rise", "n": 20, "color": "#7DD3FC", "dur": 3.5}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium_close", "on": "kai", "az": 15, "world_az": true},
+    {"at": "w6", "type": "close", "on": "kai", "az": -10, "world_az": true},
+    {"at": "w13", "type": "medium_close", "on": "kai", "az": 5, "world_az": true}
+   ]
+  },
+  {
+   "text": "On the stone rooftop plaza, a gold-armored captain shoved a stolen crimson scale into Kai's chest.",
+   "set": "guild_rooftop",
+   "lighting": "dramatic_confrontation",
+   "place": {
+    "kai": [-4.2, -1.2, -15],
+    "captain": [3.8, -3.2, 15]
+   },
+   "props": [
+    {"prop": "dragon_scale", "name": "dragon_scale", "pos": [0.0, 2.8, 3.0], "yaw": 0,
+     "path": [[0.0, 1.0, 2.2, 20, 3.0], [2.4, -0.6, 2.8, -15, 3.0]]}
+   ],
+   "do": [
+    {"who": "captain", "do": "face", "face": "smug", "at": 0},
+    {"who": "captain", "do": "walk", "to": [3.2, -0.8], "at": 0},
+    {"who": "captain", "do": "face", "face": "smug", "at": "w5"},
+    {"who": "captain", "do": "point", "at_xyz": [-4.2, -1.2, 2.9], "at": "w6", "until": "w11"},
+    {"who": "kai", "do": "face", "face": "surprised", "at": "w5"},
+    {"who": "kai", "do": "face", "face": "shocked@1.0", "at": "w10"}
+   ],
+   "shots": [
+    {"at": 0, "type": "two_shot", "on": ["kai", "captain"], "az": 15, "world_az": true, "fov": 54},
+    {"at": "w6", "type": "object", "on": "prop:dragon_scale", "size": 0.65, "az": 0, "world_az": true, "fov": 40},
+    {"at": "w11", "type": "reaction", "on": "kai", "az": -15, "world_az": true}
+   ]
+  },
+  {
+   "text": "Instantly, Kai's floating screen flashed red: nine hundred ninety-nine.",
+   "set": "guild_rooftop",
+   "lighting": "suspense",
+   "place": {
+    "kai": [-1.0, 0.0, 0]
+   },
+   "do": [
+    {"who": "kai", "do": "hold", "item": "dragon_scale", "at": 0, "until": "end"},
+    {"who": "kai", "do": "face", "face": "scared@1.0", "at": 0},
+    {"who": "kai", "do": "pose", "pose": "fear", "at": 0}
+   ],
+   "signs": [
+    {"text": "DEBT: 999", "over": "kai", "z": 6.1, "color": "#EF4444", "size": 0.56, "show": 0, "focus": true}
+   ],
+   "fx": [
+    {"kind": "light_pulse", "at": "w2", "on": "kai", "peak": 120.0, "dur": 1.2, "color": "#EF4444"},
+    {"kind": "glyph_burst", "at": "w3", "region": [-1.0, 0.2, 5.4, 3.6, 1.4], "color": "#EF4444", "dur": 2.2}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "kai", "az": 12, "world_az": true},
+    {"at": "w5", "type": "medium_close", "on": "kai", "az": -15, "world_az": true}
+   ]
+  },
+  {
+   "text": "The captain jumped back as the dragon dove straight at Kai, jaws blazing blue.",
+   "set": "guild_rooftop",
+   "lighting": "dramatic_confrontation",
+   "place": {
+    "kai": [-2.2, 2.2, 0],
+    "captain": [3.5, 1.8, 15]
+   },
+   "do": [
+    {"who": "kai", "do": "hold", "item": "dragon_scale", "at": 0, "until": "end"},
+    {"who": "kai", "do": "face", "face": "scared@1.0", "at": 0},
+    {"who": "captain", "do": "face", "face": "smug", "at": 0},
+    {"who": "captain", "do": "jump", "at": 0, "height": 1.2},
+    {"who": "captain", "do": "walk", "to": [7.5, 3.0], "at": "w2"}
+   ],
+   "turkeys": [
+    {"id": "d5", "style": "iron_dragon:fire", "at": [1.4, -8.5, -12], "z_keys": [[0, 7.5], ["w9", 1.0]],
+     "scale": 1.4, "walk": [["w9", 1.2, -5.2]], "speed": 6.0, "flap": 2.2}
+   ],
+   "fx": [
+    {"kind": "glow", "at": "w6", "pos": [1.2, -2.5, 4.5], "color": "#38BDF8", "scale": 2.6, "intensity": 1.7, "dur": 3.0},
+    {"kind": "motes", "at": "w7", "pos": [1.2, -2.5, 4.5], "mode": "burst", "n": 28, "color": "#60A5FA", "dur": 2.5}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "captain", "az": 15, "world_az": true},
+    {"at": "w5", "type": "wide", "on": ["kai", {"region": {"pos": [1.0, -5.0, 3.8], "size": [7.0, 5.5, 5.5]}}], "az": 22, "world_az": true, "fov": 60}
+   ]
+  },
+  {
+   "text": "Everyone bolted for the tower stairs.",
+   "set": "guild_rooftop",
+   "lighting": "suspense",
+   "place": {
+    "kai": [-3.5, 0.5, 0],
+    "captain": [5.0, 2.0, -90],
+    "nora": [4.0, -1.8, -85]
+   },
+   "do": [
+    {"who": "kai", "do": "hold", "item": "dragon_scale", "at": 0, "until": "end"},
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "captain", "do": "run", "to": [12.0, 2.0], "at": 0},
+    {"who": "captain", "do": "face", "face": "worried", "at": 0},
+    {"who": "nora", "do": "run", "to": [11.6, -1.8], "at": 0},
+    {"who": "nora", "do": "face", "face": "scared", "at": 0}
+   ],
+   "shots": [
+    {"at": 0, "type": "wide", "on": ["captain", "nora"], "az": -90, "world_az": true, "fov": 64},
+    {"at": "w3", "type": "medium", "on": "kai", "az": 10, "world_az": true}
+   ]
+  },
+  {
+   "text": "Kai held the burning scale up while his timer ticked: three, two.",
+   "set": "guild_rooftop",
+   "lighting": "suspense",
+   "place": {
+    "kai": [0.0, 0.0, 0]
+   },
+   "do": [
+    {"who": "kai", "do": "hold", "item": "dragon_scale", "at": 0, "until": "end"},
+    {"who": "kai", "do": "face", "face": "determined@1.0", "at": 0},
+    {"who": "kai", "do": "pose", "pose": {"rarm.swing": 105, "rarm.raise": -15, "head.nod": -4}, "at": 0}
+   ],
+   "signs": [
+    {"text": "TIMER: 3..2", "over": "kai", "z": 6.2, "color": "#EF4444", "size": 0.50, "show": 0, "focus": true}
+   ],
+   "fx": [
+    {"kind": "glow", "at": 0, "on": "kai", "color": "#F97316", "scale": 1.6, "intensity": 1.4, "dur": 4.0}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "kai", "az": 20, "world_az": true, "fov": 50},
+    {"at": "w6", "type": "medium_close", "on": "kai", "az": 0, "world_az": true}
+   ]
+  },
+  {
+   "text": "Then he tapped Return, not on the scale, but on the dragon's own fire.",
+   "set": "guild_rooftop",
+   "lighting": "magical_discovery",
+   "place": {
+    "kai": [-2.6, 2.2, 0]
+   },
+   "turkeys": [
+    {"id": "d8", "style": "iron_dragon:fire", "at": [2.2, -5.8, -12], "z": 0.4, "scale": 1.35, "hover": 0.25,
+     "walk": [["w12", 2.0, -5.4]], "flap": 2.0}
+   ],
+   "do": [
+    {"who": "kai", "do": "hold", "item": "dragon_scale", "at": 0, "until": "end"},
+    {"who": "kai", "do": "face", "face": "determined@1.0", "at": 0},
+    {"who": "kai", "do": "point", "at_xyz": [2.0, -3.5, 4.0], "at": "w2", "until": "w11"}
+   ],
+   "signs": [
+    {"text": "RETURN: FIRE", "over": "kai", "z": 6.2, "color": "#38BDF8", "size": 0.52, "show": "w2", "focus": true}
+   ],
+   "fx": [
+    {"kind": "light_pulse", "at": "w3", "pos": [1.0, -2.5, 4.0], "peak": 140.0, "dur": 1.4, "color": "#38BDF8"},
+    {"kind": "glow", "at": "w6", "pos": [1.6, -3.2, 4.2], "color": "#60A5FA", "scale": 2.4, "intensity": 1.4, "dur": 2.8}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium_close", "on": "kai", "az": 15, "world_az": true},
+    {"at": "w7", "type": "wide", "on": ["kai", {"region": {"pos": [1.8, -5.2, 3.2], "size": [7.5, 5.5, 5.5]}}], "az": 25, "world_az": true, "fov": 60}
+   ]
+  },
+  {
+   "text": "A blue shockwave snapped back and shattered the iron collar around the dragon's neck.",
+   "set": "guild_rooftop",
+   "lighting": "magical_discovery",
+   "place": {
+    "kai": [2.2, 1.5, 0]
+   },
+   "props": [
+    {"prop": "dragon_collar_broken", "name": "dragon_collar_broken", "pos": [-2.0, -4.5, 4.0], "yaw": 15,
+     "path": [[0.0, -2.0, -4.5, 15, 4.2], [1.4, -1.6, -2.5, 45, 0.0]]}
+   ],
+   "turkeys": [
+    {"id": "d9", "style": "iron_dragon:free", "at": [-2.2, -7.5, 10], "z": 0.2, "scale": 1.35, "hover": 0.2,
+     "walk": [["w12", -2.2, -7.0]], "flap": 2.2}
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "face": "surprised@1.0", "at": 0},
+    {"who": "kai", "do": "pose", "pose": "cheer", "at": "w6"}
+   ],
+   "fx": [
+    {"kind": "shockwave", "at": "w1", "pos": [-2.0, -4.5, 4.2], "radius": 7.0, "color": "#38BDF8", "dur": 1.4},
+    {"kind": "glyph_burst", "at": "w2", "region": [-2.0, -4.5, 3.4, 3.2, 2.2], "color": "#7DD3FC", "dur": 2.0},
+    {"kind": "light_pulse", "at": "w1", "pos": [-2.0, -4.5, 4.2], "peak": 160.0, "dur": 1.0, "color": "#7DD3FC"}
+   ],
+   "shots": [
+    {"at": 0, "type": "wide", "on": ["kai", {"region": {"pos": [-2.0, -6.2, 3.6], "size": [7.0, 5.0, 5.0]}}], "az": 18, "world_az": true, "fov": 56},
+    {"at": "w5", "type": "wide", "on": ["prop:dragon_collar_broken", {"region": {"pos": [-2.2, -6.8, 3.6], "size": [6.5, 4.8, 4.8]}}], "az": 20, "world_az": true, "fov": 54}
+   ]
+  },
+  {
+   "text": "The beast landed gently beside Kai, and his floating window flipped: Contract, one.",
+   "set": "guild_rooftop",
+   "lighting": "warm_afternoon",
+   "place": {
+    "kai": [2.0, 0.2, -10]
+   },
+   "turkeys": [
+    {"id": "d10", "style": "iron_dragon:free", "at": [-1.9, -3.2, 18], "z_keys": [[0, 3.2], ["w4", 0.0]],
+     "scale": 1.25, "walk": [["w4", -1.9, -2.2]], "flap": 1.4}
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "face": "relieved", "at": 0},
+    {"who": "kai", "do": "face", "face": "happy", "at": "w6"},
+    {"who": "kai", "do": "gaze", "dir": "left", "at": "w2"}
+   ],
+   "signs": [
+    {"text": "CONTRACT: 1", "over": "kai", "z": 6.8, "color": "#FACC15", "size": 0.54, "show": "w6", "focus": true}
+   ],
+   "fx": [
+    {"kind": "motes", "at": "w4", "on": "kai", "mode": "rise", "n": 24, "color": "#FDE68A", "dur": 4.0},
+    {"kind": "glow", "at": "w6", "on": "kai", "color": "#FACC15", "scale": 2.0, "intensity": 1.2, "dur": 3.0}
+   ],
+   "shots": [
+    {"at": 0, "type": "wide", "on": ["kai", {"region": {"pos": [-1.9, -2.5, 2.5], "size": [6.5, 5.5, 5.0]}}], "az": 15, "world_az": true, "fov": 58},
+    {"at": "w6", "type": "wide", "on": ["kai", {"region": {"pos": [-1.9, -2.2, 2.8], "size": [6.5, 5.5, 5.2]}}], "az": 10, "world_az": true, "fov": 60}
+   ]
+  }
+ ]
+}

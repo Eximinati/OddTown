@@ -810,5 +810,25 @@ class ProvenanceAndLegacyGuards(Sandbox):
         self.assertFalse((out_audio / "vo_raw.wav").exists())
 
 
+class DragonAssetsAndSet(unittest.TestCase):
+    def test_dragon_props_captain_rooftop_and_creature_are_indexed_and_cleared(self):
+        recs = {r["id"]: r for r in oddtown.build_index()}
+        for aid in ("s02:captain", "set:guild_rooftop", "prop:dragon_scale", "prop:dragon_collar", "prop:dragon_collar_broken"):
+            self.assertIn(aid, recs)
+            self.assertEqual(recs[aid]["style"], "style_02")
+            self.assertIs(recs[aid]["commercial"], True)
+        import creatures
+        import proplib
+        self.assertIn("iron_dragon", creatures.STYLES)
+        for pname in ("dragon_scale", "dragon_collar", "dragon_collar_broken"):
+            self.assertIn(pname, proplib.BUILDERS)
+
+    def test_contract_one_project_lock_and_asset_gate_consistent(self):
+        oddtown.script_check("contract_one", require_plan=True)
+        bd = oddtown.project_breakdown("contract_one")
+        self.assertEqual(bd["missing_capabilities"], [])
+        self.assertEqual(bd["blocked_commercial"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

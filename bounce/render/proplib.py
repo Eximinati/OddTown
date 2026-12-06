@@ -117,6 +117,46 @@ def roll_book(k):
     book.parent = k.root
 
 
+def exam_folder(k):
+    """Crimson confidential exam folder (blender/school_props.py exam_folder): asset id prop-s02-exam-folder."""
+    from school_props import exam_folder as school_exam_folder
+
+    ob = school_exam_folder()
+    ob.parent = k.root
+
+
+def library_slip(k):
+    """Torn library reserve slip (blender/school_props.py library_slip): asset id prop-s02-library-slip."""
+    from school_props import library_slip as school_library_slip
+
+    ob = school_library_slip()
+    ob.parent = k.root
+
+
+def dragon_scale(k):
+    """Crimson dragon scale (blender/dragon_props.py dragon_scale): asset id prop-s02-dragon-scale."""
+    from dragon_props import dragon_scale as build_scale
+
+    ob = build_scale()
+    ob.parent = k.root
+
+
+def dragon_collar(k):
+    """Iron dragon restraint collar (blender/dragon_props.py dragon_collar): asset id prop-s02-dragon-collar."""
+    from dragon_props import dragon_collar as build_collar
+
+    ob = build_collar(broken=False)
+    ob.parent = k.root
+
+
+def dragon_collar_broken(k):
+    """Shattered dragon collar (blender/dragon_props.py dragon_collar): asset id prop-s02-dragon-collar."""
+    from dragon_props import dragon_collar as build_collar
+
+    ob = build_collar(broken=True)
+    ob.parent = k.root
+
+
 def knife(k):
     k.box((0.16, 0.8, 0.12), (0, -0.55, 0.06), "#3a2416", bevel=0.05)            # handle
     k.box((0.2, 0.08, 0.16), (0, -0.13, 0.06), "#9ca3af", bevel=0.02)            # bolster
@@ -615,11 +655,12 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug roll_book knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "controller mug roll_book exam_folder library_slip knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker chalk pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "dragon_scale dragon_collar dragon_collar_broken").split()}
 
 
 def build(name, parent=None):
