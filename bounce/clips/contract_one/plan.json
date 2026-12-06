@@ -52,8 +52,9 @@
     {"who": "captain", "do": "face", "face": "confident", "at": 0}
    ],
    "signs": [
-    {"text": "RANK: F", "over": "kai", "z": 6.7, "color": "#38BDF8", "size": 0.58, "show": 0, "focus": true},
-    {"text": "RANK: S", "over": "captain", "z": 6.7, "color": "#FACC15", "size": 0.58, "show": 0}
+    {"text": "RANK: F", "over": "kai", "z": 6.7, "color": "#38BDF8", "size": 0.56, "show": 0, "focus": true},
+    {"text": "RANK: S", "over": "captain", "z": 6.7, "color": "#38BDF8", "size": 0.56, "show": 0},
+    {"text": "RANK: C", "over": "nora", "z": 6.7, "color": "#38BDF8", "size": 0.54, "show": 0}
    ],
    "turkeys": [
     {"id": "d1", "style": "iron_dragon", "at": [-3.5, -11.0, -55], "z": 5.6, "scale": 1.35, "hover": 0.35,
@@ -174,15 +175,15 @@
    "lighting": "suspense",
    "place": {
     "kai": [-3.5, 0.5, 0],
-    "captain": [5.0, 2.0, -90],
-    "nora": [4.0, -1.8, -85]
+    "captain": [5.0, -3.8, -90],
+    "nora": [4.0, -7.6, -85]
    },
    "do": [
     {"who": "kai", "do": "hold", "item": "dragon_scale", "at": 0, "until": "end"},
     {"who": "kai", "do": "face", "face": "determined", "at": 0},
-    {"who": "captain", "do": "run", "to": [12.0, 2.0], "at": 0},
+    {"who": "captain", "do": "run", "to": [12.0, -3.8], "at": 0},
     {"who": "captain", "do": "face", "face": "worried", "at": 0},
-    {"who": "nora", "do": "run", "to": [11.6, -1.8], "at": 0},
+    {"who": "nora", "do": "run", "to": [11.6, -7.6], "at": 0},
     {"who": "nora", "do": "face", "face": "scared", "at": 0}
    ],
    "shots": [

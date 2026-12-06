@@ -6,7 +6,7 @@
  "workflow": "video",
  "state": "preview_ready",
  "created": "2026-12-06T21:26:05",
- "updated": "2026-12-06T22:21:23",
+ "updated": "2026-12-07T01:20:05",
  "history": [
   {
    "ts": "2026-12-06T21:26:05",
@@ -27,6 +27,11 @@
    "ts": "2026-12-06T22:16:43",
    "state": "preview_ready",
    "note": "Rendered 540x960 diagnostic preview (1051 frames, 11 segments, 0 empty frames); Kokoro am_puck guide audio unapproved for publishing"
+  },
+  {
+   "ts": "2026-12-07T01:20:05",
+   "state": "preview_ready",
+   "note": "Refined realistic twilight guild rooftop, steel-mullioned glass towers, stone pavers, stairwell bulkhead, Voronoi Dragon Scale, and bmesh Iron Dragon preview (1051 frames, 540x960, 0 empty frames)"
   }
  ],
  "style": "style_02",
@@ -246,6 +251,32 @@
    "music": null,
    "captions": null,
    "video": "fdbfa0d29fd133a220851c9201aacf0b6dd9103f6b8607ada411c6c9b03e55ad"
+  },
+  {
+   "n": 4,
+   "ts": "2026-12-07T00:39:33",
+   "changed": [
+    "plan"
+   ],
+   "plan": "316dc67bc56bf9c1076616da858d37576def1db9b99cad6734e8d64b79994874",
+   "script": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+   "voice": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+   "music": null,
+   "captions": null,
+   "video": "fdbfa0d29fd133a220851c9201aacf0b6dd9103f6b8607ada411c6c9b03e55ad"
+  },
+  {
+   "n": 5,
+   "ts": "2026-12-07T01:20:04",
+   "changed": [
+    "video"
+   ],
+   "plan": "316dc67bc56bf9c1076616da858d37576def1db9b99cad6734e8d64b79994874",
+   "script": "06da98377840e936b1123057b8b3529f5f0142d319f92befae73e30a50f7db7f",
+   "voice": "52cc83bc760649d5250b9eec3ba42d67b25562b177ae6b070dd4e16a3d1dc560",
+   "music": null,
+   "captions": null,
+   "video": "01f4a3818f08bb484baa0a54fad712a96174849b5006e16bb6b5ca5ad7493780"
   }
  ],
  "exports": [],
@@ -370,6 +401,7 @@
    "CONTRACT: 1",
    "DEBT: 0",
    "DEBT: 999",
+   "RANK: C",
    "RANK: F",
    "RANK: S",
    "RETURN: FIRE",
@@ -412,7 +444,8 @@
     "props": [],
     "signs": [
      "RANK: F",
-     "RANK: S"
+     "RANK: S",
+     "RANK: C"
     ],
     "fx": []
    },
