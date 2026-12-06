@@ -139,6 +139,9 @@ def register_own_audio(src, dest_audio_dir, rights_statement=None):
     ext = os.path.splitext(src)[1].lower()
     if ext not in (".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac"):
         raise ValueError("own audio must be mp3, wav, m4a, ogg, flac or aac, not %r" % ext)
+    why = rights_problem(rights_statement) if rights_statement is not None else None
+    if why:
+        raise ValueError(why)
     os.makedirs(dest_audio_dir, exist_ok=True)
     dst = os.path.join(dest_audio_dir, "vo_raw" + ext)
     shutil.copyfile(src, dst)
@@ -146,9 +149,6 @@ def register_own_audio(src, dest_audio_dir, rights_statement=None):
         h = hashlib.sha256(f.read()).hexdigest()
     rec = {"provider": "user-supplied", "voice": "user recording", "sha256": h, "fell_back_from_first_choice": False,
            "source_file_name": os.path.basename(src)}
-    why = rights_problem(rights_statement) if rights_statement else None
-    if why:
-        raise ValueError(why)
     if rights_statement and rights_statement.strip():
         rec["rights_attestation"] = rights_statement.strip()
         rec["attested_by"] = "user"
@@ -166,7 +166,8 @@ def make(clip, provider=None, voice=None, speed=None, dest=None):
     cfg = settings.load()["voice"]
     provider = provider or cfg.get("provider", "edge")
     speed = float(speed or cfg.get("speed", 1.1))
-    text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
+    with open(os.path.join(clip, "script.txt"), encoding="utf8") as f:
+        text = f.read().strip()
     out_dir = dest or os.path.join(clip, "audio")
     os.makedirs(out_dir, exist_ok=True)
     scratch = os.path.join(out_dir, ".new_voice")
@@ -182,8 +183,8 @@ def make(clip, provider=None, voice=None, speed=None, dest=None):
         except Exception as e:  # noqa: BLE001  (try the next free one)
             print("the %s voice did not work: %s" % (p, e))
             continue
-        for old in ("vo_raw.mp3", "vo_raw.wav", "voice_provenance.json", "vo_attest.json"):      # only now is the old one replaced
-            if os.path.exists(os.path.join(out_dir, old)):
+        for old in list(os.listdir(out_dir)):
+            if old.startswith("vo_raw") or old in ("voice_provenance.json", "vo_attest.json"):
                 os.remove(os.path.join(out_dir, old))
         final = os.path.join(out_dir, os.path.basename(path))
         shutil.move(path, final)

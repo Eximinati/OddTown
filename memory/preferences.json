@@ -1,0 +1,26 @@
+{
+ "_doc": "Editable production preferences. Defaults are suggestions, NOT approvals. Change with `oddtown.py prefs set key value`.",
+ "effort": "balanced",
+ "preferred_styles": [
+  "style_02"
+ ],
+ "typical_duration_s": 60,
+ "language": "en",
+ "narration": {
+  "mode": "own-recording-preferred",
+  "guide_voice": "kokoro:am_michael"
+ },
+ "music": "none-by-default",
+ "captions": "word",
+ "preferred_genres": [],
+ "research_depth": "focused",
+ "preview": {
+  "profile": "preview",
+  "draft_first": false
+ },
+ "approved_rendering": {
+  "note": "set per project with `project budget`; nothing is pre-approved"
+ },
+ "publishing": "manual",
+ "artistic_feedback": []
+}

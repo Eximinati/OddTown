@@ -285,6 +285,8 @@ class CliWiring(Sandbox):
         self.assertIn("t1", self.run_cli("project", "list"))
         self.assertIn("requested", self.run_cli("project", "status", "t1"))
         self.assertIn("revision", self.run_cli("project", "sync", "t1"))
+        self.assertIn("story_id", self.run_cli("project", "breakdown", "t1", "--save"))
+        self.assertIn("ready_for_manual_publish", self.run_cli("project", "package", "t1", "--save"))
         self.assertIn("locked", self.run_cli("script", "lock", "t1"))
         self.assertIn("ok", self.run_cli("script", "check", "t1", "--require-plan"))
         self.run_cli("ideas", "add", "a haunted pencil case", "--genres", "mystery")
@@ -297,8 +299,11 @@ class CliWiring(Sandbox):
         self.assertIn("frames", self.run_cli("estimate", "t1"))
         self.assertIn("prop:roll_book", self.run_cli("assets", "--q", "roll book"))
         (oddtown.SERIES / "s1").mkdir(parents=True)
+        (oddtown.SERIES / "s1" / "characters.json").write_text("{}")
         (oddtown.SERIES / "s1" / "continuity.json").write_text('{"episodes": []}')
         self.assertIn("episodes", self.run_cli("series", "continuity", "s1"))
+        self.assertIn("episodes_recorded", self.run_cli("series", "check", "s1", "t1"))
+        self.assertIn("t1", self.run_cli("series", "record", "s1", "t1"))
 
 
 class Memory(Sandbox):
@@ -637,6 +642,172 @@ class Estimate(Sandbox):
         e = oddtown.estimate("t1")
         self.assertEqual(e["frames"], 240)
         self.assertIn("unqualified", e["authorization_text"])
+
+
+class BreakdownPackageContinuity(Sandbox):
+    def test_breakdown_extracts_cast_props_fx_gaze_and_missing(self):
+        _, d = self.project()
+        (d / "plan.json").write_text(json.dumps({
+            "cast": {"kai": "s02:kai"},
+            "beats": [{
+                "text": "Kai checks the roll book.", "set": "classroom", "lighting": "night_interior",
+                "props": [{"prop": "roll_book"}], "shots": [{"type": "close"}],
+                "fx": [{"kind": "glow"}], "signs": [{"text": "NORA"}],
+                "do": [{"who": "kai", "do": "gaze", "dir": "left", "at": 0},
+                       {"who": "kai", "do": "say", "at": 0.2}],
+            }],
+        }), encoding="utf-8")
+        bd = oddtown.project_breakdown("t1", save=True)
+        self.assertEqual(bd["locations"], ["classroom"])
+        self.assertEqual(bd["important_objects"], ["roll_book"])
+        self.assertEqual(bd["gazes"], ["left"])
+        self.assertEqual(bd["sound_requirements"]["dialogue_actors"], ["kai"])
+        self.assertEqual(bd["missing_capabilities"], [])
+        self.assertIn("breakdown", oddtown.load_project("t1"))
+
+    def test_package_stays_blocked_until_approvals_and_commercial_stamp_exist(self):
+        _, d = self.project()
+        pkg = oddtown.project_package("t1", write=True)
+        self.assertFalse(pkg["ready_for_manual_publish"])
+        self.assertTrue(pkg["blockers"])
+        self.assertTrue((d / "publishing_package.json").is_file())
+        (d / "out.mp4").write_bytes(b"mp4")
+        (d / "audio").mkdir()
+        (d / "audio" / "vo.wav").write_bytes(b"wav")
+        for sc, words_ in (("look", "yes look ok"), ("audio", "yes audio ok"), ("final", "yes final ok")):
+            oddtown.approve("t1", sc, words_)
+        (d / "out.provenance.json").write_text(json.dumps({
+            "mode": "commercial", "publishable_assets": True, "problems": [],
+            "out_sha256": oddtown.sha(d / "out.mp4"),
+        }), encoding="utf-8")
+        pkg2 = oddtown.project_package("t1")
+        self.assertTrue(pkg2["ready_for_manual_publish"])
+        self.assertEqual(pkg2["blockers"], [])
+
+    def test_series_check_catches_unknown_cast_and_unrecompiled_prop(self):
+        sd = oddtown.SERIES / "s1"
+        sd.mkdir(parents=True)
+        (sd / "characters.json").write_text(json.dumps({"s02:kai": {"role": "student"}}), encoding="utf-8")
+        (sd / "continuity.json").write_text(json.dumps({"episodes": []}), encoding="utf-8")
+        _, d = self.project()
+        (d / "plan.json").write_text(json.dumps({
+            "cast": {"kai": "s02:kai", "ghost": "s02:unknown"},
+            "beats": [
+                {"text": "Kai holds the roll book.", "set": "classroom", "props": [{"prop": "roll_book"}]},
+                {"text": "The roll book opens.", "set": "classroom", "props": []},
+            ],
+        }), encoding="utf-8")
+        res = oddtown.series_check("s1", "t1")
+        self.assertFalse(res["ok"])
+        self.assertTrue(any("s02:unknown" in x for x in res["problems"]))
+        self.assertTrue(any("roll_book" in w for w in res["warnings"]))
+        oddtown.series_record("s1", "t1")
+        self.assertEqual(len(json.loads((sd / "continuity.json").read_text())["episodes"]), 1)
+
+
+class ProvenanceAndLegacyGuards(Sandbox):
+    def test_provenance_cli_resolves_clip_name_and_rejects_missing_clip(self):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        with redirect_stdout(out_buf), redirect_stderr(err_buf):
+            rc = provenance.main(["present_roll", "--mode", "commercial"])
+        self.assertEqual(rc, 1)
+        self.assertIn("kokoro", out_buf.getvalue().lower())
+        with redirect_stdout(io.StringIO()), redirect_stderr(err_buf):
+            rc2 = provenance.main(["no_such_clip_xyz", "--mode", "commercial"])
+        self.assertEqual(rc2, 2)
+
+    def test_legacy_standalone_run_refuses_commercial_and_project_partial(self):
+        from bounce import run
+        from unittest import mock
+        _, d = self.project()
+        sc = d / "story.py"
+        sc.write_text("# stub", encoding="utf-8")
+        with mock.patch.dict(os.environ, {"ODDTOWN_MODE": "commercial"}):
+            with mock.patch.object(sys, "argv", ["run.py", str(sc)]):
+                with self.assertRaises(SystemExit):
+                    run.main()
+        with mock.patch.dict(os.environ, {"ODDTOWN_MODE": "diagnostic"}):
+            with mock.patch.object(sys, "argv", ["run.py", str(sc), "--frames", "1-2"]):
+                with self.assertRaises(SystemExit):
+                    run.main()
+
+    def test_post_final_lifecycle_and_tamper_protection(self):
+        _, d = self.project()
+        (d / "out.mp4").write_bytes(b"preview-mp4")
+        (d / "audio").mkdir()
+        (d / "audio" / "vo.wav").write_bytes(b"wav")
+        for sc, words_ in (("look", "yes look ok"), ("audio", "yes audio ok"), ("final", "yes final ok")):
+            oddtown.approve("t1", sc, words_)
+        oddtown.set_state("t1", "final_authorized")
+        # Simulate final 1080p render overwriting out.mp4 and writing commercial out.provenance.json
+        (d / "out.mp4").write_bytes(b"final-1080p-mp4")
+        (d / "out.provenance.json").write_text(json.dumps({
+            "mode": "commercial", "publishable_assets": True, "problems": [],
+            "out_sha256": oddtown.sha(d / "out.mp4"),
+        }), encoding="utf-8")
+        oddtown.set_state("t1", "final_completed")
+        oddtown.set_state("t1", "delivery_ready")
+        pkg = oddtown.project_package("t1")
+        self.assertTrue(pkg["ready_for_manual_publish"])
+        # Replacing out.mp4 after stamp must fail package + gate
+        (d / "out.mp4").write_bytes(b"diagnostic-overwrite")
+        self.assertFalse(oddtown.project_package("t1")["ready_for_manual_publish"])
+
+    def test_script_lock_refuses_to_overwrite_missing_original_and_sfx_lists_parse(self):
+        _, d = self.project()
+        oddtown.script_lock("t1")
+        (d / "script.original.txt").unlink()
+        with self.assertRaises(SystemExit):
+            oddtown.script_lock("t1")
+        (d / "plan.json").write_text(json.dumps({
+            "beats": [{"text": "Hello there.", "set": "classroom", "sfx": [["thud", 0.5, 0.8]]}]
+        }), encoding="utf-8")
+        bd = oddtown.project_breakdown("t1")
+        self.assertEqual(bd["sound_requirements"]["sfx"], ["thud"])
+        self.assertEqual(bd["missing_capabilities"], [])
+
+    def test_voicetxn_failed_commit_clears_ready_and_provenance_prefix_checks(self):
+        d = self.tmp / "vclip"
+        (d / "audio").mkdir(parents=True)
+        (d / "script.txt").write_text("one two three", encoding="utf-8")
+        voicetxn.transact(d, lambda a: (a / "vo_raw.wav").write_bytes(b"RIFFg1") or (a / "voice_provenance.json").write_text("{}"),
+                          lambda st: (st / "audio" / "vo.wav").write_bytes(b"p1") and None or (st / "timings.json").write_text('{"g":1}'))
+        real = os.replace
+        from unittest import mock
+
+        def flaky(src, dst):
+            if str(dst).endswith("timings.json") and "old" not in str(src):
+                raise PermissionError("held open")
+            return real(src, dst)
+
+        with mock.patch.object(voicetxn.os, "replace", flaky):
+            with self.assertRaises(PermissionError):
+                voicetxn.transact(d, lambda a: (a / "vo_raw.wav").write_bytes(b"RIFFg2") or (a / "voice_provenance.json").write_text("{}"),
+                                  lambda st: (st / "audio" / "vo.wav").write_bytes(b"p2") and None or (st / "timings.json").write_text('{"g":2}'))
+        self.assertIsNone(voicetxn.recover(d))
+        self.assertEqual((d / "timings.json").read_text(), '{"g":1}')
+
+        # extra_ok prefix must not match sibling directory or .. traversal
+        man = provenance.Manifest()
+        allowed = self.tmp / "blender"
+        sibling = self.tmp / "blender_evil"
+        allowed.mkdir()
+        sibling.mkdir()
+        evil = sibling / "x.png"
+        evil.write_bytes(b"x")
+        self.assertIsNotNone(provenance.check_path(man, evil, extra_ok=(allowed,)))
+        self.assertIsNotNone(provenance.check_path(man, allowed / ".." / "blender_evil" / "x.png", extra_ok=(allowed,)))
+
+        # register_own_audio with invalid rights must not leave vo_raw behind
+        import make_voice
+        src_wav = self.tmp / "bad_own.wav"
+        src_wav.write_bytes(b"RIFFx")
+        out_audio = self.tmp / "own_out"
+        with self.assertRaises(ValueError):
+            make_voice.register_own_audio(str(src_wav), str(out_audio), "I do not own this")
+        self.assertFalse((out_audio / "vo_raw.wav").exists())
 
 
 if __name__ == "__main__":

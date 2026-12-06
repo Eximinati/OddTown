@@ -1,1 +1,28 @@
-{"episodes":[],"open_threads":[],"object_states":{"roll_book":"on the teacher's desk"},"note":"append after each episode (tools/oddtown.py series continuity)"}
+{
+ "episodes": [
+  {
+   "id": "present_roll",
+   "title": "Present",
+   "state": "preview_ready",
+   "premise": "A teacher keeps marking a ghost student absent because saying she is present would admit she is gone; a classmate says 'Present' for her.",
+   "cast": [
+    "s02:kai",
+    "s02:nora",
+    "s02:vance"
+   ],
+   "sets": [
+    "classroom"
+   ],
+   "props": [
+    "roll_book"
+   ],
+   "note": "Phase 2 Test A: autonomous original Short, Style 02, mixed genre (supernatural + emotional drama + mystery + school life)",
+   "updated": "2026-12-06T20:50:50"
+  }
+ ],
+ "open_threads": [],
+ "object_states": {
+  "roll_book": "on the teacher's desk"
+ },
+ "note": "append after each episode (tools/oddtown.py series continuity)"
+}

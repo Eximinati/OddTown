@@ -98,9 +98,14 @@ class Manifest:
 def check_path(man, path, extra_ok=()):
     """-> None when the file may be used commercially, else a reason string."""
     p = Path(path)
+    try:
+        rp = p.resolve()
+    except OSError:
+        rp = p
     rel = man.rel(p)
-    if any(str(p).replace("\\", "/").startswith(str(x).replace("\\", "/")) for x in extra_ok if x):
-        return None
+    for x in extra_ok:
+        if x and rp.is_relative_to(Path(x).resolve()):
+            return None
     if rel is None:
         return "%s is outside the project (a system or personal file: no licence record)" % p
     if rel.startswith(CODE_DIRS) and (p.suffix.lower() in CODE_SUFFIX or rel.endswith(".json")):
@@ -182,19 +187,40 @@ def check_actor(man, avatar):
         if isinstance(rec.get(key), dict) and rec[key].get("asset_id"):
             used.add(rec[key]["asset_id"])
     used.update(a["asset_id"] for a in rec.get("accessories", []) if a.get("asset_id"))
-    for dep in sorted(used):
+    seen = set()
+    queue = sorted(used)
+    while queue:
+        dep = queue.pop(0)
+        if dep in seen:
+            continue
+        seen.add(dep)
         e = man.by_id.get(dep)
         if e is None:
             bad.append("%s (not in the manifest)" % dep)
-        elif not man.usable(e):
+        elif not man.usable(e) or _blocking(e):
             bad.append("%s (%s)" % (dep, e.get("commercial_usage_status")))
+        else:
+            queue.extend(x for x in e.get("dependencies", []) if x not in seen)
     return ("character %r depends on uncleared assets: %s" % (cid, ", ".join(bad))) if bad else None
 
 
 def check_set(man, set_name):
     for e in man.entries:
         if e.get("category") == "environment" and e.get("local_path") == "bounce/render/setlib/%s.py" % set_name \
-                and man.usable(e):
+                and man.usable(e) and not _blocking(e):
+            seen, queue, bad = set(), list(e.get("dependencies", [])), []
+            while queue:
+                dep = queue.pop(0)
+                if dep in seen:
+                    continue
+                seen.add(dep)
+                de = man.by_id.get(dep)
+                if de is None or not man.usable(de) or _blocking(de):
+                    bad.append(dep)
+                else:
+                    queue.extend(x for x in de.get("dependencies", []) if x not in seen)
+            if bad:
+                return "set %r depends on uncleared assets: %s" % (set_name, ", ".join(bad))
             return None
     return ("set %r has no cleared environment entry (cleared sets: %s)" % (
         set_name, ", ".join(sorted(os.path.basename(e["local_path"])[:-3] for e in man.entries
@@ -218,7 +244,10 @@ def check_voice(man, clip):
     side = audio / "voice_provenance.json"
     if not side.is_file():
         return "narration has no voice_provenance.json (who made this voice, under which terms, is unknown)"
-    rec = json.loads(side.read_text(encoding="utf-8"))
+    try:
+        rec = json.loads(side.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "narration voice_provenance.json is unreadable or corrupt"
     if sha256_file(raw[0]) != rec.get("sha256"):
         return "narration file changed after voice_provenance.json was written"
     entry = man.by_id.get(VOICE_PROVIDERS.get(rec.get("provider"), "-"))
@@ -232,6 +261,14 @@ def check_voice(man, clip):
                 or rec.get("attested_sha256") != rec.get("sha256")):
             return ("your own recording has no rights statement from you (rerun: make_video.py voice <clip> --own-audio <file> "
                     "--rights \"<who recorded it and owns it, in your words>\"). Previews still work without it.")
+        try:
+            sys.path.insert(0, str(ROOT / "audio_tools"))
+            import make_voice
+            bad_stmt = make_voice.rights_problem(stmt)
+            if bad_stmt:
+                return bad_stmt
+        except ImportError:
+            pass
     elif not man.usable(entry):
         return "voice provider %r is %s: %s" % (rec.get("provider"), entry.get("commercial_usage_status"),
                                                entry.get("license_evidence"))
@@ -242,7 +279,10 @@ def check_voice(man, clip):
     prepared = audio / "vo.wav"                           # what the mixer really reads (made from the raw file by vo_prep)
     if prepared.is_file():
         att = audio / "vo_attest.json"
-        a = json.loads(att.read_text(encoding="utf-8")) if att.is_file() else {}
+        try:
+            a = json.loads(att.read_text(encoding="utf-8")) if att.is_file() else {}
+        except (OSError, ValueError):
+            a = {}
         if a.get("raw_sha256") != sha256_file(raw[0]) or a.get("vo_sha256") != sha256_file(prepared):
             return "audio/vo.wav is not the prepared version of the cleared narration (run `make_video.py voice` again)"
     return None
@@ -251,7 +291,8 @@ def check_voice(man, clip):
 def check_music(man, clip):
     for f in sorted((Path(clip) / "audio").glob("music.*")):
         hits = man.by_hash(sha256_file(f))
-        if not hits or not man.usable(hits[0]):
+        if not hits or any(_blocking(e) or e.get("commercial_usage_status") == "restricted-roblox-terms" for e in hits) \
+                or not any(man.usable(e) for e in hits):
             return "audio/%s is not recorded as cleared (add a manifest entry with file_hash sha256:%s)" % (
                 f.name, sha256_file(f)[:12] + "...")
     return None
@@ -333,9 +374,10 @@ def font_paths(candidates, mode):
         return list(candidates)
     man = Manifest()
     keep, why = [], []
+    fonts_root = (ROOT / "assets" / "fonts").resolve()
     for c in candidates:
         path = Path(c[0]) if isinstance(c, (tuple, list)) else Path(c)
-        reason = check_path(man, path) if path.resolve().as_posix().startswith((ROOT / "assets" / "fonts").as_posix())             else "%s is not in assets/fonts" % path
+        reason = check_path(man, path) if path.resolve().is_relative_to(fonts_root) else "%s is not in assets/fonts" % path
         (why.append(reason) if reason else keep.append(c))
     if not keep:
         raise RuntimeError("Commercial gate: no cleared font available: " + "; ".join(why))
@@ -382,6 +424,11 @@ def main(argv=None):
     ap.add_argument("--mode", choices=(COMMERCIAL, DIAGNOSTIC), default=COMMERCIAL)
     a = ap.parse_args(argv)
     clip = Path(a.clip)
+    if not (clip / "story.py").is_file() and (ROOT / "bounce" / "clips" / a.clip / "story.py").is_file():
+        clip = ROOT / "bounce" / "clips" / a.clip
+    if not (clip / "story.py").is_file():
+        print("clip not found (expected story.py in %s or bounce/clips/%s)" % (a.clip, a.clip), file=sys.stderr)
+        return 2
     sys.path[:0] = [str(ROOT / "bounce"), str(ROOT / "bounce" / "core"), str(ROOT / "bounce" / "tools"), str(ROOT)]
     import make_video
     import run

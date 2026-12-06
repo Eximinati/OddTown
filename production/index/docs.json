@@ -24,8 +24,38 @@
   },
   {
    "path": "production/genres/README.md",
-   "bytes": 1899,
-   "when": "choosing/mixing genres"
+   "bytes": 4134,
+   "when": "choosing/mixing genres (index + composition)"
+  },
+  {
+   "path": "production/genres/character_comedy_drama_romance.md",
+   "bytes": 2959,
+   "when": "comedy, romance, emotional drama, school life, slice of life"
+  },
+  {
+   "path": "production/genres/conflict_action_survival.md",
+   "bytes": 2714,
+   "when": "betrayal, revenge, action, adventure, survival"
+  },
+  {
+   "path": "production/genres/speculative_worlds.md",
+   "bytes": 2585,
+   "when": "fantasy, science fiction (and style-readiness rules)"
+  },
+  {
+   "path": "production/genres/suspense_mystery_thriller_horror.md",
+   "bytes": 2988,
+   "when": "suspense, mystery, psychological thriller, horror, supernatural"
+  },
+  {
+   "path": "production/genres/systems_and_progression.md",
+   "bytes": 2754,
+   "when": "system/LitRPG, progression fantasy, superpowers, magical discoveries"
+  },
+  {
+   "path": "production/genres/time_and_second_chance.md",
+   "bytes": 3261,
+   "when": "regression, time loops, time travel, reincarnation, isekai"
   },
   {
    "path": "production/qa/review_checklists.md",

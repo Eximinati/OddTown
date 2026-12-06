@@ -44,6 +44,8 @@ FPS, SEGMENTS, frames_of, build = plan_story.load(os.path.dirname(os.path.abspat
 
 
 def clip_dir(name):
+    if not name or "/" in name or "\\" in name or ".." in name or name in (".", ".."):
+        sys.exit("invalid clip name %r (must be a plain folder name under bounce/clips/)" % name)
     return os.path.join(CLIPS, name)
 
 
@@ -104,16 +106,26 @@ def cmd_voice(a):
 
 
 def cmd_dub(a):
+    from bounce.core import joblock
     d = clip_dir(a.name)
     cfg = glob.glob(os.path.join(d, "beats_*.json"))
     if not cfg:
         sys.exit("write " + os.path.join(d, "beats_es.json") + " first (see bounce/tools/dub.py)")
-    c = json.load(open(cfg[0], encoding="utf8"))
-    open(os.path.join(d, "script.txt"), "w", encoding="utf8").write(" ".join(c["beats"]))
-    os.makedirs(os.path.join(d, "audio"), exist_ok=True)
-    if not glob.glob(os.path.join(d, "audio", "vo_raw.*")):
-        make_voice(d)   # tip: pick a voice that speaks the language in settings.json first
-    subprocess.run([sys.executable, os.path.join(B, "tools", "dub.py"), d], check=True)
+    with joblock.JobLock(__import__("pathlib").Path(d) / ".job.lock", f"make_video.py dub {a.name}"):
+        with open(cfg[0], encoding="utf8") as f:
+            c = json.load(f)
+        with open(os.path.join(d, "script.txt"), "w", encoding="utf8") as f:
+            f.write(" ".join(c["beats"]))
+        os.makedirs(os.path.join(d, "audio"), exist_ok=True)
+        if not glob.glob(os.path.join(d, "audio", "vo_raw.*")):
+            make_voice(d)   # tip: pick a voice that speaks the language in settings.json first
+        subprocess.run([sys.executable, os.path.join(B, "tools", "dub.py"), d], check=True)
+        raws = sorted(glob.glob(os.path.join(d, "audio", "vo_raw*")))
+        vo = os.path.join(d, "audio", "vo.wav")
+        if len(raws) == 1 and os.path.isfile(vo):
+            from bounce.core.provenance import sha256_file
+            with open(os.path.join(d, "audio", "vo_attest.json"), "w", encoding="utf-8") as f:
+                json.dump({"raw_sha256": sha256_file(raws[0]), "vo_sha256": sha256_file(vo)}, f)
 
 
 def _story(d):
@@ -227,7 +239,7 @@ def cmd_check(a):
 def _render(a, extra):
     from bounce.tools import story_render
 
-    for name in ("force_segs", "segs", "grade", "music_db", "mode"):
+    for name in ("force_segs", "segs", "grade", "music_db", "mode", "captions", "cap_placement"):
         value = getattr(a, name, None)
         if value is not None:
             extra += ["--" + name.replace("_", "-"), value]
@@ -292,7 +304,8 @@ PROFILES = {"draft": ("360x640", "4"), "preview": ("540x960", "8")}     # docs/p
 def plan_aspect(name):
     """"9:16" (default) or "16:9": plan.json -> "aspect" (see bounce/camera/aspect.py)."""
     try:
-        return json.load(open(os.path.join(clip_dir(name), "plan.json"), encoding="utf8")).get("aspect") or "9:16"
+        with open(os.path.join(clip_dir(name), "plan.json"), encoding="utf8") as f:
+            return json.load(f).get("aspect") or "9:16"
     except (OSError, ValueError):
         return "9:16"
 
@@ -333,7 +346,8 @@ def cmd_cast():
     for n in names:
         spec = os.path.join(ROOT, "avatars_classic", n + ".json")
         if os.path.exists(spec):
-            roles[n] = json.load(open(spec, encoding="utf8")).get("role", "")
+            with open(spec, encoding="utf8") as f:
+                roles[n] = json.load(f).get("role", "")
     print("%d characters (picture of all of them: assets/cast_lineup.jpg; after adding characters: python tools/cast_picture.py):" % len(names))
     for n in names:
         print("  %-12s %s" % (n, roles.get(n, "")))
@@ -360,6 +374,8 @@ def main():
     ap.add_argument("--segs", help="preview/final: limit this run to these zero-based segments")
     ap.add_argument("--list-changes", action="store_true", help="preview/final/post: report changes, do not render")
     ap.add_argument("--grade", help="preview/final/post: grade preset, or none")
+    ap.add_argument("--captions", choices=["word", "phrase", "hybrid"], help="preview/final/post: caption style (default word)")
+    ap.add_argument("--cap-placement", choices=["auto", "fixed"], help="preview/final/post: caption placement")
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640, preview = 540x960 (default)")
     ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
@@ -398,12 +414,22 @@ def main():
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
+        if a.mode == "diagnostic" and os.path.isfile(os.path.join(clip_dir(a.name), "project.json")):
+            sys.exit("final on a /oddtown project cannot run in diagnostic mode (use `preview` for diagnostic renders).")
         _require_1080p_authorization(a)
         _require_project_approvals(a)
         _render(a, ["--res", res_for("final", a.name), "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":
+        if a.mode is None:
+            prov_p = os.path.join(clip_dir(a.name), "out.provenance.json")
+            if os.path.isfile(prov_p):
+                try:
+                    with open(prov_p, encoding="utf8") as f:
+                        a.mode = json.load(f).get("mode")
+                except (OSError, ValueError):
+                    pass
         _render(a, ["--only-post"])
 
 

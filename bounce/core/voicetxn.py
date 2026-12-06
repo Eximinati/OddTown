@@ -55,6 +55,8 @@ def _commit(clip):
                 os.replace(keep, live)
             except OSError:
                 pass
+        (st / "READY").unlink(missing_ok=True)
+        shutil.rmtree(st, ignore_errors=True)
         raise
     shutil.rmtree(st, ignore_errors=True)
 
@@ -72,7 +74,11 @@ def _bind_script(st, fresh):
     if fresh:
         rec["script_sha256"] = now
         side.write_text(json.dumps(rec, indent=1), encoding="utf-8")
-    elif rec.get("script_sha256") not in (None, now):
+    elif rec.get("script_sha256") is None:
+        if side.is_file():
+            rec["script_sha256"] = now
+            side.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    elif rec.get("script_sha256") != now:
         raise RuntimeError("the script changed after this narration was made. Make the narration again "
                            "(voice --redo, or record the new script and use --own-audio).")
 

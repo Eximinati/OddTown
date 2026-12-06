@@ -2,7 +2,7 @@
 
 Start with `oddtown_guide.md` (how to use it) and `.claude/skills/oddtown/SKILL.md` (how the agent works). Then: `asset_ids.md` (all ids), `capability_inventory.md` (what exists, what is planned, the six styles), `render_profiles.md` (draft / preview / final
 on the Intel HD 4600), `commercial_gate.md` (what may ship), `reliability.md` (what survives a crash or a second process).
-Branch `phase-1b-cinematic-production`. Nothing is published. Nobody has approved any look, voice or rating.
+Branch `phase-2-oddtown-master-skill`. Nothing is published. Nobody has approved any look, voice or rating.
 
 ## Fixed production defaults (from the user's brief)
 
@@ -33,7 +33,7 @@ python bounce/tools/story_still.py <clip> <beat> <t1,t2> --out <dir>   one still
 python bounce/tools/clock_audit.py <clip>              clock vs narration
 python tools/reliability_demo.py                       the lock / interruption / cache demo (about 35 min)
 python tools/asset_index.py > docs/phase_2/asset_ids.md   regenerate the id tables
-python -m unittest discover tests                      all tests (127, about 37 s)
+python -m unittest discover tests                      all tests (192, about 75 s)
 ```
 
 ## Instructions for each `/oddtown` step
@@ -73,7 +73,7 @@ fonts from `assets/fonts`, and a voice whose provider is cleared.
    (about 2 h for both on this hardware; not done, not authorised).
 4. Nobody has watched or listened to anything.
 5. Styles 05, 06, 01 (production), 03 and 04 do not exist yet; only one cleared set (`classroom`).
-6. Open Codex items: (frame digests: done in Phase 2 /oddtown), legacy `run.py` paths (13-15), sky apron geometry (20).
+6. Open items: `face_state.verify_cached` (unused, weaker; gate uses `bounce/core/facecheck.py`), sky apron geometry (Codex pass 1 #20), and third-pass Codex CLI re-review (quota-blocked during Phase 2 follow-up; covered by read-only subagent review). (Frame digests and legacy `run.py` commercial/project guard are now implemented.)
 
 ## Status of the Phase 2 demos (2026-12-05, final)
 

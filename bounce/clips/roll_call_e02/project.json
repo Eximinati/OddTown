@@ -4,14 +4,19 @@
  "title": "Roll Call E02",
  "request": "Test B: episode two of The Roll Call, reusing cast, set and props; nothing new built",
  "workflow": "video",
- "state": "requested",
+ "state": "storyboard_ready",
  "created": "2026-12-05T01:44:49",
- "updated": "2026-12-05T01:44:54",
+ "updated": "2026-12-06T20:50:51",
  "history": [
   {
    "ts": "2026-12-05T01:44:49",
    "state": "requested",
    "note": "project created"
+  },
+  {
+   "ts": "2026-12-06T20:50:50",
+   "state": "storyboard_ready",
+   "note": "check=0, 14 assets reused, 3 stills in renders/phase_2/oddtown_demos"
   }
  ],
  "style": "style_02",
@@ -140,5 +145,149 @@
   "cache_hits": 0,
   "refinements": 0,
   "regenerated_segments": 0
+ },
+ "breakdown": {
+  "story_id": "roll_call_e02",
+  "title": "Roll Call E02",
+  "genre": {},
+  "duration_s": 12.1,
+  "format": "short",
+  "aspect": "9:16",
+  "visual_style": "style_02",
+  "characters": [
+   {
+    "role": "kai",
+    "id": "s02:kai",
+    "wardrobe": [
+     "outfit-s02-kai-hoodie",
+     "acc-s02-backpack"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "nora",
+    "id": "s02:nora",
+    "wardrobe": [
+     "outfit-s02-nora-cardigan",
+     "acc-s02-satchel"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "vance",
+    "id": "s02:vance",
+    "wardrobe": [
+     "outfit-s02-vance-waistcoat",
+     "acc-s02-glasses"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   }
+  ],
+  "character_relationships": {
+   "s02:kai": {
+    "role": "student, notices things",
+    "knows": []
+   },
+   "s02:nora": {
+    "role": "student, appears in the register only when named",
+    "knows": []
+   },
+   "s02:vance": {
+    "role": "teacher, reads the roll",
+    "knows": []
+   }
+  },
+  "locations": [
+   "classroom"
+  ],
+  "lighting_progression": [
+   "supernatural_mystery",
+   "supernatural_mystery",
+   "night_interior"
+  ],
+  "important_objects": [
+   "roll_book"
+  ],
+  "actions": [
+   "face",
+   "hold",
+   "point",
+   "run"
+  ],
+  "facial_expressions": [
+   "curious",
+   "neutral",
+   "scared",
+   "worried"
+  ],
+  "gazes": [],
+  "camera_requirements": [
+   "close",
+   "insert",
+   "medium_close",
+   "tracking",
+   "wide"
+  ],
+  "effects": [
+   "glow",
+   "motes"
+  ],
+  "signs": [],
+  "sound_requirements": {
+   "narration_words": 36,
+   "dialogue_actors": [],
+   "sfx": [],
+   "audio": {
+    "provider": "kokoro",
+    "voice": "am_michael",
+    "raw_sha256": "6d358a4e04f5d26095f2d69dd9d81e906ec5db520fd9164b837adbb551ff1ae2",
+    "vo_sha256": "967927e3600c37cadba1619e633c3460fcf4a1eb9f934c03d7e316d9801b61a1",
+    "rights_attestation": null,
+    "script_sha256": "755aea7a39a5851ea1ef06150e49b4118bc3b5316aabd4bab5f6572c280c6a6c",
+    "duration_s": 12.079,
+    "words": 36
+   },
+   "music": false
+  },
+  "continuity_states": [
+   {
+    "beat": 0,
+    "set": "classroom",
+    "lighting": "supernatural_mystery",
+    "props": [
+     "roll_book"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 1,
+    "set": "classroom",
+    "lighting": "supernatural_mystery",
+    "props": [
+     "roll_book"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 2,
+    "set": "classroom",
+    "lighting": "night_interior",
+    "props": [
+     "roll_book"
+    ],
+    "signs": [],
+    "fx": [
+     "glow",
+     "motes"
+    ]
+   }
+  ],
+  "missing_capabilities": [],
+  "blocked_commercial": []
  }
 }

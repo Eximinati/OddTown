@@ -4,14 +4,19 @@
  "title": "User Script Demo",
  "request": "Test C: use the user's script exactly (stand-in script written for the test, not from the user)",
  "workflow": "own_script",
- "state": "requested",
+ "state": "storyboard_ready",
  "created": "2026-12-05T01:44:47",
- "updated": "2026-12-05T01:44:49",
+ "updated": "2026-12-06T20:50:52",
  "history": [
   {
    "ts": "2026-12-05T01:44:47",
    "state": "requested",
    "note": "project created"
+  },
+  {
+   "ts": "2026-12-06T20:50:51",
+   "state": "storyboard_ready",
+   "note": "script locked, check=0, 3 stills in renders/phase_2/oddtown_demos"
   }
  ],
  "style": "style_02",
@@ -128,5 +133,137 @@
   "cache_hits": 0,
   "refinements": 0,
   "regenerated_segments": 0
+ },
+ "breakdown": {
+  "story_id": "user_script_demo",
+  "title": "User Script Demo",
+  "genre": {},
+  "duration_s": 11.1,
+  "format": "short",
+  "aspect": "9:16",
+  "visual_style": "style_02",
+  "characters": [
+   {
+    "role": "kai",
+    "id": "s02:kai",
+    "wardrobe": [
+     "outfit-s02-kai-hoodie",
+     "acc-s02-backpack"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "vance",
+    "id": "s02:vance",
+    "wardrobe": [
+     "outfit-s02-vance-waistcoat",
+     "acc-s02-glasses"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   }
+  ],
+  "character_relationships": {},
+  "locations": [
+   "classroom"
+  ],
+  "lighting_progression": [
+   "warm_afternoon",
+   "warm_afternoon",
+   "warm_afternoon",
+   "warm_afternoon"
+  ],
+  "important_objects": [
+   "mug"
+  ],
+  "actions": [
+   "draw",
+   "face",
+   "hold",
+   "point",
+   "run",
+   "walk"
+  ],
+  "facial_expressions": [
+   "curious",
+   "neutral",
+   "surprised",
+   "worried"
+  ],
+  "gazes": [],
+  "camera_requirements": [
+   "close",
+   "insert",
+   "medium",
+   "medium_close",
+   "tracking"
+  ],
+  "effects": [],
+  "signs": [
+   "LATE"
+  ],
+  "sound_requirements": {
+   "narration_words": 35,
+   "dialogue_actors": [],
+   "sfx": [],
+   "audio": {
+    "provider": "kokoro",
+    "voice": "am_michael",
+    "raw_sha256": "226f78391f22bbc0a745e93ee12d1ae805414ae34e9530ae6de2abcf9193c84b",
+    "vo_sha256": "6afb7e579bdc632946facb7f6892b7f1dadc95fbdf0ffae51acac2cd140e190f",
+    "rights_attestation": null,
+    "script_sha256": "2d4dd9f92042bd236bb4f115e8b1ab4d319f299b60ddc62e8e9f54b4bdfc58cc",
+    "duration_s": 11.097,
+    "words": 35
+   },
+   "music": false
+  },
+  "continuity_states": [
+   {
+    "beat": 0,
+    "set": "classroom",
+    "lighting": "warm_afternoon",
+    "props": [
+     "mug"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 1,
+    "set": "classroom",
+    "lighting": "warm_afternoon",
+    "props": [
+     "mug"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 2,
+    "set": "classroom",
+    "lighting": "warm_afternoon",
+    "props": [
+     "mug"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 3,
+    "set": "classroom",
+    "lighting": "warm_afternoon",
+    "props": [
+     "mug"
+    ],
+    "signs": [
+     "LATE"
+    ],
+    "fx": []
+   }
+  ],
+  "missing_capabilities": [],
+  "blocked_commercial": []
  }
 }

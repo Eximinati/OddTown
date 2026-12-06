@@ -216,6 +216,12 @@ def main():
         names = draw_frames(work, opts)
         finish_frames(out, work, names, opts, inputs, sheet_only=True)
     else:
+        scene_path = Path(args.scene).resolve()
+        mode = os.environ.get("ODDTOWN_MODE", "diagnostic").strip().lower()
+        if mode == "commercial" or ((args.frames or os.environ.get("BOUNCE_RESUME") in ("0", "1"))
+                                    and (scene_path.parent / "project.json").is_file()):
+            raise SystemExit("The legacy standalone `bounce/run.py` path is excluded from commercial and /oddtown "
+                             "workflows (use `make_video.py preview|final` via story_render.py).")
         scene = load_module(args.scene).build()
         out = Path(args.out or HERE / "out" / scene.name).resolve()
         with joblock.JobLock(project_lock_path(out), command):

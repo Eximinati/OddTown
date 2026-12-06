@@ -54,9 +54,7 @@ separate, so changing narration, music, sound effects, captions or grade never t
 
 ## Known gaps
 
-* Findings 10 and 13-15 of `codex_review.md`: the cache does not store a digest of each frame (someone replacing a frame file by
-  hand would be believed), and the older standalone `bounce/run.py --frames` path is weaker than `story_render.py` (do not use it
-  on a finished clip).
+* Closed gaps from `codex_review.md`: `bounce/core/segcache.py` now stores and verifies per-frame SHA-256 `frame_digests` in `cache_key.json` (commercial mode refuses digestless or tampered frames), and the legacy standalone `bounce/run.py` path refuses commercial renders and `/oddtown` partial/resume runs (directing users to `make_video.py` / `story_render.py`).
 * One clip at a time per machine: the GPU lock deliberately serialises Blender jobs; a second clip waits or is refused, never runs in parallel.
 * The demo is small (about 230 frames). A 1440-frame short has more chances to meet a driver reset; `docs/phase_2/render_profiles.md`
   keeps the stop conditions.

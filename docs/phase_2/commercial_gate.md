@@ -103,5 +103,5 @@ Providers stay interchangeable: `settings.json -> voice.provider`; the gate only
 * The Blender-side check sees file-backed data-blocks. Anything generated in code is trusted to be covered by the engine entries.
 * Per-file SFX attribution is by folder.
 * The voice sidecar (`voice_provenance.json`) and `vo_attest.json` are honesty records written by our own code, not tamper-proof evidence: anyone with write access to the clip can edit them (Codex finding 5, accepted).
-* The segment cache stores no digest of frame bytes (Codex finding 10, open): a hand-swapped frame would be believed. Accidental mixing of diagnostic and commercial frames is prevented by `mode` in the cache key and the post-only mode check.
+* Segment frame integrity (Codex finding 10, closed): `bounce/core/segcache.py` now records and verifies per-frame SHA-256 `frame_digests` in `cache_key.json`, `bounce/run.py` discards leftover partial frames in commercial mode (`discard_untrusted_work`), and `bounce/core/facecheck.py` verifies `face_cache` PNGs pixel-by-pixel against fresh drawings. Accidental mixing of diagnostic and commercial frames is also blocked by `mode` in every cache key and `post_keys`.
 * Fonts: board text in commercial mode is Montserrat, not Arial Bold. Preview in commercial mode to see what ships.

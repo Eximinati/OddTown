@@ -25,10 +25,10 @@ Empty request or "start": ask in one line: ideas, a video, a character, resume a
 |---|---|
 | any asset (cast, set, prop, effect, shot, light, verb, face, sfx, style) | `python tools/oddtown.py assets --q "words" [--category c --style s --tag t --id x --commercial]` |
 | styles and what really exists | `python tools/oddtown.py styles [style_02]` |
-| project lifecycle | `project new / status / state / sync / feedback / budget / usage / approve` (see the tool's docstring) |
+| project lifecycle | `project new / status / state / sync / breakdown / package / feedback / budget / usage / approve` (see the tool's docstring) |
 | user script is untouchable | `script lock <name>`, `script check <name> --require-plan` (before voice, preview and final) |
 | ideas already pitched | `ideas seen "<premise>"`, `ideas add ...` |
-| series memory | `series show <id>`, `series continuity <id>` |
+| series memory | `series show <id>`, `series continuity <id>`, `series check <id> <clip>`, `series record <id> <clip>` |
 | cost in time on this computer | `estimate <name>` |
 | lessons / manual channel results | `lessons add|list`, `performance add|list` |
 Engine commands are in CLAUDE.md (`make_video.py new|voice|check|preview|final|post|status`).

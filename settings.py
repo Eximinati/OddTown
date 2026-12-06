@@ -26,7 +26,8 @@ DEFAULTS = {
 def load():
     cfg = json.loads(json.dumps(DEFAULTS))
     if os.path.exists(SETTINGS):
-        mine = json.load(open(SETTINGS, encoding="utf8"))
+        with open(SETTINGS, encoding="utf8") as f:
+            mine = json.load(f)
         for k, v in mine.items():
             if isinstance(v, dict) and isinstance(cfg.get(k), dict):
                 cfg[k].update(v)
@@ -48,12 +49,13 @@ def key(name):
     if os.environ.get(name):
         return os.environ[name].strip()
     if os.path.exists(KEYS):
-        for line in open(KEYS, encoding="utf8"):
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                if k.strip() == name and v.strip().strip('"'):
-                    return v.strip().strip('"')
+        with open(KEYS, encoding="utf8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    if k.strip() == name and v.strip().strip('"'):
+                        return v.strip().strip('"')
     return None
 
 

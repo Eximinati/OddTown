@@ -345,7 +345,21 @@ def cmd_prefs(a):
 
 # ------------------------------------------------------------------ projects
 
+def _safe_id(name, kind="project"):
+    if not name or "/" in name or "\\" in name or ".." in name or name in (".", ".."):
+        sys.exit("invalid %s name %r (must be a plain folder name)" % (kind, name))
+    return name
+
+
+def _write_locked_json(lock_dir, lock_name, path, data, label):
+    from bounce.core import joblock
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    with joblock.JobLock(lock_dir / lock_name, label):
+        write_json(path, data)
+
+
 def pdir(name):
+    _safe_id(name, "project")
     d = CLIPS / name
     if not d.is_dir():
         sys.exit("no project %r (bounce/clips/%s). Create it: oddtown.py project new %s --request \"...\"" % (name, name, name))
@@ -370,6 +384,7 @@ def save_project(name, p):
 
 
 def new_project(name, request, style="style_02", aspect="9:16", workflow="video", series=None):
+    _safe_id(name, "project")
     d = CLIPS / name
     if (d / "project.json").exists():
         sys.exit("project %s already exists (use `project resume %s`)" % (name, name))
@@ -395,53 +410,73 @@ def set_state(name, state, note=""):
         p["blocked_from"] = cur if cur != "blocked" else p.get("blocked_from")
     else:
         if cur == "blocked":
+            prev_state = p.pop("blocked_from", None)
+            if prev_state in STATES and STATES.index(state) < STATES.index(prev_state) and state not in REWORK:
+                sys.exit("cannot move back from %s to %s (rework states: %s)" % (prev_state, state, ", ".join(sorted(REWORK))))
             p["blockers"] = [dict(b, cleared=now()) if "cleared" not in b else b for b in p["blockers"]]
-            p.pop("blocked_from", None)
         elif STATES.index(state) < STATES.index(cur) and state not in REWORK:
             sys.exit("cannot move back from %s to %s (rework states: %s)" % (cur, state, ", ".join(sorted(REWORK))))
-        if state in ("final_authorized", "final_completed", "delivery_ready"):
+        if state == "final_authorized":
             probs = final_gate(name)
             if probs:
                 sys.exit("%s is not allowed yet: %s. (project approve %s look|audio|final --user-said \"<their words>\")" % (state, "; ".join(probs), name))
+        elif state in ("final_completed", "delivery_ready"):
+            probs = final_gate(name, post_final=True)
+            prov = read_json(pdir(name) / "out.provenance.json")
+            live_video = current_hashes(name).get("video")
+            if not prov or not prov.get("publishable_assets") or prov.get("out_sha256") != live_video:
+                probs.append("out.provenance.json does not certify the current out.mp4 as publishable commercial output")
+            if probs:
+                sys.exit("%s is not allowed yet: %s" % (state, "; ".join(probs)))
     p["state"] = state
     p["history"].append(dict(ts=now(), state=state, note=note))
     save_project(name, p)
     return p
 
 
-COVERS = {"look": ["plan", "video"], "audio": ["voice", "script", "music"],
-          "final": ["plan", "voice", "script", "music", "captions", "video"]}
+COVERS = {"look": ["plan", "story_py", "timings", "video"], "audio": ["voice", "timings", "script", "music"],
+          "final": ["plan", "story_py", "timings", "voice", "script", "music", "captions", "video"]}
 NEGATIVE = re.compile(r"\b(no|nope|not|never|don'?t|do not|stop|wait|reject(ed)?|bad|wrong|redo|cancel|disapprove|refuse)\b", re.I)
 
 
 def current_hashes(name):
-    """Fingerprints of everything an approval can be about: plan, script, narration, music, captions, the rendered preview."""
+    """Fingerprints of everything an approval can be about: plan, story.py, timings, script, narration, music, captions, rendered video."""
     d = pdir(name)
     music = [sha(f) for f in sorted((d / "audio").glob("music.*"))]
     caps = [sha(f) for f in (d / "captions.json", d / "post.json") if f.is_file()]
-    return dict(plan=sha(d / "plan.json"), script=sha(d / "script.txt"), voice=sha(d / "audio" / "vo.wav"),
+    return dict(plan=sha(d / "plan.json"), story_py=sha(d / "story.py"), timings=sha(d / "timings.json"),
+                script=sha(d / "script.txt"), voice=sha(d / "audio" / "vo.wav"),
                 music=hashlib.sha256("|".join(music).encode()).hexdigest() if music else None,
                 captions=hashlib.sha256("|".join(caps).encode()).hexdigest() if caps else None, video=sha(d / "out.mp4"))
 
 
-def approval_problem(p, scope, live):
+def approval_problem(p, scope, live, ignore_video=False):
     """Why this approval is not valid right now (None = valid): missing, or any covered fingerprint changed since it was given."""
     a = p["approvals"].get(scope)
     if not a:
         return "no %s approval from the user yet" % scope
-    changed = [k for k in COVERS[scope] if a.get("hashes", {}).get(k) != live.get(k)]
+    keys = [k for k in COVERS[scope] if not (ignore_video and k == "video")]
+    changed = [k for k in keys if a.get("hashes", {}).get(k) != live.get(k)]
     if changed:
         return "the %s approval is out of date: %s changed since the user gave it" % (scope, ", ".join(changed))
     return None
 
 
-def final_gate(name):
-    """Everything the user must have approved, checked against the files as they are NOW (not a cached flag). -> list of problems."""
+def final_gate(name, post_final=False):
+    """Everything the user must have approved, checked against the files as they are NOW (not a cached flag). -> list of problems.
+    post_final=True allows out.mp4 to match the newly certified commercial final render while still validating all other hashes."""
     p = load_project(name)
+    d = pdir(name)
     live = current_hashes(name)
-    probs = [approval_problem(p, sc, live) for sc in ("look", "audio", "final")]
+    ignore_video = False
+    if post_final and live["video"]:
+        prov = read_json(d / "out.provenance.json")
+        ignore_video = bool(prov.get("mode") == "commercial" and prov.get("publishable_assets") is True
+                            and prov.get("out_sha256") == live["video"])
+    probs = [approval_problem(p, sc, live, ignore_video=ignore_video) for sc in ("look", "audio", "final")]
     if not live["video"]:
         probs.append("there is no rendered preview (out.mp4) for the user to have approved")
+    probs.extend(script_check(name, require_plan=True))
     return [x for x in probs if x]
 
 
@@ -471,6 +506,8 @@ def sync(name):
     if prov:
         p["audio"] = dict(provider=prov.get("provider"), voice=prov.get("voice"), raw_sha256=prov.get("sha256"), vo_sha256=h["voice"],
                           rights_attestation=prov.get("rights_attestation"), script_sha256=prov.get("script_sha256"))
+    else:
+        p["audio"] = {}
     tm = read_json(d / "timings.json")
     if tm:
         p["audio"]["duration_s"] = tm.get("duration")
@@ -552,6 +589,163 @@ def list_projects():
     return sorted(rows, reverse=True)
 
 
+_BUILTIN_SFX = {"thud", "whoosh", "pop", "chime", "bell", "alarm", "tick", "rumble", "sparkle", "creak", "page",
+                "crash", "boom", "hit", "zap", "ding", "click", "splat", "bounce"}
+
+
+def _sfx_names(beat):
+    names = set()
+    for c in beat.get("sfx", []):
+        if isinstance(c, (list, tuple)) and c:
+            names.add(str(c[0]))
+        elif isinstance(c, dict) and (c.get("sfx") or c.get("name")):
+            names.add(str(c.get("sfx") or c.get("name")))
+    for x in beat.get("do", []):
+        if x.get("do") == "sfx" and (x.get("sfx") or x.get("name")):
+            names.add(str(x.get("sfx") or x.get("name")))
+    for sg in beat.get("signs", []):
+        if sg.get("sfx"):
+            names.add(str(sg["sfx"]))
+    return names
+
+
+def _plan_refs(plan):
+    """Collect asset and capability ids referenced across all beats of a plan.json."""
+    beats = plan.get("beats", [])
+    cast = dict(plan.get("cast") or {})
+    sets = sorted({b.get("set") for b in beats if b.get("set")})
+    lights = [b.get("lighting") or "default" for b in beats]
+    props = sorted({pr.get("prop") for b in beats for pr in b.get("props", []) if pr.get("prop")}
+                   | {x.get("item") for b in beats for x in b.get("do", []) if x.get("item")})
+    verbs = sorted({x.get("do") for b in beats for x in b.get("do", []) if x.get("do")})
+    faces = sorted({x.get("face") for b in beats for x in b.get("do", []) if x.get("face")}
+                   | {x.get("accent") for b in beats for x in b.get("do", []) if x.get("accent")})
+    gazes = sorted({x.get("dir") or x.get("gaze") or x.get("to") for b in beats for x in b.get("do", [])
+                    if x.get("do") == "gaze" and (x.get("dir") or x.get("gaze") or x.get("to"))})
+    shots = sorted({s.get("type") for b in beats for s in b.get("shots", []) if s.get("type")})
+    fx = sorted({e.get("kind") for b in beats for e in b.get("fx", []) if e.get("kind")})
+    signs = sorted({sg.get("text") for b in beats for sg in b.get("signs", []) if sg.get("text")})
+    sfx = sorted({s for b in beats for s in _sfx_names(b)})
+    dialogue = sorted({x.get("who") for b in beats for x in b.get("do", []) if x.get("do") == "say" and x.get("who")})
+    return dict(cast=cast, sets=sets, lights=lights, props=props, verbs=verbs, faces=faces,
+                gazes=gazes, shots=shots, fx=fx, signs=signs, sfx=sfx, dialogue=dialogue)
+
+
+def project_breakdown(name, save=False):
+    """Build a structured production breakdown from project.json, plan.json, timings.json and the asset index."""
+    d = pdir(name)
+    p = load_project(name)
+    plan = read_json(d / "plan.json")
+    tm = read_json(d / "timings.json")
+    recs = {r["id"]: r for r in build_index()}
+    refs = _plan_refs(plan)
+    beats = plan.get("beats", [])
+    dur = tm.get("duration") or round(len(words(beat_text(plan))) / 2.6, 1)
+    fmt = "short" if dur <= 75 else ("extended" if dur <= 180 else "long-form")
+    chars = []
+    for role, aid in sorted(refs["cast"].items()):
+        r = recs.get(aid, {})
+        chars.append(dict(role=role, id=aid, wardrobe=r.get("wardrobe", []), rig=r.get("rig"),
+                          commercial=r.get("commercial", False)))
+    rels = read_json(SERIES / p["series"] / "characters.json") if p.get("series") else {}
+    continuity_states = [
+        dict(beat=i, set=b.get("set"), lighting=b.get("lighting"),
+             props=sorted({pr.get("prop") for pr in b.get("props", []) if pr.get("prop")}
+                          | {x.get("item") for x in b.get("do", []) if x.get("do") == "hold" and x.get("item")}),
+             signs=[sg.get("text") for sg in b.get("signs", []) if sg.get("text")],
+             fx=[e.get("kind") for e in b.get("fx", []) if e.get("kind")])
+        for i, b in enumerate(beats)
+    ]
+    check_ids = (list(refs["cast"].values()) + ["set:" + s for s in refs["sets"]] + ["prop:" + x for x in refs["props"]]
+                 + ["fx:" + x for x in refs["fx"]] + ["shot:" + x for x in refs["shots"]]
+                 + ["light:" + x for x in set(refs["lights"]) if x != "default"]
+                 + ["sfx:" + x for x in refs["sfx"] if x not in _BUILTIN_SFX])
+    missing = [k for k in check_ids if k not in recs]
+    blocked = [k for k in check_ids if k in recs and recs[k].get("commercial") is not True]
+    bd = dict(
+        story_id=p["id"], title=p["title"], genre=p.get("genre", {}), duration_s=round(dur, 1),
+        format=fmt, aspect=plan.get("aspect") or p.get("aspect", "9:16"), visual_style=p.get("style", "style_02"),
+        characters=chars, character_relationships=rels, locations=refs["sets"],
+        lighting_progression=refs["lights"], important_objects=refs["props"], actions=refs["verbs"],
+        facial_expressions=refs["faces"], gazes=refs["gazes"], camera_requirements=refs["shots"],
+        effects=refs["fx"], signs=refs["signs"],
+        sound_requirements=dict(narration_words=len(words(beat_text(plan))), dialogue_actors=refs["dialogue"],
+                                sfx=refs["sfx"], audio=p.get("audio", {}),
+                                music=any((d / "audio").glob("music.*"))),
+        continuity_states=continuity_states, missing_capabilities=missing, blocked_commercial=blocked,
+    )
+    if save:
+        p["breakdown"] = bd
+        save_project(name, p)
+    return bd
+
+
+def _asset_credits(p, d):
+    """Collect required attribution lines for assets, fonts and sfx used by a clip."""
+    from bounce.core import provenance
+    man = provenance.Manifest()
+    credits = []
+    for cid in p.get("cast", []):
+        if cid.startswith("s02:"):
+            credits.append("%s: Original Studio Character (assets/style02/cast/%s.json)" % (cid, cid[4:]))
+    if "set:classroom" in p.get("environments", []):
+        e = man.by_id.get("set-classroom-modern", {})
+        if e:
+            credits.append("set-classroom-modern: %s (%s)" % (e.get("license"), e.get("creator", "Oddtown Studio")))
+    credits.append("Fonts: Fredoka & Montserrat (SIL Open Font License 1.1, assets/fonts/)")
+    if (d / "sfx.json").is_file() or (d / "amb.json").is_file():
+        credits.append("SFX/Ambience: Kenney (CC0 1.0) & BigSoundBank / Joseph Sardin (royalty-free, no raw resale; assets/sfx/LICENSES.md)")
+    return credits
+
+
+def _rel(path):
+    try:
+        return Path(path).resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return Path(path).as_posix()
+
+
+def project_package(name, write=False):
+    """Prepare a manual-only publishing package summary (never uploads, never invents approvals or metrics)."""
+    d = pdir(name)
+    p = load_project(name)
+    plan = read_json(d / "plan.json")
+    aspect = plan.get("aspect") or p.get("aspect", "9:16")
+    out_mp4 = d / "out.mp4"
+    prov = read_json(d / "out.provenance.json")
+    blockers = list(final_gate(name, post_final=True))
+    if not prov:
+        blockers.append("no out.provenance.json yet (run `make_video.py final` or preview/post in commercial mode)")
+    elif not prov.get("publishable_assets"):
+        blockers.extend(prov.get("problems") or ["out.provenance.json says publishable_assets=false"])
+    elif out_mp4.is_file() and prov.get("out_sha256") != sha(out_mp4):
+        blockers.append("out.provenance.json does not match the current out.mp4 bytes (rerun final or commercial post)")
+    thumbs_dir = ROOT / "bounce" / "out" / "thumbs"
+    thumbs = sorted(_rel(x) for x in thumbs_dir.glob("*.png")) if thumbs_dir.is_dir() else []
+    pkg = dict(
+        id=p["id"], title=p["title"], aspect=aspect,
+        format_guidance=("Vertical Short (9:16, <=60-75s, keep focal action inside mobile-safe centre)"
+                         if aspect == "9:16" else "Landscape video (16:9, custom thumbnail + chapters recommended)"),
+        ready_for_manual_publish=(not blockers and out_mp4.is_file()),
+        blockers=blockers,
+        files=dict(video=_rel(out_mp4) if out_mp4.is_file() else None,
+                   subtitles=_rel(d / "subtitles.srt") if (d / "subtitles.srt").is_file() else None,
+                   thumbnail_candidates=thumbs,
+                   thumbnail_command="python bounce/tools/thumb.py render",
+                   project_archive=_rel(d)),
+        required_credits=_asset_credits(p, d),
+        provenance_summary=prov or None,
+        metadata_scaffold=dict(title_suggestions=[p["title"]],
+                               description_notes=p.get("idea", {}).get("premise", ""),
+                               tags=sorted(set([p.get("genre", {}).get("primary")] + list(p.get("genre", {}).get("flavours", []))) - {None, ""}),
+                               manual_publish_only=True,
+                               no_guarantees="No monetization, copyright-claim immunity, or view performance is guaranteed."),
+    )
+    if write:
+        write_json(d / "publishing_package.json", pkg)
+    return pkg
+
+
 def cmd_project(a):
     c = a.action
     if c == "new":
@@ -573,6 +767,10 @@ def cmd_project(a):
         sys.exit("give the project name")
     if c == "status":
         return out(project_status(a.name), a.json)
+    if c == "breakdown":
+        return out(project_breakdown(a.name, save=a.save), True)
+    if c == "package":
+        return out(project_package(a.name, write=a.save), True)
     if c == "state":
         p = set_state(a.name, a.value, a.note or "")
         return out("%s -> %s. Next: %s" % (a.name, p["state"], NEXT_ACTION.get(p["state"], "")))
@@ -665,13 +863,19 @@ def script_lock(name, revise_note=None):
     text = (d / "script.txt").read_text(encoding="utf-8")
     orig = d / "script.original.txt"
     p = load_project(name)
-    if orig.is_file() and norm_text(active_script_file(d, p).read_text(encoding="utf-8")) != norm_text(text):
-        if not revise_note:
-            sys.exit("script.txt differs from the locked script. Keep it only if the USER asked for changes: --revise \"what they asked\"")
-        n = max([v.get("n", 0) for v in p["script"]["versions"]] + [0]) + 1
-        (d / ("script.v%d.txt" % n)).write_text(text, encoding="utf-8")
-        p["script"]["versions"].append(dict(n=n, ts=now(), note=revise_note, sha256=sha(d / ("script.v%d.txt" % n))))
-    elif not orig.is_file():
+    if p.get("script", {}).get("locked") and not orig.is_file():
+        sys.exit("cannot lock: script was previously locked and script.original.txt is missing (restore it rather than overwriting)")
+    if orig.is_file():
+        active = active_script_file(d, p)
+        if not active.is_file():
+            sys.exit("cannot lock: recorded script revision %s is missing" % active.name)
+        if norm_text(active.read_text(encoding="utf-8")) != norm_text(text):
+            if not revise_note:
+                sys.exit("script.txt differs from the locked script. Keep it only if the USER asked for changes: --revise \"what they asked\"")
+            n = max([v.get("n", 0) for v in p["script"]["versions"]] + [0]) + 1
+            (d / ("script.v%d.txt" % n)).write_text(text, encoding="utf-8")
+            p["script"]["versions"].append(dict(n=n, ts=now(), note=revise_note, sha256=sha(d / ("script.v%d.txt" % n))))
+    else:
         orig.write_text(text, encoding="utf-8")
         p["script"]["versions"].append(dict(n=0, ts=now(), note="original", sha256=sha(orig)))
     p["script"]["original_sha256"] = sha(orig)
@@ -695,7 +899,7 @@ def cmd_ideas(a):
             if i["key"] == key:
                 return out("already recorded (%s): do not pitch it again" % i["status"])
         s["ideas"].append(dict(key=key, text=a.text, status=a.status, genres=a.genres, ts=now(), sources=a.source or [], note=a.note))
-        write_json(store("ideas"), s)
+        _write_locked_json(MEMORY, ".memory.lock", store("ideas"), s, "oddtown.py ideas add")
         return out("recorded (%s)" % a.status)
     if a.action == "seen":
         words_q = set(re.findall(r"\w+", a.text.lower()))
@@ -718,7 +922,7 @@ def cmd_lessons(a):
         if a.kind == "user-preference" and not a.evidence:
             sys.exit("a user preference needs the user's own words as --evidence")
         s["lessons"].append(dict(id=len(s["lessons"]) + 1, kind=a.kind, text=a.text, scope=a.scope, evidence=a.evidence, ts=now()))
-        write_json(store("lessons"), s)
+        _write_locked_json(MEMORY, ".memory.lock", store("lessons"), s, "oddtown.py lessons add")
         return out("lesson #%d recorded as %s" % (len(s["lessons"]), a.kind))
     rows = [x for x in s["lessons"] if (not a.kind or x["kind"] == a.kind) and (not a.scope or a.scope in x["scope"])]
     out("\n".join("#%d [%s | %s] %s" % (x["id"], x["kind"], x["scope"], x["text"]) for x in rows) or "no lessons")
@@ -732,13 +936,84 @@ def cmd_performance(a):
                    thumbnail=a.thumbnail, published=a.published, views=a.views, avg_view_duration_s=a.avd, retention=a.retention,
                    swiped_away_pct=a.swiped, subs_gained=a.subs, comments=a.comments, notes=a.notes, source="manual entry")
         s["videos"].append({k: v for k, v in rec.items() if v is not None})
-        write_json(store("performance"), s)
+        _write_locked_json(MEMORY, ".memory.lock", store("performance"), s, "oddtown.py performance add")
         return out("recorded %d video(s). %s" % (len(s["videos"]), "Too few results to draw creative conclusions yet." if len(s["videos"]) < 10 else ""))
     out("\n".join("%s | %s | %s | views %s | avg %s s" % (v.get("published_id"), v.get("style"), v.get("genre"), v.get("views"),
                                                        v.get("avg_view_duration_s")) for v in s["videos"]) or "no results recorded (enter them by hand; nothing is invented)")
 
 
+def series_check(series_id, clip_name):
+    """Validate a clip's plan.json against series/<id>/ characters, world rules and cross-beat state survival."""
+    _safe_id(series_id, "series")
+    sd = SERIES / series_id
+    if not sd.is_dir():
+        sys.exit("no series %r in series/" % series_id)
+    cd = pdir(clip_name)
+    plan = read_json(cd / "plan.json")
+    p = read_json(cd / "project.json")
+    chars = read_json(sd / "characters.json")
+    rules = read_json(sd / "world-rules.json")
+    cont = read_json(sd / "continuity.json")
+    problems, warnings = [], []
+    if p.get("series") and p["series"] != series_id:
+        problems.append("project %s belongs to series %r, not %r" % (clip_name, p["series"], series_id))
+    for role, aid in (plan.get("cast") or {}).items():
+        if aid not in chars:
+            problems.append("actor %r (%s) is not registered in series/%s/characters.json" % (aid, role, series_id))
+    beats = plan.get("beats", [])
+    prev_props, prev_signs = set(), set()
+    for i, b in enumerate(beats):
+        text = b.get("text", "").lower()
+        cur_props = {pr.get("prop") for pr in b.get("props", []) if pr.get("prop")} | {
+            x.get("item") for x in b.get("do", []) if x.get("item")}
+        cur_signs = {sg.get("text") for sg in b.get("signs", []) if sg.get("text")}
+        for pr in sorted(prev_props - cur_props):
+            if pr.replace("_", " ") in text:
+                warnings.append("beat %d mentions %r from previous beat without re-specifying it (fresh Blender scene)" % (i, pr))
+        for sg in sorted(prev_signs - cur_signs):
+            if sg.lower() in text:
+                warnings.append("beat %d mentions sign %r from previous beat without re-specifying it" % (i, sg))
+        for e in b.get("fx", []):
+            if e.get("kind") == "clock" and not any(k in e for k in ("at", "time", "from", "to", "hour")):
+                warnings.append("beat %d clock fx lacks explicit time parameters" % i)
+        prev_props, prev_signs = cur_props, cur_signs
+    return dict(series=series_id, clip=clip_name, ok=not problems, problems=problems, warnings=warnings,
+                rules_count=len(rules.get("rules", [])) if isinstance(rules, dict) else 0,
+                episodes_recorded=len(cont.get("episodes", [])))
+
+
+def series_record(series_id, clip_name, note=None):
+    """Idempotently record a clip into series/<id>/continuity.json from its project.json and plan.json."""
+    from bounce.core import joblock
+    _safe_id(series_id, "series")
+    sd = SERIES / series_id
+    if not sd.is_dir():
+        sys.exit("no series %r in series/" % series_id)
+    cd = pdir(clip_name)
+    p = load_project(clip_name)
+    if p.get("series") and p["series"] != series_id:
+        sys.exit("project %s belongs to series %r, not %r" % (clip_name, p["series"], series_id))
+    plan = read_json(cd / "plan.json")
+    with joblock.JobLock(sd / ".series.lock", "oddtown.py series record %s %s" % (series_id, clip_name)):
+        cont = read_json(sd / "continuity.json", {"episodes": [], "open_threads": [], "object_states": {}})
+        eps = cont.setdefault("episodes", [])
+        props = sorted({pr.get("prop") for b in plan.get("beats", []) for pr in b.get("props", []) if pr.get("prop")}
+                       | {x.get("item") for b in plan.get("beats", []) for x in b.get("do", []) if x.get("item")})
+        entry = dict(id=p["id"], title=p["title"], state=p["state"], premise=p.get("idea", {}).get("premise", ""),
+                     cast=sorted((plan.get("cast") or {}).values()),
+                     sets=sorted({b.get("set") for b in plan.get("beats", []) if b.get("set")}),
+                     props=props, note=note or p.get("request", ""), updated=now())
+        idx = next((i for i, e in enumerate(eps) if e.get("id") == p["id"]), None)
+        if idx is None:
+            eps.append(entry)
+        else:
+            eps[idx] = entry
+        write_json(sd / "continuity.json", cont)
+    return entry
+
+
 def cmd_series(a):
+    _safe_id(a.series, "series")
     d = SERIES / a.series
     if not d.is_dir():
         sys.exit("no series %r in series/: %s" % (a.series, ", ".join(x.name for x in SERIES.iterdir() if x.is_dir())))
@@ -748,6 +1023,18 @@ def cmd_series(a):
         rules = read_json(d / "world-rules.json")
         return out(dict(id=a.series, bible_head=bible[:1200], characters=chars if len(json.dumps(chars)) < 2500 else list(chars)[:20],
                         world_rules=rules if len(json.dumps(rules)) < 2500 else list(rules)[:20]), True)
+    if a.action == "check":
+        if not a.clip:
+            sys.exit("give the clip name: series check <series> <clip>")
+        res = series_check(a.series, a.clip)
+        out(res, True)
+        if not res["ok"]:
+            sys.exit(1)
+        return
+    if a.action == "record":
+        if not a.clip:
+            sys.exit("give the clip name: series record <series> <clip>")
+        return out(series_record(a.series, a.clip, a.note), True)
     out(read_json(d / "continuity.json"), True)
 
 
@@ -805,7 +1092,7 @@ def main(argv=None):
     s.add_argument("--scope"); s.add_argument("--change"); s.add_argument("--res"); s.add_argument("--frames", type=int)
     s.add_argument("--max-s-per-frame", type=float, default=60.0); s.add_argument("--model"); s.add_argument("--new-assets", type=int)
     s.add_argument("--reused-assets", type=int); s.add_argument("--render-s", type=float); s.add_argument("--cache-hits", type=int)
-    s.add_argument("--regen", type=int); s.add_argument("--json", action="store_true")
+    s.add_argument("--regen", type=int); s.add_argument("--save", action="store_true"); s.add_argument("--json", action="store_true")
     s = sub.add_parser("script"); s.add_argument("action", choices=["check", "lock"]); s.add_argument("name"); s.add_argument("--revise")
     s.add_argument("--require-plan", action="store_true", help="check: also fail when plan.json has no beats (use before voice/preview/final)")
     s = sub.add_parser("ideas"); s.add_argument("action", choices=["add", "list", "seen"]); s.add_argument("text", nargs="?", default="")
@@ -817,7 +1104,7 @@ def main(argv=None):
         s.add_argument("--" + f)
     for f, t in (("duration", float), ("views", int), ("avd", float), ("swiped", float), ("subs", int)):
         s.add_argument("--" + f, type=t)
-    s = sub.add_parser("series"); s.add_argument("action", choices=["show", "continuity"]); s.add_argument("series")
+    s = sub.add_parser("series"); s.add_argument("action", choices=["show", "continuity", "check", "record"]); s.add_argument("series"); s.add_argument("clip", nargs="?"); s.add_argument("--note")
     s = sub.add_parser("estimate"); s.add_argument("name"); s.add_argument("--res")
     a = ap.parse_args(argv)
     if a.cmd == "route":

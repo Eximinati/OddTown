@@ -10,7 +10,7 @@
   {
    "case": "local voice not yet cleared (kokoro)",
    "expected": "refused",
-   "result": "refused: voice provider 'kokoro' is candidate-pending-review: 2026-12-04: model card says \"Apache-licensed weights ... production environments\" and states no limits on generated audio. NOT cleared: (1) the two model files are not downloade",
+   "result": "refused: voice provider 'kokoro' is candidate-pending-review: 2026-12-04: model card says \"Apache-licensed weights ... production environments\" and states no limits on generated audio. NOT cleared: (1) 2026-12-05: the two model-files-v1.0 ",
    "pass_": true
   },
   {

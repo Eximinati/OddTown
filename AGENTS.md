@@ -21,7 +21,7 @@ Produce original, high-quality, commercially monetizable 3D animated Shorts (~30
 
 ## The /oddtown master skill (Phase 2)
 - **Claude Code**: type `/oddtown <what you want>` (`.claude/skills/oddtown/SKILL.md`). **Codex / Antigravity**: `.agents/skills/oddtown/SKILL.md` and `.agent/skills/oddtown/SKILL.md` point at the same file; both use the same tools.
-  Discovery was verified for Claude Code only; the other two read a shared skills folder by convention and are unverified here.
+  Discovery is verified for Claude Code and Antigravity (`.agent/skills/oddtown/SKILL.md`); Codex discovery is unverified here.
 - Deterministic tools: `python tools/oddtown.py route|assets|styles|prefs|project|script|ideas|lessons|performance|series|estimate` (docstring lists every command).
 - Knowledge (load only what the task needs): `production/README.md`. Memory: `memory/*.json`, `series/<id>/`, `bounce/clips/<name>/project.json`. Guide: `docs/phase_2/oddtown_guide.md`.
 - Gates: user approvals are the user's own words only; paid/large downloads/new render workloads/commercial asset approval/final approval/publication need a question first; nothing is pushed or published automatically.
@@ -55,8 +55,8 @@ python tools/oddtown.py project resume
 <!-- Written by archeus from this project's semantic memory graph. Do not edit here — the next pass replaces it. Rebuild: the project's Memory tab -> Build with Claude -->
 
 - **oddtown-studio** — Module for converting real Roblox assets (models, avatars, animations, clothing) into render-ready geometry and textures for Blender by parsing…
-  modules: rbx, docs/subphase_1_1b, renders, audio_tools, docs, tools (+20)
-- lessons: 26 learned
+  modules: rbx, docs/subphase_1_1b, renders, series, production/writing, production (+22)
+- lessons: 40 learned
   · Never fabricate approval or ratings; user must explicitly approve before marking — Project requirement: no approvals are real until the user states them explicitly. Test passes…
   · Independent code review catches render-blocking bugs early — Having Codex review code before rendering large batches found critical bugs (board text…
   · Render recovery with BOUNCE_RESUME — When renders interrupt, use `BOUNCE_RESUME=1 python bounce/tools/story_render.py` to resume…

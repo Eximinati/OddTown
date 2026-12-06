@@ -12,8 +12,10 @@ In Claude Code, in this folder: type `/oddtown` and then what you want, in plain
 | `/oddtown surprise me with a 60 second mixed-genre Short` | idea, script, plan, assets, narration, stills, a preview at 540x960, self-review. |
 | `/oddtown resume` | continues the last unfinished project from where it stopped. |
 | `/oddtown make scene 3 darker` / `change the music` / `captions per phrase` | only the affected parts are redrawn (audio and caption changes redraw nothing). |
+| `/oddtown create a new character` / `build a hospital environment` | searches existing/adaptable assets first, builds procedurally if missing, registers in `assets/manifest.json` + lock. |
+| `/oddtown continue episode 2` | loads only `series/<id>/` bible, characters, rules and continuity (not old scripts) and checks cross-beat state. |
 | `/oddtown show styles` / `show characters` | what exists, honestly (only Style 02 is built). |
-| `/oddtown final` | checks the gates, then asks for your approval and 1080p authorization. |
+| `/oddtown final` | checks the gates (`script check`, `check = 0`, approvals, commercial provenance), then asks for your approval and 1080p authorization (`project package` prepares the manual upload bundle). |
 
 ## What it will ask you (and nothing else)
 Anything paid; a large download; a bigger or new kind of render; deleting your data; approving an asset or a voice for commercial use; the final approval; publishing.

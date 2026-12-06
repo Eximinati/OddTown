@@ -1,0 +1,32 @@
+{
+ "ideas": [
+  {
+   "key": "a teacher keeps marking a ghost student absent because saying she is present would admit she is gone a classmate says present for her",
+   "text": "A teacher keeps marking a ghost student absent because saying she is present would admit she is gone; a classmate says Present for her.",
+   "status": "chosen",
+   "genres": [
+    "supernatural",
+    "drama",
+    "mystery",
+    "school"
+   ],
+   "ts": "2026-12-06T20:47:23",
+   "sources": [],
+   "note": "Test A: present_roll"
+  },
+  {
+   "key": "episode 2 of the roll call nora exists in room 204 until the roll book is read aloud forcing kai to decide whether to close the page",
+   "text": "Episode 2 of The Roll Call: Nora exists in Room 204 until the roll book is read aloud, forcing Kai to decide whether to close the page.",
+   "status": "chosen",
+   "genres": [
+    "supernatural",
+    "drama",
+    "mystery",
+    "school"
+   ],
+   "ts": "2026-12-06T20:47:24",
+   "sources": [],
+   "note": "Test B: roll_call_e02"
+  }
+ ]
+}
