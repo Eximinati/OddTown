@@ -3,23 +3,33 @@
  "note": "load only the row you need",
  "docs": [
   {
+   "path": "production/formats/content_formats.json",
+   "bytes": 1697,
+   "when": "choosing brainrot, monsters, fiction, comedy or long-form format"
+  },
+  {
+   "path": "production/characters/archetypes.json",
+   "bytes": 1952,
+   "when": "choosing character, creature or scale archetype"
+  },
+  {
    "path": "production/audio/earshot_and_foley.md",
    "bytes": 1573,
    "when": "sound effects, Earshot decision"
   },
   {
    "path": "production/audio/voice_and_music.md",
-   "bytes": 1602,
+   "bytes": 1595,
    "when": "narration, own recording, music"
   },
   {
    "path": "production/direction/acting_effects_lighting.md",
-   "bytes": 1116,
+   "bytes": 1117,
    "when": "acting, effects, lighting presets"
   },
   {
    "path": "production/direction/staging_and_camera.md",
-   "bytes": 1535,
+   "bytes": 2283,
    "when": "staging plan.json, shots, check problems"
   },
   {
@@ -39,7 +49,7 @@
   },
   {
    "path": "production/genres/speculative_worlds.md",
-   "bytes": 2585,
+   "bytes": 2603,
    "when": "fantasy, science fiction (and style-readiness rules)"
   },
   {
@@ -49,7 +59,7 @@
   },
   {
    "path": "production/genres/systems_and_progression.md",
-   "bytes": 2754,
+   "bytes": 2766,
    "when": "system/LitRPG, progression fantasy, superpowers, magical discoveries"
   },
   {
@@ -84,7 +94,7 @@
   },
   {
    "path": "production/workflows/landscape_longform_series.md",
-   "bytes": 1592,
+   "bytes": 1939,
    "when": "16:9, long-form, series, resume"
   },
   {
@@ -104,7 +114,7 @@
   },
   {
    "path": "production/writing/craft.md",
-   "bytes": 1883,
+   "bytes": 2452,
    "when": "writing or reviewing a script"
   },
   {

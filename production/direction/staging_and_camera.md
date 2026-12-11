@@ -11,3 +11,14 @@ Full rules: `bounce/STORY_PIPELINE.md` (read it before staging); shot catalogue:
 - **Landscape:** `"aspect": "16:9"`; wide two-shots and groups are cheap; close-ups need less headroom.
 - **Stills first:** `python bounce/tools/story_still.py <clip> <beat> <seconds> --out <dir>` (~25 s each, one Blender job). Read the image. Fix before a full preview.
 - If a plan cannot pass `check`, change the staging, never the check (the engine's checks are the contract).
+
+## Physical coverage
+
+The picture engine's visual-coverage report warns when narration names a physical action but the beat has no matching
+verb, prop or effect. It does not replace artistic judgment. Cover important events with a readable action sequence:
+anticipation, action, impact/consequence, and reaction. Reuse continuous actor state across camera shots when possible.
+Do not reset an object or prop at every cut.
+
+Derive shot lengths from the action and narration, not a universal three-second rule. Use wide establishing views,
+motivated inserts, scale comparisons and reaction shots when they reveal information. Treat repeated raised-arm poses,
+floating labels and generic cyan/orange glows as failures until a still proves otherwise.

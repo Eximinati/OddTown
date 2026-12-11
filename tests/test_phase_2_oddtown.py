@@ -17,6 +17,7 @@ for _m in ("bpy", "mathutils"):
 sys.modules["mathutils"].Vector = lambda *a: a
 import oddtown  # noqa: E402
 from bounce.core import provenance, segcache, voicetxn  # noqa: E402
+import picture_check  # noqa: E402
 
 
 class Sandbox(unittest.TestCase):
@@ -75,6 +76,21 @@ class Routing(unittest.TestCase):
 
     def test_ideas_only_means_no_render(self):
         self.assertIn("no render", oddtown.route("give me video ideas")["scope"])
+
+    def test_phase3_reference_request_routes_to_full_video_workflow(self):
+        r = oddtown.route("Analyze the reference videos and improve the rejected creative output")
+        self.assertEqual(r["workflow"], "video")
+
+
+class VisualCoverage(unittest.TestCase):
+    def test_named_physical_action_requires_matching_staging(self):
+        plan = {"beats": [{"text": "Kai throws the key.", "do": [{"who": "kai", "do": "hold", "item": "brass_key"}]}]}
+        warnings = picture_check.visual_coverage(plan)
+        self.assertTrue(any("throw" in w and "beat 0" in w for w in warnings))
+
+    def test_matching_action_has_no_visual_coverage_warning(self):
+        plan = {"beats": [{"text": "Kai throws the key.", "do": [{"who": "kai", "do": "throw", "item": "brass_key"}]}]}
+        self.assertEqual(picture_check.visual_coverage(plan), [])
 
 
 class Lifecycle(Sandbox):

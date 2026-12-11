@@ -190,6 +190,9 @@ def cmd_check(a):
                 print("beat %2d picture waiver %r: %s   <- show the user" % (i, word, why))
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
+        plan = json.load(open(pp, encoding="utf8"))
+        for x in picture_check.visual_coverage(plan):
+            print("beat coverage warning:", x)
     tp = os.path.join(d, "timings.json")
     if os.path.exists(pp) and os.path.exists(tp):    # the wall clock must agree with every clock time the narrator says
         import clock_audit

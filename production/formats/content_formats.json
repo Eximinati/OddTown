@@ -1,0 +1,35 @@
+{
+  "brainrot_absurd_comedy": {
+    "goal": "impossible wrongness with intentional timing",
+    "required": ["clear absurd premise", "physical escalation", "one honest payoff", "visual clarity"],
+    "avoid": ["random unrelated events", "random captions", "low-effort repetition"]
+  },
+  "fictional_world": {
+    "goal": "show how an unusual rule changes ordinary life",
+    "required": ["world rule", "beneficiary", "person who suffers", "protagonist choice", "consequence"]
+  },
+  "monster_story": {
+    "goal": "make the creature's behavior and scale matter",
+    "required": ["recognizable silhouette", "scale reference", "creature motivation", "environment interaction", "character reaction"]
+  },
+  "creature_evolution": {
+    "goal": "make growth or transformation produce a new capability and cost",
+    "required": ["before state", "trigger", "anticipation", "change", "visible consequence"]
+  },
+  "weak_to_strong": {
+    "goal": "progress through understandable limits and earned victories",
+    "required": ["initial limitation", "training or trigger", "failed attempt", "new ability", "meaningful payoff"]
+  },
+  "surreal_comedy": {
+    "goal": "pursue an impossible joke with consistent comic logic",
+    "required": ["setup", "misdirection", "physical turn", "callback"]
+  },
+  "character_drama": {
+    "goal": "make a relationship or choice change the protagonist",
+    "required": ["want", "obstacle", "choice", "cost", "changed state"]
+  },
+  "serialized_fiction": {
+    "goal": "resolve one episode promise while carrying a clear next question",
+    "required": ["episode problem", "progress", "payoff", "continuity token", "earned next question"]
+  }
+}

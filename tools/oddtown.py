@@ -118,6 +118,8 @@ def out(data, as_json=False):
 # ------------------------------------------------------------------ intent routing (deterministic, tested)
 
 ROUTES = [   # first match wins; (workflow, regex). `scope` tells the skill what NOT to do.
+    ("video", r"\b(phase 3|creative intelligence|reference analysis|reference-inspired|creative-production|creative director)\b"),
+    ("video", r"\b(analyze|study|inspect)\b.*\b(reference videos?|rejected (video|output)|creative references?)\b"),
     ("resume", r"\b(resume|continue|carry on|pick up)\b.*\b(previous|last|project|video|where)\b|\bresume\b"),
     ("series_continue", r"\b(continue|next|sequel)\b.*\b(episode|season|series|part)\b|\bepisode \d+"),
     ("final", r"\b(final|export|deliver)\b.*\b(video|render|export|version)?\b"),

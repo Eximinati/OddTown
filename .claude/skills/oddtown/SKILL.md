@@ -16,6 +16,17 @@ python tools/oddtown.py route "<their words>"          -> workflow, `also` (ever
 python tools/oddtown.py project resume                 -> latest unfinished project, its state and the next action
 python tools/oddtown.py prefs                           -> editable preferences, effort mode (economy | balanced | premium)
 ```
+For reference-analysis or creative-production requests, add these evidence-first steps before a preview:
+
+1. Inspect actual reference and rejected media; record durations, decoded sections, transcript evidence,
+   representative frames and cut-candidate measurements.
+2. Separate visual style, genre, content format, character archetype and cinematic treatment.
+3. Derive a premise, world rule, motivation, physical beats, rehook and visible consequence.
+4. Use `production/formats/content_formats.json` and `production/characters/archetypes.json` to report
+   implemented versus missing capabilities honestly.
+5. Review storyboards and stills before a full preview. A technical check is not artistic approval.
+6. Use `make_video.py check` including visual-coverage warnings; fix unshown narrated actions.
+
 Then load ONLY the file(s) for the workflow from `production/README.md` (`production/index/docs.json` lists each with when to load it). Never read the whole repo.
 Empty request or "start": ask in one line: ideas, a video, a character, resume a project, or show styles.
 

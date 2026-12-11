@@ -19,3 +19,18 @@ No fake cliffhangers, no "you won't believe". No fixed formula: re-derive the be
 Dialogue: a character speaks only what they would say; reveal through behaviour. The narrator never explains what the picture shows.
 Pacing checks: sentence length varies; no run of >3 sentences of the same length; the last line is the shortest or lands an image.
 Emotion lives in choices, not adjectives.
+
+## Physical-action script review
+
+A narration line is not a staging plan. Before locking a script, mark for each beat:
+
+- the physical event;
+- who acts and who reacts;
+- the object or creature involved;
+- what changes visibly;
+- the information revealed by the camera;
+- why this shot belongs before the next shot.
+
+Prefer clear consequences over decorative motion. A hook must show the unusual rule or wrongness in the first second,
+not merely name it. For longer stories, leave holds for discovery, impact and emotion; do not force every second into
+a pose change.
