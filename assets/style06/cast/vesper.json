@@ -1,0 +1,86 @@
+{
+  "id": "vesper",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_06_faceless",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "faceless",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s06-porcelain"
+  },
+  "face": {
+    "asset_id": "face-s06-blank",
+    "family": "A1",
+    "traits": {
+      "blank": true
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#F0E4DC"
+  },
+  "hair": {
+    "asset_id": "hair-s06-braid",
+    "color": "#EDE2D6"
+  },
+  "outfit": {
+    "asset_id": "outfit-s06-detective",
+    "blouse": "#EFE4D2",
+    "trim": "#CFA95F",
+    "trousers": "#41313C",
+    "leather": "#563428",
+    "boots": "#4E2E27",
+    "ribbon": "#7C2840"
+  },
+  "signature": "#63304A",
+  "accessories": [],
+  "personality": "Archivist-detective who says very little and notices everything.",
+  "emotional_baseline": {
+    "emotion": "curious",
+    "intensity": 0.5
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 79,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 2,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s06-porcelain",
+    "face-s06-blank",
+    "hair-s06-braid",
+    "outfit-s06-detective"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, built to the look of the owner's design reference; not copied from any existing character.",
+  "design": "detective"
+}

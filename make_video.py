@@ -44,6 +44,8 @@ FPS, SEGMENTS, frames_of, build = plan_story.load(os.path.dirname(os.path.abspat
 
 
 def clip_dir(name):
+    if not name or "/" in name or "\\" in name or ".." in name or name in (".", ".."):
+        sys.exit("invalid clip name %r (must be a plain folder name under bounce/clips/)" % name)
     return os.path.join(CLIPS, name)
 
 
@@ -67,35 +69,63 @@ def cmd_new(a):
           "   (or put your own recording at audio/vo_raw.mp3 first)")
 
 
-def make_voice(d):
+def make_voice(d, dest=None, provider=None, voice=None, speed=None):
     sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
     import make_voice as MV
-    MV.make(d)
+    MV.make(d, provider=provider, voice=voice, speed=speed, dest=dest)
     return True
 
 
 def cmd_voice(a):
+    """Narration + prepared vo.wav + word timings, all-or-nothing (bounce/core/voicetxn.py): a failure leaves the clip as it was.
+    Your own recording: --own-audio file.mp3 --rights "<what YOU say about who owns it>" (the words must be yours: the commercial
+    gate refuses a recording that has no rights statement; previews still work)."""
     d = clip_dir(a.name)
     if not os.path.exists(os.path.join(d, "script.txt")):
         sys.exit("no script.txt in %s yet: run  python make_video.py new %s --script your_script.txt" % (d, a.name))
-    have = glob.glob(os.path.join(d, "audio", "vo_raw.*"))
-    if not have or a.redo:
-        make_voice(d)
-    subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), d, os.path.join(d, "script.txt"),
-                    str(a.target)], check=True)
+    sys.path.insert(0, ROOT)
+    from bounce.core import joblock, voicetxn
+    own = getattr(a, "own_audio", None)
+    with joblock.JobLock(__import__("pathlib").Path(d) / ".job.lock", f"make_video.py voice {a.name}"):   # not during a render
+        have = glob.glob(os.path.join(d, "audio", "vo_raw.*"))
+        if own:
+            sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
+            import make_voice as MV
+            def make_raw(dest):
+                MV.register_own_audio(own, str(dest), getattr(a, "rights", None))
+        elif not have or a.redo:
+            def make_raw(dest):
+                make_voice(d, dest=str(dest), provider=getattr(a, "provider", None), voice=getattr(a, "voice_name", None), speed=getattr(a, "speed", None))
+        else:
+            make_raw = None
+
+        def prep(staging):
+            subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), str(staging),
+                            os.path.join(str(staging), "script.txt"), str(a.target), str(a.max_pause)], check=True)
+        voicetxn.transact(d, make_raw, prep)
 
 
 def cmd_dub(a):
+    from bounce.core import joblock
     d = clip_dir(a.name)
     cfg = glob.glob(os.path.join(d, "beats_*.json"))
     if not cfg:
         sys.exit("write " + os.path.join(d, "beats_es.json") + " first (see bounce/tools/dub.py)")
-    c = json.load(open(cfg[0], encoding="utf8"))
-    open(os.path.join(d, "script.txt"), "w", encoding="utf8").write(" ".join(c["beats"]))
-    os.makedirs(os.path.join(d, "audio"), exist_ok=True)
-    if not glob.glob(os.path.join(d, "audio", "vo_raw.*")):
-        make_voice(d)   # tip: pick a voice that speaks the language in settings.json first
-    subprocess.run([sys.executable, os.path.join(B, "tools", "dub.py"), d], check=True)
+    with joblock.JobLock(__import__("pathlib").Path(d) / ".job.lock", f"make_video.py dub {a.name}"):
+        with open(cfg[0], encoding="utf8") as f:
+            c = json.load(f)
+        with open(os.path.join(d, "script.txt"), "w", encoding="utf8") as f:
+            f.write(" ".join(c["beats"]))
+        os.makedirs(os.path.join(d, "audio"), exist_ok=True)
+        if not glob.glob(os.path.join(d, "audio", "vo_raw.*")):
+            make_voice(d)   # tip: pick a voice that speaks the language in settings.json first
+        subprocess.run([sys.executable, os.path.join(B, "tools", "dub.py"), d], check=True)
+        raws = sorted(glob.glob(os.path.join(d, "audio", "vo_raw*")))
+        vo = os.path.join(d, "audio", "vo.wav")
+        if len(raws) == 1 and os.path.isfile(vo):
+            from bounce.core.provenance import sha256_file
+            with open(os.path.join(d, "audio", "vo_attest.json"), "w", encoding="utf-8") as f:
+                json.dump({"raw_sha256": sha256_file(raws[0]), "vo_sha256": sha256_file(vo)}, f)
 
 
 def _story(d):
@@ -160,17 +190,36 @@ def cmd_check(a):
                 print("beat %2d picture waiver %r: %s   <- show the user" % (i, word, why))
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
+        plan = json.load(open(pp, encoding="utf8"))
+        for i, beat_ in enumerate(plan.get("beats", [])):      # held things in front of a face on purpose
+            for who, why in (beat_.get("face_cover_ok") or {}).items():
+                print("beat %2d face-cover waiver %r: %s   <- show the user" % (i, who, why))
+        for x in picture_check.visual_coverage(plan):
+            print("beat coverage warning:", x)
+    tp = os.path.join(d, "timings.json")
+    if os.path.exists(pp) and os.path.exists(tp):    # the wall clock must agree with every clock time the narrator says
+        import clock_audit
+        for problem in clock_audit.audit(json.load(open(pp, encoding="utf8")), json.load(open(tp, encoding="utf8"))):
+            bad += 1
+            print("CLOCK:", problem)
     for i, seg in enumerate(st.SEGMENTS):
         name, t0, t1, set_name = seg[:4]
         os.environ["SEG"] = str(i)
         S = st.build(i)
         msgs = []
+        try:
+            import face_state                 # Style 02 cast: record, face names and gaze must all be real
+            face_state.validate(S)
+        except ValueError as e:
+            msgs.append("face/cast: %s" % e)
         if set_name.replace("_night", "") not in setinfo.SETS and set_name not in setinfo.SETS:
             msgs.append("unknown set %r: build it (render/setlib) first" % set_name)
         for t, x, y, ov in S.collisions():
             msgs.append("bodies overlap: %s + %s at %.2fs (%.2f studs)" % (x, y, t, ov))
         import shot_check                     # camera + extras/creature checks (OLD_VIDEO_ISSUES.md 10-18)
         msgs += shot_check.check(S)
+        import overlay_check                  # System windows and hand-held items in front of faces
+        msgs += overlay_check.check(S)
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
         for c0, c1 in zip(cuts, cuts[1:]):
             if c1 - c0 > 3.05:
@@ -184,12 +233,52 @@ def cmd_check(a):
         for m in msgs:
             print("    - " + m)
         bad += len(msgs)
+    try:                                   # asset clearance: advisory here; `final` enforces it (--mode commercial)
+        from bounce.core import provenance
+        from bounce import run as _run
+        os.environ.pop("SEG", None)
+        bakes = [_run.bake_scene(st.build(i), st.FPS, i, read_only=True) for i in range(len(st.SEGMENTS))]
+        print("\n" + provenance.preflight(d, bakes, "diagnostic").text())
+    except Exception as e:                 # noqa: BLE001  (never hide the staging result behind a clearance error)
+        print("\nPROVENANCE: could not be checked (%s)" % e)
     print("\n%d problem(s)" % bad)
 
 
 def _render(a, extra):
-    d = clip_dir(a.name)
-    subprocess.run([sys.executable, os.path.join(B, "tools", "story_render.py"), d] + extra, check=True)
+    from bounce.tools import story_render
+
+    for name in ("force_segs", "segs", "grade", "music_db", "mode", "captions", "cap_placement"):
+        value = getattr(a, name, None)
+        if value is not None:
+            extra += ["--" + name.replace("_", "-"), value]
+    if getattr(a, "list_changes", False):
+        extra += ["--list-changes"]
+    ambience = getattr(a, "ambience", None)
+    if ambience is not None:
+        extra += ["--ambience" if ambience else "--no-ambience"]
+    story_render.main([clip_dir(a.name)] + extra, command=f"make_video.py {a.cmd} {a.name}")
+
+
+def cmd_status(name):
+    from pathlib import Path
+    from bounce.core import joblock
+
+    print("GPU:", joblock.describe(joblock.status(joblock.GPU_LOCK)))
+    if name:
+        clip = Path(clip_dir(name))
+        if not clip.is_dir():
+            sys.exit(f"No clip named {name!r}. Check the name and rerun status.")
+        print(f"Clip {name}:", joblock.describe(joblock.status(clip / ".job.lock")))
+    else:
+        active = False
+        for clip in sorted(Path(CLIPS).iterdir()):
+            if clip.is_dir():
+                info = joblock.status(clip / ".job.lock")
+                if info["state"] == "held":
+                    active = True
+                    print(f"Clip {clip.name}:", joblock.describe(info))
+        if not active:
+            print("No clip jobs running.")
 
 
 def cmd_demo(a):
@@ -202,17 +291,59 @@ def cmd_demo(a):
     if not os.path.exists(os.path.join(d, "story.py")):
         open(os.path.join(d, "story.py"), "w").write(STUB)
     a.name, a.target, a.redo = "demo", 15.0, False
+    a.mode = "diagnostic"      # the demo uses the bundled Roblox-origin characters: a test video, never for publishing
     print("1/3 making the voice...")
     cmd_voice(a)
     print("2/3 checking the staging...")
     cmd_check(a)
     print("3/3 drawing the video (about 1-5 minutes)...")
     if a.final:
+        _require_1080p_authorization(a)
         _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     else:
         _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
     print()
     print("YOUR TEST VIDEO IS READY: " + os.path.join(d, "out.mp4"))
+
+
+PROFILES = {"draft": ("360x640", "4"), "preview": ("540x960", "8")}     # docs/phase_2/render_profiles.md
+
+
+def plan_aspect(name):
+    """"9:16" (default) or "16:9": plan.json -> "aspect" (see bounce/camera/aspect.py)."""
+    try:
+        with open(os.path.join(clip_dir(name), "plan.json"), encoding="utf8") as f:
+            return json.load(f).get("aspect") or "9:16"
+    except (OSError, ValueError):
+        return "9:16"
+
+
+def res_for(profile, name):
+    sys.path.insert(0, os.path.join(B, "camera"))
+    import aspect
+    return aspect.RESOLUTIONS[profile][plan_aspect(name)]
+
+
+def _require_1080p_authorization(a):
+    """1080x1920 on the Intel HD 4600 is not qualified (not benchmarked, long and heavy): the user must ask for it."""
+    if not getattr(a, "authorize_1080p", False):
+        sys.exit("final draws 1080x1920 (1920x1080 for a 16:9 project), which has not been qualified on this computer's Intel HD 4600 (Blender 3.6) and needs "
+                 "your say-so. Use  preview  (540x960) or  preview --profile draft  (360x640) for now. When you have decided "
+                 "to draw the full size, add  --authorize-1080p.")
+
+
+def _require_project_approvals(a):
+    """A clip that has a /oddtown project record (bounce/clips/<name>/project.json) may only be finalised when the user's look, audio and
+    final approvals exist and still match the files as they are NOW. --authorize-1080p is permission to spend the render time, not
+    approval of the video. Clips without a project record are the old workflow: unchanged."""
+    if not os.path.isfile(os.path.join(clip_dir(a.name), "project.json")):
+        return
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import oddtown
+    problems = oddtown.final_gate(a.name)
+    if problems:
+        sys.exit("final is blocked until the user has approved this exact version:" + chr(10) + "  - " + (chr(10) + "  - ").join(problems) +
+                 chr(10) + "(the assistant records an approval only from the user's own words: tools/oddtown.py project approve)")
 
 
 def cmd_cast():
@@ -223,7 +354,8 @@ def cmd_cast():
     for n in names:
         spec = os.path.join(ROOT, "avatars_classic", n + ".json")
         if os.path.exists(spec):
-            roles[n] = json.load(open(spec, encoding="utf8")).get("role", "")
+            with open(spec, encoding="utf8") as f:
+                roles[n] = json.load(f).get("role", "")
     print("%d characters (picture of all of them: assets/cast_lineup.jpg; after adding characters: python tools/cast_picture.py):" % len(names))
     for n in names:
         print("  %-12s %s" % (n, roles.get(n, "")))
@@ -231,17 +363,44 @@ def cmd_cast():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo"])
+    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo", "status"])
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
     ap.add_argument("--target", type=float, default=89.0)
     ap.add_argument("--jobs", default=None)
+    ap.add_argument("--max-pause", type=float, default=0.35,
+                    help="voice: longest silence kept between phrases, seconds (0.35 keeps sentence stops; under 0.3 sounds choppy)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
+    ap.add_argument("--provider", choices=["edge", "kokoro", "elevenlabs"], help="voice: pick the voice provider for this run (default: settings.json)")
+    ap.add_argument("--voice-name", help="voice: pick the voice (e.g. am_michael, en-US-AndrewNeural)")
+    ap.add_argument("--speed", type=float, help="voice: speaking speed for a made voice (1.0 normal, 0.9 slower; default settings.json)")
+    ap.add_argument("--own-audio", help="voice: use YOUR recording of the script (mp3/wav/m4a...) instead of a made voice")
+    ap.add_argument("--rights", help="voice --own-audio: your own words about who owns the recording (the commercial gate needs them)")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
+    ap.add_argument("--force-segs", help="preview/final: redraw these zero-based segments (e.g. 0,3)")
+    ap.add_argument("--segs", help="preview/final: limit this run to these zero-based segments")
+    ap.add_argument("--list-changes", action="store_true", help="preview/final/post: report changes, do not render")
+    ap.add_argument("--grade", help="preview/final/post: grade preset, or none")
+    ap.add_argument("--captions", choices=["word", "phrase", "hybrid"], help="preview/final/post: caption style (default word)")
+    ap.add_argument("--cap-placement", choices=["auto", "fixed"], help="preview/final/post: caption placement")
+    ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
+    ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640, preview = 540x960 (default)")
+    ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
+    ap.add_argument("--mode", choices=["commercial", "diagnostic"],
+                    help="preview/final/post: commercial stops on any asset not cleared in assets/manifest.json "
+                         "(default for final); diagnostic only reports and marks the video not publishable (default for preview)")
+    ap.add_argument("--ambience", action=argparse.BooleanOptionalAction, default=None,
+                    help="preview/final/post: add or disable per-set ambience")
     a = ap.parse_args()
     if a.cmd == "cast":
         return cmd_cast()
+    if a.cmd == "status":
+        return cmd_status(a.name)
+    if a.list_changes:
+        if a.cmd not in ("preview", "final", "post"):
+            ap.error("--list-changes is only for preview, final or post.")
+        sys.dont_write_bytecode = True
     if a.jobs is None:
         sys.path.insert(0, ROOT)
         import settings
@@ -257,13 +416,28 @@ def main():
     elif a.cmd == "check":
         cmd_check(a)
     elif a.cmd == "preview":
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
-        subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
+        res, samples = PROFILES[a.profile or "preview"]
+        res = res_for(a.profile or "preview", a.name)
+        _render(a, ["--res", res, "--samples", samples, "--jobs", str(a.jobs or "4")])   # --jobs 2 halves the memory (each Blender job holds about 1.3 GB)
+        if not a.list_changes:
+            subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
-        _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
+        if a.mode == "diagnostic" and os.path.isfile(os.path.join(clip_dir(a.name), "project.json")):
+            sys.exit("final on a /oddtown project cannot run in diagnostic mode (use `preview` for diagnostic renders).")
+        _require_1080p_authorization(a)
+        _require_project_approvals(a)
+        _render(a, ["--res", res_for("final", a.name), "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)
     elif a.cmd == "post":
+        if a.mode is None:
+            prov_p = os.path.join(clip_dir(a.name), "out.provenance.json")
+            if os.path.isfile(prov_p):
+                try:
+                    with open(prov_p, encoding="utf8") as f:
+                        a.mode = json.load(f).get("mode")
+                except (OSError, ValueError):
+                    pass
         _render(a, ["--only-post"])
 
 

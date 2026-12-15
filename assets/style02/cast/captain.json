@@ -1,0 +1,32 @@
+{
+  "id": "captain",
+  "version": "1.0.0",
+  "series": "contract-one",
+  "style": "style_02_roblox_like",
+  "status": "production-candidate-unapproved",
+  "body": {"rig": "R6-6joint", "type": "compact-broad", "units": "studs"},
+  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
+  "face": {"asset_id": "face-s02-f1", "family": "F1", "traits": {"brow_weight": 1.25, "lashes": false, "eye_w": 0.96, "eye_h": 0.92, "freckles": false}},
+  "skin": {"material": "skin", "color": "#DDA882"},
+  "hair": {"asset_id": "hair-s02-side-part", "color": "#DCE2EC"},
+  "signature": "#EAB308",
+  "outfit": {"asset_id": "outfit-s02-captain-armor", "continuity": "gold chestplate and crimson guild capelet stay worn throughout"},
+  "accessories": [],
+  "personality": "Arrogant, calculating S-rank guild captain who treats lower-rank fighters as expendable.",
+  "emotional_baseline": {"emotion": "confident", "intensity": 0.5},
+  "voice": "Cold, assured. Narration is not the captain's mouth.",
+  "performance": {
+    "profile": "strict",
+    "blink_seed": 29,
+    "blink_every_s": [3.0, 5.2],
+    "reaction_delay_s": 0.08,
+    "lag": {"head": 0.04, "larm": 0.05, "rarm": 0.05},
+    "stance": {"torso.pitch": -2, "head.nod": 2},
+    "idle": {"bob_deg": 0.8, "period_s": 2.2, "glance_deg": 4},
+    "gestures": ["chin-lift", "dismissive shove"]
+  },
+  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent"],
+  "evidence": [],
+  "dependencies": ["head-s02-h1", "face-s02-f1", "hair-s02-side-part", "outfit-s02-captain-armor"],
+  "provenance": "Original Oddtown Studio procedural geometry and token_mat materials; no upstream or Roblox art."
+}

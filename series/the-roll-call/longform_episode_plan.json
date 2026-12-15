@@ -1,0 +1,82 @@
+{
+ "schema": 1,
+ "series": "the-roll-call",
+ "episode_id": "roll_call_longform_ep1",
+ "title": "The Roll Call: The Empty Desk Protocol (Long-Form Plan)",
+ "aspect": "16:9",
+ "resolution_preview": "960x540",
+ "resolution_final_target": "1920x1080 (unqualified; requires bounded qualification first)",
+ "style": "style_02",
+ "target_duration_s": 450,
+ "estimated_frames": 10800,
+ "estimated_render_hours_hd4600": "9-13 hours across 6 resumable chapter sessions (--jobs 1)",
+ "rendering_rule": "Never load a 7.5-minute episode as one Blender scene. Each chapter is an independent clip folder (script, plan.json, vo.wav, segs/, project.json) joined via ffmpeg concat only after per-chapter review.",
+ "genres": {
+  "primary": "supernatural",
+  "flavours": ["mystery", "emotional drama", "school life"]
+ },
+ "cast": ["s02:kai", "s02:nora", "s02:vance"],
+ "sets_needed": ["set:classroom (cleared)", "set:school_hallway (to build via missing_assets.md before ch2)"],
+ "chapters": [
+  {
+   "chapter": 1,
+   "clip_id": "roll_call_lf_c01",
+   "title": "Morning Roll",
+   "duration_s": 75,
+   "set": "classroom",
+   "summary": "Vance reads the green roll book; Nora appears only in the reflection of the chalkboard edge while Kai notices the empty desk.",
+   "continuity_in": ["roll_book on Vance's desk", "Nora visible only while named"],
+   "continuity_out": ["Kai pockets a torn margin note with Nora's seat number"]
+  },
+  {
+   "chapter": 2,
+   "clip_id": "roll_call_lf_c02",
+   "title": "After the Bell",
+   "duration_s": 75,
+   "set": "school_hallway (new cleared set needed)",
+   "summary": "Kai confronts Vance outside Room 204; Vance warns that erasing a name breaks more than memory.",
+   "continuity_in": ["Kai holds margin note", "Vance holds roll_book"],
+   "continuity_out": ["Vance locks Room 204; Kai hears chalk writing behind the door"]
+  },
+  {
+   "chapter": 3,
+   "clip_id": "roll_call_lf_c03",
+   "title": "Two Voices",
+   "duration_s": 75,
+   "set": "classroom",
+   "summary": "Kai returns after hours and calls Nora's name directly; Nora speaks but cannot touch the desk without fading.",
+   "continuity_in": ["night_interior lighting", "clock shows 16:15 compiled per beat"],
+   "continuity_out": ["Nora reveals the roll book has a second column for whoever answers"]
+  },
+  {
+   "chapter": 4,
+   "clip_id": "roll_call_lf_c04",
+   "title": "The Second Column",
+   "duration_s": 75,
+   "set": "classroom",
+   "summary": "Vance catches Kai at the podium and shows why he kept marking Nora absent to protect Kai's seat.",
+   "continuity_in": ["roll_book open on podium", "Nora present with low-intensity glow"],
+   "continuity_out": ["Vance offers Kai the chalk to cross out Nora's line"]
+  },
+  {
+   "chapter": 5,
+   "clip_id": "roll_call_lf_c05",
+   "title": "The Cost of Present",
+   "duration_s": 75,
+   "set": "classroom",
+   "summary": "Instead of erasing Nora, Kai writes both names under Present, splitting the ledger's anchor and triggering a shockwave.",
+   "continuity_in": ["chalkboard shows PRESENT", "time/glow effects synced"],
+   "continuity_out": ["Nora stabilizes at dawn; Vance's glasses crack as the ledger resets"]
+  },
+  {
+   "chapter": 6,
+   "clip_id": "roll_call_lf_c06",
+   "title": "Tomorrow's Seat",
+   "duration_s": 75,
+   "set": "classroom",
+   "summary": "Next morning roll call: Nora sits in Room 204 without fading, while a blank new name begins forming on the last page.",
+   "continuity_in": ["warm_afternoon lighting", "Nora seated at desk", "roll_book closed"],
+   "continuity_out": ["open thread for Episode 2: blank line on page 40"]
+  }
+ ]
+}

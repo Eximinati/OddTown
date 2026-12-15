@@ -21,6 +21,12 @@ PRESETS = {
     # v2 (user 2026-11-18: "slightly brighter, slightly less contrast and saturation, don't change it a lot")
     "vivid": dict(clarity=0.35, clarity_sigma=0.022, contrast=0.30, black=0.012, gamma=0.93, vibrance=0.55,
                   sat=1.05, warm=0.04, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
+    # Phase 1B "cinematic": the per-beat lighting presets already carry mood (colour, contrast, bloom), so this grade is a
+    # light finishing pass: a little local contrast, a gentle S-curve, vibrance that spares skin and wood, no warm push.
+    "cinematic": dict(clarity=0.22, clarity_sigma=0.022, contrast=0.16, black=0.008, gamma=0.97, vibrance=0.28,
+                      sat=1.0, warm=0.0, shadow_cool=0.0, green_damp=0.0, green_warm=0.0),
+    "none_neutral": dict(clarity=0.0, clarity_sigma=0.022, contrast=0.0, black=0.0, gamma=1.0, vibrance=0.0,
+                         sat=1.0, warm=0.0, shadow_cool=0.0, green_damp=0.0, green_warm=0.0),
     "vivid_v1": dict(clarity=0.45, clarity_sigma=0.022, contrast=0.42, black=0.025, gamma=1.0, vibrance=0.75,
                      sat=1.12, warm=0.05, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
 }

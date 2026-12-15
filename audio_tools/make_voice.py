@@ -99,27 +99,101 @@ def elevenlabs(text, voice, speed, out_dir):
 PROVIDERS = dict(edge=edge, kokoro=kokoro, elevenlabs=elevenlabs)
 
 
-def make(clip, provider=None, voice=None, speed=None):
+def _write_provenance(out_dir, path, provider, voice, fell_back):
+    """Records which provider REALLY made this file (a failed first choice falls back silently), so the commercial gate
+    (bounce/core/provenance.py) can judge it. For Kokoro it also records the exact model and voice-pack files."""
+    import hashlib
+    with open(path, "rb") as audio:
+        h = hashlib.sha256(audio.read()).hexdigest()
+    rec = {"provider": provider, "voice": voice, "sha256": h, "fell_back_from_first_choice": fell_back}
+    if provider == "kokoro":
+        rec["voice_files"] = {}
+        for name in KOKORO_FILES:
+            with open(os.path.join(KOKORO_DIR, name), "rb") as model:
+                rec["voice_files"][name] = hashlib.sha256(model.read()).hexdigest()
+    with open(os.path.join(out_dir, "voice_provenance.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=1)
+
+
+_NEGATIONS = ("not ", "n't", " no ", "never", "without", "someone else", "somebody else", "don't", "do not")
+
+
+def rights_problem(statement):
+    """A rights statement must be the USER's own words saying they recorded it / may use it. Code cannot judge the law, but it can
+    refuse text that is empty, tiny, not text, or plainly says the opposite. -> None when it is acceptable as a statement."""
+    if not isinstance(statement, str) or len(statement.strip()) < 12:
+        return "the rights statement must be your own sentence (at least a few words), e.g. \"I recorded this myself and I own it\""
+    low = " " + statement.lower() + " "
+    if any(n in low for n in _NEGATIONS):
+        return "that rights statement says you do NOT have the rights (or is unclear): say plainly who recorded it and that you may use it"
+    return None
+
+
+def register_own_audio(src, dest_audio_dir, rights_statement=None):
+    """The user's OWN recording (bring-your-own audio). Copies it to <dest>/vo_raw.<ext> and writes voice_provenance.json.
+    `rights_statement` must be words the USER gave (e.g. "I recorded this myself and own it"). Nobody else may write it: without
+    it the provenance says so and the commercial gate refuses the narration (diagnostic previews still work)."""
+    import datetime
+    import hashlib
+    import shutil
+    ext = os.path.splitext(src)[1].lower()
+    if ext not in (".mp3", ".wav", ".m4a", ".ogg", ".flac", ".aac"):
+        raise ValueError("own audio must be mp3, wav, m4a, ogg, flac or aac, not %r" % ext)
+    why = rights_problem(rights_statement) if rights_statement is not None else None
+    if why:
+        raise ValueError(why)
+    os.makedirs(dest_audio_dir, exist_ok=True)
+    dst = os.path.join(dest_audio_dir, "vo_raw" + ext)
+    shutil.copyfile(src, dst)
+    with open(dst, "rb") as f:
+        h = hashlib.sha256(f.read()).hexdigest()
+    rec = {"provider": "user-supplied", "voice": "user recording", "sha256": h, "fell_back_from_first_choice": False,
+           "source_file_name": os.path.basename(src)}
+    if rights_statement and rights_statement.strip():
+        rec["rights_attestation"] = rights_statement.strip()
+        rec["attested_by"] = "user"
+        rec["attested_sha256"] = h                    # the statement is about THIS recording only
+        rec["attested_at"] = datetime.datetime.now().isoformat(timespec="seconds")
+    with open(os.path.join(dest_audio_dir, "voice_provenance.json"), "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=1)
+    return dst
+
+
+def make(clip, provider=None, voice=None, speed=None, dest=None):
+    """Writes into a scratch folder first: a failed or interrupted run never destroys the existing narration.
+    dest: put the new voice in this folder instead of <clip>/audio (the transactional `voice` command stages there)."""
+    import shutil
     cfg = settings.load()["voice"]
     provider = provider or cfg.get("provider", "edge")
     speed = float(speed or cfg.get("speed", 1.1))
-    text = open(os.path.join(clip, "script.txt"), encoding="utf8").read().strip()
-    out_dir = os.path.join(clip, "audio")
+    with open(os.path.join(clip, "script.txt"), encoding="utf8") as f:
+        text = f.read().strip()
+    out_dir = dest or os.path.join(clip, "audio")
     os.makedirs(out_dir, exist_ok=True)
-    for old in ("vo_raw.mp3", "vo_raw.wav"):
-        if os.path.exists(os.path.join(out_dir, old)):
-            os.remove(os.path.join(out_dir, old))
+    scratch = os.path.join(out_dir, ".new_voice")
     order = [provider] + [p for p in ("edge", "kokoro") if p != provider]
     for i, p in enumerate(order):
         v = (voice or cfg.get(p + "_voice")) if i == 0 else cfg.get(p + "_voice")
         v = (v or DEFAULT_VOICE[p]).split(" ")[0]
+        shutil.rmtree(scratch, ignore_errors=True)
+        os.makedirs(scratch)
         try:
-            path = PROVIDERS[p](text, v, speed, out_dir)
-            print("voice made with %s (%s) -> %s" % (p, v, path))
-            return path
+            path = PROVIDERS[p](text, v, speed, scratch)
+            _write_provenance(scratch, path, p, v, i > 0)
         except Exception as e:  # noqa: BLE001  (try the next free one)
             print("the %s voice did not work: %s" % (p, e))
-    sys.exit("No voice could be made. Check your internet, or record yourself and save it as "
+            continue
+        for old in list(os.listdir(out_dir)):
+            if old.startswith("vo_raw") or old in ("voice_provenance.json", "vo_attest.json"):
+                os.remove(os.path.join(out_dir, old))
+        final = os.path.join(out_dir, os.path.basename(path))
+        shutil.move(path, final)
+        shutil.move(os.path.join(scratch, "voice_provenance.json"), os.path.join(out_dir, "voice_provenance.json"))
+        shutil.rmtree(scratch, ignore_errors=True)
+        print("voice made with %s (%s) -> %s" % (p, v, final))
+        return final
+    shutil.rmtree(scratch, ignore_errors=True)
+    sys.exit("No voice could be made (your old narration, if any, was left alone). Check your internet, or record yourself and save it as "
              + os.path.join(out_dir, "vo_raw.mp3"))
 
 

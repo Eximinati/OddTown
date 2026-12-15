@@ -53,6 +53,14 @@ LOOKS = {
         sun=dict(energy=4.5, elev=50.0, az=35.0, color="#eef0ff", angle=2.0),
         ambient=dict(color="#565cb0", strength=0.36),
     ),
+    "moonlit": dict(                                 # soft blue night that keeps pale characters from clipping
+        night=True, exposure=0.0, sat=1.02, contrast=0.06, lift=(0.004, 0.004, 0.012),
+        bloom=0.45, bloom_threshold=0.95, bloom_size=0.6,
+        haze=dict(color="#10162e", start=38.0, scale=60.0, max=0.8),
+        dof=((18.0, 1.0), (10.0, 4.0), (5.5, 7.0)),
+        sun=dict(energy=2.2, elev=42.0, az=32.0, color="#cdd6ff", angle=3.0),
+        ambient=dict(color="#7a74b4", strength=0.44),
+    ),
     "interior": dict(
         exposure=0.7, sat=0.85, contrast=-0.06, lift=(0.035, 0.012, 0.02),
         bloom=0.4, bloom_threshold=0.85, bloom_size=0.5,
@@ -91,6 +99,77 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
+LOOKS["voxel_dawn"] = dict(    # frosty village morning: cold blue light, a low peach sun on the roofs
+    exposure=0.0, sat=1.12, contrast=0.05, lift=(0.004, 0.006, 0.014),
+    bloom=0.45, bloom_threshold=0.9, bloom_size=0.55,
+    haze=dict(color="#c4cbe4", start=34.0, scale=70.0, max=0.6),
+    dof=((18.0, 0.0), (10.0, 2.5), (5.5, 5.0)),
+    sun=dict(energy=2.6, elev=20.0, az=-58.0, color="#ffc9a0", angle=2.5),
+    ambient=dict(color="#8d9be8", strength=0.62),
+    sky=[(0.0, "#ffd9b8"), (0.06, "#e9b9c4"), (0.22, "#9db3ee"), (0.6, "#5f7fd6"), (1.0, "#3f56a8")],
+    clouds=[(0.5, "#c5b9d8"), (0.75, "#fff0e4")])
+LOOKS["voxel_loft"] = dict(    # small wooden room: amber lamp against cold window light (the set adds the lamps)
+    exposure=0.15, sat=1.08, contrast=0.05, lift=(0.012, 0.006, 0.01),
+    bloom=0.5, bloom_threshold=0.9, bloom_size=0.55, haze=None,
+    dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
+    sun=dict(energy=0.0, elev=45.0, az=-20.0, color="#ffe2c4", angle=5.0, shadow=False),
+    ambient=dict(color="#c4b4e0", strength=0.55), lights=1.0, night=True)
+# storybook sets: warmer, richer light than the baseplate looks
+LOOKS["hero_day"] = dict(
+    exposure=0.0, sat=1.04, contrast=0.02, lift=(0.010, 0.008, 0.018), bloom=0.35, bloom_threshold=0.95, bloom_size=0.55,
+    haze=dict(color="#bcd4f2", start=34.0, scale=90.0, max=0.55), dof=((18.0, 0.0), (10.0, 2.5), (5.5, 5.0)),
+    sun=dict(energy=3.6, elev=34.0, az=-40.0, color="#ffd29a", angle=1.6), ambient=dict(color="#8fa4ee", strength=0.52),
+    sky=[(0.0, "#d6e8ff"), (0.15, "#a9cbfb"), (0.5, "#6f9fee"), (1.0, "#4a74cf")])
+LOOKS["hero_golden"] = dict(
+    exposure=0.0, sat=1.12, contrast=0.05, lift=(0.012, 0.006, 0.018), bloom=0.55, bloom_threshold=0.9, bloom_size=0.6,
+    haze=dict(color="#d9b9dc", start=30.0, scale=80.0, max=0.6), dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=3.0, elev=26.0, az=-52.0, color="#ffc48c", angle=2.0), ambient=dict(color="#9a8ee0", strength=0.66),
+    sky=[(0.0, "#ffd7c2"), (0.12, "#f1bfdc"), (0.4, "#a9b4f4"), (1.0, "#5f78d6")])
+LOOKS["hero_fantasy"] = dict(
+    exposure=0.0, sat=1.08, contrast=0.03, lift=(0.014, 0.01, 0.022), bloom=0.5, bloom_threshold=0.92, bloom_size=0.6,
+    haze=dict(color="#cfc6ee", start=30.0, scale=95.0, max=0.68), dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=2.9, elev=34.0, az=-34.0, color="#ffdcc0", angle=2.0), ambient=dict(color="#a09ae8", strength=0.7),
+    sky=[(0.0, "#f6dce8"), (0.18, "#cfd0fa"), (0.55, "#93abee"), (1.0, "#6f86d8")])
+LOOKS["hero_library"] = dict(
+    night=True, exposure=0.2, sat=1.02, contrast=0.05, lift=(0.016, 0.01, 0.022), bloom=0.55, bloom_threshold=0.9,
+    bloom_size=0.6, haze=dict(color="#6e5a78", start=26.0, scale=70.0, max=0.5), dof=((18.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
+    sun=dict(energy=2.2, elev=40.0, az=-48.0, color="#ffc7b8", angle=4.0, shadow=True), ambient=dict(color="#a890c4", strength=0.66))
+LOOKS["hero_neon"] = dict(
+    sky=[(0.0, "#f2a878"), (0.1, "#e48f9c"), (0.3, "#9d7ab4"), (0.7, "#57508c"), (1.0, "#33305c")], exposure=0.1, sat=1.1, contrast=0.07, lift=(0.008, 0.008, 0.018), bloom=0.65, bloom_threshold=0.9,
+    bloom_size=0.6, haze=dict(color="#6a5478", start=30.0, scale=85.0, max=0.62), dof=((18.0, 0.0), (10.0, 3.5), (5.5, 7.0)),
+    sun=dict(energy=2.8, elev=30.0, az=-46.0, color="#ffb98a", angle=2.0), ambient=dict(color="#7d83c8", strength=0.6))
+# mountain-sect looks: the painted panorama carries the distance, so no haze; a warm key and a coloured fill
+_DOF = ((18.0, 0.0), (10.0, 2.0), (5.5, 4.0))
+LOOKS["murim_dawn"] = dict(
+    exposure=0.0, sat=1.06, contrast=0.03, lift=(0.012, 0.006, 0.014), bloom=0.45, bloom_threshold=0.95, bloom_size=0.6,
+    haze=None, dof=_DOF, sun=dict(energy=3.0, elev=30.0, az=-42.0, color="#ffd0a0", angle=1.8),
+    ambient=dict(color="#b9a4e6", strength=0.68), sky=[(0.0, "#ffd3ae"), (0.3, "#d9a4cf"), (1.0, "#4b63b4")])
+LOOKS["murim_noon"] = dict(
+    exposure=0.0, sat=1.06, contrast=0.03, lift=(0.006, 0.008, 0.016), bloom=0.35, bloom_threshold=0.97, bloom_size=0.55,
+    haze=None, dof=_DOF, sun=dict(energy=3.3, elev=44.0, az=-36.0, color="#fff1d8", angle=1.6),
+    ambient=dict(color="#9fc2f4", strength=0.66), sky=[(0.0, "#d2ecff"), (0.3, "#6fb0f2"), (1.0, "#2f6fcf")])
+LOOKS["murim_doom"] = dict(
+    exposure=0.05, sat=1.08, contrast=0.08, lift=(0.014, 0.004, 0.012), bloom=0.7, bloom_threshold=0.85, bloom_size=0.65,
+    haze=None, dof=_DOF, sun=dict(energy=2.6, elev=26.0, az=-50.0, color="#ff7f68", angle=2.0),
+    ambient=dict(color="#8a5aa8", strength=0.72), sky=[(0.0, "#e2503f"), (0.3, "#4a1c4c"), (1.0, "#140c26")])
+LOOKS["murim_night"] = dict(
+    night=True, exposure=0.15, sat=1.05, contrast=0.05, lift=(0.008, 0.008, 0.024), bloom=0.6, bloom_threshold=0.9,
+    bloom_size=0.6, haze=None, dof=_DOF, sun=dict(energy=2.3, elev=42.0, az=-40.0, color="#e8e4ff", angle=3.0, shadow=True),
+    ambient=dict(color="#9c94c4", strength=0.70), sky=[(0.0, "#33437e"), (0.3, "#151c4c"), (1.0, "#070a24")])
+
+LOOKS["murim_storm"] = dict(
+    night=True, exposure=0.1, sat=1.08, contrast=0.06, lift=(0.014, 0.006, 0.022), bloom=0.65, bloom_threshold=0.88,
+    bloom_size=0.6, haze=None, dof=_DOF, sun=dict(energy=2.4, elev=34.0, az=-44.0, color="#ffd2d6", angle=2.0, shadow=True),
+    ambient=dict(color="#8c6cc0", strength=0.75), sky=[(0.0, "#8c3f78"), (0.3, "#2c1d5c"), (1.0, "#0d0a26")])
+LOOKS["murim_dust"] = dict(
+    night=True, exposure=0.05, sat=1.02, contrast=0.04, lift=(0.012, 0.009, 0.012), bloom=0.55, bloom_threshold=0.9,
+    bloom_size=0.65, haze=None, dof=_DOF, sun=dict(energy=2.5, elev=40.0, az=-38.0, color="#ffe9c4", angle=3.0, shadow=True),
+    ambient=dict(color="#b8a4b4", strength=0.72), sky=[(0.0, "#4d63a8"), (0.3, "#1e2a66"), (1.0, "#0a1034")])
+LOOKS["murim_starless"] = dict(
+    night=True, exposure=0.1, sat=1.04, contrast=0.05, lift=(0.008, 0.007, 0.022), bloom=0.65, bloom_threshold=0.88,
+    bloom_size=0.6, haze=None, dof=_DOF, sun=dict(energy=1.6, elev=42.0, az=-40.0, color="#c4ccff", angle=3.0, shadow=True),
+    ambient=dict(color="#8078b8", strength=0.70), sky=[(0.0, "#33437e"), (0.3, "#151c4c"), (1.0, "#070a24")])
+
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
             "school_hall": "hall", "school_hall_night": "hall_night", "cafeteria": "hall", "bedroom": "room",
             "park": "day", "school_front": "day"}
@@ -134,11 +213,11 @@ def mat(name, color, rough=0.6, emit=0.0, spec=0.35):
     b.inputs["Base Color"].default_value = hexcol(color)
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = spec
+        b.inputs[BC_IN("Specular IOR Level")].default_value = spec
     except KeyError:
         pass
     if emit:
-        b.inputs["Emission Color"].default_value = hexcol(color)
+        b.inputs[BC_IN("Emission Color")].default_value = hexcol(color)
         b.inputs["Emission Strength"].default_value = emit
     return m
 
@@ -164,6 +243,9 @@ def emit_mat(name, color, strength=1.0, alpha=1.0):
             m.surface_render_method = "BLENDED"
         except Exception:
             pass
+        if hasattr(m, "blend_method") and bpy.app.version < (4, 2, 0):   # Blender 3.6 (old Intel card): alpha needs this
+            m.blend_method = "BLEND"
+            m.shadow_method = "NONE"
     else:
         nt.links.new(em.outputs[0], out.inputs["Surface"])
     m["no_haze"] = True
@@ -306,7 +388,7 @@ def baseplate(size=1600.0, pitch=STUD_PITCH):
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = 0.62
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.3
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.3
     except KeyError:
         pass
     col, hgt = _stud_images()
@@ -343,7 +425,7 @@ def _noise_mat(name, c1, c2, scale=40.0, rough=0.85, speck=None, speck_scale=260
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.25
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.25
     except KeyError:
         pass
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -397,7 +479,7 @@ def tex_mat(name, kind, tile=10.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rou
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.25
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.25
     except KeyError:
         pass
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -1073,9 +1155,10 @@ def _all_children(ob):
 OCCLUDERS = []
 
 
-def occluder(objs, pad=0.15):
+def occluder(objs, pad=0.15, body=False):
     """Free-standing props (tables, benches, lamps, bins): hidden on frames where they stand between the camera
-    and the shot's subject (segment camera -> target crosses their box), so a prop never blocks the hero."""
+    and the shot's subject (segment camera -> target crosses their box), so a prop never blocks the hero.
+    body=True also tests rays to the subject's waist and legs and a little to each side, for dense furniture."""
     objs = [o for o in objs if o is not None]
     bpy.context.view_layer.update()
     lo, hi = [1e9] * 3, [-1e9] * 3
@@ -1088,7 +1171,7 @@ def occluder(objs, pad=0.15):
                 for i in range(3):
                     lo[i], hi[i] = min(lo[i], w[i] - pad), max(hi[i], w[i] + pad)
     if lo[0] < hi[0]:
-        OCCLUDERS.append(dict(objs=objs, lo=lo, hi=hi))
+        OCCLUDERS.append(dict(objs=objs, lo=lo, hi=hi, body=body))
 
 
 def _seg_hits_box(a, b, lo, hi):
@@ -1145,8 +1228,16 @@ def update_movers(t, cam_pos, target):
 def occluder_blocks(g, cam_pos, target):
     d = [target[i] - cam_pos[i] for i in range(3)]
     n = max(1e-6, sum(v * v for v in d) ** 0.5)
-    end = [target[i] - d[i] / n * 1.2 for i in range(3)]
-    return _seg_hits_box(cam_pos, end, g["lo"], g["hi"])
+    flat = max(1e-6, (d[0] * d[0] + d[1] * d[1]) ** 0.5)
+    side = (-d[1] / flat, d[0] / flat)                              # horizontal, across the view
+    offsets = [(s, z) for s in (0.0, -1.5, 1.5) for z in (0.0, 1.5, 3.0)] if g.get("body") else [(0.0, 0.0)]
+    for s, drop in offsets:
+        z = max(0.3, target[2] - drop) if drop else target[2]
+        aim = (target[0] + side[0] * s, target[1] + side[1] * s, z)
+        end = [aim[i] - d[i] / n * 1.2 for i in range(3)]           # stop short of the subject itself
+        if _seg_hits_box(cam_pos, end, g["lo"], g["hi"]):
+            return True
+    return False
 
 
 def mover_blocks(m, t, cam_pos, target):
@@ -1216,6 +1307,10 @@ def update_cutaways(cam_pos, target=None):
 
 def _sign(p, fps):
     """Floating sign (plan "signs"): bold text on a dark rounded panel, facing the +y camera side, pops in."""
+    if p.get("style") in ("jade", "jade_red"):
+        return _jade(p, fps)
+    if p.get("style") in ("holo", "holo_red"):
+        return _holo(p, fps)
     import sets_school
     x, y, z = p["pos"]
     sz = p.get("size", 1.0)
@@ -1231,6 +1326,7 @@ def _sign(p, fps):
     t = sets_school.text(txt, (0, 0.2, -0.45 * sz), 1.15 * sz, "#ffffff", emit=2.5)
     t.parent = root
     root.location = (x, y, z)
+    root.rotation_euler = (0.0, 0.0, math.radians(float(p.get("yaw", 0.0))))
     s0 = p.get("show", 0.0)
     for (tt, sc) in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.2), (s0 + 0.12, 1.2), (s0 + 0.22, 1.0)):
         root.scale = (sc, sc, sc)
@@ -1238,7 +1334,183 @@ def _sign(p, fps):
     return root
 
 
+def _jade(p, fps):
+    """A game-like "System" window: a tall slip of green jade with gold lettering, red tassels and a little bell. It
+    drops in from above and bounces. Style "jade_red": the same slip with a red warning colour."""
+    import sets_school
+    x, y, z = p["pos"]
+    sz = 1.0 if p.get("track") else p.get("size", 1.0)          # a tracked window is built at size 1 and scaled
+    lines = str(p["text"]).split("\n")
+    w = max(3.0, 0.52 * max(len(line) for line in lines) + 1.0) * sz
+    h = (0.95 * len(lines) + 0.9) * sz
+    red = p.get("style") == "jade_red"
+    face, rim, ink = ("#4A1622", "#FF6A5C", "#FFE0DA") if red else ("#0F4A40", "#F2C45A", "#FFE9A8")
+    root = bpy.data.objects.new("sign", None)
+    bpy.context.scene.collection.objects.link(root)
+    root.rotation_euler = (0.0, 0.0, math.radians(float(p.get("yaw", 0.0))))     # 180: read from the other side
+
+    def part(name, at, size, color, strength=1.0, alpha=1.0, bevel=0.12):
+        mm = emit_mat("jade_" + name, color, strength, alpha)
+        mm.shadow_method = "NONE"
+        ob = box("jade_" + name, at, size, mm, bevel=bevel)
+        ob.parent = root
+        return ob
+
+    part("glass", (0, -0.04, 0), (w, 0.10, h), face, 1.0, 0.88)
+    for dz in (h / 2, -h / 2):
+        part("edge", (0, 0, dz), (w + 0.45, 0.22, 0.17), rim, 1.5)
+    for dx in (-w / 2, w / 2):
+        part("side", (dx, 0, 0), (0.14, 0.2, h), rim, 1.3)
+        for dz in (h / 2 - 0.05, -h / 2 + 0.05):
+            part("knob", (dx, 0.05, dz), (0.34, 0.3, 0.34), rim, 1.4, bevel=0.14)
+        part("tassel", (dx * 1.04, 0, -h / 2 - 0.55 * sz), (0.16, 0.12, 0.85 * sz), "#D8343C", 1.1, bevel=0.04)
+    part("cord", (0, 0, -h / 2 - 0.22 * sz), (0.05, 0.05, 0.35 * sz), rim)
+    part("bell", (0, 0, -h / 2 - 0.58 * sz), (0.46 * sz, 0.3, 0.42 * sz), "#C8923A", 1.2, bevel=0.18)
+    for i, line in enumerate(lines):
+        t = sets_school.text(line, (0, 0.16, h / 2 - (0.95 * i + 1.12) * sz), 0.78 * sz, "#ffffff", emit=1.0)
+        t.data.materials[0] = emit_mat("jade_ink", ink, 1.35)
+        t.parent = root
+    if p.get("track"):
+        _follow_track(root, p["track"], fps)
+    else:
+        s0 = p.get("show", 0.0)
+        for tt, dz, sc in ((max(0.0, s0 - 0.01), 3.0, 0.001), (s0, 3.0, 0.6), (s0 + 0.14, -0.35, 1.08), (s0 + 0.24, 0.22, 0.97), (s0 + 0.34, 0.0, 1.0)):
+            f = int(round(tt * fps)) + 1
+            root.location, root.scale = (x, y, z + dz), (sc, sc, sc)
+            root.keyframe_insert("location", frame=f)
+            root.keyframe_insert("scale", frame=f)
+    _timed_show(root, p, fps)
+    return root
+
+
+def _follow_track(root, track, fps):
+    """Key a screen window on every frame: [t, position, towards-camera, up, size] (core/syswin.py)."""
+    from mathutils import Matrix, Vector
+    root.rotation_mode = "QUATERNION"
+    last = None
+    for t, px, py, pz, fx, fy, fz, ux, uy, uz, size in track:
+        front, up = Vector((fx, fy, fz)).normalized(), Vector((ux, uy, uz)).normalized()
+        q = Matrix((front.cross(up).normalized(), front, up)).transposed().to_quaternion()     # local x, y, z
+        if last is not None:
+            q.make_compatible(last)
+        last = q
+        f = int(round(t * fps)) + 1
+        root.location, root.rotation_quaternion = (px, py, pz), q
+        root.scale = (size, size, size) if size > 0 else (0.0001, 0.0001, 0.0001)
+        for channel in ("location", "rotation_quaternion", "scale"):
+            root.keyframe_insert(channel, frame=f)
+
+
+def _timed_show(root, p, fps):
+    vis = [(0 if tt <= 0 else int(round(tt * fps)) + 1, v) for tt, v in p.get("vis") or [(0.0, True)]]
+    for ob in root.children:                                 # timed hide / show
+        for f in sorted({0} | {f for f, _ in vis}):
+            showing = ([v for ff, v in vis if ff <= f] or [vis[0][1]])[-1]
+            ob.hide_render = not showing
+            ob.keyframe_insert("hide_render", frame=f)
+
+
+def _holo(p, fps):
+    """A manhwa status window: see-through dark blue glass, glowing frame and corner brackets, a title line, and a
+    small pointer underneath (towards the head it floats over). Style "holo_red": the warning colour."""
+    import sets_school
+    lines = str(p["text"]).split("\n")
+    w = max(3.2, 0.52 * max(len(line) for line in lines) + 1.2)
+    h = 0.95 * len(lines) + 0.7
+    red = p.get("style") == "holo_red"
+    glass, rim, head, ink = (("#2A0710", "#FF5566", "#8E1B2C", "#FFE3E6") if red else
+                             ("#061A38", "#43C8FF", "#0E5B93", "#E6F7FF"))
+    root = bpy.data.objects.new("sign", None)
+    bpy.context.scene.collection.objects.link(root)
+
+    def part(name, at, size, color, strength=1.0, alpha=1.0, bevel=0.03):
+        mm = emit_mat("holo_%s_%s" % (name, color.lstrip("#")), color, strength, alpha)
+        mm.shadow_method = "NONE"
+        ob = box("holo_" + name, at, size, mm, bevel=bevel)
+        ob.parent = root
+        return ob
+
+    part("glass", (0, -0.05, 0), (w, 0.06, h), glass, 1.0, 0.86)
+    if len(lines) > 1:
+        part("title", (0, -0.01, h / 2 - 0.62), (w - 0.24, 0.04, 0.92), head, 0.9, 0.9)
+    for dz in (h / 2, -h / 2):
+        part("edge", (0, 0, dz), (w, 0.08, 0.05), rim, 1.0)
+    for dx in (-w / 2, w / 2):
+        part("side", (dx, 0, 0), (0.05, 0.08, h), rim, 1.0)
+        for dz in (h / 2, -h / 2):                           # corner brackets
+            sx, sz_ = (1 if dx < 0 else -1), (1 if dz < 0 else -1)
+            part("corner", (dx + sx * 0.28, 0.03, dz), (0.62, 0.1, 0.15), rim, 1.2)
+            part("corner", (dx, 0.03, dz + sz_ * 0.24), (0.15, 0.1, 0.55), rim, 1.2)
+    for k, width in enumerate((0.56, 0.34, 0.12)):           # pointer
+        part("pointer", (0, 0, -h / 2 - 0.14 - 0.12 * k), (width, 0.08, 0.1), rim, 1.3)
+    for i, line in enumerate(lines):
+        t = sets_school.text(line, (0, 0.14, h / 2 - (0.95 * i + 0.92)), 0.72 if i else 0.78, "#ffffff", emit=1.0)
+        t.data.materials[0] = emit_mat("holo_ink_%s" % ink.lstrip("#"), ink, 0.92)
+        t.parent = root
+    if p.get("track"):
+        _follow_track(root, p["track"], fps)
+    else:
+        sz = p.get("size", 1.0)
+        root.location = p["pos"]
+        root.rotation_euler = (0.0, 0.0, math.radians(float(p.get("yaw", 0.0))))
+        s0 = p.get("show", 0.0)
+        for tt, sc in ((max(0.0, s0 - 0.01), 0.001), (s0, 0.35), (s0 + 0.12, 1.12), (s0 + 0.22, 0.96), (s0 + 0.34, 1.0)):
+            root.scale = (sc * sz, sc * sz, sc * sz)
+            root.keyframe_insert("scale", frame=int(round(tt * fps)) + 1)
+    _timed_show(root, p, fps)
+    return root
+
+
+def _chalk(p, fps):
+    """Words written on the blackboard ("style": "chalk"): flat lettering facing +y that appears letter by letter."""
+    import sets_school
+    x, y, z = p["pos"]
+    sz = p.get("size", 1.0)
+    root = bpy.data.objects.new("chalk_words", None)
+    bpy.context.scene.collection.objects.link(root)
+    root.location = (x, y, z)
+    txt = str(p["text"])
+    material = emit_mat("chalk_" + p.get("color", "#facc15"), p.get("color", "#facc15"), 0.9)
+
+    def letters(body, align="CENTER"):
+        ob = sets_school.text(body, (0, 0, 0), 1.15 * sz, "#ffffff", extrude=0.004, align=align)
+        ob.data.materials[0] = material
+        ob.parent = root
+        return ob
+
+    full = letters(txt)
+    bpy.context.view_layer.update()
+    width, size = full.dimensions.x, full.data.size
+    limit = p.get("max_width", 7.6)
+    if width > limit:
+        size, width = size * limit / width, limit
+    bpy.data.objects.remove(full)
+    shown = [i for i in range(1, len(txt) + 1) if not txt[i - 1].isspace()]
+    s0, write = p.get("show", 0.0), p.get("write", 0.5)
+    first = max(0, int(round(s0 * fps))) + 1
+    vis = [(0 if t <= 0 else int(round(t * fps)) + 1, v) for t, v in p.get("vis") or [(0.0, True)]]
+    for k, n in enumerate(shown):                  # one object per revealed letter count, left-aligned
+        ob = letters(txt[:n], "LEFT")
+        ob.data.size = size
+        ob.data.align_y = "TOP_BASELINE"           # the first line stays put while the second is written
+        ob.location = (width / 2, 0, txt.count("\n") * size * 0.5 - 0.35 * size)    # facing +y: screen-left is +x
+        last = k == len(shown) - 1
+        keys = [(0, last)]                          # already written: only the full text
+        if s0 > 0.05:                               # smaller: already on the board when the shot starts
+            on = first + int(round(write * fps * k / len(shown)))
+            off = first + int(round(write * fps * (k + 1) / len(shown)))
+            keys = [(0, False), (on, True), (off, last)]
+        for frame in sorted({f for f, _ in keys} | {f for f, _ in vis}):      # written AND the sign is showing
+            written = [v for f, v in keys if f <= frame][-1]
+            showing = ([v for f, v in vis if f <= frame] or [vis[0][1]])[-1]
+            ob.hide_render = not (written and showing)
+            ob.keyframe_insert("hide_render", frame=frame)
+    return root
+
+
 def prop(p, fps=24):
+    if p.get("kind") == "sign" and p.get("style") == "chalk":
+        return _chalk(p, fps)
     if p.get("kind") == "sign":
         r = _sign(p, fps)
         obs = _all_children(r)
@@ -1454,6 +1726,10 @@ def build_effects(data):
                     sc = rad * (1.0 + 0.45 * j / max(1, frames - 1))
                     ob.scale = (sc, sc, sc)
                     ob.keyframe_insert("scale", frame=f0 + j)
+        else:
+            import fx
+            if kind in fx.KINDS:                       # Phase 1B story effects (render/fx.py)
+                fx.build(e, fps)
 
 
 def update_effects(frame, data, fr):

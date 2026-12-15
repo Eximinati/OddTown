@@ -26,9 +26,26 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BOUNCE = os.path.dirname(HERE)
 ROOT = os.path.dirname(BOUNCE)
 sys.path.insert(0, os.path.join(ROOT, "blender"))
+sys.path.insert(0, os.path.join(ROOT, "bounce", "core"))
+import provenance  # noqa: E402
+import styles as studio_styles  # noqa: E402
+import importlib  # noqa: E402
+MODE = provenance.mode_from_env()                   # ODDTOWN_MODE: "commercial" blocks every uncleared asset (see provenance.py)
 sys.path.insert(0, HERE)
+import builtins  # noqa: E402
+_OLD_BLENDER = bpy.app.version < (4, 0, 0)      # Blender 3.6 (the only version that runs on the old Intel HD 4600 card)
+_OLD_NAMES = {"Emission Color": "Emission", "Specular IOR Level": "Specular", "Subsurface Weight": "Subsurface"}
+
+
+def _bc_in(name):
+    """Principled BSDF socket name for this Blender (Blender 4.0 renamed several). Same name on 4.0 and newer."""
+    return _OLD_NAMES.get(name, name) if _OLD_BLENDER else name
+
+
+builtins.BC_IN = _bc_in
 import rbx_import  # noqa: E402
 import sets as bsets  # noqa: E402  (bounce/render/sets.py)
+import jointed_rig  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 bake_path, outdir = os.path.abspath(argv[0]), os.path.abspath(argv[1])
@@ -46,6 +63,9 @@ FR = opt("--frames", None)
 QUALITY = opt("--quality", "auto")
 if QUALITY == "auto":
     QUALITY = "final" if (RES[0] >= 1080 or SAMPLES >= 32) else "preview"
+GENTLE = float(opt("--gentle", -1))   # >=0: old-GPU mode, resting this many seconds after each frame
+if GENTLE >= 0:
+    SAMPLES = min(SAMPLES, 24)                          # medium: final quality allowed, with fewer shadow rays
 FACES = os.path.join(ROOT, "assets", "generated", "faces")
 
 data = json.load(open(bake_path))
@@ -54,6 +74,11 @@ frames = data["frames"]
 JOINT_ORDER = data.get("joint_order", {})
 SET_NAME = data.get("set", "baseplate")
 LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
+if data.get("lighting"):                    # story lighting preset: its colour-look mix joins the set's look
+    import lighting_presets as _lp
+    LOOK["lighting"] = _lp.resolve(data["lighting"])[0]
+    for _k, _v in _lp.look_mix(data["lighting"]).items():
+        LOOK[_k] = _v
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -68,8 +93,8 @@ if FR:
 ee = scene.eevee
 ee.taa_render_samples = SAMPLES
 final = QUALITY == "final"
-for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", 3 if final else 1),
-                  ("shadow_step_count", 12 if final else 6), ("use_fast_gi", True),
+for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", (2 if GENTLE >= 0 else 3) if final else 1),
+                  ("shadow_step_count", (8 if GENTLE >= 0 else 12) if final else 6), ("use_fast_gi", True),
                   ("fast_gi_distance", 6.0), ("shadow_resolution_scale", 1.0 if final else 0.5),
                   ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 2)):
     try:
@@ -96,6 +121,18 @@ try:
 except Exception:
     pass
 scene.render.film_transparent = False
+ENGINE = opt("--engine", "eevee")      # "cpu" = Cycles on the processor only: no graphics card (diagnostic stills)
+if ENGINE == "cpu":
+    scene.render.engine = "CYCLES"
+    scene.cycles.device = "CPU"
+    scene.cycles.samples = SAMPLES
+    scene.cycles.use_denoising = True
+    scene.render.threads_mode = "FIXED"
+    scene.render.threads = 6           # leave two threads for Windows
+    try:
+        scene.render.compositor_device = "CPU"
+    except Exception:
+        pass
 
 # ------------------------------------------------------------------ camera (first: billboards track it)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -116,9 +153,26 @@ bsets.finish(LOOK)
 # ------------------------------------------------------------------ actors
 rigs = {}
 for name, avatar in data["actors"].items():
-    cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
-    adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
-    rig = rbx_import.import_avatar(adir, name)
+    if studio_styles.parse(avatar):                 # studio original; a missing asset is an error
+        prefix, cast_id = studio_styles.parse(avatar)
+        builder = importlib.import_module(studio_styles.STYLES[prefix][1])
+        bad = [i for i, fr in enumerate(frames) if not os.path.isfile(fr["actors"][name].get("face") or "")]
+        if bad:                                     # never borrow upstream face art on a later frame
+            raise RuntimeError("%s: no composed face picture on frame %d" % (name, bad[0]))
+        if MODE == provenance.COMMERCIAL:           # every face picture of every frame, not only the first one loaded here
+            _man = provenance.Manifest()
+            _why = [w for w in (provenance.check_path(_man, p) for p in sorted({fr["actors"][name]["face"] for fr in frames})) if w]
+            if _why:
+                raise RuntimeError("Commercial gate: uncleared face picture(s): " + "; ".join(_why[:3]))
+        rig = builder.import_cast(cast_id, name, face_path=frames[0]["actors"][name]["face"])
+    else:
+        if ":" in avatar:                           # a mistyped style prefix must not fall through to the legacy loader
+            raise RuntimeError("unknown studio style in cast entry %r (bounce/core/styles.py)" % avatar)
+        if MODE == provenance.COMMERCIAL:           # legacy Roblox-origin avatars are diagnostic only
+            raise RuntimeError("Commercial gate: avatar %r is a legacy Roblox-origin asset; only studio originals may be used" % avatar)
+        cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
+        adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
+        rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
     rigs[name] = rig
     for ob in rig["collection"].objects:
@@ -150,6 +204,7 @@ def _hand_item(kind, arm):
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
         loc, rot = propinfo.grip(kind)
+        rot = propinfo.PROPS.get(kind, {}).get("grip_rot", rot)
         root = proplib.build(kind, parent=arm)
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
@@ -374,7 +429,7 @@ def _make_hole(aname):
 
 
 for aname in rigs:
-    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
+    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.45 for fr in frames):
         _make_hole(aname)
 
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
@@ -409,6 +464,9 @@ face_imgs = {}
 
 def face_image(fname):
     if fname not in face_imgs:
+        if os.path.isabs(fname):                    # composed Style 02 face: must exist, never fall back
+            face_imgs[fname] = bpy.data.images.load(fname, check_existing=True)
+            return face_imgs[fname]
         p = os.path.join(FACES, fname + ".png")
         face_imgs[fname] = bpy.data.images.load(p, check_existing=True) if os.path.exists(p) else None
     return face_imgs[fname]
@@ -481,7 +539,52 @@ def build_compositor(lk):
         pass
 
 
-build_compositor(LOOK)
+def build_compositor_legacy(lk):
+    """Blender 3.6 (old Intel card): built-in EEVEE bloom + a small saturation / contrast / lift node chain."""
+    ee = scene.eevee
+    for attr, val in (("use_gtao", True), ("use_soft_shadows", True), ("shadow_cube_size", "1024"),
+                      ("shadow_cascade_size", "1024"), ("use_shadow_high_bitdepth", True), ("use_ssr", False)):
+        try:
+            setattr(ee, attr, val)
+        except Exception:
+            pass
+    if lk.get("bloom"):
+        ee.use_bloom = True
+        ee.bloom_threshold = lk.get("bloom_threshold", 0.9)
+        ee.bloom_intensity = min(1.0, lk["bloom"] * 0.6)
+        ee.bloom_radius = 6.5 * lk.get("bloom_size", 0.55)
+    if lk.get("exposure"):
+        scene.view_settings.exposure = lk["exposure"]
+    scene.use_nodes = True
+    nt = scene.node_tree
+    nt.nodes.clear()
+    N, L = nt.nodes, nt.links.new
+    cur = N.new("CompositorNodeRLayers").outputs["Image"]
+    if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
+        hs = N.new("CompositorNodeHueSat")
+        hs.inputs["Saturation"].default_value = lk["sat"]
+        L(cur, hs.inputs["Image"])
+        cur = hs.outputs["Image"]
+    if abs(lk.get("contrast", 0.0)) > 1e-3:
+        bc = N.new("CompositorNodeBrightContrast")
+        bc.inputs["Contrast"].default_value = 100.0 * lk["contrast"]
+        L(cur, bc.inputs["Image"])
+        cur = bc.outputs["Image"]
+    lift = lk.get("lift") or (0, 0, 0)
+    if any(abs(v) > 1e-4 for v in lift):
+        mx = N.new("CompositorNodeMixRGB")
+        mx.blend_type = "ADD"
+        mx.inputs[0].default_value = 1.0
+        L(cur, mx.inputs[1])
+        mx.inputs[2].default_value = (lift[0] * 0.5, lift[1] * 0.5, lift[2] * 0.5, 1.0)
+        cur = mx.outputs[0]
+    L(cur, N.new("CompositorNodeComposite").inputs["Image"])
+
+
+if _OLD_BLENDER:
+    build_compositor_legacy(LOOK)
+else:
+    build_compositor(LOOK)
 
 
 # ------------------------------------------------------------------ DOF
@@ -557,10 +660,16 @@ for i, fr in enumerate(frames):
         r.hide_render = not st.get("vis", True)
         r.keyframe_insert("hide_render", frame=f)
         for part, e in st["joints"].items():
+            if part not in rig["joints"] or part.endswith(("Elbow", "Knee")):
+                continue                                    # block rigs have no elbows or knees
             j = rig["joints"][part]
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e
             j.keyframe_insert("rotation_euler", frame=f)
+        if rig.get("jointed"):                              # elbows, knees, feet on the floor
+            for j in jointed_rig.pose_frame(rig, st["joints"], st["loc"][2]):
+                j.keyframe_insert("rotation_euler", frame=f)
+            rig["jointed"]["lift"].keyframe_insert("location", frame=f)
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
@@ -581,7 +690,7 @@ def _apply_frame(scn, *_):
         if name in HOLES:
             root, objs = HOLES[name]
             depth = -st["loc"][2]
-            show = vis and depth > 0.08
+            show = vis and depth > 0.45
             for o in objs:
                 o.hide_render = not show
             if show:
@@ -609,7 +718,7 @@ HOLE_Z = {}                         # (actor, frame) -> floor height under that 
 for _fi, _fr in enumerate(frames):
     for _n in HOLES:
         _st = _fr["actors"].get(_n)
-        if _st and _st["loc"][2] < -0.08:
+        if _st and _st["loc"][2] < -0.45:
             HOLE_Z[(_n, _fi + 1)] = _ground_z(_st["loc"][0], _st["loc"][1])
 bpy.app.handlers.frame_change_pre.append(_apply_frame)
 
@@ -638,6 +747,68 @@ for ob in list(bpy.data.objects) + [cam.data]:
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
+PROVENANCE_PROBLEMS = provenance.check_blender(bpy, MODE)    # raises in commercial mode if any loaded file is uncleared
+
+
+def render_record():
+    """What was actually used, saved beside the frames so evidence stays traceable."""
+    import subprocess
+    try:
+        commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                                timeout=10).stdout.strip()
+        dirty = bool(subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no"],
+                                    capture_output=True, text=True, timeout=20).stdout.strip())
+    except Exception:
+        commit, dirty = "unknown", True
+    try:
+        import gpu
+        device = "%s / %s" % (gpu.platform.renderer_get(), gpu.platform.backend_type_get())
+    except Exception:
+        device = "unknown"
+    with open(os.path.join(ROOT, "docs", "subphase_1_1b", "tokens.json"), encoding="utf-8") as f:
+        token_rev = json.load(f)["revision"]
+    cast = {}
+    for aname, avatar in data["actors"].items():
+        rec = rigs[aname]["data"].get("record") if studio_styles.parse(avatar) else None
+        cast[aname] = ({"avatar": avatar, "assets": rec["dependencies"], "status": rec["status"]} if rec else
+                       {"avatar": avatar, "status": "diagnostic-upstream-asset (not cleared for publishing)"})
+    v = scene.view_settings
+    return {"commit": commit, "uncommitted_changes": dirty, "blender": bpy.app.version_string,
+            "engine": scene.render.engine, "device": device, "samples": SAMPLES, "resolution": RES, "quality": QUALITY,
+            "view": {"transform": v.view_transform, "look": v.look, "exposure": v.exposure, "gamma": v.gamma},
+            "set": SET_NAME, "look": LOOK["name"], "token_revision": token_rev, "fps": data["fps"],
+            "frames": [scene.frame_start, scene.frame_end], "cast": cast,
+            "production_mode": MODE, "uncleared_files_loaded": PROVENANCE_PROBLEMS}
+
+
+with open(os.path.join(os.path.dirname(outdir), "render_record.json"), "w", encoding="utf-8") as f:
+    json.dump(render_record(), f, indent=2)
 print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
-bpy.ops.render.render(animation=True)
+STILLS = opt("--only", None)             # "12,40,77": render just these frames (1-based), nothing else
+if STILLS:
+    for f in [int(v) for v in STILLS.split(",")]:
+        path = os.path.join(outdir, "%04d.png" % f)
+        scene.frame_set(f)
+        scene.render.filepath = path
+        if "FINISHED" not in bpy.ops.render.render(write_still=True) or not os.path.isfile(path):
+            raise RuntimeError("frame %d was not drawn" % f)
+elif GENTLE < 0 and not _OLD_BLENDER:
+    bpy.ops.render.render(animation=True)
+else:                                                  # one frame at a time, with a rest, so a crash loses little
+    import time
+    resume = os.environ.get("BOUNCE_RESUME") == "1"
+    if resume:                                         # a crash can leave the newest picture half written: redo it
+        done = [n for n in range(scene.frame_start, scene.frame_end + 1)
+                if os.path.isfile(os.path.join(outdir, "%04d.png" % n))]
+        if done:
+            os.remove(os.path.join(outdir, "%04d.png" % done[-1]))
+    for f in range(scene.frame_start, scene.frame_end + 1):
+        path = os.path.join(outdir, "%04d.png" % f)
+        if resume and os.path.isfile(path) and os.path.getsize(path):
+            continue
+        scene.frame_set(f)
+        scene.render.filepath = path
+        if "FINISHED" not in bpy.ops.render.render(write_still=True) or not os.path.isfile(path):
+            raise RuntimeError("frame %d was not drawn" % f)
+        time.sleep(max(0.0, GENTLE))        # (Blender 3.6 draws frame by frame: animation mode ignores keyed hide_render)
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)

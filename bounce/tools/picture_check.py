@@ -121,6 +121,45 @@ def check_plan(plan):
     return out
 
 
+ACTION_EVIDENCE = {
+    "walk": {"walk", "run"},
+    "walks": {"walk", "run"},
+    "run": {"run"},
+    "runs": {"run"},
+    "chase": {"chase", "run"},
+    "chases": {"chase", "run"},
+    "throw": {"throw"},
+    "throws": {"throw"},
+    "pick": {"pick", "give", "hold"},
+    "picks": {"pick", "give", "hold"},
+    "jump": {"jump"},
+    "jumps": {"jump"},
+    "fall": {"fall"},
+    "falls": {"fall"},
+    "fight": {"fight", "punch"},
+    "fights": {"fight", "punch"},
+    "fly": {"fly"},
+    "flies": {"fly"},
+    "stomp": {"stomp"},
+    "stomps": {"stomp"},
+}
+
+
+def visual_coverage(plan):
+    """Warnings for narrated physical actions that have no matching staged verb or effect."""
+    warnings = []
+    for i, b in enumerate(plan.get("beats", [])):
+        text = b.get("text", "").lower()
+        verbs = {str(d.get("do", "")).lower() for d in b.get("do", [])}
+        for word, accepted in ACTION_EVIDENCE.items():
+            if re.search(r"\b" + re.escape(word) + r"\b", text) and not (verbs & accepted):
+                warnings.append("beat %d VISUAL: line names %r but stages no matching action %s" %
+                                (i, word, "/".join(sorted(accepted))))
+        if not b.get("do") and not b.get("props") and not b.get("fx") and not b.get("signs"):
+            warnings.append("beat %d VISUAL: narration-only beat with no staged action, prop, effect or sign" % i)
+    return warnings
+
+
 if __name__ == "__main__":
     import sys
     p = json.load(open(sys.argv[1], encoding="utf8"))
@@ -133,4 +172,6 @@ if __name__ == "__main__":
             print("beat %2d waived %r: %s" % (i, word, why))
         for s in x:
             print("beat %2d warn: %s" % (i, s))
+    for s in visual_coverage(p):
+        print(s)
     print(bad, "picture problem(s)")

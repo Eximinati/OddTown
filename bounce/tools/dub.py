@@ -1,6 +1,6 @@
 """Dub a finished clip into another language without restaging it.
 
-    python bounce/tools/dub.py <dst_clip_dir> [max_pause=0.22]
+    python bounce/tools/dub.py <dst_clip_dir> [max_pause=0.35]
 
 <dst>/beats_<lang>.json = {"source": "<src clip name>", "lang": "es", "signs": {"3 DAYS": "3 DÍAS", ...},
                            "beats": ["one translated line per source beat", ...]}
@@ -34,7 +34,7 @@ sys.path.insert(0, HERE)
 import narrate as N  # noqa: E402
 
 dst = os.path.abspath(sys.argv[1])
-maxp = float(sys.argv[2]) if len(sys.argv) > 2 else 0.22
+maxp = float(sys.argv[2]) if len(sys.argv) > 2 else 0.35
 cfg_path = glob.glob(os.path.join(dst, "beats_*.json"))[0]
 cfg = json.load(open(cfg_path, encoding="utf8"))
 lang = cfg["lang"]

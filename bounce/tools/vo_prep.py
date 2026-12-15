@@ -1,6 +1,6 @@
 """Prepare an external voiceover: tighten pauses, speed to a target length, force-align every word.
 
-    python bounce/tools/vo_prep.py <clip_dir> <script.txt> [target_seconds=89] [max_pause=0.22]
+    python bounce/tools/vo_prep.py <clip_dir> <script.txt> [target_seconds=89] [max_pause=0.35]
 
 Reads <clip_dir>/audio/vo_raw.(mp3|wav). Writes <clip_dir>/audio/vo.wav (48 kHz mono) and
 <clip_dir>/timings.json = {"words": [...], "times": [[start, end], ...]}.
@@ -16,10 +16,11 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
 import narrate as N  # noqa: E402
+import whisper_times  # noqa: E402  (this folder)
 
 clip, script = sys.argv[1], sys.argv[2]
 target = float(sys.argv[3]) if len(sys.argv) > 3 else 89.0
-maxp = float(sys.argv[4]) if len(sys.argv) > 4 else 0.22
+maxp = float(sys.argv[4]) if len(sys.argv) > 4 else 0.35
 A = os.path.join(clip, "audio")
 raw = [os.path.join(A, f) for f in os.listdir(A) if f.startswith("vo_raw")][0]
 SR = N.SR
@@ -52,11 +53,19 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tight, "-filter:a", "atempo
 a = read(out48, SR)
 dur = len(a) / SR
 toks = open(script, encoding="utf8").read().split()
-align = N.aligner()
-T = align(a, toks)
-T = N.fill(T, toks, dur)
+heard = whisper_times.times(out48, toks, dur)          # None when Whisper is missing or heard something else
+miss = 0
+if heard:
+    T = heard
+else:
+    align = N.aligner()
+    T = N.fill(align(a, toks), toks, dur)
 json.dump(dict(words=toks, times=[[round(s, 3), round(e, 3)] for s, e in T], duration=round(dur, 3)),
           open(os.path.join(clip, "timings.json"), "w"), indent=0)
-miss = sum(1 for x in align(a, toks) if x is None)
-print("raw %.1fs  tidy %.1fs  speed %.3f  final %.1fs  words %d  unaligned %d" % (
-    len(read(raw, SR)) / SR, d0, speed, dur, len(toks), miss))
+if not heard:
+    miss = sum(1 for x in align(a, toks) if x is None)
+    if miss > max(3, 0.2 * len(toks)):
+        sys.exit("only %d of %d script words were found in the narration: it does not match this script" % (len(toks) - miss, len(toks)))
+print("timings: %s" % ("Whisper (at least 80% of the script words heard)" if heard else "built-in aligner"))
+print("raw %.1fs  tidy %.1fs  speed %.3f  final %.1fs  words %d%s" % (
+    len(read(raw, SR)) / SR, d0, speed, dur, len(toks), "" if heard else "  unaligned %d" % miss))

@@ -16,7 +16,7 @@ import math
 
 import proplib
 
-STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper")
+STYLES = ("beetle", "ladybug", "firefly", "cootie", "queen", "dog", "gatekeeper", "iron_dragon")
 
 
 def _eyes(k, x0, y, z, r=0.32, angry=False):
@@ -194,6 +194,281 @@ def gatekeeper(k, pose="down", red=False):
             piv.rotation_euler = (math.radians(6), math.radians(sx * 6), 0)
 
 
+def _scale_mat(name, color_hex, rough=0.32, metallic=0.55, bump=0.22, bump_scale=18.0, emit=0.0):
+    """Voronoi dragon-scale bumped metallic/armor material cached per name."""
+    import bpy
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    h = color_hex.lstrip("#")
+    rgb = tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    bsdf = nt.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*rgb, 1.0)
+    bsdf.inputs["Roughness"].default_value = rough
+    if "Metallic" in bsdf.inputs:
+        bsdf.inputs["Metallic"].default_value = metallic
+    if emit > 0:
+        if "Emission" in bsdf.inputs:
+            bsdf.inputs["Emission"].default_value = (*rgb, 1.0)
+        if "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = (*rgb, 1.0)
+        if "Emission Strength" in bsdf.inputs:
+            bsdf.inputs["Emission Strength"].default_value = emit
+    elif bump > 0:
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        vor = nt.nodes.new("ShaderNodeTexVoronoi")
+        vor.feature = "F1"
+        vor.inputs["Scale"].default_value = bump_scale
+        vor.inputs["Randomness"].default_value = 0.65
+        bn = nt.nodes.new("ShaderNodeBump")
+        bn.inputs["Strength"].default_value = bump
+        bn.inputs["Distance"].default_value = 0.06
+        bn.invert = True
+        nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
+        nt.links.new(vor.outputs["Distance"], bn.inputs["Height"])
+        nt.links.new(bn.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
+def _mesh_obj(name, bm, mat, parent, smooth=True):
+    import bpy
+    me = bpy.data.meshes.new(name + "_mesh")
+    bm.normal_update()
+    bm.to_mesh(me)
+    bm.free()
+    if smooth:
+        for poly in me.polygons:
+            poly.use_smooth = True
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.data.materials.append(mat)
+    ob.parent = parent
+    return ob
+
+
+def _loft_rings(name, rings, mat, parent, smooth=True, cap_ends=True):
+    """Build a continuous sculpted bmesh loft from ordered (cx, cy, cz, rx, rz, tilt_deg) elliptical/octagonal rings."""
+    import bmesh
+    bm = bmesh.new()
+    n_seg = 10
+    ring_verts = []
+    for cx, cy, cz, rx, rz, tilt in rings:
+        tr = math.radians(tilt)
+        ct, st = math.cos(tr), math.sin(tr)
+        pts = []
+        for j in range(n_seg):
+            a = 2 * math.pi * j / n_seg
+            lx = rx * math.cos(a)
+            lz_raw = rz * math.sin(a)
+            # Subtle armored keel flatten on belly / ridge on top
+            if lz_raw < 0:
+                lz_raw *= 0.82
+            dy = -lz_raw * st
+            dz = lz_raw * ct
+            pts.append(bm.verts.new((cx + lx, cy + dy, cz + dz)))
+        ring_verts.append(pts)
+    for r0, r1 in zip(ring_verts, ring_verts[1:]):
+        for j in range(n_seg):
+            jn = (j + 1) % n_seg
+            bm.faces.new((r0[j], r0[jn], r1[jn], r1[j]))
+    if cap_ends:
+        bm.faces.new(list(reversed(ring_verts[0])))
+        bm.faces.new(ring_verts[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _mesh_obj(name, bm, mat, parent, smooth=smooth)
+
+
+def _wing_membrane(name, pivot_pts, tips, mat, parent):
+    """Build a sculpted scalloped bat-wing membrane stretched cleanly between finger bones via bmesh."""
+    import bmesh
+    bm = bmesh.new()
+    # pivot_pts: shoulder/elbow/wrist joints along leading edge; tips: 4 radiating finger tips
+    sh, el, wr = [bm.verts.new(p) for p in pivot_pts]
+    t_verts = [bm.verts.new(t) for t in tips]
+    # Mid-scallop vertices (pulled slightly inward along arc between tips for organic bat-wing curve)
+    mids = []
+    for a, b in zip(tips, tips[1:]):
+        mx = 0.5 * (a[0] + b[0]) * 0.88 + 0.12 * wr.co.x
+        my = 0.5 * (a[1] + b[1]) * 0.82 + 0.18 * wr.co.y
+        mz = 0.5 * (a[2] + b[2]) * 0.90 + 0.10 * wr.co.z
+        mids.append(bm.verts.new((mx, my, mz)))
+    # Outer finger sectors fanning from wrist
+    for i in range(len(mids)):
+        bm.faces.new((wr, t_verts[i], mids[i]))
+        bm.faces.new((wr, mids[i], t_verts[i + 1]))
+    # Inner patagium spanning from innermost finger tip to elbow & shoulder
+    body_anchor = bm.verts.new((sh.co.x * 0.55, sh.co.y - 2.35, sh.co.z - 0.85))
+    mid_in = bm.verts.new((0.5 * (t_verts[-1].co.x + body_anchor.co.x) * 0.92,
+                           0.5 * (t_verts[-1].co.y + body_anchor.co.y) + 0.45,
+                           0.5 * (t_verts[-1].co.z + body_anchor.co.z) - 0.15))
+    bm.faces.new((el, wr, t_verts[-1]))
+    bm.faces.new((el, t_verts[-1], mid_in))
+    bm.faces.new((el, mid_in, body_anchor))
+    bm.faces.new((sh, el, body_anchor))
+    # Give slight solidity offset vertically so single-sided shadows & rim light read cleanly
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.04)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _mesh_obj(name, bm, mat, parent, smooth=True)
+
+
+def iron_dragon(k, collared=True, fire=False):
+    """Sculpted Manhwa-style Iron Dragon (bmesh continuous spine/neck/tail/wings + Voronoi dragon scales).
+    Base z=0, faces +Y, ~6.4 studs tall at scale=1. Animated wings on bugwing_L / bugwing_R."""
+    import bpy
+    hull_mat = _scale_mat("IronDragon/Hull", "#334155", rough=0.38, metallic=0.45, bump=0.26, bump_scale=16.0)
+    armor_mat = _scale_mat("IronDragon/Armor", "#5E728E", rough=0.32, metallic=0.52, bump=0.22, bump_scale=22.0)
+    belly_mat = _scale_mat("IronDragon/Belly", "#19212E", rough=0.48, metallic=0.30, bump=0.14, bump_scale=12.0)
+    dark_mat = _scale_mat("IronDragon/HornIron", "#1B2330", rough=0.40, metallic=0.45, bump=0.12, bump_scale=26.0)
+    wing_mat = _scale_mat("IronDragon/WingMem", "#19253B", rough=0.56, metallic=0.10, bump=0.16, bump_scale=10.0)
+    eye_hex, fire_hex, rune_red = "#38BDF8", ("#60A5FA" if fire else "#38BDF8"), "#EF4444"
+
+    # 1. Continuous sculpted serpentine spine (tail tip -> hips -> chest -> S-neck -> head base)
+    spine_rings = [
+        (0.0, -6.45, 3.25, 0.14, 0.12, 12),   # tail spade base
+        (0.0, -5.40, 3.05, 0.30, 0.24, 14),
+        (0.0, -4.25, 2.72, 0.48, 0.38, 12),
+        (0.0, -3.05, 2.42, 0.68, 0.56, 6),
+        (0.0, -1.75, 2.25, 0.96, 0.78, 0),    # hips
+        (0.0, -0.35, 2.38, 1.18, 0.98, -6),   # mid ribcage
+        (0.0,  0.95, 2.55, 1.28, 1.08, -14),  # muscular chest
+        (0.0,  1.88, 3.05, 0.86, 0.78, 28),   # collar base
+        (0.0,  2.42, 3.78, 0.72, 0.66, 36),   # mid neck
+        (0.0,  2.88, 4.48, 0.64, 0.58, 22),   # upper neck / occiput
+        (0.0,  3.35, 4.90, 0.68, 0.54, 6),    # skull joint
+    ]
+    _loft_rings("DragonSpine", spine_rings, hull_mat, k.root, smooth=True)
+
+    # Overlapping chest carapace & shoulder pauldrons + glowing mana chest fissures
+    k.box((2.2, 2.1, 0.95), (0, 0.75, 2.95), "#475569", rough=0.28, bevel=0.18)
+    k.box((1.55, 2.3, 0.50), (0, 0.78, 1.62), "#19212E", rot=(-12, 0, 0), rough=0.45, bevel=0.14)
+    for y_pos, rot_p, sc in ((1.35, 18, 1.1), (0.55, 8, 1.2), (-0.30, 0, 1.1)):
+        k.box((1.9 * sc, 0.85, 0.34), (0, y_pos, 3.30 - y_pos * 0.08), "#52637A", rot=(rot_p, 0, 0), rough=0.28, bevel=0.10)
+    for sx in (-1, 1):
+        k.box((0.16, 1.10, 0.12), (sx * 0.95, 1.05, 2.58), eye_hex, rot=(0, 0, sx * -10), emit=4.2, bevel=0.02)
+        k.box((0.42, 1.45, 0.88), (sx * 1.28, 0.82, 2.75), "#52637A", rot=(6, sx * -18, sx * 8), rough=0.28, bevel=0.12)
+
+    # Continuous swept dorsal ridge spines along neck, back & tail + diamond tail spade
+    dorsal = [
+        (2.85, 4.98, 0.42, -26), (2.45, 4.35, 0.48, -32), (1.92, 3.65, 0.54, -36),
+        (1.05, 3.55, 0.65, -24), (0.15, 3.45, 0.72, -22), (-0.75, 3.25, 0.66, -24),
+        (-1.65, 3.05, 0.56, -26), (-2.65, 2.92, 0.48, -28), (-3.65, 3.05, 0.40, -30),
+        (-4.65, 3.25, 0.34, -32), (-5.55, 3.35, 0.28, -34),
+    ]
+    for y, z, h_sp, rx in dorsal:
+        k.cyl(0.14, h_sp, (0, y, z), "#94A3B8", rot=(rx, 0, 0), r2=0.01, sides=4, bevel=0.0)
+    k.box((1.15, 1.05, 0.18), (0, -6.85, 3.35), "#52637A", rot=(10, 0, 45), bevel=0.04)
+    k.box((0.68, 0.68, 0.22), (0, -6.78, 3.38), "#1E293B", rot=(10, 0, 45), bevel=0.03)
+
+    # 2. Muscular digitigrade forelegs & hindlegs + 4-clawed spread talons (anchored at z=0)
+    for sx in (-1, 1):
+        # Forelimb
+        _loft_rings(f"Foreleg_{sx}", [
+            (sx * 1.15, 1.05, 2.55, 0.48, 0.52, 0),
+            (sx * 1.32, 1.32, 1.65, 0.38, 0.42, 0),
+            (sx * 1.38, 1.15, 0.92, 0.28, 0.32, 0),
+            (sx * 1.38, 1.52, 0.28, 0.30, 0.26, 0),
+        ], armor_mat, k.root, smooth=True)
+        k.box((0.86, 1.10, 0.28), (sx * 1.38, 1.72, 0.14), "#151B24", rough=0.4, bevel=0.07)
+        for tx, tz_a in ((-0.30, -14), (-0.08, -4), (0.14, 6), (0.34, 16)):
+            k.cyl(0.08, 0.46, (sx * 1.38 + tx, 2.38, 0.12), "#CBD5E1", rot=(76, 0, tz_a), r2=0.01, sides=6, bevel=0.0)
+        # Hindlimb
+        _loft_rings(f"Hindleg_{sx}", [
+            (sx * 1.08, -1.55, 2.35, 0.56, 0.62, 0),
+            (sx * 1.32, -1.15, 1.52, 0.42, 0.46, 0),
+            (sx * 1.36, -1.72, 0.85, 0.28, 0.32, 0),
+            (sx * 1.36, -1.35, 0.28, 0.32, 0.26, 0),
+        ], armor_mat, k.root, smooth=True)
+        k.box((0.92, 1.15, 0.28), (sx * 1.36, -1.12, 0.14), "#151B24", rough=0.4, bevel=0.07)
+        for tx, tz_a in ((-0.32, -12), (-0.10, -3), (0.12, 5), (0.34, 14)):
+            k.cyl(0.08, 0.46, (sx * 1.36 + tx, -0.45, 0.12), "#CBD5E1", rot=(76, 0, tz_a), r2=0.01, sides=6, bevel=0.0)
+
+    # 3. Restraint collar around lower neck (removed cleanly when collared=False)
+    if collared:
+        k.torus(0.78, 0.16, (0, 2.40, 3.76), "#151B24", rot=(54, 0, 0), seg=22, ring=8, rough=0.35)
+        k.box((0.66, 0.34, 0.48), (0, 2.95, 3.38), "#475569", rot=(54, 0, 0), bevel=0.05)
+        k.box((0.32, 0.16, 0.26), (0, 3.12, 3.32), rune_red, rot=(54, 0, 0), emit=4.5, bevel=0.02)
+        for sx in (-1, 1):
+            k.box((0.14, 0.28, 0.22), (sx * 0.78, 2.40, 3.76), rune_red, rot=(54, 0, 0), emit=4.0, bevel=0.02)
+            k.cyl(0.11, 0.34, (sx * 0.92, 2.42, 3.85), "#94A3B8", rot=(0, sx * 75, 0), r2=0.01, sides=6, bevel=0.0)
+
+    # 4. Sculpted predatory dragon skull + flared snout + lower jaw + 10 fangs + curved segmented horns
+    _loft_rings("DragonSkull", [
+        (0.0, 3.30, 4.92, 0.78, 0.56, 4),   # occiput crest
+        (0.0, 3.95, 4.98, 0.74, 0.52, 0),   # orbital temple
+        (0.0, 4.72, 4.86, 0.52, 0.38, -6),  # nasal bridge
+        (0.0, 5.42, 4.74, 0.36, 0.26, -12), # flared snout tip
+    ], armor_mat, k.root, smooth=True)
+    # Sculpted roaring lower jaw
+    _loft_rings("DragonJaw", [
+        (0.0, 3.65, 4.46, 0.62, 0.22, -14),
+        (0.0, 4.55, 4.24, 0.46, 0.18, -18),
+        (0.0, 5.28, 4.02, 0.28, 0.14, -22),
+    ], dark_mat, k.root, smooth=True)
+    # Nasal horn & flared cheek fins
+    k.cyl(0.14, 0.45, (0, 5.18, 5.10), "#94A3B8", rot=(-40, 0, 0), r2=0.01, sides=6, bevel=0.0)
+    # Blazing sapphire dragonfire breath core + outer plasma sheath (controlled bloom!)
+    k.sphere(0.36, (0, 4.52, 4.52), fire_hex, scale=(0.9, 1.45, 0.72), emit=4.8 if fire else 3.2)
+    if fire:
+        k.cyl(0.42, 2.30, (0, 6.20, 4.35), "#2563EB", rot=(-78, 0, 0), r2=0.14, sides=10, emit=3.8, bevel=0.0)
+        k.cyl(0.24, 3.20, (0, 6.72, 4.22), "#38BDF8", rot=(-78, 0, 0), r2=0.03, sides=8, emit=5.2, bevel=0.0)
+        k.sphere(0.42, (0, 5.28, 4.48), "#93C5FD", scale=(0.82, 1.25, 0.72), emit=4.5)
+    for sx in (-1, 1):
+        # Cheek / ear armor fins
+        k.box((0.18, 0.85, 0.32), (sx * 0.78, 3.45, 4.82), "#475569", rot=(12, sx * -14, sx * -24), bevel=0.04)
+        # Upper & lower sharp ivory fangs
+        for fy, fz, l_f, rx_f in ((5.22, 4.52, 0.30, 178), (4.86, 4.56, 0.24, 175), (4.50, 4.60, 0.20, 175),
+                                  (5.12, 4.18, 0.22, 12), (4.76, 4.28, 0.18, 12)):
+            k.cyl(0.065, l_f, (sx * 0.34, fy, fz), "#F1F5F9", rot=(rx_f, 0, 0), r2=0.008, sides=6, bevel=0.0)
+        # Fierce recessed glowing ice-blue eyes & heavy armored orbital brow
+        k.box((0.28, 0.44, 0.20), (sx * 0.62, 4.15, 5.06), eye_hex, rot=(0, sx * 14, sx * -18), emit=5.4, bevel=0.03)
+        k.box((0.46, 0.72, 0.18), (sx * 0.64, 4.10, 5.24), "#151B24", rot=(8, sx * -18, sx * -12), bevel=0.04)
+        # Smooth bmesh swept segmented dragon horns arcing gracefully backwards
+        _loft_rings(f"DragonHorn_{sx}", [
+            (sx * 0.48, 3.55, 5.38, 0.22, 0.20, -25),
+            (sx * 0.68, 3.00, 5.78, 0.17, 0.16, -42),
+            (sx * 0.90, 2.35, 6.12, 0.11, 0.10, -56),
+            (sx * 1.12, 1.65, 6.32, 0.03, 0.03, -64),
+        ], dark_mat, k.root, smooth=True)
+
+    # 5. Articulated 4-fingered bat wings on bugwing_L / bugwing_R pivots with true scalloped membranes
+    for sx, nm in ((-1, "L"), (1, "R")):
+        piv = bpy.data.objects.new("bugwing_" + nm, None)
+        bpy.context.scene.collection.objects.link(piv)
+        piv.parent = k.root
+        piv.location = (sx * 0.95, 0.85, 3.15)
+        piv["side"] = sx
+        elbow = (sx * 2.15, 0.65, 0.85)
+        wrist = (sx * 3.65, 0.95, 1.65)
+        # Tapered arm bone struts + elbow claw spur
+        arm_ob = _loft_rings(f"WingArm_{nm}", [
+            (0.0, 0.0, 0.0, 0.24, 0.22, 0),
+            (*elbow, 0.20, 0.18, 0),
+            (*wrist, 0.16, 0.15, 0),
+        ], armor_mat, piv, smooth=True)
+        spur = k.cyl(0.11, 0.55, (wrist[0], wrist[1] + 0.25, wrist[2] + 0.15), "#CBD5E1",
+                     rot=(68, 0, sx * -20), r2=0.01, sides=6, bevel=0.0)
+        spur.parent = piv
+        spur.location = (wrist[0], wrist[1] + 0.25, wrist[2] + 0.15)
+        # 4 diverging slender finger bones & scalloped bat-wing membrane web
+        tips = [
+            (sx * 7.20, 0.45, 2.25),
+            (sx * 6.55, -1.25, 1.45),
+            (sx * 5.10, -2.55, 0.55),
+            (sx * 3.25, -3.10, -0.35),
+        ]
+        for fi, tip in enumerate(tips):
+            _loft_rings(f"WingFinger_{nm}_{fi}", [
+                (*wrist, 0.09, 0.09, 0),
+                (0.5 * (wrist[0] + tip[0]), 0.5 * (wrist[1] + tip[1]), 0.5 * (wrist[2] + tip[2]), 0.06, 0.06, 0),
+                (*tip, 0.025, 0.025, 0),
+            ], dark_mat, piv, smooth=True)
+        _wing_membrane(f"WingWeb_{nm}", [(0.0, 0.0, 0.0), elbow, wrist], tips, wing_mat, piv)
+
+
+
 def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     style, _, arg = str(style_spec).partition(":")
     k = proplib.Kit("bug_" + style)
@@ -212,6 +487,9 @@ def build(style_spec, loc=(0, 0, 0), yaw=0.0, scale=1.0):
     elif style == "gatekeeper":                      # "gatekeeper", "gatekeeper:reach", "gatekeeper:wide:red"
         opts = arg.split(":") if arg else []
         gatekeeper(k, pose=next((o for o in opts if o in ("down", "reach", "wide")), "down"), red="red" in opts)
+    elif style == "iron_dragon":                       # "iron_dragon", "iron_dragon:free", "iron_dragon:fire"
+        opts = arg.split(":") if arg else []
+        iron_dragon(k, collared=("free" not in opts), fire=("fire" in opts))
     else:
         raise ValueError("unknown creature style %r" % style_spec)
     k.root.location = loc

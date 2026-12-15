@@ -54,7 +54,7 @@ def checker_mat(name, c1, c2, tile, rough=0.22):
     b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rough
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.5
+        b.inputs[BC_IN("Specular IOR Level")].default_value = 0.5
     except KeyError:
         pass
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -75,8 +75,10 @@ def text(body, loc, size, color, rot=(math.radians(90), 0, math.radians(180)), e
     cu.extrude = extrude
     cu.align_x = align
     cu.align_y = "CENTER"
-    for path in (r"C:\Windows\Fonts\ARLRDBD.TTF", r"C:\Windows\Fonts\arialbd.ttf",
-                 S.os.path.join(S.ROOT, "assets", "fonts", "Montserrat-800.ttf")):
+    import provenance                       # commercial mode: only fonts in assets/fonts (system fonts have no licence record)
+    for path in provenance.font_paths((r"C:\Windows\Fonts\ARLRDBD.TTF", r"C:\Windows\Fonts\arialbd.ttf",
+                                       S.os.path.join(S.ROOT, "assets", "fonts", "Montserrat-800.ttf")),
+                                      provenance.mode_from_env()):
         try:
             cu.font = bpy.data.fonts.load(path, check_existing=True)
             break

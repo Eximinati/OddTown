@@ -21,7 +21,7 @@ You'll see the Claude app with a chat box.
 
 ---
 
-## Part 2: Get the OddTown Engine (2 min)
+## Part 2: Get the Town Story Engine (2 min)
 
 **Step 3. Download it**
 - Go to the GitHub page for this project (link in the video description).
@@ -43,7 +43,7 @@ You'll see a folder with files like `README.md`, `make_video.py` and a folder ca
 
 **Step 5. Open the folder in Claude**
 - In the Claude app, click **Code** (near the top left).
-- Choose a folder for your project and pick the **oddtown-engine** folder on your Desktop.
+- Choose a folder for your project and pick the **town-story-engine** folder on your Desktop.
 
 You'll see a new session in that folder, with a message box at the bottom.
 
@@ -79,7 +79,7 @@ Just answer in the chat, like *"the free one"* or *"a girl's voice"*.
 Claude makes a short test video to check everything works. It takes 1-5 minutes.
 
 When it's done, Claude tells you: **YOUR TEST VIDEO IS READY** and where it is:
-`oddtown-engine` > `bounce` > `clips` > `demo` > **`out.mp4`**
+`town-story-engine` > `bounce` > `clips` > `demo` > **`out.mp4`**
 
 Open it! It's a 10-second clip: Leo falls over every time someone says his name.
 

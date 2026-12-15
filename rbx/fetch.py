@@ -40,7 +40,7 @@ def _api_key():
 
 
 def _get(url, headers=None):
-    h = {"User-Agent": "oddtown-engine"}
+    h = {"User-Agent": "town-story-engine"}
     h.update(headers or {})
     return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=60).read()
 

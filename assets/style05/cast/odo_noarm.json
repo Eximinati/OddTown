@@ -1,0 +1,104 @@
+{
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_05_voxel",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "cube-built",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s05-cube",
+    "variant": "cube"
+  },
+  "voice": "Narrated.",
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "provenance": "Original Oddtown Studio procedural cube geometry and pixel faces; no upstream or Roblox art.",
+  "id": "odo_noarm",
+  "face": {
+    "asset_id": "face-s05-pixel",
+    "family": "P1",
+    "traits": {
+      "brow_weight": 1.0,
+      "lashes": false,
+      "eye_w": 1.15,
+      "eye_h": 1.15,
+      "freckles": false,
+      "pixel": 40
+    }
+  },
+  "skin": {
+    "material": "skin",
+    "color": "#E3B28F"
+  },
+  "hair": {
+    "asset_id": "hair-s05-voxel",
+    "color": "#D9DCE3",
+    "shape": "short"
+  },
+  "outfit": {
+    "asset_id": "outfit-s05-voxel",
+    "shirt": "#6A3356",
+    "pants": "#3A2A38",
+    "shoes": "#2A2430",
+    "trim": "#C9A24A",
+    "coat": "#6A3356"
+  },
+  "signature": "#C9A24A",
+  "accessories": [
+    {
+      "asset_id": "acc-s05-scarf",
+      "wear": "always",
+      "default": true
+    }
+  ],
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.5
+  },
+  "performance": {
+    "profile": "strict",
+    "blink_seed": 31,
+    "blink_every_s": [
+      2.4,
+      4.4
+    ],
+    "reaction_delay_s": 0.1,
+    "lag": {
+      "head": 0.02,
+      "larm": 0.04,
+      "rarm": 0.04
+    },
+    "stance": {
+      "torso.pitch": -2
+    },
+    "idle": {
+      "bob_deg": 0.5,
+      "period_s": 3.0,
+      "glance_deg": 3
+    },
+    "gestures": [
+      "nod"
+    ]
+  },
+  "dependencies": [
+    "head-s05-cube",
+    "face-s05-pixel",
+    "hair-s05-voxel",
+    "outfit-s05-voxel",
+    "acc-s05-scarf"
+  ],
+  "personality": "Cheerful old bell keeper.",
+  "beard": "#EDEFF5",
+  "hat": "#25212C",
+  "missing": {
+    "Right Arm": 8
+  }
+}

@@ -1,0 +1,53 @@
+{
+ "id": "style_04",
+ "name": "Robotic",
+ "launch_priority": "future (optional series: The Forbidden Protocol)",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Friendly service robots: screen face with glowing eyes, white shell plates, ball joints, worn scarf, a city of lit towers.",
+ "design_system": "Studio tokens + series/forbidden-protocol; Style 04 override to be written",
+ "character_architecture": "Jointed body with the design's own proportions: elbows and knees bend (blender/jointed_rig.py). The engine's walks, jumps and poses drive it; poses fold_arms, chin_hand and hand_on_hip use the new joints.",
+ "geometry_language": "panels, cylinders, bolts",
+ "material_language": "brushed metal, emissive displays",
+ "environment_compat": [
+  "lab, corridor, server room (to build)"
+ ],
+ "facial_capabilities": [
+  "display glyphs (new), colour states"
+ ],
+ "body_animation": [
+  "stiff walk, head scan, tool use (new)"
+ ],
+ "outfit_compat": "armour plates / modules",
+ "effects_compat": [
+  "glow",
+  "light_pulse",
+  "glyph_burst",
+  "shockwave"
+ ],
+ "camera_notes": "hard angles, push-ins on displays",
+ "asset_generation": "blender/style04_robot.py + assets/style04/cast; sets in bounce/render/setlib",
+ "technical_requirements": [
+  "download only with the user's permission",
+  "hash and license-page evidence"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "one robot cast record",
+  "display face states",
+  "one cleared set"
+ ],
+ "qualification_evidence": [
+  "renders/styles/compare_style_04.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_04.png",
+ "reference_picture": "production/styles/reference/style_04.png",
+ "compare_picture": "renders/styles/compare_style_04.png",
+ "sets": [
+  "robot_workshop"
+ ],
+ "direction": [
+  "Feelings live in the screen eyes and the head tilt; the mouth shows only while talking.",
+  "Glows and reflections do the atmosphere: keep it dusk."
+ ]
+}

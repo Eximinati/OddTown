@@ -1,0 +1,16 @@
+{
+  "standard_humanoid": {"status": "experimental", "rig": "biped", "scale": "standard", "actions": ["walk", "run", "turn", "gaze", "hold"]},
+  "chibi": {"status": "planned", "rig": "biped-proportional", "scale": "chibi", "actions": ["walk", "jump", "react", "express"]},
+  "small_creature": {"status": "planned", "rig": "creature-small", "scale": "small", "actions": ["walk", "jump", "crawl", "react"]},
+  "medium_monster": {"status": "planned", "rig": "creature", "scale": "large", "actions": ["walk", "attack", "react", "environmental-impact"]},
+  "giant_monster": {"status": "planned", "rig": "creature-scale", "scale": "giant", "actions": ["stomp", "attack", "turn", "destruction"]},
+  "colossal_monster": {"status": "planned", "rig": "creature-scale", "scale": "colossal", "actions": ["stomp", "emerge", "environmental-impact"]},
+  "quadruped": {"status": "planned", "rig": "quadruped", "scale": "small-or-large", "actions": ["walk", "run", "turn", "attack"]},
+  "dragon": {"status": "planned", "rig": "dragon", "scale": "large-or-gigantic", "actions": ["fly", "wing-flap", "tail-move", "head-move", "attack"]},
+  "golem": {"status": "planned", "rig": "heavy-biped", "scale": "large", "actions": ["walk", "stomp", "push", "attack"]},
+  "slime": {"status": "planned", "rig": "deformable", "scale": "small-or-large", "actions": ["squash", "stretch", "bounce", "merge"]},
+  "ghost": {"status": "planned", "rig": "float", "scale": "standard-or-large", "actions": ["float", "phase", "possess", "vanish"]},
+  "mechanical_creature": {"status": "planned", "rig": "mechanical", "scale": "standard-or-large", "actions": ["walk", "rotate", "attack", "transform"]},
+  "object_hybrid": {"status": "planned", "rig": "hybrid", "scale": "any", "actions": ["creature-specific", "object-specific"]},
+  "abstract_entity": {"status": "planned", "rig": "procedural", "scale": "any", "actions": ["morph", "emerge", "vanish", "environmental-effect"]}
+}

@@ -11,9 +11,51 @@ Use in plan.json:
 # hold: the right arm points forward and the item sits upright in the fist, its front (+y) pointing away from the
 # body (grip computed by grip()). Optional per-item "grip" (x, y, z in arm space) / "hold_rot" overrides.
 PROPS = {
+    # the Broom story (render/murim_props.py)
+    "blossom": dict(size=(0.95, 0.3, 0.95), hand=True),
+    "life_lantern": dict(size=(1.3, 1.3, 3.8)),
+    "life_lantern_dead": dict(size=(1.2, 1.2, 2.9)),
+    "sky_carp": dict(size=(14.0, 3.0, 6.0)),
+    "crane_flock": dict(size=(14.0, 3.0, 3.0)),
+    "floating_rock": dict(size=(5.2, 4.0, 6.4)),
+    "heaven_sword": dict(size=(1.5, 0.3, 5.7), hand=True),
+    "dragon_spear": dict(size=(0.9, 0.7, 6.3), hand=True),
+    "founder_broom": dict(size=(0.9, 0.8, 5.05), hand=True),
+    "light_pillar": dict(size=(2.7, 2.7, 60.0)),
+    "spirit_dragon": dict(size=(5.0, 4.4, 10.0)),
+    "leaf_frog": dict(size=(1.7, 1.0, 0.65)),
+    "bun": dict(size=(0.9, 0.9, 0.68), hand=True),
+    "mooncake": dict(size=(1.1, 0.3, 0.96), hand=True),
+    "rice_pot": dict(size=(2.6, 2.1, 1.35)),
+    "brick_stove": dict(size=(3.5, 2.7, 1.95)),
+    "kitchen_hall": dict(size=(8.2, 5.0, 9.6)),
+    "tea_table_set": dict(size=(5.8, 1.9, 2.0)),
+    "goose": dict(size=(1.3, 2.4, 2.65)),
+    "duster": dict(size=(1.1, 1.1, 2.5), hand=True),
+    "paper_tao": dict(size=(3.8, 0.15, 4.1)),
+    "spirit_tao": dict(size=(2.4, 1.4, 3.9)),
+    "sneeze_fan": dict(size=(11.0, 9.0, 8.0)),
+    "dust_puff": dict(size=(9.0, 6.0, 5.0)),
+    "dust_ring": dict(size=(10.0, 0.4, 10.0)),
+    "moon": dict(size=(8.0, 8.0, 8.0)),
+    "walking_mountain_dirty": dict(size=(32.0, 20.0, 0.1)),
+    "walking_mountain_clean": dict(size=(32.0, 20.0, 0.1)),
+    "ink_dragon": dict(size=(13.0, 8.0, 16.0)),
+    "calligraphy_stroke": dict(size=(46.0, 4.0, 10.0)),
     # hand props
     "controller":   dict(size=(1.4, 0.8, 0.45), hand=True),
+    "sword_crystal": dict(size=(0.9, 2.95, 0.24), hand=True, grip=(0.0, 0.14, -1.9)),
+    "staff_crystal": dict(size=(1.1, 6.4, 1.1), hand=True, grip=(0.0, 0.0, -0.85), hold_rot=(0.0, 0.0, 0.0)),
+    "journal":      dict(size=(0.95, 1.2, 0.3), hand=True, grip=(0.0, 0.24, -1.25)),
     "mug":          dict(size=(0.9, 0.7, 0.9), hand=True),
+    "roll_book":    dict(size=(1.1, 1.45, 0.22), hand=True),          # Style 02 class roll register (new 2026-12-05)
+    "exam_folder":  dict(size=(1.2, 1.55, 0.18), hand=True, grip=(0.0, 0.56, -1.86), grip_rot=(-140.0, 0.0, 0.0)),  # Style 02 crimson exam folder (new 2026-12-06)
+    "library_slip": dict(size=(0.85, 1.15, 0.05), hand=True, grip=(0.0, 0.56, -1.80), grip_rot=(-140.0, 0.0, 0.0)), # Style 02 torn reserve slip (new 2026-12-06)
+    "brass_key":    dict(size=(0.48, 0.96, 0.11), hand=True, grip=(0.16, 0.22, -1.58), grip_rot=(-135.0, 0.0, 0.0)), # Style 02 plain brass key (new 2026-12-08)
+    "tagged_key":   dict(size=(0.78, 1.38, 0.11), hand=True, grip=(0.0, 0.56, -1.82), grip_rot=(-140.0, 0.0, 0.0)), # Style 02 teal-tagged brass key (new 2026-12-08)
+    "dragon_scale": dict(size=(0.85, 0.35, 1.15), hand=True, grip=(0.0, -0.45, -1.65)),
+    "dragon_collar": dict(size=(3.2, 3.2, 1.1)),
+    "dragon_collar_broken": dict(size=(3.8, 3.4, 1.1)),
     "knife":        dict(size=(0.25, 2.0, 0.12), hand=True),
     "soda":         dict(size=(0.55, 0.55, 1.0), hand=True),
     "toothbrush":   dict(size=(0.18, 1.5, 0.2), hand=True),
@@ -45,6 +87,7 @@ PROPS = {
     "tray":         dict(size=(1.8, 1.3, 0.55), hand=True),
     # cooties (2026-11-19)
     "marker":       dict(size=(0.5, 0.5, 2.7), hand=True),
+    "chalk":        dict(size=(0.16, 0.16, 0.7), hand=True),
     "pool_noodle":  dict(size=(0.64, 5.0, 0.64), hand=True, grip=(0.0, 0.0, -1.7)),
     "oven_mitt":    dict(size=(0.9, 0.7, 1.0), hand=True),
     "mailbag":      dict(size=(1.5, 0.6, 1.4), hand=True),
@@ -80,6 +123,20 @@ SURFACES = {
     "bedroom": {"desk": (8.7, -0.5, 11.6, 5.3, 3.15), "bed": (-11.4, -8.0, -5.4, 2.0, 2.5)},
     "cafeteria": {"caf_table_l": (-26.0, 3.8, -17.0, 6.2, 3.1), "caf_table_r": (17.0, 3.8, 26.0, 6.2, 3.1)},
     "map_room": {"desk": (-4.0, -4.4, 4.0, -1.6, 3.1)},
+    "school_library": {
+        "study_table": (-5.8, -2.5, -0.8, -0.1, 2.45),
+        "reserve_counter": (6.0, -6.4, 9.8, -4.6, 2.65),
+    },
+    "classroom": {
+        "desk": (6.2, -5.0, 9.4, -3.4, 2.55),
+        "student_desk_front": (-0.9, 0.2, 0.9, 1.4, 2.387),
+        "student_desk_west": (-7.5, 0.2, -5.7, 1.4, 2.387),
+    },
+    "school_hallway": {
+        "kai_locker_shelf": (-5.1, -6.9, -3.9, -6.1, 3.20),
+        "marcus_locker_shelf": (3.9, -6.9, 5.1, -6.1, 3.20),
+        "hall_bench_west": (-6.6, 5.5, -3.4, 6.7, 1.55),
+    },
 }
 
 
@@ -90,6 +147,11 @@ SEATS = {
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
+    "school_library": {
+        "chair_kai": (-3.3, -3.5, 0.0, 1.55),
+        "chair_west": (-5.0, -3.5, 0.0, 1.55),
+        "chair_east": (-1.6, -3.5, 0.0, 1.55),
+    },
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 

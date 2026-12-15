@@ -30,10 +30,10 @@ CHANNELS = {
     "root": ("x", "y", "z", "yaw", "ground", "pivot"),
     "torso": ("pitch", "roll", "twist"),
     "head": ("nod", "turn", "tilt"),
-    "larm": ("swing", "raise", "twist"),
-    "rarm": ("swing", "raise", "twist"),
-    "lleg": ("swing", "raise", "twist"),
-    "rleg": ("swing", "raise", "twist"),
+    "larm": ("swing", "raise", "twist", "bend", "fold"),        # bend / fold / leg bend: jointed rigs only
+    "rarm": ("swing", "raise", "twist", "bend", "fold"),
+    "lleg": ("swing", "raise", "twist", "bend"),
+    "rleg": ("swing", "raise", "twist", "bend"),
 }
 DEFAULT = {"root.ground": 1.0}
 F30 = 1 / 30.0
@@ -131,6 +131,9 @@ class Actor:
         self._nospring = {}     # channel -> [(t0, t1)]: spring off (follows keys exactly) inside the window
         self.layers = []        # callables (actor, t) -> {channel: additive offset}
         self.face_keys = []     # (t, face name) for expression swaps
+        self.gaze_keys = []     # (t, direction)    Style 02 facial channels (core/face_state.py)
+        self.speech = []        # (t0, t1) dialogue spoken by THIS actor (never narration)
+        self.accent_keys = []   # (t, accent name or None)
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
 
@@ -444,7 +447,7 @@ def joint_eulers(p):
     """Semantic channels -> Blender joint eulers (radians; components x = swing, y = raise, z = twist for limbs)
     for the importer's joint empties. Rotation order per part: JOINT_ORDER (use joint_matrix(name, e))."""
     r = math.radians
-    return {
+    out = {
         "Torso": (r(-p["torso.pitch"]), r(p["torso.roll"]), r(p["torso.twist"])),
         "Head": (r(-p["head.nod"]), r(p["head.tilt"]), r(p["head.turn"])),
         "Left Arm": (r(p["larm.swing"]), r(p["larm.raise"]), r(-p["larm.twist"])),
@@ -452,6 +455,11 @@ def joint_eulers(p):
         "Left Leg": (r(p["lleg.swing"]), r(p["lleg.raise"]), r(-p["lleg.twist"])),
         "Right Leg": (r(p["rleg.swing"]), r(-p["rleg.raise"]), r(p["rleg.twist"])),
     }
+    for part, g, c2 in (("Left Elbow", "larm", "fold"), ("Right Elbow", "rarm", "fold"), ("Left Knee", "lleg", None), ("Right Knee", "rleg", None)):
+        a, b = p.get(g + ".bend", 0.0), p.get(g + "." + c2, 0.0) if c2 else 0.0
+        if abs(a) > 1e-3 or abs(b) > 1e-3:
+            out[part] = (r(a), 0.0, r(b))
+    return out
 
 
 # part: (pivot in torso space (x, y, z) Blender axes, half-size box (hx, hy, hz), box centre relative to pivot)
@@ -601,6 +609,7 @@ class Scene:
         self.name = name
         self.duration = duration
         self.set = set_name
+        self.lighting = None  # optional story lighting preset (render/lighting_presets.py), e.g. "suspense"
         self.look = None     # optional look preset override for the renderer ("day" | "night" | "interior")
         self.actors = []
         self.cam = Camera()
@@ -679,10 +688,19 @@ class Scene:
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}
+        if self.lighting:
+            extra["lighting"] = self.lighting
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
-                    captions=self.captions, effects=self.effects, props=self.props, events=self.events(),
+                    captions=self.captions, effects=self.effects, props=self._baked_props(fps), events=self.events(),
                     held={a.name: a.held for a in self.actors if getattr(a, "held", None)})
+
+    def _baked_props(self, fps):
+        """Screen windows ("follow" / "hud") get their place from the camera, frame by frame."""
+        if not any(p.get("kind") == "sign" and (p.get("follow") or p.get("hud")) for p in self.props):
+            return self.props
+        import syswin
+        return syswin.resolve(self, fps)
 
     def collisions(self, fps=12, shrink=0.35, min_overlap=0.25, skip_extras=True):
         """Body-overlap check: pairs of visible actors whose posed boxes (shrunk by `shrink` studs) overlap by more

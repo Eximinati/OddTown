@@ -5,6 +5,7 @@ place(model_id, loc=(x, y, z), yaw=0, scale=1) -> root object.   Models are in s
 import json
 import math
 import os
+import sys
 
 import bpy
 import numpy as np
@@ -34,7 +35,7 @@ def _vcol_material(kind):
     nt.links.new(mul.outputs[2], b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.65
     if kind == "neon":
-        nt.links.new(col.outputs["Color"], b.inputs["Emission Color"])
+        nt.links.new(col.outputs["Color"], b.inputs[BC_IN("Emission Color")])
         b.inputs["Emission Strength"].default_value = 3.0
     if kind == "glass":
         b.inputs["Roughness"].default_value = 0.08
@@ -94,6 +95,13 @@ def load(model_id):
     if model_id in _cache:
         return _cache[model_id]
     folder = os.path.join(MODELS, model_id)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "bounce", "core"))
+    import provenance
+    if provenance.mode_from_env() == provenance.COMMERCIAL:  # converted Roblox models come in through numpy, not as images
+        man = provenance.Manifest()
+        why = provenance.check_path(man, os.path.join(folder, "model.json")) or provenance.check_path(man, os.path.join(folder, "model.npz"))
+        if why:
+            raise RuntimeError("Commercial gate: model %s: %s" % (model_id, why))
     meta = json.load(open(os.path.join(folder, "model.json")))
     d = np.load(os.path.join(folder, "model.npz"))
     parts = []

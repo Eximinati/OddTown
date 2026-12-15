@@ -139,7 +139,7 @@ def build_avatar_copy(build_avatar, user, name):
 
     def call(url, body=None):
         req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
-                                     headers={"Content-Type": "application/json", "User-Agent": "oddtown-engine"})
+                                     headers={"Content-Type": "application/json", "User-Agent": "town-story-engine"})
         return json.loads(urllib.request.urlopen(req, timeout=30).read())
 
     hit = call("https://users.roblox.com/v1/usernames/users", {"usernames": [user], "excludeBannedUsers": True})["data"]

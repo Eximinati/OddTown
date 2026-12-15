@@ -1,0 +1,46 @@
+{
+ "id": "style_07",
+ "name": "Spirit-kin (anime)",
+ "launch_priority": "4th",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Original anime-style people who are not quite human: fox and cat ears and tails, oni horns, unusual skin, big glassy eyes, flat cel shading with ink outlines.",
+ "design_system": "Studio tokens; three-step cel shading with violet shadows, black inverted-hull outline",
+ "character_architecture": "Shared R6 six-part rig (CHARACTERS.md): no bending elbows or knees, they are shaped in; all movement from the engine; rounded anime head with a small chin, locks of hair, ears / horns / tail (blender/style07_spirit.py)",
+ "geometry_language": "soft rounded forms and pointed locks",
+ "material_language": "flat cel colour, no texture, glowing markings",
+ "environment_compat": [
+  "any set; bright, clean or night-time colour reads best (moon_plaza, classroom)"
+ ],
+ "facial_capabilities": [
+  "all studio expressions as anime eyes (face.traits.anime.iris)",
+  "blink, gaze, speech, blush, tears, sweat"
+ ],
+ "body_animation": [
+  "all R6 verbs; performance block per character"
+ ],
+ "outfit_compat": "outfit colours per record",
+ "effects_compat": [
+  "all"
+ ],
+ "camera_notes": "faces are the strength: use close and extreme_close; ears and horns need headroom",
+ "asset_generation": "blender/style07_spirit.py + assets/style07/cast (original designs only, never a copied character)",
+ "technical_requirements": [
+  "spirit-kin builder",
+  "anime face drawing in bounce/core/face_state.py"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "cast record in assets/style07/cast"
+ ],
+ "qualification_evidence": [
+  "renders/styles/style_07.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_07.png",
+ "sets": [],
+ "direction": [
+  "Lead with the eyes and the non-human feature: ears flatten, tail sways, horns glow.",
+  "Big reactions in close-up; hold the face long enough to read it.",
+  "Every character is an original design. Never imitate a character from an existing show, game or book."
+ ]
+}

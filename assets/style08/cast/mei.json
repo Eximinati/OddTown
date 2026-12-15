@@ -1,0 +1,88 @@
+{
+  "id": "mei",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_08_murim",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "painted_heroine",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s08-mei"
+  },
+  "face": {
+    "asset_id": "face-s08-mei",
+    "family": "A1",
+    "traits": {
+      "anime": {
+        "iris": "#7B3F8C"
+      },
+      "brow_weight": 0.8,
+      "lashes": true,
+      "eye_w": 0.95,
+      "eye_h": 1.0
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#F8D3BC"
+  },
+  "hair": {
+    "asset_id": "hair-s08-mei",
+    "color": "#17121C"
+  },
+  "outfit": {
+    "asset_id": "outfit-s08-mei",
+    "robe": "#D9D6EC",
+    "under": "#6E3562",
+    "gold": "#D9B465",
+    "ribbon": "#E8C878"
+  },
+  "signature": "#6E3562",
+  "accessories": [],
+  "personality": "Graceful, bossy, very kind elder sister.",
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.4
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 72,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "head.nod": 1
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s08-mei",
+    "face-s08-mei",
+    "hair-s08-mei",
+    "outfit-s08-mei"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, designed from the written descriptions in the Broom story; no reference picture and no existing character."
+}

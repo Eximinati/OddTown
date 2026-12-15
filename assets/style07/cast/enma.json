@@ -1,0 +1,94 @@
+{
+  "id": "enma",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_07_spirit_kin",
+  "status": "production-candidate-unapproved",
+  "kin": "oni",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "spirit-kin",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s07-anime",
+    "variant": "oni"
+  },
+  "face": {
+    "asset_id": "face-s07-anime",
+    "family": "A1",
+    "traits": {
+      "anime": {
+        "iris": "#E8305A"
+      },
+      "brow_weight": 0.8,
+      "lashes": false,
+      "eye_w": 1.0,
+      "eye_h": 1.0
+    }
+  },
+  "skin": {
+    "material": "cel",
+    "color": "#B9B2E8"
+  },
+  "hair": {
+    "asset_id": "hair-s07-locks",
+    "color": "#2A1F3D",
+    "tip": "#E8487E"
+  },
+  "outfit": {
+    "asset_id": "outfit-s07-spirit",
+    "jacket": "#23314F",
+    "trim": "#E0B55A",
+    "sash": "#A62B45",
+    "pants": "#1B1B2C",
+    "boots": "#4A2F52"
+  },
+  "signature": "#FF5A6E",
+  "accessories": [],
+  "personality": "Quiet horned boy who expects to be feared.",
+  "emotional_baseline": {
+    "emotion": "neutral",
+    "intensity": 0.5
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "strict",
+    "blink_seed": 63,
+    "blink_every_s": [
+      2.2,
+      4.2
+    ],
+    "reaction_delay_s": 0.1,
+    "lag": {
+      "head": 0.02,
+      "larm": 0.04,
+      "rarm": 0.04
+    },
+    "stance": {
+      "torso.pitch": -2
+    },
+    "idle": {
+      "bob_deg": 0.5,
+      "period_s": 3.0,
+      "glance_deg": 3
+    },
+    "gestures": [
+      "nod"
+    ]
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s07-anime",
+    "face-s07-anime",
+    "hair-s07-locks",
+    "outfit-s07-spirit"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces; not based on any existing character."
+}

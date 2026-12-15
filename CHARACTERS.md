@@ -53,7 +53,7 @@ your password, it can only do what you allow, and you can delete it any time.
 
 1. Go to **https://create.roblox.com/dashboard/credentials** and sign in to Roblox.
 2. Click **Create API Key**.
-3. Name it `oddtown-engine`.
+3. Name it `town-story-engine`.
 4. Under **Access Permissions**, open **Select API System**, pick **legacy-asset**, click **Add API System**, then
    in **Select Operations** tick **manage**.
 5. Under **Security**, in **Accepted IP Addresses**, add `0.0.0.0/0` (means "from any computer"; or your own IP
@@ -74,6 +74,49 @@ python new_character.py sam --copy-user SomeRobloxName      # copies what that a
 
 **If it says "refused the API key":** check step 4 (legacy-asset, manage) and step 5 (IP addresses), and that the
 key hasn't expired. Delete the key at the same page any time to turn it off.
+
+## Characters in other looks (Voxel, Faceless, anything new)
+
+For a block character, a new look can change everything you see but not the body underneath. Build it the same way as
+the Roblox-like cast, so walking, poses, sitting, holding things and jumping work with no extra work:
+
+- **Six parts, same rig (R6):** head, torso, two arms, two legs. Arms and legs are 1 x 2 x 1 studs, the torso is
+  2 x 2 x 1. Put them together with `blender/cast_rig.py` `assemble(...)`, which sets the shoulder, hip and neck
+  pivots. Sizes and pivots: `bounce/BOUNCE_ANIMATION_GUIDE.md`, part 3.
+- **Elbows and knees do not bend.** Each arm and leg is one stiff piece, exactly like the Roblox-like cast. *Draw*
+  an elbow, wrist, knee and ankle into the shape (folds, a joint ring, a notch), and give it a hand with a thumb
+  and a shoe with a sole.
+- **Movement comes from the engine, not the character.** Use the normal plan.json verbs and the pose library
+  (`hands_on_face`, `shrug`, `arms_crossed`, `hands_on_head` and so on). The library already follows the
+  overhead-arm and planted-feet rules. Give the cast record a `performance` block (copy one), so each person moves
+  in their own way.
+- **Standard size.** Keep everyone the same height (the new looks have no size setting), so the camera knows where
+  heads are.
+- **Where it goes:** the record in `assets/style<NN>/cast/<id>.json`, the builder in `blender/`, one line for the
+  look in `bounce/core/styles.py`, and entries in `assets/manifest.json`.
+- **Check it:** `python tools/rig_check.py` builds every character and measures it against the rig.
+
+## Storybook designs (jointed bodies)
+
+Bram (Blocky), Rook (Voxel), Vesper (Faceless), Liora (Fantasy) and Bolt (Robotic) follow the owner's design pictures in
+`production/styles/reference/`: their own proportions, and **elbows and knees that bend**.
+
+- The body is `blender/jointed_rig.py`. A builder gives it upper arms, forearms, thighs and shins that each hang from
+  their joint, plus a `DIMS` table of lengths. Every design is scaled so its head is at the same height as everyone
+  else's, so cameras still aim at faces.
+- The same verbs and poses drive them. Elbows and knees bend by themselves as a limb swings (walking, sitting).
+- To set a joint yourself: `larm.bend`, `rarm.bend`, `lleg.bend`, `rleg.bend` (degrees), and `larm.fold` / `rarm.fold`
+  (turns the forearm in across the body). Ready-made: `fold_arms`, `chin_hand`, `hand_on_hip`. On block characters
+  these do nothing extra.
+- A walk or a jump sets the arms down when it ends, so give a pose after it finishes (or with no move in that beat).
+  A folded arm is always kept in front of the chest.
+- Any characters can share a story, whatever their look: put them all in plan.json's `cast`. Everyone's head sits at the
+  same height, so staging and cameras work the same.
+- When the cast has a storybook design in it, the video gets the gentler `cinematic` colour pass instead of `vivid`
+  (plan.json `"grade"` or `--grade` overrides it).
+- The thumbnail tool only draws the older downloaded avatars, not these (or any studio-made look) yet.
+- Their record says `"rig": "jointed-10"`; `python tools/rig_check.py` checks head height, feet on the floor and joints.
+- Compare each with its picture: `python tools/design_shots.py`.
 
 ## Where characters live
 

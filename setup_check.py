@@ -132,9 +132,10 @@ def check_blender(fix):
         ver = next((l.split("BLV", 1)[1].strip() for l in out.splitlines() if l.startswith("BLV")), "?")
     except Exception as e:  # noqa: BLE001
         return bad("Blender is installed but would not start (%s)" % e, "Reinstall Blender from blender.org.")
-    major = int(ver.split(".")[0]) if ver[:1].isdigit() else 0
-    if major and major < 4:
-        return bad("Blender %s is too old (need 4.2 or newer)" % ver, "Install the newest Blender from blender.org.")
+    parts = [int(x) for x in ver.split(".")[:2] if x.isdigit()]
+    if len(parts) >= 2 and tuple(parts) < (3, 6):
+        return bad("Blender %s is too old (need 3.6 or newer; 3.6.23 is pinned for Intel HD 4600)" % ver,
+                   "Install Blender 3.6 LTS from blender.org.")
     ok("Blender %s" % ver)
 
 
@@ -192,7 +193,7 @@ def main():
     ap.add_argument("--fix", action="store_true")
     ap.add_argument("--kokoro", action="store_true")
     a = ap.parse_args()
-    print("\nChecking your computer for the OddTown Engine...\n")
+    print("\nChecking your computer for the Town Story Engine...\n")
     make_personal_files()
     check_python()
     check_packages(a.fix)

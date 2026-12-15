@@ -18,13 +18,16 @@ DEFAULTS = {
               "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
     "blender": "",
     "render_jobs": 3,
+    "gentle_gpu": False,           # true for old or unstable graphics cards: slower, much lighter on the card
+    "gpu_pause_seconds": 0.5,      # rest after each frame in gentle mode
 }
 
 
 def load():
     cfg = json.loads(json.dumps(DEFAULTS))
     if os.path.exists(SETTINGS):
-        mine = json.load(open(SETTINGS, encoding="utf8"))
+        with open(SETTINGS, encoding="utf8") as f:
+            mine = json.load(f)
         for k, v in mine.items():
             if isinstance(v, dict) and isinstance(cfg.get(k), dict):
                 cfg[k].update(v)
@@ -33,17 +36,26 @@ def load():
     return cfg
 
 
+def gpu_pause():
+    """Seconds to rest the graphics card after each frame, or None when gentle mode is off.
+    "gentle_gpu" in settings.json; the environment variable BOUNCE_GENTLE=1 or 0 overrides it."""
+    cfg = load()
+    on = os.environ.get("BOUNCE_GENTLE", "1" if cfg["gentle_gpu"] else "0") == "1"
+    return max(0.0, float(cfg["gpu_pause_seconds"])) if on else None     # negative would switch gentle off
+
+
 def key(name):
     """A key from the environment or from keys.env (lines like NAME=value). Never printed."""
     if os.environ.get(name):
         return os.environ[name].strip()
     if os.path.exists(KEYS):
-        for line in open(KEYS, encoding="utf8"):
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                k, v = line.split("=", 1)
-                if k.strip() == name and v.strip().strip('"'):
-                    return v.strip().strip('"')
+        with open(KEYS, encoding="utf8") as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    k, v = line.split("=", 1)
+                    if k.strip() == name and v.strip().strip('"'):
+                        return v.strip().strip('"')
     return None
 
 

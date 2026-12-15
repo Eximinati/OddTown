@@ -100,11 +100,112 @@ def controller(k):
     k.box((0.3, 0.12, 0.04), (0, 0.12, 0.33), "#60a5fa", emit=0.8, bevel=0.01)  # light bar
 
 
+def sword_crystal(k):
+    k.cyl(0.13, 0.55, (0, -1.10, 0.12), "#4A2C22", rot=(90, 0, 0))              # grip, pommel, crossguard
+    k.box((0.3, 0.2, 0.28), (0, -1.45, 0.12), "#E3B04B", bevel=0.04)
+    k.box((0.9, 0.2, 0.24), (0, -0.76, 0.12), "#E3B04B", bevel=0.03)
+    for i, w in enumerate((0.42, 0.42, 0.40, 0.38, 0.36, 0.32, 0.26, 0.18, 0.10)):
+        y = -0.55 + i * 0.23
+        k.box((w, 0.24, 0.14), (0.02 * (i % 2), y, 0.12), "#6FE6FF", emit=1.1, rough=0.15, bevel=0.01)
+        k.box((w * 0.34, 0.24, 0.17), (0.02 * (i % 2), y, 0.12), "#E4FCFF", emit=1.3, rough=0.1, bevel=0.01)
+
+
+def staff_crystal(k):
+    k.cyl(0.12, 5.0, (0, -0.7, 0), "#4A2E1E", rot=(90, 0, 0), sides=10)
+    for y in (-3.1, -0.45, 0.45, 1.7):
+        k.cyl(0.16, 0.14, (0, y, 0), "#D3A64B", rot=(90, 0, 0), sides=10)
+    for i in range(90):                                                         # two twisted strands into a curl
+        a, y = i * 0.16, 1.7 + i * 0.016
+        r = 0.12 + 0.34 * math.sin(min(1.0, i / 84.0) * math.pi)
+        for s in (0.0, math.pi):
+            k.sphere(0.085 - i * 0.0004, (r * math.cos(a + s), y, r * math.sin(a + s)), "#7A4E30")
+    for dy, r1, r2 in ((-0.22, 0.02, 0.26), (0.22, 0.26, 0.02)):
+        k.cyl(r1 * 1.25, 0.44, (0, 2.62 + dy, 0), "#8FF7F0", rot=(-90, 0, 0), r2=r2 * 1.25, sides=6, emit=1.6, rough=0.05, bevel=0.0)
+    k.torus(0.52, 0.025, (0, 2.62, 0), "#A8FFF4", rot=(70, 0, 20), emit=2.0)
+    k.torus(0.42, 0.018, (0, 2.80, 0), "#A8FFF4", rot=(110, 0, -30), emit=2.0)
+
+
+def journal(k):
+    k.box((0.95, 1.2, 0.07), (0, 0, 0.035), "#6B3524", bevel=0.02)
+    k.box((0.88, 1.12, 0.16), (0.03, 0, 0.15), "#EADFC4", bevel=0.01)
+    k.box((0.95, 1.2, 0.07), (0, 0, 0.265), "#6B3524", bevel=0.02)
+    k.box((0.07, 0.7, 0.02), (0, 0, 0.31), "#D3A64B", bevel=0.005)
+    for y, w in ((-0.14, 0.42), (0.04, 0.36), (0.22, 0.26)):
+        for s in (-1, 1):
+            k.box((w / 2, 0.07, 0.02), (s * w / 4, y, 0.31), "#D3A64B", rot=(0, 0, s * 32), bevel=0.005)
+
+
 def mug(k):
-    k.cyl(0.32, 0.8, (0, 0, 0.4), "#f8fafc", sides=24)
-    k.cyl(0.27, 0.05, (0, 0, 0.78), "#5b3a1e", bevel=0.0)                       # coffee
-    k.torus(0.2, 0.06, (0.36, 0, 0.42), "#f8fafc", rot=(90, 0, 0))
-    k.cyl(0.325, 0.12, (0, 0, 0.5), "#ef4444", bevel=0.01)                      # stripe
+    from school_props import mug as school_mug
+
+    # Keep the ground origin and recenter the silhouette within the old footprint.
+    cup = school_mug()
+    cup.parent = k.root
+    cup.location.x = -.105
+
+
+def roll_book(k):
+    """Class roll register (blender/school_props.py roll_book): the new reusable hero prop, asset id prop-s02-roll-book."""
+    from school_props import roll_book as school_roll_book
+
+    book = school_roll_book()
+    book.parent = k.root
+
+
+def exam_folder(k):
+    """Crimson confidential exam folder (blender/school_props.py exam_folder): asset id prop-s02-exam-folder."""
+    from school_props import exam_folder as school_exam_folder
+
+    ob = school_exam_folder()
+    ob.parent = k.root
+
+
+def library_slip(k):
+    """Torn library reserve slip (blender/school_props.py library_slip): asset id prop-s02-library-slip."""
+    from school_props import library_slip as school_library_slip
+
+    ob = school_library_slip()
+    ob.parent = k.root
+
+
+def brass_key(k):
+    """Plain brushed-brass key (blender/school_props.py brass_key): asset id prop-s02-brass-key."""
+    from school_props import brass_key as school_brass_key
+
+    ob = school_brass_key()
+    ob.parent = k.root
+
+
+def tagged_key(k):
+    """Teal-tagged brushed-brass key (blender/school_props.py tagged_key): asset id prop-s02-tagged-key."""
+    from school_props import tagged_key as school_tagged_key
+
+    ob = school_tagged_key()
+    ob.parent = k.root
+
+
+def dragon_scale(k):
+    """Crimson dragon scale (blender/dragon_props.py dragon_scale): asset id prop-s02-dragon-scale."""
+    from dragon_props import dragon_scale as build_scale
+
+    ob = build_scale()
+    ob.parent = k.root
+
+
+def dragon_collar(k):
+    """Iron dragon restraint collar (blender/dragon_props.py dragon_collar): asset id prop-s02-dragon-collar."""
+    from dragon_props import dragon_collar as build_collar
+
+    ob = build_collar(broken=False)
+    ob.parent = k.root
+
+
+def dragon_collar_broken(k):
+    """Shattered dragon collar (blender/dragon_props.py dragon_collar): asset id prop-s02-dragon-collar."""
+    from dragon_props import dragon_collar as build_collar
+
+    ob = build_collar(broken=True)
+    ob.parent = k.root
 
 
 def knife(k):
@@ -245,14 +346,9 @@ def plate_stack(k):
 
 
 def pizza_box(k):
-    k.box((2.4, 2.4, 0.3), (0, 0, 0.15), "#d4a373", rough=0.8)
-    k.box((2.4, 0.06, 2.4), (0, -1.2, 1.3), "#d4a373", rot=(-15, 0, 0), rough=0.8)  # open lid
-    k.box((1.2, 0.07, 0.5), (0, -1.22, 1.6), "#dc2626", rot=(-15, 0, 0), rough=0.8)
-    k.cyl(1.05, 0.08, (0, 0, 0.34), "#d97706")
-    k.cyl(0.95, 0.06, (0, 0, 0.39), "#f59e0b")
-    for a in range(8):
-        r = 0.55 if a % 2 else 0.3
-        k.cyl(0.13, 0.04, (r * math.cos(a), r * math.sin(a), 0.43), "#b91c1c", bevel=0.0)
+    from school_props import pizza_box as school_pizza_box
+
+    school_pizza_box(k.root)
 
 
 def nest(k):
@@ -341,6 +437,12 @@ def marker(k):
     k.cyl(0.26, 0.7, (0, 0, 2.15), "#16a34a", sides=16, bevel=0.05)                     # cap
     k.cyl(0.25, 0.3, (0, 0, 0.6), "#16a34a", sides=16, bevel=0.03)                      # colour band
     k.cyl(0.11, 0.24, (0, 0, 2.62), "#16a34a", r2=0.04, sides=12, bevel=0.0)            # nib
+
+
+def chalk(k):
+    from school_props import chalk as school_chalk
+
+    school_chalk().parent = k.root
 
 
 def pool_noodle(k):
@@ -587,13 +689,10 @@ def map_pile(k):
 
 
 def pizza_box_open(k):
-    """An open pizza box, lid up, completely empty except crumbs."""
-    k.box((2.4, 2.4, 0.3), (0, 0, 0.15), "#d4a373", rough=0.8)
-    k.box((2.2, 2.2, 0.04), (0, 0, 0.31), "#c08a5a", rough=0.85, bevel=0.0)
-    k.box((2.4, 0.06, 2.4), (0, -1.2, 1.3), "#d4a373", rot=(-15, 0, 0), rough=0.8)
-    k.box((1.2, 0.07, 0.5), (0, -1.22, 1.6), "#dc2626", rot=(-15, 0, 0), rough=0.8)
-    for (x, y) in ((0.3, 0.2), (-0.5, -0.1), (0.1, -0.6)):
-        k.box((0.12, 0.12, 0.06), (x, y, 0.35), "#b45309", rough=0.9, bevel=0.0)
+    """Keep the second story state as the same empty carton with crumbs."""
+    from school_props import pizza_box as school_pizza_box
+
+    school_pizza_box(k.root, filled=False)
 
 
 def finish_ribbon(k):
@@ -607,12 +706,61 @@ def finish_ribbon(k):
 
 
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
-    "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
+    "sword_crystal staff_crystal journal "
+    "controller mug roll_book exam_folder library_slip brass_key tagged_key knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
+    "swing_set bleachers stairs marker chalk pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "dragon_scale dragon_collar dragon_collar_broken").split()}
 
+
+_STORY_PROPS = {"murim_props": (                     # bigger story sets of props live in their own files
+    "blossom",
+    "life_lantern",
+    "life_lantern_dead",
+    "sky_carp",
+    "crane_flock",
+    "floating_rock",
+    "heaven_sword",
+    "dragon_spear",
+    "founder_broom",
+    "light_pillar",
+    "spirit_dragon",
+    "leaf_frog",
+    "bun",
+    "mooncake",
+    "rice_pot",
+    "brick_stove",
+    "kitchen_hall",
+    "tea_table_set",
+    "goose",
+    "duster",
+    "paper_tao",
+    "spirit_tao",
+    "sneeze_fan",
+    "dust_puff",
+    "dust_ring",
+    "moon",
+    "walking_mountain_dirty",
+    "walking_mountain_clean",
+    "ink_dragon",
+    "calligraphy_stroke",
+)}
+
+
+def _story_builders():
+    """Name the story props here; their file (it needs Blender) is only loaded when one is built."""
+    def lazy(module, name):
+        def make(k):
+            __import__(module).BUILDERS[name](k)
+        return make
+    for module, names in _STORY_PROPS.items():
+        for name in names:
+            BUILDERS[name] = lazy(module, name)
+
+
+_story_builders()
 
 def build(name, parent=None):
     k = Kit("prop_" + name)
