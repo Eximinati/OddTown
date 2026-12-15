@@ -1,0 +1,86 @@
+{
+  "id": "tao",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_08_murim",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "cube_disciple",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s08-tao"
+  },
+  "face": {
+    "asset_id": "face-s08-tao",
+    "family": "A1",
+    "traits": {
+      "eye_w": 0.85,
+      "eye_h": 0.8,
+      "brow_weight": 1.3,
+      "glint": true
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#F2BE92"
+  },
+  "hair": {
+    "asset_id": "hair-s08-tao",
+    "color": "#1E1A1F"
+  },
+  "outfit": {
+    "asset_id": "outfit-s08-tao",
+    "robe": "#4F9290",
+    "trim": "#2F6664",
+    "sash": "#B23A34",
+    "pants": "#43505E"
+  },
+  "signature": "#4F9290",
+  "accessories": [],
+  "personality": "Flat, literal, tired junior on his last life.",
+  "emotional_baseline": {
+    "emotion": "tired",
+    "intensity": 0.3
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 71,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 5,
+      "head.nod": -2
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s08-tao",
+    "face-s08-tao",
+    "hair-s08-tao",
+    "outfit-s08-tao"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, designed from the written descriptions in the Broom story; no reference picture and no existing character."
+}

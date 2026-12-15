@@ -1,0 +1,92 @@
+{
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_05_voxel",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "cube-built",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s05-cube",
+    "variant": "cube"
+  },
+  "voice": "Narrated.",
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "provenance": "Original Oddtown Studio procedural cube geometry and pixel faces; no upstream or Roblox art.",
+  "id": "tavi",
+  "face": {
+    "asset_id": "face-s05-pixel",
+    "family": "P1",
+    "traits": {
+      "brow_weight": 1.0,
+      "lashes": false,
+      "eye_w": 1.15,
+      "eye_h": 1.15,
+      "freckles": true,
+      "pixel": 40
+    }
+  },
+  "skin": {
+    "material": "skin",
+    "color": "#E9BFA0"
+  },
+  "hair": {
+    "asset_id": "hair-s05-voxel",
+    "color": "#4A2A20",
+    "shape": "fringe"
+  },
+  "outfit": {
+    "asset_id": "outfit-s05-voxel",
+    "shirt": "#5E7A45",
+    "pants": "#4A3428",
+    "shoes": "#E9BFA0",
+    "trim": "#4A6236"
+  },
+  "signature": "#5E7A45",
+  "accessories": [],
+  "emotional_baseline": {
+    "emotion": "neutral",
+    "intensity": 0.5
+  },
+  "performance": {
+    "profile": "watchful",
+    "blink_seed": 17,
+    "blink_every_s": [
+      2.4,
+      4.4
+    ],
+    "reaction_delay_s": 0.2,
+    "lag": {
+      "head": 0.0,
+      "torso": 0.05,
+      "larm": 0.07,
+      "rarm": 0.07
+    },
+    "stance": {
+      "head.tilt": 5
+    },
+    "idle": {
+      "bob_deg": 0.7,
+      "period_s": 2.4,
+      "glance_deg": 5
+    },
+    "gestures": [
+      "head tilt"
+    ]
+  },
+  "dependencies": [
+    "head-s05-cube",
+    "face-s05-pixel",
+    "hair-s05-voxel",
+    "outfit-s05-voxel"
+  ],
+  "personality": "Shy kite maker; folds in on himself."
+}

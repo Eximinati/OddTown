@@ -1,0 +1,60 @@
+{
+ "id": "style_05",
+ "name": "Voxel",
+ "launch_priority": "2nd",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Cube-built people and worlds: every surface is made of small cubes, crisp shadows.",
+ "design_system": "Studio tokens; three-shade cube colouring (blender/voxel_mesh.py)",
+ "character_architecture": "Two bodies. Storybook design (rook): Jointed body with the design's own proportions: elbows and knees bend (blender/jointed_rig.py). The engine's walks, jumps and poses drive it; poses fold_arms, chin_hand and hand_on_hip use the new joints. Earlier cast: six-part block rig (CHARACTERS.md).",
+ "geometry_language": "axis-aligned cubes; merged greedy meshes for speed",
+ "material_language": "flat colour palette, nearest-neighbour textures (no filtering), no bevel",
+ "environment_compat": [
+  "voxel_market",
+  "calling_street (frosty village)",
+  "kite_loft"
+ ],
+ "facial_capabilities": [
+  "the studio expressions drawn as hard square pixels (face.traits.pixel)",
+  "blink, gaze, speech"
+ ],
+ "body_animation": [
+  "R6 verbs with stepped (snappier) easing"
+ ],
+ "outfit_compat": "palette swaps and voxel add-ons",
+ "effects_compat": [
+  "voxel burst particles (new), motes, glow"
+ ],
+ "camera_notes": "orthographic-feel with long lens works well; avoid heavy DoF",
+ "asset_generation": "blender/style05_voxel.py + assets/style05/cast; sets in bounce/render/setlib",
+ "technical_requirements": [
+  "texture filtering OFF (Closest)",
+  "merged meshes to keep scene objects low on the HD 4600"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "cast record in assets/style05/cast",
+  "a voxel set"
+ ],
+ "qualification_evidence": [
+  "renders/styles/style_05.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_05.png",
+ "sets": [
+  "voxel_market",
+  "calling_street",
+  "kite_loft"
+ ],
+ "direction": [
+  "Build the world out of cubes too; never put a voxel person in a smooth set.",
+  "Cubes are the effect: things break into them, assemble from them (fx cube_burst, cube_ring, memory_cube).",
+  "Faces are small: keep feelings in close-ups, and in posture for wide shots.",
+  "Looks: voxel_dawn (outdoors), voxel_loft (warm indoors)."
+ ],
+ "designs": [
+  "rook: goggles, flying scarf, crystal sword; jointed",
+  "the earlier simpler cast on the block rig"
+ ],
+ "reference_picture": "production/styles/reference/style_05.png",
+ "compare_picture": "renders/styles/compare_style_05.png"
+}

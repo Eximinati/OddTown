@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "id": "marcus",
+  "display_name": "Marcus",
+  "role": "Rival upperclassman",
+  "style": "style_02_roblox_like",
+  "body": {
+    "type": "R6",
+    "rig": "R6-6joint"
+  },
+  "status": "production-candidate-unapproved",
+  "signature": "Slate-navy varsity jacket with cream sleeves, short textured espresso hair, heavy brows",
+  "head": {
+    "asset_id": "head-s02-h1",
+    "variant": "H1"
+  },
+  "face": {
+    "asset_id": "face-s02-f1",
+    "traits": {
+      "eye_w": 1.0,
+      "eye_h": 0.96,
+      "brow_weight": 1.3,
+      "lashes": false,
+      "freckles": false,
+      "mature_lines": false
+    }
+  },
+  "hair": {
+    "asset_id": "hair-s02-short-textured",
+    "color": "#6D452B"
+  },
+  "skin": {
+    "color": "#DDA882"
+  },
+  "outfit": {
+    "asset_id": "outfit-s02-marcus-varsity"
+  },
+  "accessories": [],
+  "emotional_baseline": {
+    "emotion": "confident",
+    "intensity": 0.5
+  },
+  "capabilities": [
+    "face_expressions",
+    "gaze",
+    "blink",
+    "speech",
+    "accents",
+    "walk",
+    "run",
+    "pose"
+  ],
+  "performance": {
+    "profile": "watchful",
+    "reaction_delay_s": 0.14,
+    "lag": {
+      "head": 0.04,
+      "larm": 0.05,
+      "rarm": 0.05
+    },
+    "stance": {
+      "torso.pitch": -3,
+      "head.nod": 2
+    },
+    "idle": {
+      "period_s": 2.6,
+      "bob_deg": 1.8,
+      "sway_deg": 2.0,
+      "glance_every_s": [3.5, 6.0],
+      "glance_deg": 7.0,
+      "breath_deg": 1.2,
+      "breath_period_s": 3.0
+    },
+    "walk_gait": "confident",
+    "blink_every_s": [3.2, 5.0],
+    "blink_seed": 41
+  },
+  "dependencies": [
+    "head-s02-h1",
+    "face-s02-f1",
+    "hair-s02-short-textured",
+    "outfit-s02-marcus-varsity"
+  ]
+}

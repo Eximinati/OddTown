@@ -1,0 +1,93 @@
+{
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_05_voxel",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "cube-built",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s05-cube",
+    "variant": "cube"
+  },
+  "voice": "Narrated.",
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "provenance": "Original Oddtown Studio procedural cube geometry and pixel faces; no upstream or Roblox art.",
+  "id": "pim",
+  "face": {
+    "asset_id": "face-s05-pixel",
+    "family": "P1",
+    "traits": {
+      "brow_weight": 1.0,
+      "lashes": true,
+      "eye_w": 1.3,
+      "eye_h": 1.3,
+      "freckles": false,
+      "pixel": 40
+    }
+  },
+  "skin": {
+    "material": "skin",
+    "color": "#F0C3A0"
+  },
+  "hair": {
+    "asset_id": "hair-s05-voxel",
+    "color": "#C0602E",
+    "shape": "bunches"
+  },
+  "outfit": {
+    "asset_id": "outfit-s05-voxel",
+    "shirt": "#E8B93A",
+    "pants": "#F0C3A0",
+    "shoes": "#F0C3A0",
+    "trim": "#D9A52B",
+    "skirt": "#E8B93A"
+  },
+  "signature": "#D84A3F",
+  "accessories": [],
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.5
+  },
+  "performance": {
+    "profile": "eager",
+    "blink_seed": 23,
+    "blink_every_s": [
+      2.4,
+      4.4
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.025,
+      "larm": 0.03,
+      "rarm": 0.03
+    },
+    "stance": {
+      "torso.pitch": 3,
+      "head.nod": -2
+    },
+    "idle": {
+      "bob_deg": 1.5,
+      "period_s": 1.6,
+      "glance_deg": 8
+    },
+    "gestures": [
+      "lean-in"
+    ]
+  },
+  "dependencies": [
+    "head-s05-cube",
+    "face-s05-pixel",
+    "hair-s05-voxel",
+    "outfit-s05-voxel"
+  ],
+  "personality": "Bouncy, bossy, brave."
+}

@@ -1,0 +1,54 @@
+{
+ "id": "style_03",
+ "name": "Fantasy",
+ "launch_priority": "future (demand-driven)",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Storybook fantasy heroes: big glassy eyes, long braided hair, layered cloaks with gold trim, leather belts, a castle market.",
+ "design_system": "Studio tokens + a new Style 03 override file to be written with the first fantasy video",
+ "character_architecture": "Jointed body with the design's own proportions: elbows and knees bend (blender/jointed_rig.py). The engine's walks, jumps and poses drive it; poses fold_arms, chin_hand and hand_on_hip use the new joints.",
+ "geometry_language": "soft lofted shapes, cloth sheets with corded gold edges",
+ "material_language": "matte cloth, polished gold, glowing gems",
+ "environment_compat": [
+  "new cleared sets: forest, castle hall, village"
+ ],
+ "facial_capabilities": [
+  "reuse face_state with fantasy trait sets"
+ ],
+ "body_animation": [
+  "R6 base verbs; cloak sway = new"
+ ],
+ "outfit_compat": "costume ids",
+ "effects_compat": [
+  "glow",
+  "glyph_burst",
+  "motes",
+  "shockwave",
+  "light_pulse"
+ ],
+ "camera_notes": "wider establishing shots; low angles for power",
+ "asset_generation": "blender/style03_fantasy.py + assets/style03/cast; sets in bounce/render/setlib",
+ "technical_requirements": [
+  "manifest + lock",
+  "Blender 3.6 render check"
+ ],
+ "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
+ "minimum_capabilities_for_a_video": [
+  "1-2 cast records",
+  "one cleared fantasy set",
+  "cloak or hat attachment"
+ ],
+ "qualification_evidence": [
+  "renders/styles/compare_style_03.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_03.png",
+ "reference_picture": "production/styles/reference/style_03.png",
+ "compare_picture": "renders/styles/compare_style_03.png",
+ "sets": [
+  "fantasy_market"
+ ],
+ "direction": [
+  "Let the cloak, staff and glowing crystal carry the wonder.",
+  "Low camera looking up makes the hero; the castle stays in the background of wide shots."
+ ]
+}

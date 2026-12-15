@@ -1,0 +1,41 @@
+{
+  "series": "Oddtown - The Forbidden Protocol",
+  "characters": [
+    {
+      "id": "echo",
+      "name": "Echo",
+      "role": "Protagonist (Maintenance Robot)",
+      "palette": {"primary": "#488F9D", "accent": "#E8B65B", "dark": "#253348"},
+      "signature_silhouette": "Medium boxy-beveled utility frame, amber scarf, removable backpack, wide LED visor",
+      "motivation": "Curiosity and protecting broken/decommissioned bots",
+      "flaw": "Reckless under pressure; tests forbidden overrides before reading warnings"
+    },
+    {
+      "id": "pip",
+      "name": "Pip",
+      "role": "Comic Foil / Sidekick (Courier Bot)",
+      "palette": {"primary": "#E8B65B", "accent": "#E7DDCA", "dark": "#253348"},
+      "signature_silhouette": "Compact rounded sphere-torso, flexible bobbing antenna, oversized expressive eyes",
+      "motivation": "Stay out of trouble and keep Echo in one piece",
+      "flaw": "Panics easily and blurts out secrets when startled"
+    },
+    {
+      "id": "null",
+      "name": "Null",
+      "role": "Antagonist / Watcher",
+      "palette": {"primary": "#253348", "accent": "#7C3AED", "trim": "#B8554B"},
+      "signature_silhouette": "Tall angular chassis, optional hood, narrow glowing visor",
+      "motivation": "Enforce Purpose Locks—or verify who can survive unlocking Protocol 00",
+      "flaw": "Underestimates emotional cooperation between lower-tier bots"
+    },
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "role": "Mentor (Archivist / Scientist)",
+      "palette": {"primary": "#E7DDCA", "accent": "#B8554B", "trim": "#768B69"},
+      "signature_silhouette": "Broad vintage chassis, brass shoulder gauges, magnifying monocle visor",
+      "motivation": "Preserve Oddtown's forgotten pre-lock history",
+      "flaw": "Secretive; reveals truths only when forced by crisis"
+    }
+  ]
+}

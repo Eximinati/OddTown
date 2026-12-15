@@ -1,0 +1,32 @@
+{
+  "id": "vance",
+  "version": "1.0.0",
+  "series": "forbidden-protocol",
+  "style": "style_02_roblox_like",
+  "status": "production-candidate-unapproved",
+  "body": {"rig": "R6-6joint", "type": "compact-upright", "units": "studs"},
+  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
+  "face": {"asset_id": "face-s02-f1", "family": "F1", "traits": {"brow_weight": 1.45, "lashes": false, "eye_w": 0.9, "eye_h": 0.82, "freckles": false, "mature_lines": true}},
+  "skin": {"material": "skin", "color": "#D29B78"},
+  "hair": {"asset_id": "hair-s02-teacher", "color": "#55504E"},
+  "signature": "#7C2F3A",
+  "outfit": {"asset_id": "outfit-s02-vance-waistcoat", "continuity": "waistcoat buttoned, burgundy tie straight"},
+  "accessories": [{"asset_id": "acc-s02-glasses", "wear": "always", "default": true}],
+  "personality": "Strict and controlled. Authority comes from stillness, posture and timing, not constant anger.",
+  "emotional_baseline": {"emotion": "annoyed", "intensity": 0.5},
+  "voice": "Low, slow, clipped. Long pauses. Casting pending.",
+  "performance": {
+    "profile": "strict",
+    "blink_seed": 47,
+    "blink_every_s": [4.0, 6.5],
+    "reaction_delay_s": 0.35,
+    "lag": {"head": 0.0, "torso": 0.02},
+    "stance": {"torso.pitch": -4, "head.nod": -5},
+    "idle": {"bob_deg": 0.35, "period_s": 3.6, "glance_deg": 2},
+    "gestures": ["slow head turn", "arms folded", "single compact point"]
+  },
+  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent"],
+  "evidence": ["renders/phase_1a/cast"],
+  "dependencies": ["head-s02-h1", "face-s02-f1", "hair-s02-teacher", "outfit-s02-vance-waistcoat", "acc-s02-glasses"],
+  "provenance": "Original Oddtown Studio procedural geometry and textures; no upstream or Roblox art."
+}

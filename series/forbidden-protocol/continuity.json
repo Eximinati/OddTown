@@ -1,0 +1,14 @@
+{
+  "timeline_epoch": "Pre-Pilot",
+  "episodes_published": [],
+  "active_mysteries": [
+    "Why was Protocol 00 sealed 100 years ago?",
+    "Who left the beacon waiting for an override?"
+  ],
+  "character_knowledge": {
+    "echo": ["Knows his assigned role is Maintenance"],
+    "pip": ["Knows Echo takes dangerous shortcuts"],
+    "null": ["Monitors the 100-year dormant beacon"],
+    "atlas": ["Remembers pre-lock Oddtown"]
+  }
+}
