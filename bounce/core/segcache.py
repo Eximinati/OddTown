@@ -4,8 +4,12 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import sys
 import time
 import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import styles  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = 1
@@ -114,9 +118,8 @@ class SegmentInputs:
                         paths.add(path)
         ids = {"set-classroom-modern"} if set_name == "classroom" else set()
         for avatar in set(data.get("actors", {}).values()):
-            if avatar.startswith("s02:"):
-                name = avatar[4:]
-                path = cache_assets / "style02/cast" / (name + ".json")
+            if styles.parse(avatar):
+                path = Path(styles.record_path(avatar, self.root))
                 paths.add(path)
                 cast = json.loads(path.read_bytes())
                 ids.update(cast.get("dependencies", []))

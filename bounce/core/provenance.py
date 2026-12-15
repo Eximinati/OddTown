@@ -24,6 +24,9 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import styles  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "assets" / "manifest.json"
 LOCK = ROOT / "assets" / "provenance_lock.json"      # sha256 of every cleared file covered by a folder / wildcard entry
@@ -138,13 +141,24 @@ def check_path(man, path, extra_ok=()):
     return None
 
 
+def under_review(man, path):
+    """True when the only thing holding a character record back is that its design still waits for review."""
+    stops = [e for e in man.find(man.rel(path), unpinned=True)
+             if _blocking(e) or e.get("commercial_usage_status") == "restricted-roblox-terms"]
+    return bool(stops) and all(e.get("commercial_usage_status") == "candidate-pending-review" for e in stops)
+
+
 def check_dirs(man, rels=("assets/sfx", "assets/fonts", "assets/style02/posters", "assets/style02/wardrobe",
-                          "assets/style02/outfits", "assets/style02/cast")):
+                          "assets/style02/outfits", "assets/style02/cast",
+                          "assets/style01/cast", "assets/style03/cast", "assets/style04/cast",
+                          "assets/style05/cast", "assets/style06/cast", "assets/style07/cast")):
     """Every file in these folders (a new or swapped file is caught whether or not the render uses it today)."""
     out = []
     for rel in rels:
         for f in sorted((man.root / rel).rglob("*")):
             if f.is_file():
+                if rel.endswith("/cast") and under_review(man, f):
+                    continue                          # an unused design: preflight still refuses it when an actor uses it
                 why = check_path(man, f)
                 if why:
                     out.append(why)
@@ -170,13 +184,13 @@ def write_lock(man=None):
 
 
 def check_actor(man, avatar):
-    if not avatar.startswith("s02:"):
-        return ("avatar %r is a legacy Roblox-origin asset (restricted-roblox-terms): only Style 02 originals (s02:<id>) "
-                "may be used commercially" % avatar)
-    cid = avatar[4:]
-    path = man.root / "assets" / "style02" / "cast" / (cid + ".json")
+    if not styles.parse(avatar):
+        return ("avatar %r is a legacy Roblox-origin asset (restricted-roblox-terms): only studio originals "
+                "(%s) may be used commercially" % (avatar, ", ".join(p + ":<id>" for p in styles.STYLES)))
+    cid = styles.parse(avatar)[1]
+    path = Path(styles.record_path(avatar, man.root))
     if not path.is_file():
-        return "no Style 02 identity record for %r" % cid
+        return "no Style %s identity record for %r" % (styles.parse(avatar)[0][1:], cid)
     why = check_path(man, path)                           # the record itself must be a reviewed, locked file
     if why:
         return "identity record: " + why

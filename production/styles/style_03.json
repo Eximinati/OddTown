@@ -2,12 +2,12 @@
  "id": "style_03",
  "name": "Fantasy",
  "launch_priority": "future (demand-driven)",
- "implementation_status": "planned",
- "identity": "Storybook fantasy heroes, creatures and costumes: cloaks, pointed hats, staffs, glowing runes.",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Storybook fantasy heroes: big glassy eyes, long braided hair, layered cloaks with gold trim, leather belts, a castle market.",
  "design_system": "Studio tokens + a new Style 03 override file to be written with the first fantasy video",
- "character_architecture": "Needs different silhouettes (capes, hoods, long hair): R6 body plus cloth-flap secondary motion layer (does not exist yet)",
- "geometry_language": "softer, taller shapes; layered cloth shells",
- "material_language": "velvet, leather, metal, glowing runes (new token families needed)",
+ "character_architecture": "Jointed body with the design's own proportions: elbows and knees bend (blender/jointed_rig.py). The engine's walks, jumps and poses drive it; poses fold_arms, chin_hand and hand_on_hip use the new joints.",
+ "geometry_language": "soft lofted shapes, cloth sheets with corded gold edges",
+ "material_language": "matte cloth, polished gold, glowing gems",
  "environment_compat": [
   "new cleared sets: forest, castle hall, village"
  ],
@@ -26,7 +26,7 @@
   "light_pulse"
  ],
  "camera_notes": "wider establishing shots; low angles for power",
- "asset_generation": "new generator modelled on style02_wardrobe.py; Quaternius/Kenney CC0 packs possible after verifying source pages",
+ "asset_generation": "blender/style03_fantasy.py + assets/style03/cast; sets in bounce/render/setlib",
  "technical_requirements": [
   "manifest + lock",
   "Blender 3.6 render check"
@@ -37,6 +37,18 @@
   "one cleared fantasy set",
   "cloak or hat attachment"
  ],
- "qualification_evidence": [],
- "commercial_status": "none"
+ "qualification_evidence": [
+  "renders/styles/compare_style_03.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_03.png",
+ "reference_picture": "production/styles/reference/style_03.png",
+ "compare_picture": "renders/styles/compare_style_03.png",
+ "sets": [
+  "fantasy_market"
+ ],
+ "direction": [
+  "Let the cloak, staff and glowing crystal carry the wonder.",
+  "Low camera looking up makes the hero; the castle stays in the background of wide shots."
+ ]
 }

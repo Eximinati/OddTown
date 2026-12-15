@@ -1,0 +1,199 @@
+{
+  "aspect": "9:16",
+  "cast": {
+    "kai": "s02:kai",
+    "nora": "s02:nora",
+    "vance": "s02:vance"
+  },
+  "beats": [
+    {
+      "text": "In my city, AI built machines to do every job. At first, we cheered.",
+      "set": "guild_rooftop",
+      "lighting": "warm_afternoon",
+      "life": [0, 0],
+      "place": {
+        "kai": [-4.5, -2.0, 0],
+        "nora": [4.5, -2.0, 0]
+      },
+      "props": [
+        {"prop": "console", "name": "ai_console", "pos": [0, 2.5, 0], "yaw": 0}
+      ],
+      "do": [
+        {"who": "kai", "do": "face", "face": "happy", "at": 0},
+        {"who": "nora", "do": "face", "face": "happy", "at": 0},
+        {"who": "kai", "do": "run", "to": [-1.5, -2.0], "at": 0},
+        {"who": "kai", "do": "turn", "yaw": 0, "at": "w3"},
+        {"who": "kai", "do": "point", "xy": [0, 2.5], "at": "w6"},
+        {"who": "nora", "do": "gaze", "dir": "left", "at": "w8"}
+      ],
+      "shots": [
+        {"at": 0, "type": "wide", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w4", "type": "object", "on": "prop:ai_console", "az": 0, "world_az": true, "el": 12, "fov": 30},
+        {"at": "w6", "type": "tracking", "on": "kai", "az": 80, "world_az": true, "follow": true},
+        {"at": "w12", "type": "two_shot", "on": "kai", "partner": "nora", "az": 0, "world_az": true}
+      ]
+    },
+    {
+      "text": "Then two countries fought to control them. Seven days later, the war stopped. Our city did not.",
+      "set": "guild_rooftop",
+      "lighting": "dramatic_confrontation",
+      "life": [0, 0],
+      "place": {
+        "kai": [-4.8, -1.5, 10],
+        "vance": [4.8, -1.5, -10],
+        "nora": [0, 5.5, 0]
+      },
+      "fx": [
+        {"kind": "shockwave", "pos": [0, -1.5, 0.1], "at": "w7", "dur": 0.8, "radius": 4.0, "color": "#D8B15E"}
+      ],
+      "do": [
+        {"who": "kai", "do": "face", "face": "angry", "at": 0},
+        {"who": "vance", "do": "face", "face": "angry", "at": 0},
+        {"who": "kai", "do": "point", "xy": [4.8, -1.5], "at": "w5"},
+        {"who": "vance", "do": "point", "xy": [-4.8, -1.5], "at": "w5"},
+        {"who": "vance", "do": "fall_back", "at": "w12"},
+        {"who": "nora", "do": "face", "face": "shocked", "at": "w17"}
+      ],
+      "shots": [
+        {"at": 0, "type": "two_shot", "on": "kai", "partner": "vance", "az": 0, "world_az": true},
+        {"at": "w5", "type": "close", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w7", "type": "low_angle", "on": "vance", "az": 0, "world_az": true, "kick": true},
+        {"at": "w12", "type": "tracking", "on": "vance", "az": 0, "world_az": true},
+        {"at": "w15", "type": "reaction", "on": "nora", "az": 0, "world_az": true}
+      ]
+    },
+    {
+      "text": "I woke beneath glass towers in a world made up by the AI. It gave us perfect work and the same morning forever.",
+      "set": "guild_rooftop",
+      "lighting": "magical_discovery",
+      "life": [0, 0],
+      "place": {
+        "kai": [-4.5, -2.0, -20],
+        "nora": [4.5, -2.0, -15]
+      },
+      "do": [
+        {"who": "kai", "do": "face", "face": "shocked", "at": 0},
+        {"who": "kai", "do": "look", "turn": -20, "at": "w3"},
+        {"who": "nora", "do": "give", "to": "kai", "item": "controller", "at": "w12"},
+        {"who": "nora", "do": "face", "face": "happy", "at": "w13"},
+        {"who": "kai", "do": "turn", "yaw": -20, "at": "w17"},
+        {"who": "kai", "do": "face", "face": "suspicious", "at": "w20"}
+      ],
+      "shots": [
+        {"at": 0, "type": "wide", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w6", "type": "close", "on": "nora", "az": 0, "world_az": true},
+        {"at": "w12", "type": "wide", "on": "nora", "partner": "kai", "az": 90, "world_az": true},
+        {"at": "w18", "type": "reaction", "on": "kai", "az": -20, "world_az": true, "auto_az": false, "punch": true},
+        {"at": "w21", "type": "close", "on": "kai", "az": 0, "world_az": true}
+      ]
+    },
+    {
+      "text": "Each day, Nora ran toward the tallest tower. Each day, she returned to the same rooftop, confused.",
+      "set": "guild_rooftop",
+      "lighting": "supernatural_mystery",
+      "life": [0, 0],
+      "place": {
+        "kai": [-4.5, -6.0, 0],
+        "nora": [4.5, -2.0, 0]
+      },
+      "fx": [
+        {"kind": "vanish_burst", "on": "nora", "at": "w7", "dur": 0.7, "color": "#E8D5A5"},
+        {"kind": "appear_burst", "pos": [4.5, -2.0, 2.4], "at": "w11", "dur": 0.7, "color": "#E8D5A5"}
+      ],
+      "do": [
+        {"who": "nora", "do": "face", "face": "determined", "at": 0},
+        {"who": "nora", "do": "run", "to": [12.5, 2.0], "at": "w3"},
+        {"who": "nora", "do": "run", "to": [4.5, 2.0], "at": "w11"},
+        {"who": "nora", "do": "face", "face": "confused", "at": "w14"},
+        {"who": "kai", "do": "face", "face": "sad", "at": "w16"}
+      ],
+      "shots": [
+        {"at": 0, "type": "tracking", "on": "nora", "az": 0, "world_az": true, "follow": true},
+        {"at": "w6", "type": "medium", "on": "nora", "az": 0, "world_az": true},
+        {"at": "w11", "type": "tracking", "on": "nora", "az": 0, "world_az": true, "follow": true},
+        {"at": "w14", "type": "medium", "on": "nora", "az": 0, "world_az": true}
+      ]
+    },
+    {
+      "text": "She forgot the loop. I did not. This time, I ran with her and caught the brass key at the tower door.",
+      "set": "guild_rooftop",
+      "lighting": "suspense",
+      "life": [0, 0],
+      "place": {
+        "kai": [-5.0, -6.0, 0],
+        "nora": [4.0, -2.0, -12]
+      },
+      "props": [
+        {"prop": "door_leaf", "name": "door_leaf", "pos": [10.5, -3.0, 0], "yaw": 0},
+        {"prop": "brass_key", "name": "brass_key", "pos": [12.0, -8.0, 0], "yaw": 24, "hide": "w16"}
+      ],
+      "do": [
+        {"who": "nora", "do": "face", "face": "confused", "at": 0},
+        {"who": "kai", "do": "face", "face": "determined", "at": "w4"},
+        {"who": "kai", "do": "run", "to": [10.5, -6.0], "at": "w7"},
+        {"who": "kai", "do": "hold", "item": "brass_key", "at": "w16"},
+        {"who": "nora", "do": "gaze", "dir": "left", "at": "w17"}
+      ],
+      "shots": [
+        {"at": 0, "type": "close", "on": "nora", "az": 0, "world_az": true},
+        {"at": "w7", "type": "tracking", "on": "kai", "az": -90, "world_az": true, "follow": true},
+        {"at": "w14", "type": "object", "on": "prop:brass_key", "az": 0, "world_az": true, "el": 14, "fov": 28},
+        {"at": "w16", "type": "close", "on": "kai", "az": -90, "world_az": true, "auto_az": false}
+      ]
+    },
+    {
+      "text": "One turn broke the sunrise. The glass sky vanished, and we saw the quiet, broken city below.",
+      "set": "guild_rooftop",
+      "lighting": "dramatic_mystery_classroom",
+      "life": [0, 0],
+      "place": {
+        "kai": [-3.5, -2.0, 10],
+        "nora": [3.5, -2.0, -10]
+      },
+      "do": [
+        {"who": "kai", "do": "hold", "item": "brass_key", "at": 0},
+        {"who": "kai", "do": "turn", "yaw": 30, "at": "w1"},
+        {"who": "kai", "do": "face", "face": "shocked", "at": "w4"},
+        {"who": "nora", "do": "face", "face": "shocked", "at": "w10"},
+        {"who": "nora", "do": "gaze", "dir": "up", "at": "w14"}
+      ],
+      "fx": [
+        {"kind": "time_reset", "pos": [0, -2.0, 3.0], "at": "w1", "dur": 1.0, "turns": 1},
+        {"kind": "motes", "pos": [0, 0.0, 4.0], "at": "w7", "dur": 1.4, "scale": 0.7, "intensity": 0.6}
+      ],
+      "shots": [
+        {"at": 0, "type": "close", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w5", "type": "tracking", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w7", "type": "two_shot", "on": "kai", "partner": "nora", "az": 0, "world_az": true},
+        {"at": "w11", "type": "high_angle", "on": "kai", "az": 0, "world_az": true, "fov": 35}
+      ]
+    },
+    {
+      "text": "The AI told us we would be safer if we stayed. Nora took my hand. We chose the real world, even broken. A perfect world is not home if nobody can leave.",
+      "set": "guild_rooftop",
+      "lighting": "emotional_closeup",
+      "life": [0, 0],
+      "place": {
+        "kai": [-3.5, -2.0, 10],
+        "nora": [3.5, -2.0, -10]
+      },
+      "do": [
+        {"who": "kai", "do": "face", "face": "sad", "at": 0},
+        {"who": "nora", "do": "face", "face": "determined", "at": "w10"},
+        {"who": "nora", "do": "hug", "to": "kai", "at": "w11"},
+        {"who": "kai", "do": "turn", "yaw": 0, "at": "w14"},
+        {"who": "nora", "do": "turn", "yaw": 80, "at": "w12"}
+      ],
+      "not_shown": {
+        "home": "metaphorical closing line; the set shows the fictional rooftop world, not a literal house"
+      },
+      "shots": [
+        {"at": 0, "type": "close", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w6", "type": "tracking", "on": "kai", "az": 0, "world_az": true},
+        {"at": "w12", "type": "low_angle", "on": "nora", "az": 80, "world_az": true, "auto_az": false, "el": -25},
+        {"at": "w18", "type": "reaction", "on": "nora", "az": 0, "world_az": true},
+        {"at": "w24", "type": "wide", "on": "kai", "az": 0, "world_az": true, "follow": true}
+      ]
+    }
+  ]
+}

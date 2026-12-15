@@ -367,6 +367,29 @@ walls with ivy, a real random grid maze, lanterns, moon fills, houses, the tiny 
 - **Cast**: `gary` (long grey beard) and `pizza_guy` (red cap, beard).
 - **Test**: `python bounce/run.py bounce/scenes/gktest.py ...` renders the Gatekeeper.
 
+### Big scenery, exact cameras and the System window (broom_999, 2026-12-14)
+- **Exact camera** (a shot with `"cam"`): `{"at": "w0", "cam": [x,y,z], "to": [x,y,z], "fov": 40, "move": "push", "roll": 8, "on": "tao"}`.
+  Use it for giant scenery and bold angles; `"roll"` is in degrees.
+- **System windows** (manhwa status boxes; use them for levels, quests, rewards, warnings). In a beat's `signs`:
+  - **Above a head:** `{"text": "TAO\nLv. 1", "follow": "tao", "show": "w0", "hide": "w6"}`. It floats over that character,
+    moves with them and faces the camera. Use it for who someone is, their level, class or mood.
+  - **Top of the screen:** `{"text": "NEW QUEST\nSweep the yard", "hud": true, "show": "w2"}`. Use it for announcements.
+  - `style`: `holo` (blue, the default), `holo_red` (warnings), `jade` / `jade_red` (murim). `\n` starts a new line; the
+    first line of a `holo` window is its title. `"size": 1.2` makes it bigger, `"dx": 0.08` nudges it sideways.
+  - At most 3 short lines of about 14 letters. One window per character at a time. An above-head window needs headroom:
+    use a medium or wide shot.
+  - A window standing in the world (with `"pos"` instead) can turn with `"yaw"` (degrees) to face another camera.
+  - `check` reports a window that covers a face, is cut off, read from behind, too small, never seen or stacked on
+    another, or an above-head window pushed aside from its head. It cannot judge whether the words are readable or right: look at a still of every window.
+- **Held items:** `check` reports an item in somebody's hand covering a face for 3 frames or more. Fix:
+  `{"do": "hold", "item": "duster", "arm": "down"}` plus `{"do": "pose", "pose": {"rarm.swing": 48, "rarm.raise": 30}}`.
+  A drink or a bite on purpose: add `"face_cover_ok": {"nora": "she drinks"}` to the beat (`check` prints it for the user).
+  Long thin items (sword, staff, spear) are not judged by this check: look at those frames yourself. Right hand only.
+- **Murim / cultivation kit:** sets `lantern_terrace`, `lantern_terrace_dark`, `heavens_lip`, `great_dustpan`; looks
+  `murim_storm`, `murim_dust`, `murim_starless`; story props in `render/murim_props.py` (swords, giant broom, lanterns,
+  flying mountain, moon, koi, cranes).
+- **Open-air sets:** `"open_air": true` in the set's json turns off the bare-wall camera rule.
+
 ## 4. Render
 
 ```

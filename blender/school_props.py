@@ -371,6 +371,87 @@ def roll_book(loc=(0,0,0), yaw=0, scale=1):
     return group("Class roll register",parts,loc,yaw,scale)
 
 
+def exam_folder(loc=(0,0,0), yaw=0, scale=1):
+    """Crimson confidential exam portfolio folder with cream inner pages, brass corner clasp and 'EXAM' tab.
+    About 1.2 x 1.55 studs, 0.18 thick, lying flat. Local +Y is the front edge. (Oddtown original, 2026-12-06.)"""
+    cover = grain(surface("paper","#9B3B3A"),"#9B3B3A",(18,18,24),.08,.004)
+    inner = surface("paper",CREAM)
+    brass = surface("paper",GOLD)
+    label_bg = surface("paper","#F5ECD8")
+    w,d,h = 1.2,1.55,.18
+    parts = [box("Folder back", (0,0,.018), (w,d,.036), cover, .01),
+             box("Inner exam sheets", (.02,0,h*.5), (w-.1,d-.12,h-.08), inner, .008),
+             box("Folder front", (0,0,h-.018), (w,d,.036), cover, .01),
+             box("Index tab", (.32,d/2+.045,.025), (.44,.12,.03), cover, .008),
+             box("Elastic clasp strap", (.40,0,h*.5), (.065,d+.03,h+.015), brass, .006),
+             box("Label plate", (-.06,.16,h+.003), (.66,.38,.008), label_bg, .003),
+             box("Label border", (-.06,.16,h+.001), (.72,.44,.006), surface("paper",INK), .003),
+             label("EXAM", (-.06,.18,h+.012), .14, surface("paper","#9B3B3A"))]
+    return group("Crimson exam folder",parts,loc,yaw,scale)
+
+
+def library_slip(loc=(0,0,0), yaw=0, scale=1):
+    """Torn cream-and-teal library reserve slip / pass with red DUE stamp.
+    About 0.85 x 1.15 studs, 0.05 thick. Local +Y is the front edge. (Oddtown original, 2026-12-06.)"""
+    paper = surface("paper","#F5EEDB")
+    stripe = surface("paper",TEAL)
+    stamp = surface("paper","#A33944")
+    w,d,h = .85,1.15,.05
+    parts = [box("Reserve slip body", (0,0,h*.5), (w,d,h), paper, .006),
+             box("Teal header band", (0,d*.32,h+.002), (w-.04,.22,.006), stripe, .002),
+             box("Stamp box", (-.04,-.12,h+.002), (.54,.24,.006), stamp, .002),
+             label("DUE", (-.04,-.10,h+.009), .11, paper)]
+    return group("Library reserve slip",parts,loc,yaw,scale)
+
+
+def _brass_key_parts():
+    """Shared geometry for brushed brass key lying in XY (local +Y = key blade)."""
+    brass = surface("brushed_metal", "#C99D44")
+    shadow = surface("brushed_metal", "#8B6924")
+    trim = surface("brushed_metal", "#E6BE68")
+    bow = [(.22 * math.cos(t), -.26 + .19 * math.sin(t), .055)
+           for t in (k * math.tau / 18 for k in range(19))]
+    return [
+        tube("Key bow ring", bow, .048, brass),
+        box("Key bow collar", (0, -.05, .055), (.17, .07, .11), trim, .018),
+        box("Key bow nib L", (-.21, -.26, .055), (.06, .08, .09), trim, .015),
+        box("Key bow nib R", (.21, -.26, .055), (.06, .08, .09), trim, .015),
+        box("Key shaft", (0, .215, .055), (.105, .51, .085), brass, .02),
+        box("Key flute", (-.02, .20, .096), (.028, .42, .016), shadow, .004),
+        box("Key tooth near", (.105, .23, .052), (.13, .055, .076), brass, .01),
+        box("Key tooth mid", (.085, .34, .052), (.09, .05, .076), shadow, .008),
+        box("Key tooth tip", (.12, .435, .052), (.16, .062, .078), trim, .01),
+    ]
+
+
+def brass_key(loc=(0,0,0), yaw=0, scale=1):
+    """Plain Style 02 brushed-brass key (~0.48 x 0.96 studs, flat in XY, local +Y tip). (Oddtown original, 2026-12-08.)"""
+    return group("Brass key", _brass_key_parts(), loc, yaw, scale)
+
+
+def tagged_key(loc=(0,0,0), yaw=0, scale=1):
+    """Brass key with Nora's knotted teal library slip tag (~0.78 x 1.38 studs). (Oddtown original, 2026-12-08.)"""
+    parts = _brass_key_parts()
+    ring_mat = surface("brushed_metal", "#B8964A")
+    cord_mat = surface("cotton", TEAL)
+    paper = surface("paper", "#F5EEDB")
+    stamp = surface("paper", "#A33944")
+    ring = [(-.04 + .07 * math.cos(t), -.46 + .07 * math.sin(t), .055)
+            for t in (k * math.tau / 14 for k in range(15))]
+    tag = group("Teal library key tag", [
+        box("Key tag plate", (0, 0, .026), (.42, .62, .052), cord_mat, .008),
+        box("Key tag band", (0, .14, .054), (.36, .18, .008), paper, .003),
+        box("Key tag stripe", (0, -.12, .054), (.32, .12, .008), stamp, .003),
+        box("Key tag eyelet", (0, .24, .055), (.08, .08, .014), ring_mat, .004),
+    ], loc=(-.20, -.82, 0.0), yaw=-20)
+    parts += [
+        tube("Key jump ring", ring, .022, ring_mat),
+        tube("Key tag cord", [(-.08, -.50, .055), (-.14, -.55, .048), (-.18, -.61, .038)], .020, cord_mat),
+        tag,
+    ]
+    return group("Tagged brass key", parts, loc, yaw, scale)
+
+
 def chalk(loc=(0,0,0), color="#F4EEDF"):
     ob = lathe("White chalk",[(.046,0),(.058,.015),(.058,.36),(.050,.409),(.036,.426)],
                surface("paper",color),16,wobble=.002)

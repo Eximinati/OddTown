@@ -1,0 +1,90 @@
+{
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_06_faceless",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "smooth mannequin",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s06-blank",
+    "variant": "egg"
+  },
+  "face": {
+    "asset_id": "face-s06-blank",
+    "family": "B0",
+    "traits": {
+      "blank": true
+    }
+  },
+  "hair": {
+    "asset_id": "head-s06-blank",
+    "color": "#000000"
+  },
+  "voice": "Narrated; no mouth.",
+  "capabilities": [
+    "posture",
+    "accent_colour"
+  ],
+  "evidence": [],
+  "provenance": "Original Oddtown Studio procedural geometry; no upstream or Roblox art.",
+  "id": "ash",
+  "signature": "#E8564A",
+  "skin": {
+    "material": "ceramic",
+    "color": "#EDE6DC"
+  },
+  "outfit": {
+    "asset_id": "outfit-s06-smooth",
+    "shirt": "#3C6E71",
+    "pants": "#22283F",
+    "shoes": "#EDE6DC"
+  },
+  "accessories": [
+    {
+      "asset_id": "acc-s06-scarf",
+      "wear": "always",
+      "default": true
+    }
+  ],
+  "personality": "Holds back, then commits all at once.",
+  "emotional_baseline": {
+    "emotion": "neutral",
+    "intensity": 0.5
+  },
+  "performance": {
+    "profile": "eager",
+    "blink_seed": 41,
+    "blink_every_s": [
+      2.5,
+      4.0
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.04,
+      "rarm": 0.04
+    },
+    "stance": {
+      "torso.pitch": 3,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.4,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": [
+      "lean-in",
+      "reach"
+    ]
+  },
+  "dependencies": [
+    "head-s06-blank",
+    "face-s06-blank",
+    "outfit-s06-smooth",
+    "acc-s06-scarf"
+  ]
+}

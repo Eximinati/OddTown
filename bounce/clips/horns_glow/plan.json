@@ -1,0 +1,290 @@
+{
+ "cast": {
+  "enma": "s07:enma",
+  "kiri": "s07:kiri",
+  "momo": "s07:momo"
+ },
+ "beats": [
+  {
+   "set": "moon_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "text": "In this town, horns glow when you like someone.",
+   "place": {
+    "enma": [
+     0.6,
+     -2.4,
+     0
+    ],
+    "momo": [
+     -4.4,
+     -1.2,
+     -25
+    ]
+   },
+   "do": [
+    {
+     "who": "enma",
+     "do": "jump",
+     "at": "w0",
+     "dx": 0.0,
+     "dy": 3.0,
+     "height": 1.6
+    },
+    {
+     "who": "enma",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "momo",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "enma",
+     "do": "face",
+     "face": "surprised",
+     "at": "w3"
+    },
+    {
+     "who": "enma",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 10
+     },
+     "at": "w3",
+     "keep": true
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": "w4",
+     "pos": [
+      0.6,
+      1.1,
+      5.75
+     ],
+     "color": "#FF5A8C",
+     "scale": 0.5,
+     "dur": 1.6,
+     "intensity": 0.8
+    },
+    {
+     "kind": "motes",
+     "at": "w4",
+     "pos": [
+      0.6,
+      0.8999999999999999,
+      5.9
+     ],
+     "color": "#FFB0C8",
+     "mode": "rise",
+     "n": 14,
+     "dur": 1.4,
+     "spread": 0.8
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w3",
+     0.7
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "enma",
+     "az": 10
+    },
+    {
+     "at": "w5",
+     "type": "two_shot",
+     "on": [
+      "enma",
+      "momo"
+     ],
+     "az": 0,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "set": "moon_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "text": "I said I didn't care.",
+   "place": {
+    "kiri": [
+     0.0,
+     0.4,
+     12
+    ]
+   },
+   "do": [
+    {
+     "who": "kiri",
+     "do": "face",
+     "face": "smirking",
+     "at": 0
+    },
+    {
+     "who": "kiri",
+     "do": "pose",
+     "pose": "arms_crossed",
+     "at": 0,
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "kiri",
+     "az": -10
+    }
+   ]
+  },
+  {
+   "set": "moon_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Then Enma's horns lit up.",
+   "place": {
+    "enma": [
+     -0.4,
+     0.4,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "enma",
+     "do": "face",
+     "face": "embarrassed",
+     "at": 0
+    },
+    {
+     "who": "enma",
+     "do": "pose",
+     "pose": {
+      "head.nod": 8,
+      "head.tilt": -12
+     },
+     "at": 0,
+     "keep": true
+    }
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": "w2",
+     "pos": [
+      -0.4,
+      0.9,
+      5.75
+     ],
+     "color": "#FF5A8C",
+     "scale": 0.5,
+     "dur": 1.6,
+     "intensity": 0.8
+    },
+    {
+     "kind": "motes",
+     "at": "w2",
+     "pos": [
+      -0.4,
+      0.7,
+      5.9
+     ],
+     "color": "#FFB0C8",
+     "mode": "rise",
+     "n": 14,
+     "dur": 1.4,
+     "spread": 0.8
+    }
+   ],
+   "sfx": [
+    [
+     "ding",
+     "w2",
+     0.9
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "close",
+     "on": "enma",
+     "az": -8
+    }
+   ]
+  },
+  {
+   "set": "moon_plaza",
+   "life": [
+    0,
+    0
+   ],
+   "text": "So did my face.",
+   "place": {
+    "kiri": [
+     0.3,
+     0.6,
+     8
+    ]
+   },
+   "do": [
+    {
+     "who": "kiri",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    },
+    {
+     "who": "kiri",
+     "do": "face",
+     "face": "embarrassed",
+     "at": "w1"
+    },
+    {
+     "who": "kiri",
+     "do": "pose",
+     "at": "w1",
+     "pose": {
+      "head.tilt": 15,
+      "head.nod": 3,
+      "arms.swing": [
+       28,
+       28
+      ],
+      "arms.twist": [
+       30,
+       30
+      ]
+     },
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "close",
+     "on": "kiri",
+     "az": 6
+    }
+   ]
+  }
+ ]
+}

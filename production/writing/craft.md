@@ -6,10 +6,10 @@ Structure (adapt, do not template): hook (0-3 s: the rule or the wrongness, visi
 → reveal → choice → consequence → closing image or line. Hold one question open until the last third. Every beat changes something: what we know, what
 a character wants, or what it costs.
 
-Hard constraints from the picture engine (the writer carries them, the director cannot invent them later):
-- every object, place and action a line names must be showable (`make_video.py check` enforces); pick words the cast and props can play;
+Writing for the picture (these shape sentences, never what the story may contain: do not look at the asset list):
+- every object, place and action a line names will be on screen, so name each one on purpose; a missing one gets built later;
 - one place per line, no shot over ~3 s, one idea per sentence; name an actor by name when they must be on screen;
-- a clock/time line must say the time the clock shows; a board word must be a word we can write;
+- a clock or time line says the time the clock will show; words on a board are words that can be written;
 - narration is spoken, so: short sentences, no parentheses, numbers as words, no sound-alike confusions, no tongue-twisters.
 
 Retention devices (use few, vary them): a concrete rule in the first sentence; a question the viewer answers wrongly; a visible countdown; a mid-story

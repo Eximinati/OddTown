@@ -1,0 +1,95 @@
+{
+  "id": "momo",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_07_spirit_kin",
+  "status": "production-candidate-unapproved",
+  "kin": "cat",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "spirit-kin",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s07-anime",
+    "variant": "cat"
+  },
+  "face": {
+    "asset_id": "face-s07-anime",
+    "family": "A1",
+    "traits": {
+      "anime": {
+        "iris": "#2BB673"
+      },
+      "brow_weight": 0.8,
+      "lashes": false,
+      "eye_w": 1.0,
+      "eye_h": 0.95
+    }
+  },
+  "skin": {
+    "material": "cel",
+    "color": "#FFD9DF"
+  },
+  "hair": {
+    "asset_id": "hair-s07-locks",
+    "color": "#5A3A78",
+    "tip": "#FF9FC4"
+  },
+  "outfit": {
+    "asset_id": "outfit-s07-spirit",
+    "jacket": "#3BA58F",
+    "trim": "#FFF3D6",
+    "sash": "#F2B441",
+    "pants": "#35506B",
+    "boots": "#6B3A55"
+  },
+  "signature": "#B6FF7A",
+  "accessories": [],
+  "personality": "Sleepy cat-kin who notices everything late, then all at once.",
+  "emotional_baseline": {
+    "emotion": "neutral",
+    "intensity": 0.5
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "watchful",
+    "blink_seed": 77,
+    "blink_every_s": [
+      2.2,
+      4.2
+    ],
+    "reaction_delay_s": 0.2,
+    "lag": {
+      "head": 0.0,
+      "torso": 0.05,
+      "larm": 0.07,
+      "rarm": 0.07
+    },
+    "stance": {
+      "head.tilt": 6
+    },
+    "idle": {
+      "bob_deg": 0.8,
+      "period_s": 2.4,
+      "glance_deg": 5
+    },
+    "gestures": [
+      "head tilt"
+    ]
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s07-anime",
+    "face-s07-anime",
+    "hair-s07-locks",
+    "outfit-s07-spirit"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces; not based on any existing character."
+}

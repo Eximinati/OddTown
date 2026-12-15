@@ -1,11 +1,13 @@
 ---
 name: town-story-scripts
-description: Write scripts and pitch ideas for vertical "In this town..." / "In this world..." Roblox-style story Shorts that hold viewers to the end. Covers ideas, the hook, the beat map, word budgets, writing rules, a scorecard, titles, and making sure every line can actually be animated. Use when the user asks for a script, video ideas, a hook, a title, "what should my next video be", or gives a premise to turn into a script.
+description: Write scripts and pitch ideas for vertical "In this town..." / "In this world..." Roblox-style story Shorts that hold viewers to the end. Covers ideas, the hook, the beat map, word budgets, writing rules, a scorecard and titles. The script then goes to the oddtown-novelist agent for the story bible. Use when the user asks for a script, video ideas, a hook, a title, "what should my next video be", or gives a premise to turn into a script.
 ---
 
 # Town story scripts
 
-You write the script. The `make-town-video` skill turns it into a video. Explain things simply: many users are
+You write the draft script. The `oddtown-novelist` agent turns it into a story bible (`production/workflows/story_bible.md`),
+and the `make-town-video` skill turns that into a video. **Write the best story, not the easiest one to draw:** do not look at what
+the engine has while writing. What is missing gets built, or the user chooses a stand-in, after the story is approved. Explain things simply: many users are
 beginners. Show them the script as plain text and ask before building.
 
 ## 1. Before writing
@@ -13,8 +15,8 @@ beginners. Show them the script as plain text and ask before building.
 1. If there's no premise, pitch ideas (section 6) and let the user pick. Ask at most one question.
 2. Length: ask, or suggest **45-60 s for a first video** (faster to render). Longer stories (90-140 s) are where this
    format usually does best once they're comfortable.
-3. Cast: use the bundled characters (`python make_video.py cast`, picture `assets/cast_lineup.jpg`). Use short,
-   original names (Leo, Mia, Jax...).
+3. Cast: invent the characters the story needs, with short original names. Who plays or gets built is decided after the
+   story, not before.
 4. If `my-notes/what-works.md` exists, read it first: the user's own results beat anything in this file.
 
 ## 2. The numbers
@@ -53,20 +55,8 @@ Count the words; don't estimate. Stay within 5%.
 
 Every script starts with **"In this town,"** or **"In this world,"** plus one rule and its consequence.
 
-**The rule's effect must be visible and animatable.** Check it against what the engine can show
-(`bounce/STORY_PIPELINE.md`; the main kinds):
-- falls, launches, drops from the sky, sinking into the floor, popping out of the floor, flying
-- a body growing wider (belly), poofing into a creature and back (turkey, pigeon, bugs, beetles, fireflies), bug
-  spots/antennae/wings on a person
-- crowds that follow a leader, appear, copy an action or leave one by one
-- giant creatures (the Gatekeeper), counters and signs, sparkles and flashes when the rule fires
-- 20+ faces (shock, joy, cry, scream, love, dizzy...), poses, pointing, waving, hugs, high fives
-- props held or placed (phone, controller, pizza, bike, cookie jar, lamp...), sitting, eating, riding, sleeping
-- places: school front/hallway/cafeteria, house driveway, bedroom, dining room, park, playground, doctor's office,
-  North Pole, a maze, and a plain Roblox baseplate
-
-If the idea needs something not on this list, say so with the script: it can either be built first (Claude can add
-sets, props and verbs to the engine) or the line can be changed.
+**The rule's effect must be visible:** someone watching with the sound off sees it happen. That is the only picture test.
+Any creature, power, place or effect is allowed if it serves the story.
 
 A good rule passes six tests:
 - **Concrete:** a known thing becomes real (a game, an object, a job, a saying). Picturable in one second.
@@ -96,7 +86,7 @@ A good rule passes six tests:
 For 30-60 s: one world example, no helper montage, reveal optional. Keep the hook, the loophole and the callback.
 
 **Writing rules**
-- One sentence = one or two pictures. If blocky characters can't act it out, cut it.
+- One sentence = one or two pictures. If you can't picture it, rewrite it until you can.
 - Sentences of 4-12 words. Exact numbers ("212 crushes", "one bite").
 - Never more than two "list" sentences in a row before something happens.
 - Four named characters at most.
@@ -139,7 +129,7 @@ Pitch the top 3 with the 60-second test: (a) first sentence, (b) first picture, 
 | 8 | Reveal at ~75-80%? | none | small | reframes it |
 | 9 | Action climax? | talk | some | action + one line |
 | 10 | Ending? | moral | an image | callback to the start |
-| 11 | Can the engine show it today? | no | one new thing | yes |
+| 11 | A rehook near 40% that changes what the opening meant? | none | a small one | yes |
 
 ## 7. Titles
 
@@ -162,17 +152,18 @@ score: <n>/22
 <the full narration, one paragraph>
 
 ## Pictures
-| sentence | objects | places | actions | engine has it? |
+| sentence | objects | places | actions |
 ```
 
-Then give the user just the title and the script text, and ask if they want it made.
+This is the draft. If they want it made, hand it to the novelist step (`production/workflows/story_bible.md`), then show
+the user the title and the final narration from the bible and ask. If they asked for a script only, give them the title
+and script; offer the story bible in one line.
 
 ## 9. Check before showing
 
 - [ ] Starts with "In this town," or "In this world,".
 - [ ] First sentence 12 words or fewer, with the consequence.
-- [ ] Every sentence's objects, places and actions are in the Pictures table, and the engine can show them (or
-      they're flagged "to build").
+- [ ] Every sentence's objects, places and actions are in the Pictures table.
 - [ ] Word count within 5% of the budget.
 - [ ] Loophole planted and paid off. Last line is a callback, not a moral.
 - [ ] Kid-safe, original names, no real brands or creator names.

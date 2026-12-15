@@ -188,6 +188,13 @@ class Modes(Base):
         self.assertTrue(rep.ok, rep.text())
         rep.enforce()
 
+    def test_a_design_under_review_is_refused_when_used_and_ignored_when_not(self):
+        bake = {"set": "school_courtyard", "actors": {"a": "s01:bram"}}
+        text = P.preflight(self.tmp, [bake], P.COMMERCIAL, need_audio=False).text()
+        self.assertIn("actor s01:bram", text)
+        self.assertIn("school_courtyard", text)
+        self.assertNotIn("bram", P.preflight(self.tmp, [self.BAKE], P.COMMERCIAL, need_audio=False).text())
+
     def test_bad_mode_value_is_an_error_not_a_silent_default(self):
         import os
         old = os.environ.get("ODDTOWN_MODE")

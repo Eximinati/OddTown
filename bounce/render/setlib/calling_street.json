@@ -1,0 +1,71 @@
+{
+  "use": "frosty cube village street at dawn: terraced houses, bell post, bread stall, lamps, washing line, cat; Voxel style",
+  "look": "voxel_dawn",
+  "surface": "concrete",
+  "ambience": [
+    "amb_suburb",
+    30
+  ],
+  "stage": {
+    "x": [
+      -7,
+      7
+    ],
+    "y": [
+      -6,
+      6
+    ]
+  },
+  "lanes": [],
+  "spots": [
+    [
+      -10,
+      -6,
+      30
+    ],
+    [
+      10,
+      -6,
+      -30
+    ]
+  ],
+  "obstacles": [
+    {
+      "id": "bell_post",
+      "x": [
+        -8.3,
+        -7.7
+      ],
+      "y": [
+        -8.3,
+        -7.7
+      ],
+      "h": 5.2
+    },
+    {
+      "id": "bread_stall",
+      "x": [
+        6.3,
+        10.1
+      ],
+      "y": [
+        -8.8,
+        -7.0
+      ],
+      "h": 3.5
+    },
+    {
+      "id": "trough",
+      "x": [
+        -12.4,
+        -9.6
+      ],
+      "y": [
+        -3.7,
+        -2.3
+      ],
+      "h": 1.2
+    }
+  ],
+  "style": "style_05"
+}

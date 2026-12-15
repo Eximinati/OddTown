@@ -1,0 +1,266 @@
+{
+ "schema": 1,
+ "id": "reserve_desk",
+ "title": "The Reserve Desk",
+ "request": "First publishable original Short: 55-75s, Style 02, regression/mystery/betrayal/emotional drama, new reusable location",
+ "workflow": "video",
+ "state": "assets_ready",
+ "created": "2026-12-06T21:31:44",
+ "updated": "2026-12-06T21:54:31",
+ "history": [
+  {
+   "ts": "2026-12-06T21:31:44",
+   "state": "requested",
+   "note": "project created"
+  },
+  {
+   "ts": "2026-12-06T21:51:38",
+   "state": "assets_ready",
+   "note": "school_library, exam_folder, library_slip built, registered, locked; plan.json passes check=0 and school_library clearance=0"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {
+  "primary": "regression",
+  "flavours": [
+   "mystery",
+   "betrayal",
+   "emotional drama"
+  ]
+ },
+ "idea": {
+  "premise": "Kai rewinds five minutes in the school library to catch who planted a stolen exam folder on his desk and discovers his friend Nora hid it there because Vance never checks his bag.",
+  "originality": {
+   "checked": "self-review by assistant on 2026-12-06 (creative-risk review, not legal advice)",
+   "conventions_used": "five-minute rewind, framed-for-theft mystery, quiet library confrontation, costly forgiveness",
+   "specific_expressions_copied": "none known; checked against memory/ideas.json and web-searched Short formats",
+   "characters": "Kai, Nora, Vance are this studio's original Style 02 cast"
+  }
+ },
+ "research": [
+  {
+   "url": "https://www.youtube.com/shorts (search: animated story twists / Every Day / My Town Rules)",
+   "date": "2026-12-06",
+   "observed": "Popular animated story Shorts open with a concrete rule or immediate evidence anomaly in 0-3s and turn on a moral dilemma or perspective reversal.",
+   "hypothesis": "A 5-minute rewind hook + mid-story friend reveal + costly honest choice fits teen/older Shorts pacing (retention not observable from search results)."
+  },
+  {
+   "url": "https://reelkraftmedia.com / https://subscribr.ai (animated storytelling Shorts retention guides)",
+   "date": "2026-12-06",
+   "observed": "Industry craft guides recommend micro-escalations every 7-15s, visual pattern interrupts, and deadpan/grounded voice delivery.",
+   "hypothesis": "60-65s runtime with 10 beats and 2-3 camera cuts per beat aligns with that structure."
+  }
+ ],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-06T21:40:37",
+    "note": "original",
+    "sha256": "c3f076e585c691c6abc78e21c67be8f701a483e8bb01c8b73cabe54be30c4acc"
+   },
+   {
+    "n": 1,
+    "ts": "2026-12-06T21:43:25",
+    "note": "Aligned four picture-check words with physical staging",
+    "sha256": "c06e826cd56ea1932d71668117d721054c12035c7112d19b745ce71462a12cd3"
+   },
+   {
+    "n": 2,
+    "ts": "2026-12-06T21:54:30",
+    "note": "Replaced legacy homework prop with Style 02 library textbooks already on study_table",
+    "sha256": "a543aaac9f9448c4faf37398ecf44e2bb4ae00e3233536395782de60723db858"
+   }
+  ],
+  "original_sha256": "c3f076e585c691c6abc78e21c67be8f701a483e8bb01c8b73cabe54be30c4acc",
+  "locked": true
+ },
+ "cast": [
+  "s02:kai",
+  "s02:nora",
+  "s02:vance"
+ ],
+ "environments": [
+  "set:school_library"
+ ],
+ "assets": {
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:nora": {
+   "version": "1.0.0",
+   "sha256": "8be2ed58a8c7d5615c8c267d57b65f6a254646e3a21ef5ef4b0c717103eabc82",
+   "commercial": true
+  },
+  "s02:vance": {
+   "version": "1.0.0",
+   "sha256": "60a6995c0a8b4183ac87760ebc82b2d2b48833755b7bd8323d603bc49dad945d",
+   "commercial": true
+  },
+  "set:school_library": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:exam_folder": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:library_slip": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glow": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:light_pulse": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:shockwave": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:time_reset": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:low_angle": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:object": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:pull_back": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:reaction": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:two_shot": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:dramatic_confrontation": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:emotional_closeup": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:night_interior": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:supernatural_mystery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:suspense": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:warm_afternoon": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {},
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-06T21:51:39",
+   "changed": [
+    "plan",
+    "script"
+   ],
+   "plan": "7ad827df584a23bd6fcffab49f7b5538d8ee3e93e1eb0b8306e8eaf8185de614",
+   "script": "c06e826cd56ea1932d71668117d721054c12035c7112d19b745ce71462a12cd3",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 2,
+   "ts": "2026-12-06T21:54:31",
+   "changed": [
+    "plan",
+    "script"
+   ],
+   "plan": "276e87796a83b4eebf4a4a4201e2858e7be4f6ed032c3cfc382c969cdbaad7cb",
+   "script": "a543aaac9f9448c4faf37398ecf44e2bb4ae00e3233536395782de60723db858",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 3,
+  "reused_assets": 14,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

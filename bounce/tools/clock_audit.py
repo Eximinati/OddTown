@@ -53,12 +53,12 @@ def clock_events(plan, timings):
     ev = []
     for b, w0 in zip(plan["beats"], starts):
         t0 = wt[w0][0]
-        first = next((e for e in b.get("fx", []) if e.get("kind") in ("clock", "time_reset")), None)
+        first = next((e for e in b.get("fx", []) if e.get("kind") in ("clock", "time_reset") and ("to" in e or "from" in e)), None)
         # every beat is drawn in a fresh Blender scene and the first clock effect puts the hands on its `from` (or `to`) from frame 1
-        start = _hm(first.get("from", first["to"])) if first else DEFAULT
+        start = _hm(first.get("from") or first["to"]) if first else DEFAULT
         ev.append((t0, t0, None, start, 0))
         for e in b.get("fx", []):
-            if e.get("kind") not in ("clock", "time_reset"):
+            if e.get("kind") not in ("clock", "time_reset") or not ("to" in e or "from" in e):
                 continue
             t = _at(e.get("at", 0), t0, wt, w0)
             dur = float(e.get("dur", 0.9 if e["kind"] == "time_reset" else 0.6)) if "from" in e else 0.0

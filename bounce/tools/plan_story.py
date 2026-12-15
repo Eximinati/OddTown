@@ -14,6 +14,8 @@ plan.json
     {"text": "In this world, when you fall for someone, you literally fall.",   exact script words, in order
      "set": "school_front",                                                     render/sets.py, sets_school, setlib
      "place": {"leo": [-7, 0.5, -90], "mia": [9, -1.5, 90]},                    x, y, yaw (yaw 0 faces the camera +y)
+     "signs": [{"text": "Lv. 1", "follow": "leo"},            System window above a head ("hud": true = top of screen)
+               {"text": "3 DAYS", "pos": [0, -2, 6]}],        a sign standing in the world
      "do": [{"who": "leo", "do": "run", "to": [-0.5, 0.5], "at": "w0"},
             {"who": "leo", "do": "face", "face": "love", "at": "w5"},
             {"who": "leo", "do": "fall", "at": "w9"}],                          fall: the IMPACT lands at that word
@@ -54,8 +56,10 @@ import cine  # noqa: E402
 import crowd  # noqa: E402
 import setinfo  # noqa: E402
 import propinfo  # noqa: E402
+import syswin
 import use as U  # noqa: E402
 import face_state  # noqa: E402
+import styles  # noqa: E402
 import persona  # noqa: E402
 
 F = anim.F30
@@ -470,8 +474,8 @@ def build_beat(plan, i):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
         actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
         pl = b.get("place", {}).get(name) or []
-        if actors[name].avatar.startswith(face_state.PREFIX):     # Style 02 cast: its own posture and timing
-            persona.attach(actors[name], face_state.load_record(actors[name].avatar[len(face_state.PREFIX):]), S.duration)
+        if styles.parse(actors[name].avatar):                     # studio cast: its own posture and timing
+            persona.attach(actors[name], face_state.load_record(styles.parse(actors[name].avatar)[1]), S.duration)
         if len(pl) > 3 and pl[3]:                      # 4th value: already sunk this deep (studs)
             actors[name].sink_start = pl[3]
             actors[name].sink_keys = []
@@ -822,8 +826,10 @@ def build_beat(plan, i):
             A.pose(actors[d["who"]], tr, "neutral")
     add_turkeys(S, b, at, actors)
     add_followers(S, b, at, actors, cast, i)
+    S.face_cover_ok = dict(b.get("face_cover_ok", {}))         # {"nora": "she looks into the mug"}: on purpose, shown to the user
     for (na, nb, c0, c1) in b.get("contacts", []):  # intended touching: [["kai", "red", "w8", "w12"]] (holding hands)
-        _contact(S, actors[na], actors[nb], at(c0), at(c1) if c1 != "end" else dur)
+        start = at(c0)                              # "w0" is a few ms in: a touch from the first word covers frame 0
+        _contact(S, actors[na], actors[nb], 0.0 if start < 0.06 else start, at(c1) if c1 != "end" else dur)
     for fr in b.get("frames", []):                   # invisible framing box for "prop:<name>" shots (aerials):
         S.props.append(dict(kind="frame", name=fr["name"], pos=tuple(fr["pos"]), size=tuple(fr["size"]), yaw=0))
     for sg in b.get("signs", []):                    # floating sign: {"text": "3 DAYS", "over": "lily" | "pos": [x,y,z],
@@ -840,6 +846,22 @@ def build_beat(plan, i):
         S.props.append(dict(kind="sign", text=sg["text"], pos=pos, vis=vis, show=show, color=sg.get("color", "#facc15"),
                             size=sg.get("size", 1.0), name="sign", style=sg.get("style"), write=sg.get("write", 0.5),
                             focus=bool(sg.get("focus", False))))
+        if "yaw" in sg:                              # turn a window standing in the world to face another camera
+            S.props[-1]["yaw"] = float(sg["yaw"])
+        if sg.get("follow") or sg.get("hud"):        # a System window: above a head, or at the top of the screen
+            w_ = S.props[-1]
+            w_["style"] = sg.get("style") or "holo"
+            if w_["style"] not in syswin.STYLES:
+                raise ValueError("a \"follow\" / \"hud\" window needs style %s, not %r" % (", ".join(syswin.STYLES), w_["style"]))
+            if sg.get("follow"):
+                if sg["follow"] not in actors:
+                    raise ValueError("sign %r follows %r, who is not placed in this beat" % (sg["text"], sg["follow"]))
+                o = actors[sg["follow"]]
+                w_.update(follow=sg["follow"], pos=(o.value("root.x", show), o.value("root.y", show), 6.4))
+            else:
+                w_["hud"] = True
+            if "dx" in sg:
+                w_["dx"] = float(sg["dx"])
         S.effect(show, "sfx", name=sg.get("sfx", "ding"), gain=0.5)
     for pr in b.get("props", []):
         if pr.get("prop"):                           # prop library: {"prop": "cookie_jar", "on": "dining_table", "x"}
@@ -910,6 +932,9 @@ def build_beat(plan, i):
         shot_times = sorted(max(0.0, at(x.get("at", 0.0))) for x in b["shots"])
         for sh in b["shots"]:
             on = sh.get("on")
+            if "cam" in sh:                          # an exact camera, for giant scenery and bold angles
+                _free_cam(S, at, sh, [actors[n] for n in (on if isinstance(on, list) else [on] if on else []) if n in actors])
+                continue
             if isinstance(on, dict):                 # frame a spot (e.g. a turkey): invisible stand-in actor there
                 px = S.actor("_spot%d" % len(S.actors), avatar="red", x=on["x"], y=on["y"], yaw=on.get("yaw", 0))
                 px.visible = [(0.0, False)]
@@ -941,6 +966,14 @@ def build_beat(plan, i):
                     C.kick(c, at(sh["kick"]))
                 if "punch" in sh:
                     C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
+                if "crash" in sh:
+                    C.crash(c, at(sh["crash"]), amount=sh.get("crash_amount", 0.75), frames=sh.get("crash_frames", 8))
+                if "shout" in sh:
+                    C.shout(c, at(sh["shout"]))
+                if "slap" in sh:
+                    C.slap(c, at(sh["slap"]))
+                if "dutch" in sh:
+                    C.dutch(c, at(sh["dutch"]), deg=sh.get("dutch_deg", 7.0))
                 continue
             subj_list = subj if isinstance(subj, list) else [subj]
             others = [x for x in actors.values() if x not in subj_list]
@@ -966,6 +999,31 @@ def build_beat(plan, i):
     else:
         _auto_shots(S, i, group, falls, walkers, reactions, dur)
     return S
+
+
+def _free_cam(S, at, sh, subjects):
+    """{"at": "w0", "cam": [x, y, z], "to": [x, y, z], "fov": 40, "move": "push"|"pull"|"orbit"|"hold", "amount": 0.1,
+    "roll": degrees, "on": actors the shot is about, plus the usual punch / crash / shout / kick / dutch times}."""
+    t = at(sh.get("at", 0.0))
+    t = 0.0 if t < 0.06 else t
+    pos, to = sh["cam"], sh["to"]
+    d = [pos[k] - to[k] for k in range(3)]
+    dist = math.sqrt(sum(v * v for v in d)) or 1e-6
+    view = dict(tx=to[0], ty=to[1], tz=to[2], dist=dist, az=math.degrees(math.atan2(-d[0], d[1])),
+                el=math.degrees(math.asin(d[2] / dist)), fov=sh.get("fov", 38.0), roll=0.0, sx=0.0, sy=0.0)
+    move = sh.get("move", "push")
+    c = C._cut(S, t, view, subjects, "shot", move, sh.get("amount", 0.0 if move == "hold" else 0.12), sh.get("drift", 0.15),
+               math.radians(sh.get("roll", 0.0)))
+    if "kick" in sh:
+        C.kick(c, at(sh["kick"]))
+    if "punch" in sh:
+        C.punch(c, at(sh["punch"]), sh.get("punch_amount", 0.13))
+    if "crash" in sh:
+        C.crash(c, at(sh["crash"]), amount=sh.get("crash_amount", 0.6), frames=sh.get("crash_frames", 8))
+    if "shout" in sh:
+        C.shout(c, at(sh["shout"]))
+    if "slap" in sh:
+        C.slap(c, at(sh["slap"]))
 
 
 def _blocked(S, t, others, samples=(0.05, 0.5)):

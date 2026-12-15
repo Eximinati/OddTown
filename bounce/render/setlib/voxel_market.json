@@ -1,0 +1,59 @@
+{
+ "use": "golden-hour cube village market: timber house, striped fruit stall, lanterns, red banner, arched bridge, clock tower, floating blossom island",
+ "look": "hero_golden",
+ "surface": "concrete",
+ "ambience": [
+  "amb_street",
+  30
+ ],
+ "stage": {
+  "x": [
+   -4.5,
+   4.5
+  ],
+  "y": [
+   -6,
+   7
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -5,
+   -11,
+   15
+  ],
+  [
+   5,
+   -11,
+   -15
+  ]
+ ],
+ "style": "style_05",
+ "obstacles": [
+  {
+   "id": "left_props",
+   "x": [
+    6,
+    14
+   ],
+   "y": [
+    -9.5,
+    -3.5
+   ],
+   "h": 4.0
+  },
+  {
+   "id": "right_props",
+   "x": [
+    -14,
+    -5.5
+   ],
+   "y": [
+    -10,
+    -3.5
+   ],
+   "h": 4.0
+  }
+ ]
+}

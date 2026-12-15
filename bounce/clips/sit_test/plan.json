@@ -1,0 +1,50 @@
+{
+ "cast": {
+  "bram": "s01:bram",
+  "rook": "s05:rook"
+ },
+ "beats": [
+  {
+   "set": "school_courtyard",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Bram sits down on the ground.",
+   "place": {
+    "bram": [
+     -1.1,
+     0.4,
+     20
+    ],
+    "rook": [
+     1.2,
+     0.4,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "bram",
+     "do": "sit",
+     "on": "floor",
+     "at": "w0"
+    },
+    {
+     "who": "rook",
+     "do": "sit",
+     "on": "floor",
+     "at": "w0+0.2"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "bram",
+     "az": 35
+    }
+   ]
+  }
+ ]
+}

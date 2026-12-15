@@ -1,0 +1,84 @@
+{
+ "use": "mountaintop sect courtyard at night above a sea of cloud: green-tiled halls, bronze bell tower, seven-roofed pagoda, the life-lantern blossom tree (picture left), the weapon-choosing stand, stone lions, lantern posts",
+ "look": "murim_night",
+ "surface": "concrete",
+ "ambience": [
+  "amb_suburb",
+  30
+ ],
+ "stage": {
+  "x": [
+   -6,
+   6
+  ],
+  "y": [
+   -3,
+   8
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -7,
+   -8,
+   15
+  ],
+  [
+   8,
+   -8,
+   -15
+  ]
+ ],
+ "style": "style_03",
+ "obstacles": [
+  {
+   "id": "choosing_stand",
+   "x": [
+    -2.8,
+    2.8
+   ],
+   "y": [
+    -6.9,
+    -3.6
+   ],
+   "h": 4.0
+  },
+  {
+   "id": "lantern_tree",
+   "x": [
+    11.5,
+    18.0
+   ],
+   "y": [
+    -10.5,
+    -5.0
+   ],
+   "h": 12.0
+  },
+  {
+   "id": "post_left",
+   "x": [
+    7.0,
+    8.2
+   ],
+   "y": [
+    -6.1,
+    -4.9
+   ],
+   "h": 4.5
+  },
+  {
+   "id": "post_right",
+   "x": [
+    -8.8,
+    -7.6
+   ],
+   "y": [
+    -5.6,
+    -4.4
+   ],
+   "h": 4.5
+  }
+ ],
+ "open_air": true
+}

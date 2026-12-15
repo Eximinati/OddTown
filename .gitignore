@@ -29,3 +29,8 @@ assets/style02/face_cache/
 renders/phase_1a/**/round*/
 renders/phase_1a/**/frames/
 renders/phase_1a/**/_iterations/
+
+
+references
+# lock files
+memory/.memory.lock

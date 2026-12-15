@@ -389,11 +389,11 @@ class AssetIndex(unittest.TestCase):
         finally:
             stray.unlink(missing_ok=True)
 
-    def test_all_six_styles_are_listed_and_only_style_02_is_implemented(self):
+    def test_all_styles_are_listed_and_only_the_built_ones_are_implemented(self):
         styles = {r["id"]: r for r in self.recs if r["category"] == "style"}
-        self.assertEqual(sorted(styles), ["style:style_0%d" % i for i in range(1, 7)])
-        impl = [k for k, r in styles.items() if r["status"].startswith("implemented")]
-        self.assertEqual(impl, ["style:style_02"])
+        self.assertEqual(sorted(styles), ["style:style_0%d" % i for i in range(1, 8)])
+        impl = sorted(k for k, r in styles.items() if r["status"].startswith("implemented"))
+        self.assertEqual(impl, sorted(styles))
 
 
 class VoiceTransaction(Sandbox):

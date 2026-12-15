@@ -1,0 +1,63 @@
+{
+  "use": "Style 02 Oakridge school library with study tables, brass reading lamps, freestanding island bookcase, west arched windows, and east entrance reserve counter.",
+  "look": "room",
+  "surface": "wood",
+  "ambience": ["amb_house", 34],
+  "stage": {
+    "x": [-9.5, 9.5],
+    "y": [-9.0, 8.5]
+  },
+  "lanes": [],
+  "spots": [
+    [-4.2, 2.5, 0],
+    [0.8, 3.0, 180],
+    [6.5, 2.0, -30]
+  ],
+  "lighting_variants": [
+    "warm_afternoon",
+    "bright_everyday",
+    "supernatural_mystery",
+    "suspense",
+    "dramatic_confrontation",
+    "night_interior",
+    "emotional_closeup"
+  ],
+  "obstacles": [
+    {
+      "id": "study_table",
+      "x": [-6.0, -1.0],
+      "y": [-2.6, 0.0],
+      "h": 2.45
+    },
+    {
+      "id": "chair_kai",
+      "x": [-4.0, -2.6],
+      "y": [-4.2, -2.8],
+      "h": 2.66
+    },
+    {
+      "id": "chair_west",
+      "x": [-5.7, -4.3],
+      "y": [-4.2, -2.8],
+      "h": 2.66
+    },
+    {
+      "id": "chair_east",
+      "x": [-2.3, -0.9],
+      "y": [-4.2, -2.8],
+      "h": 2.66
+    },
+    {
+      "id": "center_shelf",
+      "x": [2.0, 3.4],
+      "y": [-3.4, 0.6],
+      "h": 6.5
+    },
+    {
+      "id": "reserve_counter",
+      "x": [6.0, 9.8],
+      "y": [-6.4, -4.6],
+      "h": 2.65
+    }
+  ]
+}

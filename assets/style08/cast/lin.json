@@ -1,0 +1,81 @@
+{
+  "id": "lin",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_08_murim",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "porcelain_doll",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s08-lin"
+  },
+  "face": {
+    "asset_id": "face-s08-lin",
+    "family": "A1",
+    "traits": {
+      "brows_only": true,
+      "brow_weight": 1.3
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#EDEAE4"
+  },
+  "hair": {
+    "asset_id": "hair-s08-lin",
+    "color": "#14101A"
+  },
+  "outfit": {
+    "asset_id": "outfit-s08-lin",
+    "gold": "#D8AA4E"
+  },
+  "signature": "#2D55A8",
+  "accessories": [],
+  "personality": "Cool, precise, a little cruel.",
+  "emotional_baseline": {
+    "emotion": "smirking",
+    "intensity": 0.5
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 74,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.roll": 3,
+      "head.tilt": 5
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s08-lin",
+    "face-s08-lin",
+    "hair-s08-lin",
+    "outfit-s08-lin"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, designed from the written descriptions in the Broom story; no reference picture and no existing character."
+}

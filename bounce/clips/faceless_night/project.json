@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "id": "faceless_night",
+ "title": "Faceless Night",
+ "request": "You may also test them and verify them with a best but short preivew videos.",
+ "workflow": "video",
+ "state": "requested",
+ "created": "2026-12-14T18:23:59",
+ "updated": "2026-12-14T18:26:31",
+ "history": [
+  {
+   "ts": "2026-12-14T18:23:59",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_06",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": []
+ },
+ "cast": [],
+ "environments": [],
+ "assets": {},
+ "audio": {},
+ "render": {
+  "authorized_budget": {
+   "renderer": "Blender 3.6 legacy EEVEE on Intel HD 4600",
+   "resolution": "540x960",
+   "frames": 200,
+   "max_seconds_per_frame": 60.0,
+   "stop_conditions": [
+    "first driver reset or crash",
+    "a frame slower than max_seconds_per_frame",
+    "memory pressure"
+   ],
+   "user_said": "You may also test them and verify them with a best but short preivew videos.",
+   "ts": "2026-12-14T18:26:31"
+  }
+ },
+ "approvals": {},
+ "feedback": [],
+ "revisions": [],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

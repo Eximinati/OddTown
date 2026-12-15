@@ -1,0 +1,618 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "nora": "s02:nora",
+  "vance": "s02:vance",
+  "marcus": "s02:marcus"
+ },
+ "aspect": "9:16",
+ "beats": [
+  {
+   "text": "Every student gets one brass key: twist it once and your mistake bursts into sparks.",
+   "set": "school_hallway",
+   "lighting": "bright_everyday",
+   "life": [0, 0],
+   "place": {
+    "kai": [-6.8, -1.8, -45]
+   },
+   "props": [
+    {"prop": "brass_key", "name": "hero_key", "on": "kai_locker_shelf", "yaw": 18}
+   ],
+   "fx": [
+    {"kind": "motes", "pos": [-3.0, -2.0, 3.0], "at": "w7", "dur": 2.2},
+    {"kind": "light_pulse", "pos": [-3.0, -1.8, 3.2], "at": "w9", "dur": 0.9, "color": "#FCD34D", "intensity": 1.4}
+   ],
+   "sfx": [
+    ["whoosh", 0.0, 0.55],
+    ["ding", "w4", 0.6]
+   ],
+   "do": [
+    {"who": "kai", "do": "run", "to": [-3.2, -1.8], "at": 0},
+    {"who": "kai", "do": "turn", "yaw": 20, "at": "w5"},
+    {"who": "kai", "do": "hold", "item": "brass_key", "at": "w5"},
+    {"who": "kai", "do": "face", "face": "determined", "at": 0}
+   ],
+   "shots": [
+    {"at": 0, "type": "top_down", "on": "kai", "az": -15, "world_az": true, "follow": true, "punch": true},
+    {"at": "w3", "type": "object", "on": "prop:hero_key", "az": 0, "world_az": true, "el": 16, "fov": 26, "size": 1.1},
+    {"at": "w7", "type": "low_angle", "on": "kai", "az": -20, "world_az": true, "punch": true},
+    {"at": "w11", "type": "extreme_close", "on": "kai", "az": 18, "world_az": true}
+   ]
+  },
+  {
+   "text": "The catch? Every drop of blame slams onto whoever is standing closest to your key.",
+   "set": "school_hallway",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [-3.2, -2.0, 18],
+    "marcus": [3.2, -2.2, -25]
+   },
+   "props": [
+    {"prop": "brass_key", "name": "shelf_key", "on": "kai_locker_shelf", "yaw": 12}
+   ],
+   "fx": [
+    {"kind": "shockwave", "pos": [0.0, -2.1, 3.0], "at": "w4", "dur": 0.9, "radius": 4.0},
+    {"kind": "light_pulse", "pos": [3.2, -2.2, 3.8], "at": "w5", "dur": 0.8, "color": "#4fd1c5", "intensity": 1.8}
+   ],
+   "sfx": [
+    ["thud", "w5", 0.75]
+   ],
+   "do": [
+    {"who": "kai", "do": "hold", "item": "brass_key", "at": 0, "until": "w7"},
+    {"who": "kai", "do": "gaze", "dir": "right", "at": "w4"},
+    {"who": "kai", "do": "face", "face": "suspicious", "at": "w3"},
+    {"who": "marcus", "do": "face", "face": "shocked", "at": "w5"},
+    {"who": "marcus", "do": "pose", "pose": "recoil", "at": "w5"}
+   ],
+   "shots": [
+    {"at": 0, "type": "close", "on": "kai", "az": -18, "world_az": true},
+    {"at": "w4", "type": "two_shot", "on": "kai", "partner": "marcus", "dutch": -7, "kick": true},
+    {"at": "w9", "type": "reaction", "on": "marcus", "az": 18, "world_az": true, "punch": true}
+   ]
+  },
+  {
+   "text": "Cheat on a test? Twist it—and Marcus takes the folder while sparks scatter everywhere.",
+   "set": "classroom",
+   "lighting": "bright_everyday",
+   "life": [0, 0],
+   "place": {
+    "kai": [-3.4, -4.2, -22],
+    "marcus": [2.8, -3.6, 22]
+   },
+   "fx": [
+    {"kind": "time_reset", "pos": [-3.4, -4.2, 3.4], "at": "w4", "dur": 1.0},
+    {"kind": "motes", "pos": [-0.2, -3.8, 3.2], "at": "w4", "dur": 2.2},
+    {"kind": "light_pulse", "pos": [2.8, -3.6, 3.2], "at": "w7", "dur": 0.9, "color": "#4fd1c5", "intensity": 1.6}
+   ],
+   "sfx": [
+    ["whoosh", "w4", 0.55],
+    ["thud", "w7", 0.65]
+   ],
+   "do": [
+    {"who": "kai", "do": "hold", "item": "brass_key", "at": 0, "until": "w5"},
+    {"who": "kai", "do": "face", "face": "smirking", "at": "w3"},
+    {"who": "marcus", "do": "hold", "item": "exam_folder", "at": "w6"},
+    {"who": "marcus", "do": "face", "face": "scared", "at": "w6"},
+    {"who": "marcus", "do": "pose", "pose": "recoil", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "two_shot", "on": "kai", "partner": "marcus", "az": 8, "world_az": true},
+    {"at": "w4", "type": "extreme_close", "on": "kai", "az": -14, "world_az": true, "punch": true},
+    {"at": "w8", "type": "low_angle", "on": "marcus", "az": -8, "world_az": true, "kick": true}
+   ]
+  },
+  {
+   "text": "Wait too long and someone swaps it, so I locked my brass key away first.",
+   "set": "school_hallway",
+   "lighting": "bright_everyday",
+   "life": [0, 0],
+   "place": {
+    "kai": [-2.8, -2.5, 42]
+   },
+   "props": [
+    {"prop": "brass_key", "name": "kai_locker_key", "on": "kai_locker_shelf", "yaw": 14}
+   ],
+   "sfx": [
+    ["tick", "w8", 0.7]
+   ],
+   "do": [
+    {"who": "kai", "do": "pose", "pose": "lean_inspect", "at": 0},
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "kai", "do": "gaze", "dir": "left", "at": "w4"},
+    {"who": "kai", "do": "pose", "pose": "guard_chest", "at": "w10"}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "kai", "az": 22, "world_az": true},
+    {"at": "w5", "type": "object", "on": "prop:kai_locker_key", "az": 0, "world_az": true, "el": 16, "fov": 26, "size": 1.05},
+    {"at": "w10", "type": "high_angle", "on": "kai", "az": -20, "world_az": true}
+   ]
+  },
+  {
+   "text": "My best friend Nora went further. She knotted a teal library tag onto her key.",
+   "set": "school_library",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "nora": [-4.4, 1.4, -18],
+    "kai": [0.2, 1.6, 22]
+   },
+   "props": [
+    {"prop": "library_slip", "name": "nora_slip", "on": "study_table", "x": -3.2, "y": -1.2, "yaw": -16},
+    {"prop": "tagged_key", "name": "nora_tag_key", "on": "study_table", "x": -2.1, "y": -0.9, "yaw": 28}
+   ],
+   "fx": [
+    {"kind": "glow", "pos": [-2.1, -1.3, 2.55], "at": "w6", "dur": 2.0, "scale": 1.0, "intensity": 1.1}
+   ],
+   "sfx": [
+    ["ding", "w7", 0.45]
+   ],
+   "do": [
+    {"who": "nora", "do": "hold", "item": "tagged_key", "at": 0, "until": "w7"},
+    {"who": "nora", "do": "face", "face": "confident", "at": 0},
+    {"who": "nora", "do": "gaze", "dir": "right", "at": "w4"},
+    {"who": "kai", "do": "face", "face": "curious", "at": "w2"}
+   ],
+   "shots": [
+    {"at": 0, "type": "two_shot", "on": "nora", "partner": "kai", "az": 10, "world_az": true},
+    {"at": "w5", "type": "close", "on": "nora", "az": -16, "world_az": true},
+    {"at": "w9", "type": "object", "on": "prop:nora_tag_key", "az": 0, "world_az": true, "el": 8, "fov": 26, "size": 0.90}
+   ]
+  },
+  {
+   "text": "Across the hallway, Marcus smiled beside his locker. Rumor was he burned half his luck.",
+   "set": "school_hallway",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "marcus": [3.5, -2.5, 22],
+    "kai": [-3.6, -2.2, -25]
+   },
+   "props": [
+    {"prop": "brass_key", "name": "kai_shelf", "on": "kai_locker_shelf", "yaw": 12}
+   ],
+   "do": [
+    {"who": "marcus", "do": "face", "face": "smirking", "at": 0},
+    {"who": "marcus", "do": "gaze", "dir": "left", "at": "w3"},
+    {"who": "marcus", "do": "pose", "pose": "guard_chest", "at": "w6"},
+    {"who": "kai", "do": "face", "face": "suspicious", "at": "w5"}
+   ],
+   "shots": [
+    {"at": 0, "type": "low_angle", "on": "marcus", "az": -18, "world_az": true},
+    {"at": "w5", "type": "extreme_close", "on": "marcus", "az": 15, "world_az": true, "punch": true},
+    {"at": "w10", "type": "two_shot", "on": "kai", "partner": "marcus", "az": -22, "world_az": true}
+   ]
+  },
+  {
+   "text": "Until Friday morning, when Vance stormed into the classroom holding the stolen red exam folder.",
+   "set": "classroom",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [-2.8, -3.5, -18],
+    "vance": [4.0, -4.8, 30]
+   },
+   "fx": [
+    {"kind": "glow", "pos": [4.0, -4.5, 3.3], "at": 0.0, "dur": 2.4, "scale": 1.3, "intensity": 1.2}
+   ],
+   "sfx": [
+    ["thud", 0.0, 0.75]
+   ],
+   "do": [
+    {"who": "vance", "do": "run", "to": [2.2, -3.5], "at": 0},
+    {"who": "vance", "do": "turn", "yaw": 42, "at": "w6"},
+    {"who": "vance", "do": "hold", "item": "exam_folder", "at": 0},
+    {"who": "vance", "do": "face", "face": "angry", "at": 0},
+    {"who": "kai", "do": "face", "face": "shocked", "at": "w5"},
+    {"who": "kai", "do": "pose", "pose": "recoil", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "vance", "az": 20, "world_az": true, "crash": true},
+    {"at": "w5", "type": "low_angle", "on": "vance", "az": 16, "world_az": true, "dutch": 7},
+    {"at": "w10", "type": "reaction", "on": "kai", "az": -15, "world_az": true, "punch": true}
+   ]
+  },
+  {
+   "text": "Vance slammed the desk and pointed straight at me. At dismissal, I would be expelled.",
+   "set": "classroom",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "kai": [-2.8, -3.6, -24],
+    "vance": [2.2, -3.6, 40]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "stolen_folder", "on": "student_desk_front", "yaw": -18}
+   ],
+   "fx": [
+    {"kind": "shockwave", "pos": [0.0, 0.8, 2.5], "at": "w2", "dur": 0.7, "radius": 2.6}
+   ],
+   "sfx": [
+    ["thud", "w2", 0.85],
+    ["ding", "w9", 0.55]
+   ],
+   "do": [
+    {"who": "vance", "do": "face", "face": "angry@0.9", "at": 0},
+    {"who": "vance", "do": "point", "xy": [-2.8, -3.6], "at": "w4"},
+    {"who": "kai", "do": "face", "face": "scared", "at": "w4"},
+    {"who": "kai", "do": "pose", "pose": "recoil", "at": "w6"},
+    {"who": "kai", "do": "accent", "name": "sweat", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "two_shot", "on": "kai", "partner": "vance", "dutch": -8},
+    {"at": "w4", "type": "close", "on": "vance", "az": -12, "world_az": true, "shout": true},
+    {"at": "w9", "type": "object", "on": "prop:stolen_folder", "az": -8, "world_az": true, "el": 8, "fov": 26, "size": 0.95},
+    {"at": "w12", "type": "close", "on": "kai", "az": 16, "world_az": true, "punch": true}
+   ]
+  },
+  {
+   "text": "Wait—silver shimmer curled across my shoes, while my own brass key never left me.",
+   "set": "classroom",
+   "lighting": "supernatural_mystery",
+   "life": [0, 0],
+   "place": {
+    "kai": [-3.2, -3.5, -10]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "desk_folder", "on": "student_desk_front", "yaw": -12}
+   ],
+   "fx": [
+    {"kind": "motes", "pos": [-3.2, -3.1, 1.2], "at": 0.0, "dur": 3.0},
+    {"kind": "glow", "pos": [-3.2, -3.3, 0.9], "at": 0.0, "dur": 2.8, "scale": 1.4, "intensity": 1.6}
+   ],
+   "sfx": [
+    ["sparkle", "w2", 0.65]
+   ],
+   "do": [
+    {"who": "kai", "do": "pose", "pose": "lean_inspect", "at": 0},
+    {"who": "kai", "do": "gaze", "dir": "down", "at": 0},
+    {"who": "kai", "do": "face", "face": "surprised", "at": "w2"},
+    {"who": "kai", "do": "hold", "item": "brass_key", "at": "w7"},
+    {"who": "kai", "do": "face", "face": "determined", "at": "w9"},
+    {"who": "kai", "do": "gaze", "dir": "center", "at": "w9"}
+   ],
+   "shots": [
+    {"at": 0, "type": "low_angle", "on": "kai", "az": 6, "world_az": true},
+    {"at": "w4", "type": "high_angle", "on": "kai", "az": -4, "world_az": true},
+    {"at": "w9", "type": "extreme_close", "on": "kai", "az": 4, "world_az": true, "punch": true}
+   ]
+  },
+  {
+   "text": "Only three people stood close enough that morning. Marcus waited calmly in the hallway first.",
+   "set": "school_hallway",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [-5.4, -3.4, -45],
+    "marcus": [3.2, -2.4, 24]
+   },
+   "do": [
+    {"who": "kai", "do": "run", "to": [-1.8, -1.6], "at": 0},
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "marcus", "do": "face", "face": "confident", "at": 0},
+    {"who": "marcus", "do": "gaze", "dir": "left", "at": "w5"}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "kai", "az": -48, "world_az": true, "follow": true},
+    {"at": "w6", "type": "two_shot", "on": "kai", "partner": "marcus", "az": -12, "world_az": true},
+    {"at": "w11", "type": "close", "on": "marcus", "az": 18, "world_az": true}
+   ]
+  },
+  {
+   "text": "Marcus smirked beside his open locker. Right on the shelf gleamed an untouched key.",
+   "set": "school_hallway",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [-1.8, -2.2, -32],
+    "marcus": [3.2, -2.4, 28]
+   },
+   "props": [
+    {"prop": "tagged_key", "name": "marcus_planted_key", "on": "marcus_locker_shelf", "yaw": 152}
+   ],
+   "do": [
+    {"who": "marcus", "do": "face", "face": "smirking", "at": 0},
+    {"who": "marcus", "do": "point", "xy": [4.5, -6.5], "at": "w3"},
+    {"who": "marcus", "do": "pose", "pose": "guard_chest", "at": "w9"},
+    {"who": "marcus", "do": "turn", "yaw": 12, "at": "w9"},
+    {"who": "kai", "do": "face", "face": "suspicious", "at": "w5"},
+    {"who": "kai", "do": "gaze", "dir": "right", "at": "w5"}
+   ],
+   "shots": [
+    {"at": 0, "type": "push_in", "on": "kai", "az": -20, "world_az": true},
+    {"at": "w5", "type": "object", "on": "prop:marcus_planted_key", "az": 0, "world_az": true, "el": 16, "fov": 26, "size": 1.15},
+    {"at": "w11", "type": "close", "on": "marcus", "az": 20, "world_az": true}
+   ]
+  },
+  {
+   "text": "Next I checked Vance behind the library counter. His plain brass key rested right there.",
+   "set": "school_library",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "kai": [3.8, 2.4, -18],
+    "vance": [7.2, -2.5, 22]
+   },
+   "props": [
+    {"prop": "brass_key", "name": "vance_key", "on": "reserve_counter", "x": 7.4, "y": -5.3, "yaw": -20}
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "vance", "do": "face", "face": "annoyed", "at": 0},
+    {"who": "vance", "do": "pose", "pose": "guard_chest", "at": "w3"},
+    {"who": "kai", "do": "gaze", "dir": "down", "at": "w8"}
+   ],
+   "shots": [
+    {"at": 0, "type": "two_shot", "on": "kai", "partner": "vance", "az": -10, "world_az": true},
+    {"at": "w5", "type": "close", "on": "vance", "az": -14, "world_az": true},
+    {"at": "w9", "type": "object", "on": "prop:vance_key", "az": -6, "world_az": true, "el": 10, "fov": 25, "size": 0.95}
+   ]
+  },
+  {
+   "text": "That left only one friend beside my front row. I hurried toward Nora's table.",
+   "set": "school_library",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [4.6, 1.3, 48],
+    "nora": [-4.4, 1.4, -20]
+   },
+   "props": [
+    {"prop": "library_slip", "name": "table_slip", "on": "study_table", "x": -3.1, "y": -1.2, "yaw": 12}
+   ],
+   "do": [
+    {"who": "kai", "do": "run", "to": [0.6, 3.1], "at": 0},
+    {"who": "kai", "do": "turn", "yaw": 24, "at": "w6"},
+    {"who": "kai", "do": "face", "face": "worried", "at": 0},
+    {"who": "nora", "do": "face", "face": "nervous", "at": "w4"},
+    {"who": "nora", "do": "pose", "pose": "guard_chest", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "kai", "az": 48, "world_az": true, "follow": true},
+    {"at": "w6", "type": "two_shot", "on": "nora", "partner": "kai", "az": -8, "world_az": true},
+    {"at": "w11", "type": "close", "on": "nora", "az": -18, "world_az": true}
+   ]
+  },
+  {
+   "text": "Where did it go? Nora checked beside her library slip—only empty wood stared quietly back.",
+   "set": "school_library",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "nora": [-5.4, 1.4, -20],
+    "kai": [0.8, 1.8, 22]
+   },
+   "props": [
+    {"prop": "library_slip", "name": "alone_slip", "on": "study_table", "x": -2.8, "y": -1.1, "yaw": 14}
+   ],
+   "sfx": [
+    ["thud", "w9", 0.6]
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "face": "angry", "at": 0},
+    {"who": "nora", "do": "pose", "pose": "lean_inspect", "at": "w3"},
+    {"who": "nora", "do": "face", "face": "scared", "at": "w5"},
+    {"who": "nora", "do": "accent", "name": "sweat", "at": "w5"},
+    {"who": "nora", "do": "pose", "pose": "recoil", "at": "w9"}
+   ],
+   "shots": [
+    {"at": 0, "type": "extreme_close", "on": "kai", "az": 16, "world_az": true, "punch": true},
+    {"at": "w4", "type": "close", "on": "nora", "az": -15, "world_az": true},
+    {"at": "w9", "type": "object", "on": "prop:alone_slip", "az": -6, "world_az": true, "el": 8, "fov": 26, "size": 0.95},
+    {"at": "w12", "type": "low_angle", "on": "nora", "az": -20, "world_az": true, "dutch": -7}
+   ]
+  },
+  {
+   "text": "You framed me, Nora! Eyes misting, she raised her torn library slip for proof.",
+   "set": "school_library",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "nora": [-4.4, 1.4, -16],
+    "kai": [0.2, 1.6, 25]
+   },
+   "do": [
+    {"who": "kai", "do": "face", "face": "angry@0.9", "at": 0},
+    {"who": "kai", "do": "point", "xy": [-4.4, 1.4], "at": 0},
+    {"who": "nora", "do": "face", "face": "sad@0.9", "at": "w2"},
+    {"who": "nora", "do": "accent", "name": "tear", "at": "w2"},
+    {"who": "nora", "do": "hold", "item": "library_slip", "at": "w7"}
+   ],
+   "shots": [
+    {"at": 0, "type": "low_angle", "on": "kai", "az": 14, "world_az": true, "shout": true},
+    {"at": "w4", "type": "reaction", "on": "nora", "az": -18, "world_az": true},
+    {"at": "w9", "type": "close", "on": "nora", "az": 12, "world_az": true, "punch": true}
+   ]
+  },
+  {
+   "text": "Look closely at the tear, Kai! My lost tag came right off this library slip!",
+   "set": "school_library",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "nora": [-4.4, 1.4, -18],
+    "kai": [0.2, 1.6, 22]
+   },
+   "fx": [
+    {"kind": "glow", "pos": [-4.0, 1.0, 3.0], "at": "w9", "dur": 1.6, "scale": 1.1, "intensity": 1.3}
+   ],
+   "sfx": [
+    ["sparkle", "w10", 0.55]
+   ],
+   "do": [
+    {"who": "nora", "do": "hold", "item": "library_slip", "at": 0},
+    {"who": "nora", "do": "face", "face": "determined", "at": 0},
+    {"who": "kai", "do": "pose", "pose": "lean_inspect", "at": "w4"},
+    {"who": "kai", "do": "face", "face": "surprised", "at": "w9"}
+   ],
+   "shots": [
+    {"at": 0, "type": "extreme_close", "on": "nora", "az": -12, "world_az": true, "punch": true},
+    {"at": "w5", "type": "two_shot", "on": "kai", "partner": "nora", "az": 12, "world_az": true},
+    {"at": "w10", "type": "close", "on": "kai", "az": 18, "world_az": true}
+   ]
+  },
+  {
+   "text": "Suddenly Marcus's locker flashed back in my mind. That corner inside held Nora's teal tag!",
+   "set": "school_hallway",
+   "lighting": "supernatural_mystery",
+   "life": [0, 0],
+   "place": {
+    "marcus": [3.2, -2.4, 24]
+   },
+   "props": [
+    {"prop": "tagged_key", "name": "flashback_key", "on": "marcus_locker_shelf", "yaw": -24}
+   ],
+   "fx": [
+    {"kind": "motes", "pos": [4.5, -5.6, 3.6], "at": 0.0, "dur": 2.4}
+   ],
+   "sfx": [
+    ["whoosh", 0.0, 0.75],
+    ["thud", "w8", 0.8]
+   ],
+   "do": [
+    {"who": "marcus", "do": "face", "face": "smirking", "at": 0}
+   ],
+   "shots": [
+    {"at": 0, "type": "object", "on": "prop:flashback_key", "az": 1, "world_az": true, "el": 16, "fov": 26, "size": 1.15, "crash": true},
+    {"at": "w4", "type": "close", "on": "marcus", "az": -16, "world_az": true, "dutch": 8, "punch": true},
+    {"at": "w8", "type": "object", "on": "prop:flashback_key", "az": 1, "world_az": true, "el": 15, "fov": 24, "size": 1.15, "dutch": -7},
+    {"at": "w12", "type": "reaction", "on": "marcus", "az": 18, "world_az": true, "punch": true}
+   ]
+  },
+  {
+   "text": "Marcus broke his own luck first, framed me, and used her tag as his alibi!",
+   "set": "school_library",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "kai": [0.2, 1.6, 22],
+    "nora": [-4.4, 1.4, -18]
+   },
+   "sfx": [
+    ["whoosh", "w9", 0.6]
+   ],
+   "do": [
+    {"who": "kai", "do": "face", "face": "determined@0.9", "at": 0},
+    {"who": "nora", "do": "hold", "item": "library_slip", "at": 0},
+    {"who": "nora", "do": "face", "face": "determined", "at": "w3"},
+    {"who": "kai", "do": "run", "to": [6.5, 2.2], "at": "w8"}
+   ],
+   "shots": [
+    {"at": 0, "type": "extreme_close", "on": "kai", "az": 16, "world_az": true, "punch": true},
+    {"at": "w5", "type": "two_shot", "on": "nora", "partner": "kai", "az": -10, "world_az": true},
+    {"at": "w9", "type": "tracking", "on": "kai", "az": 20, "world_az": true, "follow": true}
+   ]
+  },
+  {
+   "text": "We sprinted back to the hallway just before the bell. Marcus boasted near Vance's shoulder.",
+   "set": "school_hallway",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "kai": [-8.8, -3.0, -45],
+    "nora": [-7.4, 2.5, -25],
+    "vance": [-1.2, 2.2, -18],
+    "marcus": [3.4, -2.3, 30]
+   },
+   "sfx": [
+    ["ding", "w6", 0.65]
+   ],
+   "do": [
+    {"who": "kai", "do": "run", "to": [-4.6, -1.2], "at": 0},
+    {"who": "kai", "do": "turn", "yaw": -28, "at": "w6"},
+    {"who": "nora", "do": "run", "to": [-4.2, 2.6], "at": 0},
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "marcus", "do": "face", "face": "laughing", "at": "w4"},
+    {"who": "vance", "do": "face", "face": "suspicious", "at": "w7"}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "kai", "az": -48, "world_az": true, "follow": true},
+    {"at": "w5", "type": "low_angle", "on": "marcus", "az": -18, "world_az": true},
+    {"at": "w10", "type": "two_shot", "on": "vance", "partner": "marcus", "az": 10, "world_az": true}
+   ]
+  },
+  {
+   "text": "Look inside Marcus's locker right now! I raised Nora's library slip right beside his shelf.",
+   "set": "school_hallway",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "kai": [-4.4, -1.6, -24],
+    "nora": [-4.2, 2.6, -20],
+    "vance": [-0.2, 2.2, -18],
+    "marcus": [3.8, -2.2, 32]
+   },
+   "props": [
+    {"prop": "tagged_key", "name": "proof_key", "on": "marcus_locker_shelf", "yaw": -22}
+   ],
+   "do": [
+    {"who": "kai", "do": "hold", "item": "library_slip", "at": 0},
+    {"who": "kai", "do": "face", "face": "angry@0.9", "at": 0},
+    {"who": "kai", "do": "point", "xy": [4.5, -6.5], "at": "w4"},
+    {"who": "marcus", "do": "face", "face": "nervous", "at": "w5"},
+    {"who": "marcus", "do": "accent", "name": "sweat", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "low_angle", "on": "kai", "az": 16, "world_az": true, "dutch": 8, "shout": true},
+    {"at": "w5", "type": "reaction", "on": "marcus", "az": -20, "world_az": true, "punch": true},
+    {"at": "w9", "type": "close", "on": "vance", "az": 12, "world_az": true},
+    {"at": "w12", "type": "object", "on": "prop:proof_key", "az": -18, "world_az": true, "el": 16, "fov": 26, "size": 1.15}
+   ]
+  },
+  {
+   "text": "Vance grabbed the tagged key off the shelf and pointed West. Marcus froze in panic.",
+   "set": "school_hallway",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "kai": [-4.8, -1.6, -22],
+    "vance": [0.2, 1.8, -20],
+    "marcus": [4.4, -2.2, 28]
+   },
+   "sfx": [
+    ["thud", "w8", 0.85]
+   ],
+   "do": [
+    {"who": "vance", "do": "hold", "item": "tagged_key", "at": 0},
+    {"who": "vance", "do": "face", "face": "angry@0.9", "at": 0},
+    {"who": "vance", "do": "point", "xy": [-14.0, 0.0], "at": "w6"},
+    {"who": "marcus", "do": "face", "face": "scared@0.9", "at": "w7"},
+    {"who": "marcus", "do": "pose", "pose": "recoil", "at": "w8"},
+    {"who": "marcus", "do": "accent", "name": "sweat", "at": "w8"}
+   ],
+   "shots": [
+    {"at": 0, "type": "extreme_close", "on": "vance", "az": -14, "world_az": true, "crash": true},
+    {"at": "w5", "type": "close", "on": "vance", "az": 16, "world_az": true, "shout": true},
+    {"at": "w9", "type": "reaction", "on": "marcus", "az": -18, "world_az": true, "dutch": -8, "kick": true},
+    {"at": "w12", "type": "high_angle", "on": "marcus", "az": 16, "world_az": true}
+   ]
+  },
+  {
+   "text": "Nora reclaimed her key and I locked mine inside. Never trust anyone holding shortcuts.",
+   "set": "school_hallway",
+   "lighting": "bright_everyday",
+   "life": [0, 0],
+   "place": {
+    "kai": [-3.6, -2.0, -18],
+    "nora": [-8.2, -1.8, -24]
+   },
+   "props": [
+    {"prop": "brass_key", "name": "safe_key", "on": "kai_locker_shelf", "yaw": 12}
+   ],
+   "sfx": [
+    ["sparkle", "w6", 0.5]
+   ],
+   "do": [
+    {"who": "nora", "do": "hold", "item": "tagged_key", "at": 0},
+    {"who": "nora", "do": "face", "face": "happy", "at": 0},
+    {"who": "kai", "do": "face", "face": "happy", "at": "w3"},
+    {"who": "kai", "do": "pose", "pose": "guard_chest", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "object", "on": "prop:safe_key", "az": 0, "world_az": true, "el": 16, "fov": 26, "size": 1.05},
+    {"at": "w5", "type": "two_shot", "on": "nora", "partner": "kai", "az": 12, "world_az": true},
+    {"at": "w10", "type": "close", "on": "kai", "az": -16, "world_az": true, "punch": true}
+   ]
+  }
+ ]
+}

@@ -67,6 +67,16 @@
   },
   {
    "words": [
+    "sword"
+   ],
+   "need": [
+    "held:sword_crystal",
+    "prop:sword_crystal",
+    "prop:heaven_sword"
+   ]
+  },
+  {
+   "words": [
     "homework",
     "notebook"
    ],
@@ -347,6 +357,32 @@
    ],
    "need": [
     "held:library_slip",
+    "prop:library_slip",
+    "held:tagged_key",
+    "prop:tagged_key"
+   ]
+  },
+  {
+   "words": [
+    "key",
+    "keys",
+    "keychain"
+   ],
+   "need": [
+    "held:brass_key",
+    "prop:brass_key",
+    "held:tagged_key",
+    "prop:tagged_key"
+   ]
+  },
+  {
+   "words": [
+    "tag"
+   ],
+   "need": [
+    "held:tagged_key",
+    "prop:tagged_key",
+    "held:library_slip",
     "prop:library_slip"
    ]
   },
@@ -365,7 +401,8 @@
    ],
    "need": [
     "set:dining_room",
-    "set:kitchen"
+    "set:kitchen",
+    "prop:kitchen_hall"
    ]
   },
   {
@@ -399,13 +436,24 @@
    "words": [
     "hallway",
     "hall",
-    "halls"
+    "halls",
+    "corridor"
    ],
    "need": [
+    "set:school_hallway",
     "set:school_hall",
     "set:school_hall_night",
     "set:maze_hall",
     "set:maze_deadend"
+   ]
+  },
+  {
+   "words": [
+    "locker",
+    "lockers"
+   ],
+   "need": [
+    "set:school_hallway"
    ]
   },
   {
@@ -813,7 +861,10 @@
     "verb:fly",
     "verb:land",
     "creature:firefly",
-    "creature:iron_dragon"
+    "creature:iron_dragon",
+    "prop:walking_mountain_clean",
+    "prop:walking_mountain_dirty",
+    "prop:sky_carp"
    ]
   },
   {
@@ -1029,7 +1080,10 @@
     "beast"
    ],
    "need": [
-    "creature:iron_dragon"
+    "creature:iron_dragon",
+    "prop:ink_dragon",
+    "prop:calligraphy_stroke",
+    "prop:spirit_dragon"
    ]
   },
   {
@@ -1070,6 +1124,90 @@
    ],
    "need": [
     "sign"
+   ]
+  },
+  {
+   "words": [
+    "broom"
+   ],
+   "need": [
+    "prop:founder_broom"
+   ]
+  },
+  {
+   "words": [
+    "spear"
+   ],
+   "need": [
+    "prop:dragon_spear"
+   ]
+  },
+  {
+   "words": [
+    "moon"
+   ],
+   "need": [
+    "prop:moon",
+    "prop:dust_ring"
+   ]
+  },
+  {
+   "words": [
+    "frog"
+   ],
+   "need": [
+    "prop:leaf_frog"
+   ]
+  },
+  {
+   "words": [
+    "leaf"
+   ],
+   "need": [
+    "prop:leaf_frog"
+   ]
+  },
+  {
+   "words": [
+    "blossom"
+   ],
+   "need": [
+    "prop:blossom",
+    "held:blossom"
+   ]
+  },
+  {
+   "words": [
+    "pot"
+   ],
+   "need": [
+    "prop:rice_pot"
+   ]
+  },
+  {
+   "words": [
+    "stove"
+   ],
+   "need": [
+    "prop:brick_stove"
+   ]
+  },
+  {
+   "words": [
+    "mountain"
+   ],
+   "need": [
+    "prop:walking_mountain_clean",
+    "prop:walking_mountain_dirty"
+   ]
+  },
+  {
+   "words": [
+    "lantern"
+   ],
+   "need": [
+    "prop:life_lantern",
+    "prop:life_lantern_dead"
    ]
   }
  ]

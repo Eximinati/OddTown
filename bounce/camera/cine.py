@@ -55,6 +55,8 @@ TYPES = {
     "low_angle": dict(purpose="power, threat, wonder", size=0.7, top_y=0.14, el=-9, fov=40, move="push", amount=0.10),
     "high_angle": dict(purpose="smallness, overview of staging", size=0.5, top_y=0.2, el=26, fov=36, move="push",
                        amount=0.08),
+    "top_down": dict(purpose="overhead surveillance / drop-in view", size=0.44, top_y=0.22, el=62, fov=40, move="push",
+                     amount=0.08),
     "tracking": dict(purpose="move with a walker", size=0.55, top_y=0.17, el=3, fov=36, move="push", amount=0.05,
                      follow=True),
     "push_in": dict(purpose="rising attention", size=0.9, top_y=0.17, el=2, fov=34, move="push", amount=0.3, drift=0.4),
@@ -264,7 +266,7 @@ def analyse(S, cam, t0, t1, subs, targets=(), allow_occlusion=False, set_name=No
         c = cam.sample(t)
         # ---- surfaces: ceiling / empty floor / bare wall
         pos = c["pos"]
-        if not _inside_room(pos, 0.0) and (set_name or "").startswith("classroom"):
+        if not _inside_room(pos, 0.0) and ((set_name or "").startswith("classroom") or set_name in ("school_library", "school_hallway")):
             sky = sky_fraction(c)                     # was: any camera outside the room (flagged shots that showed no sky)
             if sky > 0.03:
                 score += 6.0 * sky
@@ -278,7 +280,8 @@ def analyse(S, cam, t0, t1, subs, targets=(), allow_occlusion=False, set_name=No
                 if all(q[2] > 0.1 for q in pr_) and (max(q[0] for q in pr_) - min(q[0] for q in pr_)) * (
                         max(q[1] for q in pr_) - min(q[1] for q in pr_)) >= 0.03:     # a speck does not count
                     rects.append((min(q[0] for q in pr_), min(q[1] for q in pr_), max(q[0] for q in pr_), max(q[1] for q in pr_)))
-        if _inside_room(pos):
+        import setinfo
+        if _inside_room(pos) and not setinfo.get(set_name or "").get("open_air"):     # open sky: no walls
             f, r, up = C._basis(c["pos"], c["target"], c["roll"])
             th = math.tan(math.radians(c["fov"]) / 2)
             n_c = n_f = n_w = n = 0

@@ -28,6 +28,8 @@ ROOT = os.path.dirname(BOUNCE)
 sys.path.insert(0, os.path.join(ROOT, "blender"))
 sys.path.insert(0, os.path.join(ROOT, "bounce", "core"))
 import provenance  # noqa: E402
+import styles as studio_styles  # noqa: E402
+import importlib  # noqa: E402
 MODE = provenance.mode_from_env()                   # ODDTOWN_MODE: "commercial" blocks every uncleared asset (see provenance.py)
 sys.path.insert(0, HERE)
 import builtins  # noqa: E402
@@ -43,6 +45,7 @@ def _bc_in(name):
 builtins.BC_IN = _bc_in
 import rbx_import  # noqa: E402
 import sets as bsets  # noqa: E402  (bounce/render/sets.py)
+import jointed_rig  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 bake_path, outdir = os.path.abspath(argv[0]), os.path.abspath(argv[1])
@@ -150,8 +153,9 @@ bsets.finish(LOOK)
 # ------------------------------------------------------------------ actors
 rigs = {}
 for name, avatar in data["actors"].items():
-    if avatar.startswith("s02:"):                   # Style 02 production candidate; a missing asset is an error
-        import style02_cast
+    if studio_styles.parse(avatar):                 # studio original; a missing asset is an error
+        prefix, cast_id = studio_styles.parse(avatar)
+        builder = importlib.import_module(studio_styles.STYLES[prefix][1])
         bad = [i for i, fr in enumerate(frames) if not os.path.isfile(fr["actors"][name].get("face") or "")]
         if bad:                                     # never borrow upstream face art on a later frame
             raise RuntimeError("%s: no composed face picture on frame %d" % (name, bad[0]))
@@ -160,10 +164,12 @@ for name, avatar in data["actors"].items():
             _why = [w for w in (provenance.check_path(_man, p) for p in sorted({fr["actors"][name]["face"] for fr in frames})) if w]
             if _why:
                 raise RuntimeError("Commercial gate: uncleared face picture(s): " + "; ".join(_why[:3]))
-        rig = style02_cast.import_cast(avatar[4:], name, face_path=frames[0]["actors"][name]["face"])
+        rig = builder.import_cast(cast_id, name, face_path=frames[0]["actors"][name]["face"])
     else:
+        if ":" in avatar:                           # a mistyped style prefix must not fall through to the legacy loader
+            raise RuntimeError("unknown studio style in cast entry %r (bounce/core/styles.py)" % avatar)
         if MODE == provenance.COMMERCIAL:           # legacy Roblox-origin avatars are diagnostic only
-            raise RuntimeError("Commercial gate: avatar %r is a legacy Roblox-origin asset; only s02:<id> may be used" % avatar)
+            raise RuntimeError("Commercial gate: avatar %r is a legacy Roblox-origin asset; only studio originals may be used" % avatar)
         cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
         adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
         rig = rbx_import.import_avatar(adir, name)
@@ -198,6 +204,7 @@ def _hand_item(kind, arm):
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "core"))
         import propinfo
         loc, rot = propinfo.grip(kind)
+        rot = propinfo.PROPS.get(kind, {}).get("grip_rot", rot)
         root = proplib.build(kind, parent=arm)
         root.location = loc
         root.rotation_euler = tuple(math.radians(a) for a in rot)
@@ -422,7 +429,7 @@ def _make_hole(aname):
 
 
 for aname in rigs:
-    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.08 for fr in frames):
+    if any(fr["actors"].get(aname, {}).get("loc", (0, 0, 0))[2] < -0.45 for fr in frames):
         _make_hole(aname)
 
 GROUND = {}      # (round x, round y) -> top of the floor there (sidewalks and paths sit above z = 0)
@@ -653,10 +660,16 @@ for i, fr in enumerate(frames):
         r.hide_render = not st.get("vis", True)
         r.keyframe_insert("hide_render", frame=f)
         for part, e in st["joints"].items():
+            if part not in rig["joints"] or part.endswith(("Elbow", "Knee")):
+                continue                                    # block rigs have no elbows or knees
             j = rig["joints"][part]
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e
             j.keyframe_insert("rotation_euler", frame=f)
+        if rig.get("jointed"):                              # elbows, knees, feet on the floor
+            for j in jointed_rig.pose_frame(rig, st["joints"], st["loc"][2]):
+                j.keyframe_insert("rotation_euler", frame=f)
+            rig["jointed"]["lift"].keyframe_insert("location", frame=f)
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
@@ -677,7 +690,7 @@ def _apply_frame(scn, *_):
         if name in HOLES:
             root, objs = HOLES[name]
             depth = -st["loc"][2]
-            show = vis and depth > 0.08
+            show = vis and depth > 0.45
             for o in objs:
                 o.hide_render = not show
             if show:
@@ -705,7 +718,7 @@ HOLE_Z = {}                         # (actor, frame) -> floor height under that 
 for _fi, _fr in enumerate(frames):
     for _n in HOLES:
         _st = _fr["actors"].get(_n)
-        if _st and _st["loc"][2] < -0.08:
+        if _st and _st["loc"][2] < -0.45:
             HOLE_Z[(_n, _fi + 1)] = _ground_z(_st["loc"][0], _st["loc"][1])
 bpy.app.handlers.frame_change_pre.append(_apply_frame)
 
@@ -756,7 +769,7 @@ def render_record():
         token_rev = json.load(f)["revision"]
     cast = {}
     for aname, avatar in data["actors"].items():
-        rec = rigs[aname]["data"].get("record") if avatar.startswith("s02:") else None
+        rec = rigs[aname]["data"].get("record") if studio_styles.parse(avatar) else None
         cast[aname] = ({"avatar": avatar, "assets": rec["dependencies"], "status": rec["status"]} if rec else
                        {"avatar": avatar, "status": "diagnostic-upstream-asset (not cleared for publishing)"})
     v = scene.view_settings

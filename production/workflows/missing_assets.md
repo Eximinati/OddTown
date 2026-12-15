@@ -1,5 +1,9 @@
 # Missing asset: search, adapt, build, register (in this order)
 
+The story is already decided (`story_bible.md`). Search and adapt only toward what it describes; a near match used in
+its place is a substitute and needs the user's yes.
+
+
 1. `python tools/oddtown.py assets --q "<words>" [--category X --style Y]`: exact id, then compatible variants, then adaptable ones.
 2. Adapt before building: a new outfit/hair for an existing actor is a NEW id and a NEW cast record version (`kai` stays `kai` v1.0.0; the
    variant is `kai` v1.1.0 or `s02:kai_winter`); old projects keep their pinned version.

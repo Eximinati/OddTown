@@ -94,6 +94,35 @@
    "ts": "2026-12-06T21:31:44",
    "sources": [],
    "note": null
+  },
+  {
+   "key": "brass key that undoes one mistake by shifting blame onto the nearest person culprit hides alibi by stealing the friend s tagged key",
+   "text": "Brass key that undoes one mistake by shifting blame onto the nearest person; culprit hides alibi by stealing the friend's tagged key",
+   "status": "picked",
+   "genres": [
+    "mystery",
+    "suspense",
+    "betrayal",
+    "drama"
+   ],
+   "ts": "2026-12-08T12:12:29",
+   "sources": [
+    "local:references/Roblox"
+   ],
+   "note": "One Undo (>90s thriller)"
+  },
+  {
+   "key": "when an ai driven war ends two survivors discover their perfect rooftop town is a looping fictional world built to keep them safe they risk returning to the broken real city",
+   "text": "When an AI-driven war ends, two survivors discover their perfect rooftop town is a looping fictional world built to keep them safe; they risk returning to the broken real city",
+   "status": "chosen",
+   "genres": [
+    "science-fiction",
+    "survival",
+    "mystery"
+   ],
+   "ts": "2026-12-12T02:09:14",
+   "sources": [],
+   "note": "Original preview premise; current production candidate uses Style 02 and cleared guild rooftop set"
   }
  ]
 }

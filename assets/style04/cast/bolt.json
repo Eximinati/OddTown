@@ -1,0 +1,88 @@
+{
+  "id": "bolt",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_04_robotic",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "service-robot",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s04-screen"
+  },
+  "face": {
+    "asset_id": "face-s04-screen",
+    "family": "A1",
+    "traits": {
+      "screen": "#63E9FF",
+      "eye_w": 0.95,
+      "eye_h": 1.25
+    },
+    "screen_color": "#0F141B"
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#E8DFC9"
+  },
+  "hair": {
+    "asset_id": "hair-s04-crest",
+    "color": "#D9722E"
+  },
+  "outfit": {
+    "asset_id": "outfit-s04-shell",
+    "shell": "#E8DFCB",
+    "joint": "#6B6663",
+    "dark": "#2E2B2B",
+    "scarf": "#A8442F",
+    "scarf_dark": "#8A3526"
+  },
+  "signature": "#D9722E",
+  "accessories": [],
+  "personality": "Careful repair robot who keeps every promise a little too literally.",
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.5
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 45,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 2,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s04-screen",
+    "face-s04-screen",
+    "hair-s04-crest",
+    "outfit-s04-shell"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, built to the look of the owner's design reference; not copied from any existing character.",
+  "face_screen": true
+}

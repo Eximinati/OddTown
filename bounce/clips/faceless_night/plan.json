@@ -1,0 +1,269 @@
+{
+  "cast": {
+    "ash": "s06:ash",
+    "june": "s06:june"
+  },
+  "beats": [
+    {
+      "text": "In this city, pretending costs you your face.",
+      "set": "moon_plaza",
+      "life": [
+        0,
+        0
+      ],
+      "place": {
+        "ash": [
+          9.0,
+          -0.5,
+          90
+        ]
+      },
+      "do": [
+        {
+          "who": "ash",
+          "do": "run",
+          "to": [
+            0.8,
+            0.0
+          ],
+          "at": 0
+        },
+        {
+          "who": "ash",
+          "do": "turn",
+          "at": "w3",
+          "yaw": 0
+        },
+        {
+          "who": "ash",
+          "do": "pose",
+          "at": "w5",
+          "pose": "hands_on_face"
+        }
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "medium",
+          "on": "ash",
+          "az": 8,
+          "follow": true
+        },
+        {
+          "at": "w4",
+          "type": "medium_close",
+          "on": "ash",
+          "az": 18
+        }
+      ]
+    },
+    {
+      "text": "We all paid years ago.",
+      "set": "moon_plaza",
+      "life": [
+        0,
+        0
+      ],
+      "place": {
+        "ash": [
+          2.6,
+          0.0,
+          12
+        ],
+        "june": [
+          -2.6,
+          -1.2,
+          -14
+        ]
+      },
+      "do": [
+        {
+          "who": "ash",
+          "do": "look",
+          "at": 0,
+          "turn": -30,
+          "nod": 8
+        }
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "low_angle",
+          "on": [
+            "ash",
+            "june"
+          ],
+          "az": 0
+        }
+      ]
+    },
+    {
+      "text": "Tonight I told June the truth.",
+      "set": "moon_plaza",
+      "life": [
+        0,
+        0
+      ],
+      "place": {
+        "ash": [
+          3.0,
+          0.0,
+          55
+        ],
+        "june": [
+          -2.6,
+          0.0,
+          -55
+        ]
+      },
+      "do": [
+        {
+          "who": "ash",
+          "do": "walk",
+          "to": [
+            1.6,
+            0.0
+          ],
+          "at": 0
+        },
+        {
+          "who": "ash",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "rarm.swing": 80,
+            "torso.pitch": 10
+          }
+        },
+        {
+          "who": "june",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "head.tilt": 16,
+            "head.nod": 8
+          }
+        }
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "two_shot",
+          "on": [
+            "ash",
+            "june"
+          ],
+          "az": -12,
+          "fov": 55
+        },
+        {
+          "at": "w3",
+          "type": "medium",
+          "on": "june",
+          "az": 20
+        }
+      ]
+    },
+    {
+      "text": "Then her chest began to glow.",
+      "set": "moon_plaza",
+      "life": [
+        0,
+        0
+      ],
+      "place": {
+        "ash": [
+          3.2,
+          0.0,
+          55
+        ],
+        "june": [
+          -1.6,
+          0.0,
+          -28
+        ]
+      },
+      "do": [
+        {
+          "who": "june",
+          "do": "pose",
+          "at": 0,
+          "pose": {
+            "head.nod": 26,
+            "arms.raise": [
+              28,
+              28
+            ],
+            "torso.pitch": -6
+          }
+        },
+        {
+          "who": "ash",
+          "do": "pose",
+          "at": "w4",
+          "pose": {
+            "arms.swing": [
+              55,
+              55
+            ],
+            "torso.pitch": -9
+          }
+        }
+      ],
+      "fx": [
+        {
+          "kind": "glow",
+          "at": "w1",
+          "pos": [
+            -1.45,
+            0.72,
+            2.45
+          ],
+          "color": "#FFC46B",
+          "scale": 0.75,
+          "dur": 1.6,
+          "intensity": 0.65
+        },
+        {
+          "kind": "light_pulse",
+          "at": "w3",
+          "pos": [
+            -1.4,
+            1.4,
+            2.4
+          ],
+          "color": "#FFB45A",
+          "peak": 200,
+          "dur": 1.2
+        },
+        {
+          "kind": "motes",
+          "at": "w3",
+          "pos": [
+            -1.5,
+            0.3,
+            2.4
+          ],
+          "color": "#FFD58A",
+          "mode": "rise",
+          "n": 22,
+          "dur": 1.6
+        }
+      ],
+      "shots": [
+        {
+          "at": 0,
+          "type": "medium_close",
+          "on": "june",
+          "az": 16
+        },
+        {
+          "at": "w4",
+          "type": "push_in",
+          "on": "june",
+          "az": 8
+        }
+      ]
+    }
+  ]
+}

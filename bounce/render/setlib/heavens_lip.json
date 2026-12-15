@@ -1,0 +1,60 @@
+{
+ "use": "a narrow spur of bare rock over the sea of cloud under a storm sky: broken stone gate with prayer ribbons (picture left), crooked pine at the tip, waterfall",
+ "look": "murim_storm",
+ "surface": "concrete",
+ "ambience": [
+  "amb_suburb",
+  30
+ ],
+ "stage": {
+  "x": [
+   -5,
+   5
+  ],
+  "y": [
+   -3,
+   8
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -6,
+   -8,
+   15
+  ],
+  [
+   5,
+   -10,
+   -15
+  ]
+ ],
+ "style": "style_03",
+ "obstacles": [
+  {
+   "id": "gate",
+   "x": [
+    5.4,
+    7.4
+   ],
+   "y": [
+    -6.5,
+    -2.4
+   ],
+   "h": 7.5
+  },
+  {
+   "id": "pine",
+   "x": [
+    -8.2,
+    -4.0
+   ],
+   "y": [
+    -12.4,
+    -10.0
+   ],
+   "h": 6.0
+  }
+ ],
+ "open_air": true
+}

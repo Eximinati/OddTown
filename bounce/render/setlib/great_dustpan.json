@@ -1,0 +1,35 @@
+{
+ "use": "the Great Dustpan: a giant dustpan-shaped mountain basin of soft gold-grey dust hills, pale rock walls, an old boat, a throne and an enormous sandal, open night sky",
+ "look": "murim_dust",
+ "surface": "concrete",
+ "ambience": [
+  "amb_suburb",
+  30
+ ],
+ "stage": {
+  "x": [
+   -7,
+   7
+  ],
+  "y": [
+   -5,
+   8
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -8,
+   -9,
+   15
+  ],
+  [
+   8,
+   -9,
+   -15
+  ]
+ ],
+ "style": "style_03",
+ "obstacles": [],
+ "open_air": true
+}

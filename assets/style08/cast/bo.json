@@ -1,0 +1,86 @@
+{
+  "id": "bo",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_08_murim",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "river_stone",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s08-bo"
+  },
+  "face": {
+    "asset_id": "face-s08-bo",
+    "family": "A1",
+    "traits": {
+      "eye_w": 0.7,
+      "eye_h": 0.6,
+      "brow_weight": 2.6
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#A9B0B4"
+  },
+  "hair": {
+    "asset_id": "hair-s08-bo",
+    "color": "#59636B"
+  },
+  "outfit": {
+    "asset_id": "outfit-s08-bo",
+    "stone": "#8D969D",
+    "stone_light": "#A9B1B5",
+    "sash": "#E07B2E",
+    "pants": "#5A5550",
+    "cloth": "#4E4A66"
+  },
+  "signature": "#E07B2E",
+  "accessories": [],
+  "personality": "Loud, pleased with himself, not very bright.",
+  "emotional_baseline": {
+    "emotion": "smirking",
+    "intensity": 0.9
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 73,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 2,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s08-bo",
+    "face-s08-bo",
+    "hair-s08-bo",
+    "outfit-s08-bo"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, designed from the written descriptions in the Broom story; no reference picture and no existing character."
+}

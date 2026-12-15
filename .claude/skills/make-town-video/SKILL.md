@@ -14,10 +14,12 @@ If `settings.json` is missing or a command says something isn't installed, use t
 
 ## 1. The story
 
-- **They pasted a script:** use it word for word. Only change it if they ask. If a line names something the engine
-  can't show (see step 3), tell them which line and suggest a small rewording.
-- **They gave an idea:** write the script with the `town-story-scripts` skill. Show them the script (just the text,
-  plus the title) and ask "Want me to make this, or change anything?" Wait for a yes.
+- **They pasted a script:** use it word for word. Only change it if they ask. The story bible is built around it. If a
+  line needs something the engine lacks, it gets built or they choose a stand-in; do not ask them to reword it.
+- **They gave an idea:** draft the script with the `town-story-scripts` skill, then run the **story bible** step
+  (`production/workflows/story_bible.md`: the `oddtown-novelist` agent). Show them the title and final narration and ask
+  "Want me to make this, or change anything?" Wait for a yes.
+- **They say "quick" or "simple":** skip the bible and say so.
 - **They have nothing:** use `town-story-scripts` to pitch 3 ideas and let them pick.
 - **Length:** for a first video suggest 45-60 seconds (renders faster). Default otherwise ~90 s.
 - Pick a short folder name: lowercase, underscores (`nose_grows`).
@@ -41,6 +43,9 @@ Before the first video in a session, read:
 2. The docstring at the top of `bounce/tools/plan_story.py` (the plan.json format and every verb).
 3. `examples/demo/plan.json` (a small working example).
 
+If there is a story bible, stage from `bible/production.json` (table in `production/workflows/story_bible.md`, section 6)
+and its `bible/coverage.json`: nothing gets swapped or dropped without the user's yes.
+
 Then fill in every beat:
 - `"cast"`: role -> character name (`{"leo": "red", "mia": "mia"}`).
 - Each beat: `"set"` (the place the line names: school_front, school_hall, cafeteria, bedroom, driveway, park,
@@ -50,8 +55,8 @@ Then fill in every beat:
 - Every object, place and action a line names must be on screen (props, `hold`, verbs). See STORY_PIPELINE.
 - Shots are automatic. Add `"shots"` only to fix a problem. Sizes are `wide`, `medium`, `close`, `xclose`.
 - Busy places get extras automatically; `"life": [walkers, groups]` changes it (`[0, 0]` = nobody).
-- If no set fits a place in the script, you can build one (STORY_PIPELINE "Making and keeping new sets"), or pick
-  the closest set. Tell the user which.
+- If no set fits a place in the script, build one (STORY_PIPELINE "Making and keeping new sets"). Use the closest set
+  instead only if the user says yes to it.
 
 ### Cinematic staging (Phase 1B, proven on `bounce/clips/room204_loop` and `blackboard_1b`)
 - **Shots by purpose, not numbers:** `{"at": "w4", "type": "insert", "on": "prop:mug"}`. Types: establishing, wide,
@@ -88,6 +93,11 @@ Uses the voice in settings.json (free Microsoft voice by default; falls back to 
 `--target` is the length they wanted. If the user recorded their own voice, put it at
 `bounce/clips/<name>/audio/vo_raw.mp3` first; it always wins. `--redo` makes a fresh voice after a script change.
 
+**The voice must sound like one person telling one story.** Make it as one continuous read: never stitch separate
+takes or speakers together, and never squeeze out the stops between sentences (`--max-pause` stays at 0.35 or more).
+To hit a length, change the script or speed up a little. If the user shares a reference video, match its measured pace
+and pause length, and ask them to listen: you cannot hear it.
+
 ## 5. Check and fix (repeat until 0 problems)
 
 ```
@@ -95,7 +105,8 @@ python make_video.py check <name>
 ```
 
 Fix **every** problem it lists in plan.json, then run it again. What the tags mean and how to fix each is in
-STORY_PIPELINE section 5 (PICTURE, BACK, BLOCK, INSIDE, EDGE, TINY, CLIP, HOOK). Typical fixes: turn people to face
+STORY_PIPELINE section 5 (PICTURE, BACK, BLOCK, INSIDE, EDGE, TINY, CLIP, HOOK,
+WINDOW, HELD). Typical fixes: turn people to face
 the camera, move them apart, give a shot a different `az` or size, fewer extras (`life`).
 
 ## 6. Preview and look

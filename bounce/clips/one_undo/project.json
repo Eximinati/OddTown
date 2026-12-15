@@ -1,0 +1,836 @@
+{
+ "schema": 1,
+ "id": "one_undo",
+ "title": "One Undo",
+ "request": "Engaging >90s Style 02 Short modeled on references/Roblox story craft and fast cuts",
+ "workflow": "video",
+ "state": "preview_ready",
+ "created": "2026-12-08T11:58:30",
+ "updated": "2026-12-08T18:05:59",
+ "history": [
+  {
+   "ts": "2026-12-08T11:58:30",
+   "state": "requested",
+   "note": "project created"
+  },
+  {
+   "ts": "2026-12-08T18:05:59",
+   "state": "preview_ready",
+   "note": "540x960 preview out.mp4 rendered and muxed (102s); audio QA PASS; visual QA of fixed b10/b16 verified"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {
+  "primary": "mystery",
+  "secondary": [
+   "suspense",
+   "betrayal",
+   "emotional_drama"
+  ],
+  "tone": "fast-paced teen detective thriller with earnest friendship payoff"
+ },
+ "idea": {
+  "title": "One Undo",
+  "premise": "At Oakridge High, every student receives a brass key that undoes one mistake while shifting the blame onto whoever stands closest. When stolen exam answers appear on Kai's desk, Marcus displays an intact key inside his open locker and frames Kai's best friend Nora whose tagged key vanished—until Kai spots Nora's torn library slip corner protruding on the key in Marcus's locker.",
+  "why_it_works": "Opens immediately with a clear mechanical rule + two concrete proofs, escalates suspicion across three locations (hallway, classroom, library), plants a fair visual clue on the suspect's shelf, delivers a betrayal gut-punch at ~55%, and resolves via physical-evidence flashback.",
+  "originality": {
+   "checked": true,
+   "avoids_blackboard_clock_register": true,
+   "reference_divergence": "Inspired structurally only by references/Roblox pacing metrics (34-60 cuts/min, 0.8-1.5s median shots, immediate rule hook + mid-story reversal); plot, characters, brass undo keys, and torn library-slip tag evidence are 100% original."
+  }
+ },
+ "research": [
+  {
+   "source": "local:references/Roblox (azurebloxyt_122s, whatifscale_130s, krafz_films_135s, dalestalez_102s, zaylento_156s)",
+   "date": "2026-12-08",
+   "observed": "OpenCV cut analysis & Whisper transcripts: top >90s Roblox storytelling Shorts run 102-156s, 372-667 words, 34.1-59.5 cuts/min (median shot 0.83-1.53s, 2 cuts in first 3s), pairing an immediate sentence-1 rule with fast macro/micro scale shifts and a mid-story reversal."
+  }
+ ],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-08T12:01:04",
+    "note": "original",
+    "sha256": "d89ecc0464afbe696d99ba80c732e50c50e6e8f4bed2804b234c41505d5d6dec"
+   },
+   {
+    "n": 1,
+    "ts": "2026-12-08T12:03:24",
+    "note": "Align picture words for initial staging",
+    "sha256": "c42013a0e5ed7c2df5fb2a6babde8805285fde733a3ee2d46ff9a652437eccc6"
+   },
+   {
+    "n": 2,
+    "ts": "2026-12-08T12:04:36",
+    "note": "Align Beat 2 picture words cleanly",
+    "sha256": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5"
+   }
+  ],
+  "original_sha256": "d89ecc0464afbe696d99ba80c732e50c50e6e8f4bed2804b234c41505d5d6dec",
+  "locked": true
+ },
+ "cast": [
+  "s02:kai",
+  "s02:marcus",
+  "s02:nora",
+  "s02:vance"
+ ],
+ "environments": [
+  "set:classroom",
+  "set:school_hallway",
+  "set:school_library"
+ ],
+ "assets": {
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:marcus": {
+   "version": null,
+   "sha256": "c78a1dc9e27b56573ca9e3b29a3884b9f9879fb920c44c1d19b938beac6d9a17",
+   "commercial": true
+  },
+  "s02:nora": {
+   "version": "1.0.0",
+   "sha256": "8be2ed58a8c7d5615c8c267d57b65f6a254646e3a21ef5ef4b0c717103eabc82",
+   "commercial": true
+  },
+  "s02:vance": {
+   "version": "1.0.0",
+   "sha256": "60a6995c0a8b4183ac87760ebc82b2d2b48833755b7bd8323d603bc49dad945d",
+   "commercial": true
+  },
+  "set:classroom": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "set:school_hallway": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "set:school_library": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:brass_key": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:exam_folder": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:library_slip": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:tagged_key": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:glow": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:light_pulse": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:shockwave": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:time_reset": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:extreme_close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:high_angle": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:low_angle": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:object": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:push_in": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:reaction": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:top_down": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:two_shot": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:bright_everyday": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:dramatic_confrontation": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:supernatural_mystery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:suspense": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:warm_afternoon": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "kokoro",
+  "voice": "am_michael",
+  "raw_sha256": "74f0cc3504d9ade9bae148c5b83f2c3b1739d8ce7ad0c595f6c1975cf2080332",
+  "vo_sha256": "2afbe7ff53a51a7c972ed39e4bc20db279539016997b0f50e33212945a16a08a",
+  "rights_attestation": null,
+  "script_sha256": "fc51cf808a4bb352609c6459579d4e3a0992517624eac15d66e4f5824e671dcd",
+  "duration_s": 102.013,
+  "words": 324
+ },
+ "render": {
+  "authorized_budget": {
+   "renderer": "Blender 3.6 legacy EEVEE on Intel HD 4600",
+   "resolution": "540x960",
+   "frames": 2448,
+   "max_seconds_per_frame": 60.0,
+   "stop_conditions": [
+    "first driver reset or crash",
+    "a frame slower than max_seconds_per_frame",
+    "memory pressure"
+   ],
+   "user_said": "No need to ask me for any render.",
+   "ts": "2026-12-08T13:30:00"
+  }
+ },
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-08T12:01:05",
+   "changed": [
+    "plan",
+    "script"
+   ],
+   "plan": "12de2e0869975c9d7fd40ce7e65ab9b42bd437ce96fccb70e2e0c4cf4668dbee",
+   "script": "d89ecc0464afbe696d99ba80c732e50c50e6e8f4bed2804b234c41505d5d6dec",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 2,
+   "ts": "2026-12-08T12:03:25",
+   "changed": [
+    "plan",
+    "script"
+   ],
+   "plan": "7fa898f9537cd8d048f005be789cd377c44f8f989eb889024885d94e49fd0c01",
+   "script": "c42013a0e5ed7c2df5fb2a6babde8805285fde733a3ee2d46ff9a652437eccc6",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 3,
+   "ts": "2026-12-08T12:04:02",
+   "changed": [
+    "plan"
+   ],
+   "plan": "f44ee9a9969c291d5ea0bfe7aca990072f137916c453f88fd63dfa0ee96eadbc",
+   "script": "c42013a0e5ed7c2df5fb2a6babde8805285fde733a3ee2d46ff9a652437eccc6",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 4,
+   "ts": "2026-12-08T12:04:37",
+   "changed": [
+    "plan",
+    "script"
+   ],
+   "plan": "68e2fdc9c1346e85f06e4cfafdf3fc114a8b7be72fc8e2edff2e9f14b1b7ac8e",
+   "script": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 5,
+   "ts": "2026-12-08T12:07:00",
+   "changed": [
+    "plan"
+   ],
+   "plan": "71311063e680d68d19c307e2a1f10453bdd6e004eda98297a251d1fe108b24bd",
+   "script": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5",
+   "voice": null,
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 6,
+   "ts": "2026-12-08T12:16:37",
+   "changed": [
+    "plan",
+    "voice"
+   ],
+   "plan": "9dc5cd039a4a28f3490fff44d0772c92af6ca66ab3f776a0c745ede063314ed3",
+   "script": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5",
+   "voice": "2afbe7ff53a51a7c972ed39e4bc20db279539016997b0f50e33212945a16a08a",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 7,
+   "ts": "2026-12-08T12:26:28",
+   "changed": [
+    "plan"
+   ],
+   "plan": "4ccf4045c48f9743f3381ec31471080d33d44556a68178baac914def4e0592c2",
+   "script": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5",
+   "voice": "2afbe7ff53a51a7c972ed39e4bc20db279539016997b0f50e33212945a16a08a",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 8,
+   "ts": "2026-12-08T17:30:19",
+   "changed": [
+    "plan",
+    "music",
+    "video"
+   ],
+   "plan": "167932081e25055e8ef7fd97f61f9fe4ed608a421fd62d3fbaafcf81d8532f7d",
+   "script": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5",
+   "voice": "2afbe7ff53a51a7c972ed39e4bc20db279539016997b0f50e33212945a16a08a",
+   "music": "d37d99e43d931d80f75a08010d6439db7322ed32caf01dbdb4171f0372267693",
+   "captions": null,
+   "video": "e41ce903bc1ef6b4d2772b78259d5e8a46a969430271778d6dcbf9f0fe799783"
+  },
+  {
+   "n": 9,
+   "ts": "2026-12-08T17:53:03",
+   "changed": [
+    "plan",
+    "video"
+   ],
+   "plan": "2ac0eaf000c30262e7f5a078d91a5837d885df576edbd93de6b4ecc36dac10cd",
+   "script": "52fe7c4e0869e1c3119cdcd4dc54b09c08483557addc5da9159a088f517fada5",
+   "voice": "2afbe7ff53a51a7c972ed39e4bc20db279539016997b0f50e33212945a16a08a",
+   "music": "d37d99e43d931d80f75a08010d6439db7322ed32caf01dbdb4171f0372267693",
+   "captions": null,
+   "video": "f91a30f2043bc3e321651ca0f85f1e59bc9b3486b7e1f3d67133703f455bcbe2"
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 4,
+  "reused_assets": 6,
+  "render_seconds": 13212.0,
+  "cache_hits": 20,
+  "refinements": 0,
+  "regenerated_segments": 2
+ },
+ "breakdown": {
+  "story_id": "one_undo",
+  "title": "One Undo",
+  "genre": {
+   "primary": "mystery",
+   "secondary": [
+    "suspense",
+    "betrayal",
+    "emotional_drama"
+   ],
+   "tone": "fast-paced teen detective thriller with earnest friendship payoff"
+  },
+  "duration_s": 102.0,
+  "format": "extended",
+  "aspect": "9:16",
+  "visual_style": "style_02",
+  "characters": [
+   {
+    "role": "kai",
+    "id": "s02:kai",
+    "wardrobe": [
+     "outfit-s02-kai-hoodie",
+     "acc-s02-backpack"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "marcus",
+    "id": "s02:marcus",
+    "wardrobe": [
+     "outfit-s02-marcus-varsity"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "nora",
+    "id": "s02:nora",
+    "wardrobe": [
+     "outfit-s02-nora-cardigan",
+     "acc-s02-satchel"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   },
+   {
+    "role": "vance",
+    "id": "s02:vance",
+    "wardrobe": [
+     "outfit-s02-vance-waistcoat",
+     "acc-s02-glasses"
+    ],
+    "rig": "R6-6joint",
+    "commercial": true
+   }
+  ],
+  "character_relationships": {},
+  "locations": [
+   "classroom",
+   "school_hallway",
+   "school_library"
+  ],
+  "lighting_progression": [
+   "bright_everyday",
+   "suspense",
+   "bright_everyday",
+   "bright_everyday",
+   "warm_afternoon",
+   "warm_afternoon",
+   "suspense",
+   "dramatic_confrontation",
+   "supernatural_mystery",
+   "suspense",
+   "suspense",
+   "warm_afternoon",
+   "suspense",
+   "dramatic_confrontation",
+   "dramatic_confrontation",
+   "suspense",
+   "supernatural_mystery",
+   "dramatic_confrontation",
+   "dramatic_confrontation",
+   "dramatic_confrontation",
+   "dramatic_confrontation",
+   "bright_everyday"
+  ],
+  "important_objects": [
+   "brass_key",
+   "exam_folder",
+   "library_slip",
+   "tagged_key"
+  ],
+  "actions": [
+   "accent",
+   "face",
+   "gaze",
+   "hold",
+   "point",
+   "pose",
+   "run",
+   "turn"
+  ],
+  "facial_expressions": [
+   "angry",
+   "angry@0.9",
+   "annoyed",
+   "confident",
+   "curious",
+   "determined",
+   "determined@0.9",
+   "happy",
+   "laughing",
+   "nervous",
+   "sad@0.9",
+   "scared",
+   "scared@0.9",
+   "shocked",
+   "smirking",
+   "surprised",
+   "suspicious",
+   "worried"
+  ],
+  "gazes": [
+   "center",
+   "down",
+   "left",
+   "right"
+  ],
+  "camera_requirements": [
+   "close",
+   "extreme_close",
+   "high_angle",
+   "low_angle",
+   "medium",
+   "object",
+   "push_in",
+   "reaction",
+   "top_down",
+   "tracking",
+   "two_shot"
+  ],
+  "effects": [
+   "glow",
+   "light_pulse",
+   "motes",
+   "shockwave",
+   "time_reset"
+  ],
+  "signs": [],
+  "sound_requirements": {
+   "narration_words": 324,
+   "dialogue_actors": [],
+   "sfx": [
+    "bell",
+    "boom",
+    "chime",
+    "click",
+    "sparkle",
+    "thud",
+    "whoosh"
+   ],
+   "audio": {
+    "provider": "kokoro",
+    "voice": "am_michael",
+    "raw_sha256": "74f0cc3504d9ade9bae148c5b83f2c3b1739d8ce7ad0c595f6c1975cf2080332",
+    "vo_sha256": "2afbe7ff53a51a7c972ed39e4bc20db279539016997b0f50e33212945a16a08a",
+    "rights_attestation": null,
+    "script_sha256": "fc51cf808a4bb352609c6459579d4e3a0992517624eac15d66e4f5824e671dcd",
+    "duration_s": 102.013,
+    "words": 324
+   },
+   "music": false
+  },
+  "continuity_states": [
+   {
+    "beat": 0,
+    "set": "school_hallway",
+    "lighting": "bright_everyday",
+    "props": [
+     "brass_key"
+    ],
+    "signs": [],
+    "fx": [
+     "motes",
+     "light_pulse"
+    ]
+   },
+   {
+    "beat": 1,
+    "set": "school_hallway",
+    "lighting": "suspense",
+    "props": [
+     "brass_key"
+    ],
+    "signs": [],
+    "fx": [
+     "shockwave",
+     "light_pulse"
+    ]
+   },
+   {
+    "beat": 2,
+    "set": "classroom",
+    "lighting": "bright_everyday",
+    "props": [
+     "brass_key",
+     "exam_folder"
+    ],
+    "signs": [],
+    "fx": [
+     "time_reset",
+     "motes",
+     "light_pulse"
+    ]
+   },
+   {
+    "beat": 3,
+    "set": "school_hallway",
+    "lighting": "bright_everyday",
+    "props": [
+     "brass_key"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 4,
+    "set": "school_library",
+    "lighting": "warm_afternoon",
+    "props": [
+     "library_slip",
+     "tagged_key"
+    ],
+    "signs": [],
+    "fx": [
+     "glow"
+    ]
+   },
+   {
+    "beat": 5,
+    "set": "school_hallway",
+    "lighting": "warm_afternoon",
+    "props": [
+     "brass_key"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 6,
+    "set": "classroom",
+    "lighting": "suspense",
+    "props": [
+     "exam_folder"
+    ],
+    "signs": [],
+    "fx": [
+     "glow"
+    ]
+   },
+   {
+    "beat": 7,
+    "set": "classroom",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "exam_folder"
+    ],
+    "signs": [],
+    "fx": [
+     "shockwave"
+    ]
+   },
+   {
+    "beat": 8,
+    "set": "classroom",
+    "lighting": "supernatural_mystery",
+    "props": [
+     "brass_key",
+     "exam_folder"
+    ],
+    "signs": [],
+    "fx": [
+     "motes",
+     "glow"
+    ]
+   },
+   {
+    "beat": 9,
+    "set": "school_hallway",
+    "lighting": "suspense",
+    "props": [],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 10,
+    "set": "school_hallway",
+    "lighting": "suspense",
+    "props": [
+     "tagged_key"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 11,
+    "set": "school_library",
+    "lighting": "warm_afternoon",
+    "props": [
+     "brass_key"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 12,
+    "set": "school_library",
+    "lighting": "suspense",
+    "props": [
+     "library_slip"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 13,
+    "set": "school_library",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "library_slip"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 14,
+    "set": "school_library",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "library_slip"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 15,
+    "set": "school_library",
+    "lighting": "suspense",
+    "props": [
+     "library_slip"
+    ],
+    "signs": [],
+    "fx": [
+     "glow"
+    ]
+   },
+   {
+    "beat": 16,
+    "set": "school_hallway",
+    "lighting": "supernatural_mystery",
+    "props": [
+     "tagged_key"
+    ],
+    "signs": [],
+    "fx": [
+     "motes"
+    ]
+   },
+   {
+    "beat": 17,
+    "set": "school_library",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "library_slip"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 18,
+    "set": "school_hallway",
+    "lighting": "dramatic_confrontation",
+    "props": [],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 19,
+    "set": "school_hallway",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "library_slip",
+     "tagged_key"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 20,
+    "set": "school_hallway",
+    "lighting": "dramatic_confrontation",
+    "props": [
+     "tagged_key"
+    ],
+    "signs": [],
+    "fx": []
+   },
+   {
+    "beat": 21,
+    "set": "school_hallway",
+    "lighting": "bright_everyday",
+    "props": [
+     "brass_key",
+     "tagged_key"
+    ],
+    "signs": [],
+    "fx": []
+   }
+  ],
+  "missing_capabilities": [],
+  "blocked_commercial": []
+ }
+}

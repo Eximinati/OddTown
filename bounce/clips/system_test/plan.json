@@ -1,0 +1,311 @@
+{
+ "cast": {
+  "tao": "s08:tao",
+  "bram": "s01:bram",
+  "vesper": "s06:vesper"
+ },
+ "belly": false,
+ "beats": [
+  {
+   "text": "In this world, everyone has a level over their head.",
+   "set": "school_courtyard",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tao": [
+     2.3,
+     1.0,
+     14
+    ],
+    "bram": [
+     -2.5,
+     0.6,
+     -16
+    ]
+   },
+   "do": [
+    {
+     "who": "tao",
+     "do": "drop",
+     "at": "w0"
+    },
+    {
+     "who": "tao",
+     "do": "pose",
+     "at": "w4",
+     "pose": "shrug"
+    },
+    {
+     "who": "bram",
+     "do": "pose",
+     "at": "w5",
+     "pose": "wave"
+    }
+   ],
+   "signs": [
+    {
+     "text": "TAO\nLv. 1",
+     "show": "w0",
+     "style": "holo",
+     "focus": true,
+     "follow": "tao"
+    },
+    {
+     "text": "BRAM\nLv. 80",
+     "show": "w5",
+     "style": "holo",
+     "focus": true,
+     "follow": "bram"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.0,
+      16.0,
+      5.4
+     ],
+     "to": [
+      -0.1,
+      0.8,
+      4.6
+     ],
+     "fov": 42,
+     "move": "push",
+     "amount": 0.2
+    }
+   ]
+  },
+  {
+   "text": "Mine walks wherever I walk.",
+   "set": "school_courtyard",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tao": [
+     2.4,
+     -3.0,
+     40
+    ]
+   },
+   "do": [
+    {
+     "who": "tao",
+     "do": "walk",
+     "to": [
+      -0.6,
+      2.6
+     ],
+     "at": "w0"
+    }
+   ],
+   "signs": [
+    {
+     "text": "Lv. 1",
+     "show": "w0",
+     "style": "holo",
+     "focus": true,
+     "follow": "tao"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      -0.5,
+      15.0,
+      6.0
+     ],
+     "to": [
+      0.6,
+      0.0,
+      4.0
+     ],
+     "fov": 42,
+     "on": [
+      "tao"
+     ],
+     "move": "hold"
+    }
+   ]
+  },
+  {
+   "text": "Then a quest appeared.",
+   "set": "school_courtyard",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tao": [
+     0.0,
+     1.0,
+     0
+    ],
+    "vesper": [
+     -2.3,
+     -0.2,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "vesper",
+     "do": "hold",
+     "at": "w0",
+     "item": "duster",
+     "arm": "down"
+    },
+    {
+     "who": "vesper",
+     "do": "pose",
+     "at": "w0",
+     "pose": {
+      "rarm.swing": 48,
+      "rarm.raise": 34
+     }
+    },
+    {
+     "who": "tao",
+     "do": "face",
+     "at": "w2",
+     "face": "shocked"
+    }
+   ],
+   "signs": [
+    {
+     "text": "NEW QUEST\nSweep the yard",
+     "show": "w2",
+     "style": "holo",
+     "focus": true,
+     "hud": true
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.2,
+      14.5,
+      4.8
+     ],
+     "to": [
+      -1.0,
+      0.6,
+      4.0
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": "w3",
+     "cam": [
+      -2.0,
+      8.5,
+      5.0
+     ],
+     "to": [
+      -0.4,
+      1.0,
+      4.6
+     ],
+     "fov": 38,
+     "move": "push",
+     "amount": 0.14
+    }
+   ]
+  },
+  {
+   "text": "Fail it and you lose one life!",
+   "set": "lantern_terrace",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tao": [
+     0.0,
+     1.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "tao",
+     "do": "face",
+     "at": "w0",
+     "face": "scared"
+    },
+    {
+     "who": "tao",
+     "do": "shock",
+     "at": "w4"
+    }
+   ],
+   "signs": [
+    {
+     "text": "WARNING\nFail = -1 life",
+     "show": "w3",
+     "style": "holo_red",
+     "focus": true,
+     "follow": "tao"
+    }
+   ]
+  },
+  {
+   "text": "Old systems use green jade.",
+   "set": "lantern_terrace",
+   "life": [
+    0,
+    0
+   ],
+   "place": {
+    "tao": [
+     1.4,
+     1.0,
+     8
+    ]
+   },
+   "signs": [
+    {
+     "text": "TAO\nLv. 2",
+     "show": "w0",
+     "style": "jade",
+     "focus": true,
+     "follow": "tao"
+    },
+    {
+     "text": "LAST CHANCE",
+     "show": "w3",
+     "style": "jade_red",
+     "focus": true,
+     "hud": true
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.0,
+      17.0,
+      5.4
+     ],
+     "to": [
+      0.4,
+      0.8,
+      4.8
+     ],
+     "fov": 42,
+     "move": "push",
+     "amount": 0.1
+    }
+   ]
+  }
+ ]
+}

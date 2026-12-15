@@ -16,13 +16,14 @@ import random
 import sys
 import threading
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import styles  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CAST_DIR = os.path.join(ROOT, "assets", "style02", "cast")
 CACHE = os.path.join(ROOT, "assets", "style02", "face_cache")
 VERSION = "1a.3"          # bump when drawing code changes: it is part of every cache name
-PREFIX = "s02:"           # cast entry "s02:kai" selects a Style 02 identity record
 
 S = 2048                  # drawing canvas; saved at 1024
 LX, RX, EY, MY = 839, 1208, 1013, 1341
@@ -121,9 +122,9 @@ def resolve(name, baseline=("neutral", 0.5)):
 
 
 def load_record(cast_id):
-    path = os.path.join(CAST_DIR, cast_id + ".json")
-    if not os.path.exists(path):
-        raise ValueError("no Style 02 identity record for %r (%s)" % (cast_id, path))
+    path = styles.find_record(cast_id)
+    if path is None:
+        raise ValueError("no studio identity record for %r (assets/style*/cast/)" % cast_id)
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
@@ -202,10 +203,70 @@ def _eye(img, cx, cy, e, side, traits, blink, gaze):
                 _stroke(d, [(x, yt + slope * (x - cx)) for x in (cx - w * 1.22, cx + w * 1.22)],
                         30 if kind == "wide" else 24)
                 lash_y = lid[0 if side < 0 else 1][1]
+    if traits.get("glint") and h and blink == "open":          # one light square in a block eye
+        gr = 36
+        d.rectangle((cx - w * 0.45 - gr, cy - h * 0.42 - gr, cx - w * 0.45 + gr, cy - h * 0.42 + gr), fill=WHITE)
     if traits.get("lashes"):
         ox = cx + side * w * (0.92 if h else 0.98)
         for k, (dx, dy) in enumerate(((58, -34), (62, 6))):
             _stroke(d, [(ox - side * 6, lash_y + 8 + k * 30), (ox + side * dx, lash_y + dy + k * 30)], 20)
+    img.alpha_composite(layer)
+
+
+def _anime_eye(img, cx, cy, e, side, traits, blink, gaze):
+    """Style 07: a tall glassy eye (white, coloured iris, pupil, two light spots, thick upper lid)."""
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    gx, gy = GAZES[gaze]
+    iris = traits["anime"]["iris"].lstrip("#")
+    iris = tuple(int(iris[i:i + 2], 16) for i in (0, 2, 4))
+    dark = tuple(int(c * 0.45) for c in iris) + (255,)
+    light = tuple(min(255, int(c * 1.25 + 45)) for c in iris) + (255,)
+    w, h = e["w"] * traits.get("eye_w", 1.0) * 2.0, e["h"] * traits.get("eye_h", 1.0) * 1.6
+    cy += e["dy"]
+    kind = e["kind"]
+    if kind in ("smile", "rest") or blink == "closed":
+        half = 125
+        bend = -84 if kind == "smile" else 58 if kind == "rest" else 34
+        _stroke(d, _curve(cx - half, cy - bend * 0.25, cx, cy + bend, cx + half, cy - bend * 0.25), 46)
+        img.alpha_composite(layer)
+        return
+    top = max(e["top"], 0.55 if blink == "half" else 0.0)
+    wide = kind == "wide"
+    if wide:
+        w, h = e["w"] * 1.25, e["h"] * 1.25
+    d.ellipse((cx - w, cy - h, cx + w, cy + h), fill=WHITE)
+    ix, iy = cx + gx * 0.8, cy + gy * 0.8 + h * 0.06
+    rw, rh = (w * 0.42, h * 0.40) if wide else (w * 0.86, h * 0.90)
+    d.ellipse((ix - rw, iy - rh, ix + rw, iy + rh), fill=dark)
+    d.ellipse((ix - rw * 0.86, iy - rh * 0.30, ix + rw * 0.86, iy + rh * 0.86), fill=iris + (255,))
+    d.chord((ix - rw * 0.66, iy + rh * 0.05, ix + rw * 0.66, iy + rh * 0.78), 0, 180, fill=light)
+    d.ellipse((ix - rw * 0.36, iy - rh * 0.40, ix + rw * 0.36, iy + rh * 0.36), fill=INK)
+    r = w * (0.14 if wide else 0.27)
+    d.ellipse((ix - rw * 0.42 - r, iy - rh * 0.46 - r, ix - rw * 0.42 + r, iy - rh * 0.46 + r), fill=WHITE)
+    r *= 0.5
+    d.ellipse((ix + rw * 0.40 - r, iy + rh * 0.34 - r, ix + rw * 0.40 + r, iy + rh * 0.34 + r), fill=WHITE)
+    slope = math.tan(math.radians(e["ang"])) * (-side)
+    yt = cy - h + 2 * h * top
+    yb = cy + h - 2 * h * e["bot"]
+    mask = layer.split()[3]
+    md = ImageDraw.Draw(mask)
+    if top > 0:
+        md.polygon([(cx - w - 40, 0), (cx + w + 40, 0), (cx + w + 40, yt + slope * (w + 40)), (cx - w - 40, yt - slope * (w + 40))], fill=0)
+    if e["bot"] > 0:
+        md.polygon([(cx - w - 40, S), (cx + w + 40, S), (cx + w + 40, yb), (cx - w - 40, yb)], fill=0)
+    layer.putalpha(mask)
+    d = ImageDraw.Draw(layer)
+    if top > 0:
+        _stroke(d, [(x, yt + slope * (x - cx)) for x in (cx - w * 1.16, cx + w * 1.16)], 52)
+        lash_y = yt + slope * (side * w)
+    else:
+        _stroke(d, _curve(cx - w * 1.06, cy - h * 0.46, cx, cy - h * 1.34, cx + w * 1.06, cy - h * 0.46), 52)
+        lash_y = cy - h * 0.50
+    ox = cx + side * w * 1.02
+    _stroke(d, [(ox - side * 24, lash_y + 6), (ox + side * 62, lash_y - 44)], 34)
+    if traits.get("lashes"):
+        _stroke(d, [(ox - side * 8, lash_y + 34), (ox + side * 66, lash_y + 8)], 22)
     img.alpha_composite(layer)
 
 
@@ -307,6 +368,8 @@ def draw(traits, emotion, intensity=0.5, gaze="center", blink="open", mouth="res
     if accent not in ACCENTS:
         raise ValueError("unknown accent %r" % accent)
     img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    if traits.get("blank"):                                 # Style 06 faceless: nothing is ever painted
+        return img
     d = ImageDraw.Draw(img)
     if traits.get("freckles"):
         for fx, fy in ((-96, 150), (-46, 178), (-112, 200)):
@@ -319,8 +382,21 @@ def draw(traits, emotion, intensity=0.5, gaze="center", blink="open", mouth="res
                     (96, 56, 46, 140))
     if accent == "blush":
         _accent(img, accent)
+    anime = traits.get("anime")                             # Style 07: wider-set glassy eyes, blush, a small mouth
+    if anime and anime.get("blush", True):
+        blush = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        bd = ImageDraw.Draw(blush)
+        for cx in (LX - 160, RX + 160):
+            bd.ellipse((cx - 118, EY + 196, cx + 118, EY + 276), fill=(255, 110, 130, 96))
+        img.alpha_composite(blush)
+    brows_only = traits.get("brows_only")                    # a smooth doll face: two painted brows carry every feeling
     for side, cx, e in ((-1, LX, x["eyes"][0]), (1, RX, x["eyes"][1])):
-        _eye(img, cx, EY, e, side, traits, blink, gaze)
+        if brows_only:
+            continue
+        if anime:
+            _anime_eye(img, cx + side * 90, EY + 20, e, side, traits, blink, gaze)
+        else:
+            _eye(img, cx, EY, e, side, traits, blink, gaze)
     d = ImageDraw.Draw(img)
     weight = traits.get("brow_weight", 1.0)
     brows = x["brows"]
@@ -328,11 +404,29 @@ def draw(traits, emotion, intensity=0.5, gaze="center", blink="open", mouth="res
         brows = (_b(-170, 6, 6), _b(-170, 6, 6))
     gx, gy = GAZES[gaze]
     for side, cx, b in ((-1, LX, brows[0]), (1, RX, brows[1])):
-        if b:
-            _brow(d, cx + gx * 0.35, EY + b["dy"] + gy * 0.35, b, side, weight)
-    _mouth(d, x["mouth"], mouth)
+        if b and not traits.get("screen"):
+            _brow(d, cx + gx * 0.35 + (side * 90 if anime else 0), EY + b["dy"] + gy * 0.35 - (96 if anime else 0), b,
+                  side, weight)
+    if anime:                                               # the same mouth, smaller and a little higher
+        layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        _mouth(ImageDraw.Draw(layer), x["mouth"], mouth)
+        small = layer.resize((int(S * 0.72),) * 2, Image.LANCZOS)
+        img.alpha_composite(small, (int(S / 2 * 0.28), int(MY * 0.28) - 6))
+    elif not (brows_only or (traits.get("screen") and mouth == "rest")):   # a screen face has a mouth only while it talks
+        _mouth(d, x["mouth"], mouth)
     if accent != "blush" and accent != "none":
         _accent(img, accent)
+    screen = traits.get("screen")
+    if screen:                                              # Style 04: the same face as glowing marks on a screen
+        dark = img.convert("L").point(lambda v: 255 if v < 200 else 0)
+        lit = Image.new("RGBA", img.size, tuple(int(screen.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) + (0,))
+        lit.putalpha(ImageChops.multiply(img.getchannel("A"), dark))
+        img = lit
+    n = traits.get("pixel")
+    if n:                                                   # Style 05 voxel: the same face as hard square pixels
+        small = img.resize((n, n), Image.BOX)
+        small.putalpha(small.getchannel("A").point(lambda a: 255 if a >= 72 else 0))
+        img = small.resize((S, S), Image.NEAREST)
     return img
 
 
@@ -474,13 +568,13 @@ def states(record, face_keys, gaze_keys, speech, duration, fps, offset=0.0, acce
 
 
 def style02_actors(scene):
-    return [a for a in scene.actors if str(a.avatar).startswith(PREFIX)]
+    return [a for a in scene.actors if styles.parse(a.avatar)]
 
 
 def validate(scene):
     """Raise on an unknown cast id, face name, gaze direction or accent for any Style 02 actor."""
     for a in style02_actors(scene):
-        rec = load_record(a.avatar[len(PREFIX):])
+        rec = load_record(styles.parse(a.avatar)[1])
         for _, name in a.face_keys:
             resolve(name)
         for _, g in getattr(a, "gaze_keys", ()):
@@ -499,7 +593,7 @@ def apply(data, scene, offset=0.0):
     validate(scene)
     fps, n = data["fps"], len(data["frames"])
     for a in style02_actors(scene):
-        rec = load_record(a.avatar[len(PREFIX):])
+        rec = load_record(styles.parse(a.avatar)[1])
         seq = states(rec, a.face_keys, getattr(a, "gaze_keys", ()), getattr(a, "speech", ()), n / fps, fps,
                      offset, getattr(a, "accent_keys", ()))
         for fr, st in zip(data["frames"], seq):

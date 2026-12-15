@@ -20,6 +20,7 @@ OUTFITS = {
     "outfit-s02-nora-cardigan": {"label": "Nora / longline cardigan"},
     "outfit-s02-vance-waistcoat": {"label": "Vance / tailored waistcoat"},
     "outfit-s02-captain-armor": {"label": "Captain / gold-trimmed guild armor"},
+    "outfit-s02-marcus-varsity": {"label": "Marcus / slate-navy varsity jacket"},
 }
 ACCESSORIES = {
     "acc-s02-backpack": {"label": "Canvas backpack", "part": "Torso"},
@@ -308,6 +309,10 @@ def _sleeve(g, style, side, skin):
         mat = _flat("Captain sleeve", "cotton", "#1E3A5F")
         rib = _flat("Captain cuff", "ceramic", "#F59E0B")
         shoulder, wrist, elbow = (.53, .45, .47)
+    elif style == "marcus":
+        mat = _flat("Varsity cream sleeve", "cotton", "#EDE8DF")
+        rib = _rib("Varsity navy cuff", "#253348")
+        shoulder, wrist, elbow = (.545, .470, .482)
     else:
         fabrics = {"kai":("kai-sleeve", "#BF832A"), "nora":("nora-sleeve", "#61447F"),
                    "vance":("vance-sleeve", "#DAD5C8")}
@@ -356,6 +361,10 @@ def _leg(g, style, side):
         pants = _flat("Captain greaves", "leather", "#1E293B")
         x = lambda w: _leg_x(w,side)
         bottom, ankle, knee, hip = (-.70, .46, .48, .50)
+    elif style == "marcus":
+        pants = _flat("Varsity slate chinos", "cotton", "#353D47")
+        x = lambda w: _leg_x(w,side)
+        bottom, ankle, knee, hip = (-.60, .480, .500, .506)
     else:
         pants = _atlas({"kai":"kai-denim","nora":"nora-trouser","vance":"vance-trouser"}[style],
                        "denim" if style == "kai" else "cotton")
@@ -376,7 +385,7 @@ def _leg(g, style, side):
         g.rings("pressed trouser leg",rings,pants,(.98,.98,1-bottom))
     else:
         g.loft("trouser leg",rows,pants,(.98,.98,1-bottom))
-    if style not in ("vance", "captain"):
+    if style not in ("vance", "captain", "marcus"):
         cuff = _flat("Washed denim turnup","denim","#56677A") if style == "kai" else _flat(
             "Trouser turnup","cotton","#354C50")
         g.ring_band("turned hem", [
@@ -395,11 +404,12 @@ def _leg(g, style, side):
 
 def _shoe(g, style, side):
     x = lambda w: _leg_x(w,side)
-    sneaker, boot = style == "kai", style in ("nora", "captain")
+    sneaker, boot = style in ("kai", "marcus"), style in ("nora", "captain")
     spec = {"kai":("#2C414D","#EEE5D1","#C36643","#243239"),
             "nora":("#6E493B","#926A4E","#C29B77","#322923"),
             "vance":("#1A2026","#222930","#353E43","#171B20"),
-            "captain":("#1E293B","#D97706","#FACC15","#111827")}
+            "captain":("#1E293B","#D97706","#FACC15","#111827"),
+            "marcus":("#253348","#EDE8DF","#B8554B","#1A2026")}
     color, trim, accent, rubber = spec[style]
     main = _flat(style+" upper","cotton" if sneaker else "leather",color)
     toe = _flat(style+" toe","plastic" if sneaker else "leather",trim)
@@ -609,10 +619,43 @@ def _captain(g):
     g.box("guild belt buckle", (0, .57, -.87), (.32, .08, .22), gold, .02)
 
 
+def _marcus(g):
+    """Marcus: slate-navy varsity jacket over cream tee, striped ribbed collar/hem, crimson chest crest."""
+    navy = _flat("Varsity navy", "cotton", "#253348")
+    cream = _flat("Varsity cream", "cotton", "#EDE8DF")
+    rib_navy = _rib("Varsity cuff rib", "#253348")
+    crimson = _flat("Varsity crimson", "cotton", "#B8554B")
+    snap = _flat("Varsity snap", "brushed_metal", "#C8C1B4")
+    g.loft("varsity jacket body", [
+        (-.995, .945, -.475, .475, .075), (-.86, .985, -.515, .515, .088),
+        (-.35, .980, -.510, .512, .092), (.35, .985, -.512, .514, .090),
+        (.85, .990, -.495, .505, .085), (.995, .910, -.435, .445, .070),
+    ], navy, (2, 1, 2))
+    g.insert("varsity tee bib", [(.52, .04, .528), (.72, .22, .532), (.92, .38, .515), (1.005, .43, .455)], cream)
+    _neck(g, "varsity ribbed collar", rib_navy, .895, 1.065, .515, .465, .055, ribs=36)
+    g.ring_band("varsity ribbed hem", [
+        (-1.00, .955, -.485, .485, .076), (-.94, .978, -.515, .515, .084),
+        (-.84, .982, -.522, .522, .084), (-.82, .965, -.502, .502, .078)
+    ], rib_navy)
+    g.tube("varsity hem stripe", [(-.88, .526, -.905), (0, .532, -.905), (.88, .526, -.905),
+                                   (.98, .22, -.905), (.90, -.522, -.905), (0, -.528, -.905),
+                                   (-.90, -.522, -.905), (-.98, .22, -.905)], .016, cream, cyclic=True, smooth=False)
+    g.box("varsity placket", (0, .524, -.16), (.13, .035, 1.46), cream, .012)
+    for z in (.46, .18, -.10, -.38, -.66):
+        _button(g, "varsity snap", 0.0, .544, z, .034, snap, navy)
+    for s in (-1, 1):
+        g.tube("varsity welt pocket", [(s * .38, .532, -.56), (s * .56, .535, -.45), (s * .73, .516, -.35)],
+               .022, cream, wide=1.15)
+    g.box("varsity crest shield", (.46, .538, .44), (.28, .034, .34), crimson, .025)
+    g.box("varsity crest border", (.46, .546, .44), (.21, .026, .26), cream, .015)
+    g.box("varsity crest mark", (.46, .556, .44), (.14, .018, .18), crimson, .008)
+
+
 def build(outfit_id, skin_hex, collection, name):
     """Build the five dressed R6 parts, primary mesh first in each list."""
     torso_builder = {"outfit-s02-kai-hoodie":_kai, "outfit-s02-nora-cardigan":_nora,
-                     "outfit-s02-vance-waistcoat":_vance, "outfit-s02-captain-armor":_captain}.get(outfit_id)
+                     "outfit-s02-vance-waistcoat":_vance, "outfit-s02-captain-armor":_captain,
+                     "outfit-s02-marcus-varsity":_marcus}.get(outfit_id)
     if torso_builder is None:
         raise ValueError(f"Unknown Style 02 outfit: {outfit_id!r}")
     style = outfit_id.split("-")[2]

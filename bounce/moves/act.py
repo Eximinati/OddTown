@@ -127,12 +127,26 @@ POSES = {
              "head.tilt": 6},
     "facepalm": {"rarm.swing": 142, "rarm.twist": 32, "head.nod": 20, "torso.pitch": 6},
     "think": {"rarm.swing": 118, "rarm.twist": 42, "head.tilt": 12, "head.turn": 8},
+    # for the jointed storybook characters (elbows bend); on block characters only the shoulder part shows
+    "fold_arms": {"arms.swing": (32, 40), "arms.raise": (8, 8), "arms.bend": (80, 92), "arms.fold": (74, 74), "head.nod": -5},
+    "chin_hand": {"rarm.swing": 42, "rarm.raise": -4, "rarm.bend": 122, "rarm.fold": 34, "larm.swing": 14, "larm.bend": 82,
+                  "larm.fold": 76, "head.tilt": 8, "head.nod": 4},
+    "hand_on_hip": {"larm.raise": 34, "larm.bend": 96, "larm.fold": 86, "head.tilt": 6, "torso.roll": 3},
     # 6B Mom poses B / C (f184.5 / f194): one arm out horizontal, the other raised high; head toward the high arm
     "flex_r": {"rarm.raise": -42, "rarm.swing": 160, "larm.raise": 84, "larm.swing": 25, "head.tilt": 12,
                "head.turn": -10},
     "flex_l": {"larm.raise": -42, "larm.swing": 160, "rarm.raise": 84, "rarm.swing": 25, "head.tilt": -12,
                "head.turn": 10, "torso.twist": 25},
     "wave": {"rarm.raise": -25, "rarm.swing": 162, "head.tilt": 10},
+    # Grounded dramatic acting poses (no overhead flailing)
+    "recoil": {"larm.swing": 38, "larm.twist": 32, "rarm.swing": -14, "rarm.raise": 10,
+               "torso.pitch": -9, "torso.twist": -10, "head.nod": -4, "head.tilt": 6},
+    "guard_chest": {"arms.swing": (68, 56), "arms.twist": (48, 42), "torso.pitch": 8,
+                    "head.nod": 10, "head.tilt": 6},
+    "lean_inspect": {"arms.swing": (24, 24), "arms.raise": (8, 8), "torso.pitch": 16,
+                     "head.nod": 14, "head.tilt": -4},
+    "turn_away": {"arms.raise": (5, 5), "arms.swing": (-6, -6), "torso.twist": 14,
+                  "head.nod": 10, "head.turn": 16},
 }
 POSES["ta-da"] = POSES["tada"] = POSES["both_arms_up"]
 POSES["carry"] = POSES["hold_forward"]

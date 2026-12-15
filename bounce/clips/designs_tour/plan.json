@@ -1,0 +1,277 @@
+{
+ "cast": {
+  "bram": "s01:bram",
+  "rook": "s05:rook",
+  "vesper": "s06:vesper",
+  "liora": "s03:liora",
+  "bolt": "s04:bolt"
+ },
+ "beats": [
+  {
+   "set": "school_courtyard",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Bram folds his arms.",
+   "place": {
+    "bram": [
+     0.3,
+     -1.8,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bram",
+     "do": "face",
+     "face": "confident",
+     "at": 0
+    },
+    {
+     "who": "bram",
+     "do": "jump",
+     "at": "w0",
+     "dx": -0.3,
+     "dy": 2.4,
+     "height": 2.2
+    },
+    {
+     "who": "bram",
+     "do": "pose",
+     "pose": "fold_arms",
+     "at": "w2+0.15",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "bram",
+     "az": 14
+    },
+    {
+     "at": "w2",
+     "type": "medium",
+     "on": "bram",
+     "az": -16
+    }
+   ]
+  },
+  {
+   "set": "voxel_market",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Rook draws his sword.",
+   "place": {
+    "rook": [
+     -0.4,
+     0.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "rook",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "rook",
+     "do": "hold",
+     "item": "sword_crystal",
+     "at": 0
+    },
+    {
+     "who": "rook",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 20,
+      "rarm.raise": 10,
+      "rarm.bend": 20
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "rook",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 92,
+      "rarm.raise": 52,
+      "rarm.bend": 20,
+      "larm.raise": 22,
+      "larm.bend": 40,
+      "head.nod": -6
+     },
+     "at": "w1",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "rook",
+     "az": -16
+    },
+    {
+     "at": "w2",
+     "type": "medium",
+     "on": "rook",
+     "az": 14
+    }
+   ]
+  },
+  {
+   "set": "gothic_library",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Vesper stops to think.",
+   "place": {
+    "vesper": [
+     0.0,
+     -0.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "vesper",
+     "do": "walk",
+     "to": [
+      0.2,
+      0.4
+     ],
+     "at": 0
+    },
+    {
+     "who": "vesper",
+     "do": "pose",
+     "pose": "chin_hand",
+     "at": "w2",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "vesper",
+     "az": 16
+    },
+    {
+     "at": "w2",
+     "type": "medium",
+     "on": "vesper",
+     "az": -12
+    }
+   ]
+  },
+  {
+   "set": "fantasy_market",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Liora plants her staff.",
+   "place": {
+    "liora": [
+     0.2,
+     0.3,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "liora",
+     "do": "face",
+     "face": "confident",
+     "at": 0
+    },
+    {
+     "who": "liora",
+     "do": "hold",
+     "item": "staff_crystal",
+     "at": 0
+    },
+    {
+     "who": "liora",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 30,
+      "rarm.bend": 50,
+      "larm.raise": 30,
+      "larm.bend": 80,
+      "larm.fold": 80,
+      "head.nod": -8
+     },
+     "at": "w1",
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "liora",
+     "az": -14
+    },
+    {
+     "at": "w2",
+     "type": "medium",
+     "on": "liora",
+     "az": 14
+    }
+   ]
+  },
+  {
+   "set": "robot_workshop",
+   "life": [
+    0,
+    0
+   ],
+   "text": "And Bolt says hello.",
+   "place": {
+    "bolt": [
+     0.0,
+     0.4,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "bolt",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "bolt",
+     "do": "wave",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "wide",
+     "on": "bolt",
+     "az": 12
+    },
+    {
+     "at": "w2",
+     "type": "medium",
+     "on": "bolt",
+     "az": -10
+    }
+   ]
+  }
+ ]
+}

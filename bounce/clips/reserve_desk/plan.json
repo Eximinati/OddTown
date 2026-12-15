@@ -1,0 +1,300 @@
+{
+ "cast": {
+  "kai": "s02:kai",
+  "nora": "s02:nora",
+  "vance": "s02:vance"
+ },
+ "aspect": "9:16",
+ "beats": [
+  {
+   "text": "A teal flash throws Kai back from the table as an exam folder slides across the oak.",
+   "set": "school_library",
+   "lighting": "supernatural_mystery",
+   "life": [0, 0],
+   "place": {
+    "kai": [-3.3, 1.2, 0]
+   },
+   "props": [
+    {
+     "prop": "exam_folder",
+     "name": "exam_folder",
+     "pos": [-4.8, -1.5, 2.45],
+     "yaw": 20,
+     "path": [
+      [0.0, -4.8, -1.5, 20, 2.45],
+      [0.85, -1.5, -0.7, -35, 2.45]
+     ]
+    }
+   ],
+   "fx": [
+    {"kind": "time_reset", "pos": [-3.3, -1.2, 3.6], "at": 0.0, "dur": 1.3},
+    {"kind": "shockwave", "pos": [-3.3, -1.2, 3.0], "at": 0.0, "dur": 1.0, "radius": 3.5},
+    {"kind": "light_pulse", "pos": [-3.3, -1.2, 4.2], "at": 0.0, "dur": 0.9, "color": "#4fd1c5", "intensity": 1.8},
+    {"kind": "motes", "pos": [-1.8, -0.9, 3.0], "at": 0.4, "dur": 2.6}
+   ],
+   "sfx": [
+    ["whoosh", 0.0, 0.7]
+   ],
+   "do": [
+    {"who": "kai", "do": "run", "to": [-0.3, 3.2], "at": 0},
+    {"who": "kai", "do": "turn", "yaw": -10, "at": "w5"},
+    {"who": "kai", "do": "face", "face": "shocked", "at": 0},
+    {"who": "kai", "do": "pose", "pose": "recoil", "at": "w5"},
+    {"who": "kai", "do": "gaze", "dir": "left", "at": "w5"}
+   ],
+   "shots": [
+    {"at": 0, "type": "low_angle", "on": "kai", "az": -18, "world_az": true, "follow": true},
+    {"at": "w6", "type": "close", "on": "kai", "az": -15, "world_az": true},
+    {"at": "w11", "type": "object", "on": "prop:exam_folder", "el": 6, "fov": 26, "size": 0.95}
+   ]
+  },
+  {
+   "text": "Five minutes from now, Professor Vance finds that folder on Kai's desk and expels him right away.",
+   "set": "school_library",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [-0.5, 1.5, 25],
+    "vance": [7.5, -7.6, 0]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "study_table", "x": -2.4, "y": -0.9, "yaw": -20}
+   ],
+   "fx": [
+    {"kind": "glow", "pos": [-2.4, -0.9, 3.1], "at": 0.0, "dur": 3.0, "scale": 1.5, "intensity": 1.3}
+   ],
+   "do": [
+    {"who": "kai", "do": "pose", "pose": "lean_inspect", "at": 0},
+    {"who": "kai", "do": "face", "face": "nervous", "at": 0},
+    {"who": "kai", "do": "gaze", "dir": "down", "at": 0},
+    {"who": "vance", "do": "hold", "item": "exam_folder", "at": "w5", "until": "w17"},
+    {"who": "vance", "do": "face", "face": "angry", "at": "w5"},
+    {"who": "vance", "do": "point", "xy": [-0.5, 1.5], "at": "w11"}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium_close", "on": "kai", "az": 20, "world_az": true},
+    {"at": "w5", "type": "medium", "on": "vance", "az": -12, "world_az": true},
+    {"at": "w11", "type": "close", "on": "vance", "az": 10, "world_az": true}
+   ]
+  },
+  {
+   "text": "Now the table is clean again, leaving only a torn library slip beside his book.",
+   "set": "school_library",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "kai": [-2.4, 1.2, 15]
+   },
+   "props": [
+    {"prop": "library_slip", "name": "library_slip", "on": "study_table", "x": -2.1, "y": -1.1, "yaw": -12}
+   ],
+   "do": [
+    {"who": "kai", "do": "pose", "pose": "lean_inspect", "at": 0},
+    {"who": "kai", "do": "face", "face": "curious", "at": 0},
+    {"who": "kai", "do": "gaze", "dir": "down", "at": 0},
+    {"who": "kai", "do": "pose", "pose": "think", "at": "w7"}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "kai", "az": 15, "world_az": true},
+    {"at": "w6", "type": "object", "on": "prop:library_slip", "el": 6, "fov": 26, "size": 0.95},
+    {"at": "w11", "type": "medium_close", "on": "kai", "az": -15, "world_az": true}
+   ]
+  },
+  {
+   "text": "Kai grabs the slip and ducks behind the tall shelf to catch whoever sets him up.",
+   "set": "school_library",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "kai": [0.4, 1.8, -70]
+   },
+   "props": [],
+   "do": [
+    {"who": "kai", "do": "hold", "item": "library_slip", "at": 0, "until": "w14", "arm": "down"},
+    {"who": "kai", "do": "walk", "to": [4.8, 1.8], "at": "w2"},
+    {"who": "kai", "do": "turn", "yaw": 70, "at": "w10"},
+    {"who": "kai", "do": "face", "face": "determined", "at": "w5"},
+    {"who": "kai", "do": "gaze", "dir": "left", "at": "w10"}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "kai", "az": -55, "world_az": true, "follow": true},
+    {"at": "w6", "type": "medium_close", "on": "kai", "az": -60, "world_az": true},
+    {"at": "w10", "type": "close", "on": "kai", "az": 55, "world_az": true}
+   ]
+  },
+  {
+   "text": "Soft footsteps cross the aisle, and his closest friend Nora sets the exam folder beside Kai's lamp.",
+   "set": "school_library",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "kai": [5.0, -1.2, 75],
+    "nora": [0.4, -6.5, 10]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "study_table", "x": -2.4, "y": -0.9, "yaw": -18, "show": "w10"}
+   ],
+   "do": [
+    {"who": "nora", "do": "hold", "item": "exam_folder", "at": 0, "until": "w10"},
+    {"who": "nora", "do": "walk", "to": [0.4, 1.2], "at": 0},
+    {"who": "nora", "do": "turn", "yaw": 40, "at": "w9"},
+    {"who": "nora", "do": "face", "face": "nervous", "at": 0},
+    {"who": "nora", "do": "pose", "pose": "lean_inspect", "at": "w10"},
+    {"who": "nora", "do": "gaze", "dir": "down", "at": "w10"},
+    {"who": "kai", "do": "face", "face": "shocked", "at": "w8"},
+    {"who": "kai", "do": "gaze", "dir": "left", "at": "w8"},
+    {"who": "kai", "do": "pose", "pose": "recoil", "at": "w11"}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "nora", "az": 18, "world_az": true, "follow": true},
+    {"at": "w7", "type": "reaction", "on": "kai", "az": 48, "world_az": true},
+    {"at": "w11", "type": "medium_close", "on": "nora", "az": -18, "world_az": true}
+   ]
+  },
+  {
+   "text": "Kai moves into the light and blocks her path before she can leave the desk.",
+   "set": "school_library",
+   "lighting": "dramatic_confrontation",
+   "life": [0, 0],
+   "place": {
+    "kai": [4.8, 1.8, 80],
+    "nora": [-2.5, 1.3, -40]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "study_table", "x": -2.4, "y": -0.9, "yaw": -18}
+   ],
+   "do": [
+    {"who": "kai", "do": "walk", "to": [1.8, 1.8], "at": 0},
+    {"who": "kai", "do": "face", "face": "determined", "at": 0},
+    {"who": "kai", "do": "pose", "pose": "arms_crossed", "at": "w7"},
+    {"who": "nora", "do": "face", "face": "nervous", "at": "w3"},
+    {"who": "nora", "do": "pose", "pose": "guard_chest", "at": "w5"},
+    {"who": "nora", "do": "gaze", "dir": "down", "at": "w6"}
+   ],
+   "shots": [
+    {"at": 0, "type": "tracking", "on": "kai", "az": 25, "world_az": true, "follow": true},
+    {"at": "w5", "type": "two_shot", "on": ["nora", "kai"], "az": 15, "world_az": true},
+    {"at": "w10", "type": "close", "on": "nora", "az": -20, "world_az": true}
+   ]
+  },
+  {
+   "text": "Nora whispers that Vance checks her satchel every night, and she only needed one minute to hide it.",
+   "set": "school_library",
+   "lighting": "emotional_closeup",
+   "life": [0, 0],
+   "place": {
+    "kai": [1.8, 1.3, 65],
+    "nora": [-2.5, 1.1, -30]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "study_table", "x": -2.4, "y": -0.9, "yaw": -18}
+   ],
+   "do": [
+    {"who": "nora", "do": "say", "at": 0, "until": "w10"},
+    {"who": "nora", "do": "face", "face": "sad", "at": 0},
+    {"who": "nora", "do": "accent", "name": "tear", "at": "w2"},
+    {"who": "nora", "do": "pose", "pose": "guard_chest", "at": 0},
+    {"who": "nora", "do": "gaze", "dir": "down", "at": "w4"},
+    {"who": "kai", "do": "face", "face": "confused", "at": "w3"},
+    {"who": "kai", "do": "face", "face": "sad", "at": "w11"},
+    {"who": "kai", "do": "pose", "pose": "turn_away", "at": "w11"}
+   ],
+   "shots": [
+    {"at": 0, "type": "close", "on": "nora", "az": -18, "world_az": true},
+    {"at": "w6", "type": "medium_close", "on": "nora", "az": -8, "world_az": true},
+    {"at": "w11", "type": "reaction", "on": "kai", "az": 42, "world_az": true}
+   ]
+  },
+  {
+   "text": "Heavy footsteps hit the library door, and Professor Vance walks inside toward the counter.",
+   "set": "school_library",
+   "lighting": "suspense",
+   "life": [0, 0],
+   "place": {
+    "kai": [1.8, 1.5, 35],
+    "nora": [-2.5, 1.3, -20],
+    "vance": [10.4, -7.8, 80]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "study_table", "x": -2.4, "y": -0.9, "yaw": -18}
+   ],
+   "sfx": [
+    ["door_open_0", 0.0, 0.7]
+   ],
+   "do": [
+    {"who": "vance", "do": "walk", "to": [8.2, -7.8], "at": 0},
+    {"who": "vance", "do": "turn", "yaw": 15, "at": "w9"},
+    {"who": "vance", "do": "face", "face": "annoyed", "at": 0},
+    {"who": "nora", "do": "pose", "pose": "recoil", "at": "w4"},
+    {"who": "nora", "do": "face", "face": "scared", "at": "w4"},
+    {"who": "nora", "do": "gaze", "dir": "left", "at": "w4"},
+    {"who": "kai", "do": "face", "face": "determined", "at": "w5"}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium", "on": "vance", "az": 15, "world_az": true, "follow": true},
+    {"at": "w7", "type": "close", "on": "nora", "az": -15, "world_az": true}
+   ]
+  },
+  {
+   "text": "Nora waits for Kai to speak, yet Kai carries the folder to the counter and returns it himself.",
+   "set": "school_library",
+   "lighting": "warm_afternoon",
+   "life": [0, 0],
+   "place": {
+    "kai": [4.7, 1.5, -60],
+    "nora": [-2.5, 1.3, -35],
+    "vance": [8.2, -7.8, 20]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "reserve_counter", "x": 6.8, "y": -5.4, "yaw": 15, "show": "w13"}
+   ],
+   "do": [
+    {"who": "nora", "do": "face", "face": "nervous", "at": 0},
+    {"who": "nora", "do": "face", "face": "relieved", "at": "w13"},
+    {"who": "kai", "do": "hold", "item": "exam_folder", "at": 0, "until": "w13"},
+    {"who": "kai", "do": "walk", "to": [4.7, -5.2], "at": "w5"},
+    {"who": "kai", "do": "turn", "yaw": -45, "at": "w11"},
+    {"who": "kai", "do": "face", "face": "determined", "at": "w4"},
+    {"who": "kai", "do": "say", "at": "w12", "until": "w17"},
+    {"who": "vance", "do": "face", "face": "curious", "at": "w12"},
+    {"who": "vance", "do": "nod", "at": "w15"}
+   ],
+   "shots": [
+    {"at": 0, "type": "close", "on": "nora", "az": -20, "world_az": true},
+    {"at": "w5", "type": "tracking", "on": "kai", "az": -145, "world_az": true, "follow": true},
+    {"at": "w12", "type": "two_shot", "on": ["kai", "vance"], "az": 15, "world_az": true}
+   ]
+  },
+  {
+   "text": "Vance nods and lets them go, yet Kai leaves the slip on the table and walks out alone.",
+   "set": "school_library",
+   "lighting": "night_interior",
+   "life": [0, 0],
+   "place": {
+    "kai": [4.7, 1.6, -55],
+    "nora": [-2.5, 1.3, -30],
+    "vance": [8.2, -7.8, 0]
+   },
+   "props": [
+    {"prop": "exam_folder", "name": "exam_folder", "on": "reserve_counter", "x": 6.8, "y": -5.4, "yaw": 15},
+    {"prop": "library_slip", "name": "library_slip", "on": "study_table", "x": -2.3, "y": -1.1, "yaw": -10}
+   ],
+   "do": [
+    {"who": "vance", "do": "nod", "at": 0},
+    {"who": "vance", "do": "face", "face": "neutral", "at": 0},
+    {"who": "nora", "do": "face", "face": "sad", "at": "w5"},
+    {"who": "nora", "do": "gaze", "dir": "down", "at": "w5"},
+    {"who": "nora", "do": "pose", "pose": "guard_chest", "at": "w7"},
+    {"who": "kai", "do": "face", "face": "neutral", "at": "w4"},
+    {"who": "kai", "do": "pose", "pose": "turn_away", "at": "w5"},
+    {"who": "kai", "do": "walk", "to": [10.4, -2.2], "at": "w9", "stop": false}
+   ],
+   "shots": [
+    {"at": 0, "type": "medium_close", "on": "vance", "az": 12, "world_az": true},
+    {"at": "w5", "type": "object", "on": "prop:library_slip", "az": 55, "world_az": true, "el": 6, "fov": 26, "size": 0.95},
+    {"at": "w9", "type": "close", "on": "nora", "az": -20, "world_az": true},
+    {"at": "w13", "type": "pull_back", "on": "nora", "az": -15, "world_az": true}
+   ]
+  }
+ ]
+}

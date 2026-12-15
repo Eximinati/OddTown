@@ -60,10 +60,12 @@
   "classroom or another cleared set"
  ],
  "qualification_evidence": [
-  "renders/phase_1a",
-  "renders/phase_2/stills",
   "docs/phase_2/commercial_gate.md",
-  "renders/phase_2/oddtown_test_a (Test A, unapproved)"
+  "renders/phase_1a",
+  "renders/phase_2/oddtown_test_a (Test A, unapproved)",
+  "renders/phase_2/stills",
+  "renders/styles/style_02.png"
  ],
- "commercial_status": "cleared-original"
+ "commercial_status": "cleared-original",
+ "picture": "renders/styles/style_02.png"
 }

@@ -24,7 +24,7 @@ from mathutils import Vector
 
 import clockmath
 
-KINDS = ("glow", "glyph_burst", "shockwave", "motes", "light_pulse", "vanish_burst", "appear_burst", "clock", "time_reset")
+KINDS = ("glow", "glyph_burst", "shockwave", "motes", "light_pulse", "vanish_burst", "appear_burst", "clock", "time_reset", "cube_burst", "cube_ring", "memory_cube")
 CLOCK_POS = (0.0, -9.6, 8.46)         # the classroom wall clock (render/setlib/classroom.py)
 _cache = {}
 GLOW_STRENGTH = 1.1                    # peak emission of a glow disc (centre ~ 0.9 x this x intensity)
@@ -389,9 +389,10 @@ def clock(e, fps):
 
 
 def time_reset(e, fps):
-    """The story's rewind: the clock's hands whirl back, a cool pulse of light, rings in the camera plane."""
+    """The story's rewind: optional clock hand whirl, cool pulse of light, rings in the camera plane."""
     base = dict(e, id=str(e.get("id", "tr")), pos=e.get("pos", CLOCK_POS))
-    clock(dict(base, dur=e.get("dur", 0.7)), fps)
+    if "to" in e or "from" in e:
+        clock(dict(base, dur=e.get("dur", 0.7)), fps)
     glow(dict(base, scale=1.2, dur=0.9, id=base["id"] + "g", intensity=0.7 * e.get("intensity", 1.0)), fps, color=e.get("color", "#8fd0ff"), radius=2.2)
     shockwave(dict(base, plane="billboard", radius=2.8, dur=0.7, id=base["id"] + "r"), fps)
     light_pulse(dict(base, peak=e.get("peak", TIME_RESET_PEAK), dur=0.8, shadow=False, id=base["id"] + "l",
@@ -400,6 +401,9 @@ def time_reset(e, fps):
 
 def build(e, fps):
     """Entry point from sets.build_effects: e = the baked effect dict (kind, t, params)."""
+    if e["kind"] in ("cube_burst", "cube_ring", "memory_cube"):          # Voxel style effects
+        import voxel_fx
+        return voxel_fx.KINDS[e["kind"]](e, fps)
     fn = {"glow": glow, "glyph_burst": glyph_burst, "shockwave": shockwave, "motes": motes,
           "light_pulse": light_pulse, "vanish_burst": vanish_burst, "appear_burst": appear_burst,
           "clock": clock, "time_reset": time_reset}[e["kind"]]

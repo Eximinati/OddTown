@@ -1,0 +1,285 @@
+{
+ "schema": 1,
+ "id": "ai_after_the_war",
+ "title": "Ai After The War",
+ "request": "Make a Style 02 preview: AI automates every job, countries fight over the machines, and survivors live in a fictional world the AI created",
+ "workflow": "video",
+ "state": "script_prepared",
+ "created": "2026-12-12T02:09:13",
+ "updated": "2026-12-12T12:01:13",
+ "history": [
+  {
+   "ts": "2026-12-12T02:09:13",
+   "state": "requested",
+   "note": "project created"
+  },
+  {
+   "ts": "2026-12-12T02:09:19",
+   "state": "script_prepared",
+   "note": "Original AI-war fictional-world script prepared and locked"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-12T02:09:13",
+    "note": "original",
+    "sha256": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6"
+   }
+  ],
+  "original_sha256": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6",
+  "locked": true
+ },
+ "cast": [
+  "s02:kai",
+  "s02:nora",
+  "s02:vance"
+ ],
+ "environments": [
+  "set:guild_rooftop"
+ ],
+ "assets": {
+  "s02:kai": {
+   "version": "1.0.0",
+   "sha256": "f5ec5c464393aa4fb7e25b948351e837332c5e35132e8be1edfc3ce59a29bf16",
+   "commercial": true
+  },
+  "s02:nora": {
+   "version": "1.0.0",
+   "sha256": "8be2ed58a8c7d5615c8c267d57b65f6a254646e3a21ef5ef4b0c717103eabc82",
+   "commercial": true
+  },
+  "s02:vance": {
+   "version": "1.0.0",
+   "sha256": "60a6995c0a8b4183ac87760ebc82b2d2b48833755b7bd8323d603bc49dad945d",
+   "commercial": true
+  },
+  "set:guild_rooftop": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:brass_key": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:console": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:door_leaf": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "fx:appear_burst": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:shockwave": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:time_reset": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "fx:vanish_burst": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:close": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:high_angle": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:low_angle": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:medium": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:object": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:reaction": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:tracking": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:two_shot": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "shot:wide": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:dramatic_confrontation": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:dramatic_mystery_classroom": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:emotional_closeup": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:magical_discovery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:supernatural_mystery": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:suspense": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "light:warm_afternoon": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "edge",
+  "voice": "en-US-AndrewNeural",
+  "raw_sha256": "b0e5983d3a2c2135eef9b16b9dd36c6684bfdcc6309aa9e018740d4f2d5d5c31",
+  "vo_sha256": "8029890d45662dc45388d20be5c0ce0d4acb9f4d58bfa94f160df69aeaa047cd",
+  "rights_attestation": null,
+  "script_sha256": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6",
+  "duration_s": 38.238,
+  "words": 142
+ },
+ "render": {
+  "authorized_budget": {
+   "renderer": "Blender 3.6 legacy EEVEE on Intel HD 4600",
+   "resolution": "540x960",
+   "frames": 918,
+   "max_seconds_per_frame": 20.0,
+   "stop_conditions": [
+    "first driver reset or crash",
+    "a frame slower than max_seconds_per_frame",
+    "memory pressure"
+   ],
+   "user_said": "Authorize six replacement check stills and continue with the already-authorized 540x960 preview; total limit about 54–75 minutes.",
+   "ts": "2026-12-12T10:48:15"
+  }
+ },
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-12T02:43:43",
+   "changed": [
+    "plan",
+    "script",
+    "voice"
+   ],
+   "plan": "2f1c1574042704e410a8e729cd94e979248e6b7c9bad3b68ad66b8b661235987",
+   "script": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6",
+   "voice": "8029890d45662dc45388d20be5c0ce0d4acb9f4d58bfa94f160df69aeaa047cd",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 2,
+   "ts": "2026-12-12T10:44:29",
+   "changed": [
+    "plan"
+   ],
+   "plan": "c5a014212ee338b9246120826311976b35ba494639f3116e0c10be594f33a04a",
+   "script": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6",
+   "voice": "8029890d45662dc45388d20be5c0ce0d4acb9f4d58bfa94f160df69aeaa047cd",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 3,
+   "ts": "2026-12-12T10:52:53",
+   "changed": [
+    "plan"
+   ],
+   "plan": "9f0940c38fa98385abfd418a966fc8111dcdc544dd39eb2ffd5b1e4d96aee0a0",
+   "script": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6",
+   "voice": "8029890d45662dc45388d20be5c0ce0d4acb9f4d58bfa94f160df69aeaa047cd",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 4,
+   "ts": "2026-12-12T12:00:57",
+   "changed": [
+    "video"
+   ],
+   "plan": "9f0940c38fa98385abfd418a966fc8111dcdc544dd39eb2ffd5b1e4d96aee0a0",
+   "script": "992930cc80213352fb85fd1896e3c6559d2eae414a2d6a5166d01c5fdd8bbfd6",
+   "voice": "8029890d45662dc45388d20be5c0ce0d4acb9f4d58bfa94f160df69aeaa047cd",
+   "music": null,
+   "captions": null,
+   "video": "64c16491c8e15ab832304ab9e30bceb04f54f96a725d1245343b5bcb447f4a7c"
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

@@ -1,0 +1,48 @@
+{
+  "use": "small plank loft under a roof: two straw beds with patchwork quilts, round window, oil lamp, kites, chalk drawing; Voxel style",
+  "look": "voxel_loft",
+  "surface": "wood",
+  "ambience": [
+    "amb_house",
+    34
+  ],
+  "stage": {
+    "x": [
+      -6,
+      6
+    ],
+    "y": [
+      -4,
+      4
+    ]
+  },
+  "lanes": [],
+  "spots": [],
+  "obstacles": [
+    {
+      "id": "crate_lamp",
+      "x": [
+        -7.5,
+        -5.7
+      ],
+      "y": [
+        -5.5,
+        -3.7
+      ],
+      "h": 2.8
+    },
+    {
+      "id": "back_wall",
+      "x": [
+        -10,
+        10
+      ],
+      "y": [
+        -7.4,
+        -6.6
+      ],
+      "h": 10.0
+    }
+  ],
+  "style": "style_05"
+}

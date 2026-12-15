@@ -7,6 +7,7 @@ Bundles that normally run as one pass: **Writer** = idea + story + script + dial
 | role | does | tool / file | delegate when |
 |---|---|---|---|
 | Trend researcher | recent formats, hooks, gaps; records URLs, dates, observable metrics; separates verified / hypothesis / unknown | `workflows/ideas.md`, WebSearch | the user asked for research or Premium effort |
+| Novelist / director (a real separate agent) | light novel, world and character bibles, shot-by-shot script, blind to assets | `.claude/agents/oddtown-novelist.md`, `workflows/story_bible.md` | every new video, unless the user asks for quick |
 | Original idea architect | 3-5 premises with consequences; checks `ideas seen` | `ideas add/seen` | never: part of the writer |
 | Story architect / scriptwriter / retention editor / dialogue editor | structure, script, rehooks, trimming | `writing/*` | Premium: a second read by the advisor |
 | Continuity reviewer | wardrobe, props, timeline, powers, what each character knows | `series show/continuity`, `project sync` | series episodes and time stories |

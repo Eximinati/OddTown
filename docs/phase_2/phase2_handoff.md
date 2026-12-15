@@ -46,11 +46,11 @@ Each row says what to do with what exists today. "missing" means a human or the 
 | Scriptwriting | Same skill; one idea per beat; every noun and verb must be drawable (`check` enforces picture words). If the user supplies a script, use it word for word | skill, `picture_check` | |
 | Mixed-genre storytelling | Pick a lighting preset per beat (`bounce/render/lighting_presets.py`: bright_everyday, warm_afternoon, comedy, suspense, dramatic_confrontation, night_interior, supernatural_mystery) and shot purposes (`bounce/camera/cine.py`); switch genre at a beat boundary, with a hook-style cut | presets, shot types | no genre-to-preset helper; dim presets are lit (see `diagnosis_board_black.md`) |
 | Hooks and re-hooks | Visible rule and a big movement in the first second (`check` enforces). Re-hook: a new reveal, reversal or effect at least every 10-15 s in a 60 s short | first-second check | re-hook spacing is a guideline, not checked |
-| Asset discovery | Search in this order: `asset_ids.md` (generated: cast, sets, presets, shots, fx, manifest ids), `assets/manifest.json`, `assets/style02/cast/`, `bounce/render/setlib/`. **Do not use `make_video.py cast` or Roblox catalogue search for commercial work: they list restricted Roblox-origin avatars (diagnostic only)** | manifest, cast, setlib | no single "search everything" command |
+| Asset discovery | Search in this order: `python tools/oddtown.py assets --q ...`, `asset_ids.md` (generated: cast, sets, presets, shots, fx, manifest ids), `assets/manifest.json`, `assets/style02/cast/`, `bounce/render/setlib/`. **Do not use `make_video.py cast` or Roblox catalogue search for commercial work: they list restricted Roblox-origin avatars (diagnostic only)** | `oddtown.py assets`, manifest, cast, setlib | |
 | Missing asset creation | Make it procedurally and original: characters/outfits/hair via `blender/style02_*.py` + a cast record in `assets/style02/cast/`; props via `blender/school_props.py`; sets via `bounce/render/setlib/<name>.py` + `.json`. Add a manifest entry (`cleared-original`, generator path) and run `provenance.py --lock` | generators | no generator for voxel (05), faceless (06), fantasy (03), robotic (04) |
 | Persistent asset reuse | Cast records, sets and manifest entries are the memory: refer to ids, never re-describe a character. Cached frames survive code-neutral changes (see `reliability.md`) | records, caches | no project-level story bible file; create `story_bible.json` per series when you start |
 | Character / world continuity | Same cast record every episode; keep outfits/accessories in the record (`continuity` field). `tests/test_phase_2_stabilization.py::Continuity` shows how to test board text and lighting per beat. Every beat is a fresh Blender scene: set clock times, board words and props again in each beat that shows them | cast records, tests | continuity of props between beats is manual |
-| Audio generation | `make_video.py voice` (provider in `settings.json`), then `tools/audio_qa.py`; mix with `audio_tools/mix.py` (done by post). **Edge TTS: previews only. Kokoro: not cleared. ElevenLabs: no plan recorded.** A commercial video has no cleared voice yet | all three providers, QA | cleared voice (see `commercial_gate.md`); nobody has listened |
+| Audio generation | `make_video.py voice` (provider in `settings.json`, or `--own-audio <file> --rights "..."`), then `tools/audio_qa.py`; mix with `audio_tools/mix.py` (done by post). **Edge TTS: previews only. Kokoro: files hashed in `kokoro_review.md`, awaiting user clearance (`candidate-pending-review`). ElevenLabs: no plan recorded. User-supplied `--own-audio`: cleared with user's rights statement.** | all four paths, QA | cleared TTS provider or user recording; nobody has listened |
 | Camera direction | `shots` in plan.json by purpose (establishing, close, reaction, insert, pull_back ...); `check` reports ceiling, occlusion, sky, text, back-of-head; look at one still (`story_still.py`) for every new insert | cine + checks | landscape aspect (`ASPECT` 9/16) |
 | Preview rendering | `preview --profile draft` first, then `preview`; contact sheets are written next to the clip; the agent looks at stills but cannot hear audio and must say so | verified | |
 | Natural-language refinement | Translate a note ("make the reveal slower", "darker mood") into a plan.json edit, run `check`, run `--list-changes` to see the cost, then redraw only what changed | plan.json + `--list-changes` | no automatic note-to-edit mapping |
@@ -62,7 +62,7 @@ Each row says what to do with what exists today. "missing" means a human or the 
 
 No fabricated approvals. No publication. Keys only in `keys.env`, never in chat. Do not mix Blender versions inside one video.
 Do not run `run.py --frames` on a finished clip (legacy path, see `codex_review.md` 13-15).
-A commercial render needs: Style 02 characters (`s02:`), a cleared set (today only `classroom`), assets in the manifest and lock,
+A commercial render needs: Style 02 characters (`s02:`), a cleared set (`classroom`, `school_library`, or `guild_rooftop`), assets in the manifest and lock,
 fonts from `assets/fonts`, and a voice whose provider is cleared.
 
 ## Remaining blockers (see the final report for the short list)
@@ -72,7 +72,7 @@ fonts from `assets/fonts`, and a voice whose provider is cleared.
 3. The existing 30 s and 55 s previews were drawn before the board-light, clock and effect fixes; they must be redrawn to show them
    (about 2 h for both on this hardware; not done, not authorised).
 4. Nobody has watched or listened to anything.
-5. Styles 05, 06, 01 (production), 03 and 04 do not exist yet; only one cleared set (`classroom`).
+5. Styles 05, 06, 01 (production), 03 and 04 do not exist yet; cleared Style 02 sets are `classroom`, `school_library`, and `guild_rooftop`.
 6. Open items: `face_state.verify_cached` (unused, weaker; gate uses `bounce/core/facecheck.py`), sky apron geometry (Codex pass 1 #20), and third-pass Codex CLI re-review (quota-blocked during Phase 2 follow-up; covered by read-only subagent review). (Frame digests and legacy `run.py` commercial/project guard are now implemented.)
 
 ## Status of the Phase 2 demos (2026-12-05, final)
@@ -89,4 +89,4 @@ Full report: `oddtown_final_report.md`.
 | F: landscape | 4 stills; plumbing tested; not polished | `renders/phase_2/landscape` |
 | G: gate rejections | **done**, 17 cases | `renders/phase_2/oddtown_gate/report.json` |
 
-Narration for A, B, C is a Kokoro *guide* voice (diagnostic). Full suite: 184 tests pass.
+Narration for A, B, C is a Kokoro *guide* voice (diagnostic). Full suite: 192 tests pass (`oddtown_final_report.md`).

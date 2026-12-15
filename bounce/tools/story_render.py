@@ -21,11 +21,29 @@ ROOT = B.parent
 sys.path.insert(0, str(ROOT))
 from bounce import run
 from bounce.core import joblock, provenance, segcache
+from bounce.core import styles as studio_styles
 import settings
 import foley
 import post
 
 VISUAL_STEPS = ("grade", "captions", "video", "encode")
+
+
+def default_grade(clip):
+    """plan.json "grade" wins. Otherwise "vivid" suits the Roblox-like look; storybook designs (jointed bodies) are lit
+    softly and vivid crushes their faces and shadows, so a cast with any of them gets the light "cinematic" pass."""
+    try:
+        plan = json.loads((clip / "plan.json").read_text(encoding="utf-8"))
+        if plan.get("grade"):
+            return plan["grade"]
+    except (OSError, ValueError):
+        return "vivid"
+    for avatar in plan.get("cast", {}).values():
+        if studio_styles.parse(avatar):
+            record = json.loads(Path(studio_styles.record_path(avatar, str(ROOT))).read_text(encoding="utf-8"))
+            if record["body"]["rig"] == "jointed-10":
+                return "cinematic"
+    return "vivid"
 
 
 @dataclass
@@ -287,7 +305,7 @@ def main(argv=None, command=None):
         with lock as project:
             post_settings = clip / ".post-cache/settings.json"
             previous = segcache.read_record(post_settings) if args.only_post else {}
-            for name, default in (("grade", "vivid"), ("music_db", "21"), ("ambience", False), ("captions", "word"),
+            for name, default in (("grade", default_grade(clip)), ("music_db", "21"), ("ambience", False), ("captions", "word"),
                                   ("cap_placement", "auto")):
                 if getattr(args, name) is None:
                     setattr(args, name, previous.get(name, default))

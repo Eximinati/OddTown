@@ -1,0 +1,81 @@
+{
+  "id": "gahm",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_08_murim",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "brass_lord",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s08-gahm"
+  },
+  "face": {
+    "asset_id": "face-s08-gahm",
+    "family": "A1",
+    "traits": {
+      "eye_w": 1.15,
+      "eye_h": 0.9,
+      "brow_weight": 2.8
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#E8DCC8"
+  },
+  "hair": {
+    "asset_id": "hair-s08-gahm",
+    "color": "#151016"
+  },
+  "outfit": {
+    "asset_id": "outfit-s08-gahm",
+    "robe": "#3A1430"
+  },
+  "signature": "#A8232E",
+  "accessories": [],
+  "personality": "Grand, fussy, very afraid of being thought untidy.",
+  "emotional_baseline": {
+    "emotion": "smirking",
+    "intensity": 1.0
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 76,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "head.nod": 4
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s08-gahm",
+    "face-s08-gahm",
+    "hair-s08-gahm",
+    "outfit-s08-gahm"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, designed from the written descriptions in the Broom story; no reference picture and no existing character."
+}

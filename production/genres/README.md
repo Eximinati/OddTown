@@ -37,4 +37,5 @@ Load ONLY the 1-2 module files matching the requested mix. Status: **verified** 
 | Fantasy | `speculative_worlds.md` | Wonder, magic systems, mythic stakes | needs Style 03 (or cleared fantasy set) |
 | Science fiction | `speculative_worlds.md` | Consequence of technology/rules on people | needs Style 04 / cleared sci-fi set |
 
-Always run `python tools/oddtown.py assets --q ...` before locking a script so missing sets/props are caught early.
+The Engine Status column is for the builder. It never limits which genre or story is chosen or written: missing sets and props are
+listed after the story bible (`production/workflows/story_bible.md`).

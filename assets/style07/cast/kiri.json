@@ -1,0 +1,95 @@
+{
+  "id": "kiri",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_07_spirit_kin",
+  "status": "production-candidate-unapproved",
+  "kin": "fox",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "spirit-kin",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s07-anime",
+    "variant": "fox"
+  },
+  "face": {
+    "asset_id": "face-s07-anime",
+    "family": "A1",
+    "traits": {
+      "anime": {
+        "iris": "#F2A01C"
+      },
+      "brow_weight": 0.8,
+      "lashes": true,
+      "eye_w": 1.0,
+      "eye_h": 1.0
+    }
+  },
+  "skin": {
+    "material": "cel",
+    "color": "#FFE3CF"
+  },
+  "hair": {
+    "asset_id": "hair-s07-locks",
+    "color": "#F3F0FF",
+    "tip": "#8FD8FF"
+  },
+  "outfit": {
+    "asset_id": "outfit-s07-spirit",
+    "jacket": "#C8364A",
+    "trim": "#F6E7C8",
+    "sash": "#2E2A55",
+    "pants": "#2E2A55",
+    "boots": "#3A2430"
+  },
+  "signature": "#7FE8FF",
+  "accessories": [],
+  "personality": "Quick, nosy fox-kin; ears give every feeling away.",
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.5
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "eager",
+    "blink_seed": 51,
+    "blink_every_s": [
+      2.2,
+      4.2
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.025,
+      "larm": 0.03,
+      "rarm": 0.03
+    },
+    "stance": {
+      "torso.pitch": 4,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.6,
+      "period_s": 1.5,
+      "glance_deg": 9
+    },
+    "gestures": [
+      "lean-in"
+    ]
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s07-anime",
+    "face-s07-anime",
+    "hair-s07-locks",
+    "outfit-s07-spirit"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces; not based on any existing character."
+}

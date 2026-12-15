@@ -2,10 +2,10 @@
  "id": "style_01",
  "name": "Blocky",
  "launch_priority": "future (demand-driven)",
- "implementation_status": "prototype-only",
- "identity": "Chunky toy-brick people: plain colour blocks, simple painted faces, strong silhouettes.",
+ "implementation_status": "implemented-production-candidate-unapproved",
+ "identity": "Chunky faceted adventurers: tilted-cube hair, thick brows, layered jacket, cargo pockets, big sneakers, sunny block-built town.",
  "design_system": "docs/subphase_1_1b/STYLE_02.md and tokens.json for shared studio defaults; style overrides to be written when built",
- "character_architecture": "Boxy torso, cube head, cylinder or box limbs; may share the R6-6joint rig of Style 02 with different mesh",
+ "character_architecture": "Jointed body with the design's own proportions: elbows and knees bend (blender/jointed_rig.py). The engine's walks, jumps and poses drive it; poses fold_arms, chin_hand and hand_on_hip use the new joints.",
  "geometry_language": "hard boxes, tiny bevels, no organic curves",
  "material_language": "flat matte colour, optional subtle plastic sheen",
  "environment_compat": [
@@ -22,7 +22,7 @@
   "all in bounce/render/fx.py"
  ],
  "camera_notes": "same shot library; 9:16 and 16:9",
- "asset_generation": "would clone blender/style02_import.py with a blockier head/torso; reuse cast-record schema",
+ "asset_generation": "blender/style01_blocky.py + assets/style01/cast; sets in bounce/render/setlib",
  "technical_requirements": [
   "manifest entries for every part",
   "tokens.json colours",
@@ -35,6 +35,18 @@
   "face set",
   "a cleared set"
  ],
- "qualification_evidence": [],
- "commercial_status": "blocked-no-manifest"
+ "qualification_evidence": [
+  "renders/styles/compare_style_01.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_01.png",
+ "reference_picture": "production/styles/reference/style_01.png",
+ "compare_picture": "renders/styles/compare_style_01.png",
+ "sets": [
+  "school_courtyard"
+ ],
+ "direction": [
+  "Bright, warm and punchy: big reactions, clear silhouettes.",
+  "Keep the world blocky: cube trees, cube clouds, brick and stone blocks."
+ ]
 }

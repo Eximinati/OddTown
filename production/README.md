@@ -8,6 +8,7 @@ ids come from `python tools/oddtown.py assets` and `docs/phase_2/asset_ids.md`. 
 |---|---|
 | which workflow? what is in scope? | `workflows/README.md` |
 | ideas, research, originality | `workflows/ideas.md`, `writing/originality_review.md` |
+| story bible: light novel + shot-by-shot script (every new video) | `workflows/story_bible.md` |
 | writing a script / hooks / rehooks / pacing | `writing/craft.md`, `writing/hooks_rehooks.md` |
 | genre knowledge (compose several) | `genres/README.md` + the genre files it names |
 | staging, camera, acting, effects, mood lighting | `direction/staging_and_camera.md`, `direction/acting_effects_lighting.md` |

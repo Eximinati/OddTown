@@ -6,7 +6,7 @@ Status: **needs-style** for full dedicated casts/sets (Style 03 Fantasy and Styl
 - **Fantasy:** Establish one clear magical cost/law alongside an ordinary human desire -> magic solves a small problem -> unintended cost arrives -> character chooses values over power.
 - **Science fiction:** Introduce one speculative technology or rule ("what if memory/attendance/protocol worked like X?") -> trace its human consequence on ordinary characters -> system edge-case breaks -> human choice outweighs protocol.
 
-## Honest Engine Scope Today
+## Honest Picture Scope Today (for the builder; it does not limit the story or the bible)
 - **If using Style 02 today:** Only stories that honestly fit Style 02 characters and cleared sets (e.g., grounded urban/school speculative fiction using `classroom` + `fx` library) can run immediately.
 - **If true Fantasy (Style 03) or Sci-Fi/Robotics (Style 04) is requested:** Follow `production/workflows/missing_assets.md` and `production/styles/style_03.json` / `production/styles/style_04.json`—identify minimum capabilities needed, obtain user approval before any large external download (e.g., Quaternius CC0 candidates), build and register the foundation first.
 

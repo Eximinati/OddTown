@@ -108,6 +108,11 @@
    "when": "user feedback on a preview"
   },
   {
+   "path": "production/workflows/story_bible.md",
+   "bytes": 4989,
+   "when": "after the draft script: the novelist agent, bible check, build list, plan.json"
+  },
+  {
    "path": "production/workflows/video.md",
    "bytes": 2044,
    "when": "making a full video"

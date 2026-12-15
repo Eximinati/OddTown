@@ -70,8 +70,11 @@ class Effects(unittest.TestCase):
         kinds = re.search(r"^KINDS = \((.*?)\)", src, re.M).group(1)
         kinds = re.findall(r'"(\w+)"', kinds)
         table = src[src.index("def build(e, fps)"):]
+        voxel = (ROOT / "bounce/render/voxel_fx.py").read_text(encoding="utf8")     # the cube effects live there
         for k in kinds:
-            self.assertIn('"%s": %s' % (k, k), table, "effect kind %s is not wired into fx.build" % k)
+            entry = '"%s": %s' % (k, k)
+            in_voxel = '"%s"' % k in table and entry in voxel
+            self.assertTrue(entry in table or in_voxel, "effect kind %s is not wired into fx.build" % k)
 
     def test_sets_falls_through_to_fx(self):
         src = (ROOT / "bounce/render/sets.py").read_text(encoding="utf8")

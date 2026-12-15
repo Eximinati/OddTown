@@ -5,6 +5,7 @@ scan the repository. Every command prints compact text (or JSON with --json). Pu
 
     python tools/oddtown.py route "make a 60 second regression story"      which workflow does this request mean?
     python tools/oddtown.py assets [--q words] [--category c] [--style s] [--tag t] [--id x] [--commercial] [--limit n]
+    python tools/oddtown.py menu [look]                                    the looks to pick from; with a pick, everything else
     python tools/oddtown.py styles [style_02]                              the six style contracts and their real status
     python tools/oddtown.py prefs [show | set <key> <value> | reset]       editable production preferences (memory/preferences.json)
     python tools/oddtown.py project new <name> --request "..." [--style style_02] [--aspect 9:16] [--workflow video]
@@ -22,6 +23,7 @@ scan the repository. Every command prints compact text (or JSON with --json). Pu
     python tools/oddtown.py performance add|list ...                       manual channel results (no API)
     python tools/oddtown.py series show|continuity <series>                the series bible, loaded in compact form
     python tools/oddtown.py estimate <name> [--res WxH]                    frames, hours on this computer, authorization text
+    python tools/oddtown.py bible check|needs|covered <name>                the novelist's story bible: consistent? what does it need? all matched?
 
 Files: memory/*.json (preferences, ideas, lessons, performance), series/<id>/, bounce/clips/<name>/project.json.
 """
@@ -50,9 +52,9 @@ REWORK = {"script_prepared", "production_planned", "assets_resolving", "audio_re
 NEXT_ACTION = {
     "requested": "research or pick an idea (production/workflows/ideas.md), or take the user's script as it is",
     "researching": "finish research, write the idea into the project (ideas add), pick one",
-    "idea_selected": "write the script (production/writing/), run the originality review, then `script lock`",
+    "idea_selected": "draft the script (production/writing/), then the story bible (production/workflows/story_bible.md), originality review, user's yes, `script lock`",
     "script_prepared": "review the script (production/qa/script_review.md), then `script lock`",
-    "script_locked": "break the script into beats and stage plan.json (production/direction/), run `make_video.py check` to 0 problems",
+    "script_locked": "story bible if there is none (production/workflows/story_bible.md), `bible needs`, then stage plan.json from it, `make_video.py check` to 0 problems",
     "production_planned": "resolve assets: `oddtown.py assets` for every id; build only what is missing (production/workflows/missing_assets.md)",
     "assets_resolving": "finish missing assets, register them (manifest + lock), then state assets_ready",
     "assets_ready": "make the narration: `make_video.py voice` (or the user's own recording with --own-audio --rights)",
@@ -138,13 +140,13 @@ ROUTES = [   # first match wins; (workflow, regex). `scope` tells the skill what
     ("improve_script", r"\b(improve|edit|rewrite|polish|fix)\b.*\b(my )?script\b"),
     ("own_audio", r"\b(from|use|with)\b.*\b(my|own|recorded)\b.*\b(audio|voice|recording)\b"),
     ("ideas", r"\b(ideas?|brainstorm|pitch|premises?|concepts?)\b"),
-    ("script", r"\b(write|draft)\b.*\b(script|story)\b"),
+    ("script", r"\b(write|draft)\b.*\b(script|story|light novel)\b|\b(light novel|story bible|world bible|storyboard|production script)\b"),
     ("video", r"\b(make|create|produce|start|let's start|lets start|generate)\b.*\b(video|short|story|episode|film)\b"),
     ("surprise", r"\bsurprise\b"),
     ("video", r"\b(suspense|horror|comedy|romance|mystery|regression|isekai|time loop|thriller|drama|fantasy)\b"),
 ]
 SCOPE = {   # what each workflow may produce; anything else is out of scope unless the user asks
-    "ideas": "ideas only: no script, no render", "script": "script only: no render", "improve_script": "edit the script, keep the original",
+    "ideas": "ideas only: no script, no render", "script": "script and story bible only: no render", "improve_script": "edit the script, keep the original",
     "own_script": "use the words exactly; stage, voice and render only what is asked", "own_audio": "keep the audio; derive timings from it",
     "character": "build and register the character only", "environment": "build and register the environment only",
     "styles": "read-only", "characters_list": "read-only", "resume": "continue the recorded project from its state",
@@ -156,21 +158,34 @@ SCOPE = {   # what each workflow may produce; anything else is out of scope unle
 }
 
 
+# "you choose": the user leaves the look to us. Only when the thing chosen is the look, everything, or nothing in
+# particular: "you decide the plot" or "you pick the cast" still gets the looks shown first.
+_CHOOSE = r"\byou (?:can )?(?:choose|pick|decide)\b|\b(?:choose|pick|decide) for me\b"
+AUTO_STYLE = (r"(?:" + _CHOOSE + r")(?=\s*(?:$|[.!?,;:]|(?:the |a |an |my )?(?:visual |art )?(?:look|style)\b"
+              r"|everything\b|anything\b|it all\b|for me\s*(?:$|[.!?,;:])))"
+              r"|\b(?:choose|pick|decide) (?:the |a )?(?:look|style) for me\b"
+              r"|\bany (?:look|style) (?:is fine|works|you (?:like|want))\b")
+
+
 def route(text):
     """-> dict(workflow=<primary>, also=[other intents found], scope=<what to do>, constraints=[rules that ride along]).
     Every matching intent is reported: 'use my script exactly and I will record my own audio' is own_script AND own_audio."""
     t = text.strip().lower()
+    named = style_named(t)
     if not t or t in ("start", "begin", "hello", "hi", "help"):
-        return dict(workflow="menu", also=[], constraints=[], scope="ask what they want: ideas, a video, a character, resume a project, show styles")
+        return dict(workflow="menu", also=[], constraints=[], style=None, needs_style=True,
+                    scope="show the looks (`oddtown.py menu`) and ask which one")
     found = []
     whole = bool(re.search(r"\b(video|short|story|episode|film)\b", t))
+    asked = re.sub(r"\byou (choose|pick|decide) (the |a |an )?(title|music)\b", "", t)     # not a title / music job
     for name, rx in ROUTES:
         if name == "environment" and whole:             # "a video set in a school" is a video, not a request to build a set
             continue
-        if re.search(rx, t) and name not in found:
+        if re.search(rx, asked) and name not in found:
             found.append(name)
     if not found:
-        return dict(workflow="ask", also=[], constraints=[], scope="request not understood: ask one short question")
+        return dict(workflow="ask", also=[], constraints=[], style=named, needs_style=named is None,
+                    scope="request not understood: ask one short question")
     primary = found[0]
     if primary in ("script", "ideas", "own_script", "own_audio", "improve_script", "surprise") and "video" in found:
         primary = "video"                                 # a whole video includes its script and ideas
@@ -181,7 +196,88 @@ def route(text):
     scope = SCOPE.get(primary, "")
     if primary == "video" and "own_script" in found:
         scope = "full production through preview, with the script untouched"
-    return dict(workflow=primary, also=also, constraints=constraints, scope=scope)
+    auto = named is None and primary in NEW_WORK and bool(re.search(AUTO_STYLE, t))
+    if auto:
+        constraints = constraints + ["the user left the look to you: pick the one that fits the story and say why in one line"]
+    return dict(workflow=primary, also=also, constraints=constraints, scope=scope, style=named,
+                needs_style=named is None and primary in NEW_WORK and not auto, auto_style=auto)
+
+
+# ------------------------------------------------------------------ style picker: the look comes first, the instructions after
+
+NEW_WORK = {"menu", "ask", "ideas", "script", "video", "surprise", "own_script", "own_audio", "character", "environment"}
+STYLE_WORDS = {   # words in a request that already name a look
+    "style_01": r"\bstyle[ _-]?0?1\b|\bblocky (style|look)\b",
+    "style_02": r"\bstyle[ _-]?0?2\b|\broblox look\b",        # "a roblox video" alone still gets the picker
+    "style_03": r"\bstyle[ _-]?0?3\b|\bfantasy (style|look)\b",
+    "style_04": r"\bstyle[ _-]?0?4\b|\b(robot|robotic) (style|look)\b",
+    "style_05": r"\bstyle[ _-]?0?5\b|\bvoxel",
+    "style_06": r"\bstyle[ _-]?0?6\b|\bfaceless (style|look|video|short)\b|\bin faceless\b",
+    "style_07": r"\bstyle[ _-]?0?7\b|\bspirit[- ]?kin\b|\banime[- ](style|look|characters?|video|short)\b",
+}
+
+
+def style_named(text):
+    found = [sid for sid, rx in STYLE_WORDS.items() if re.search(rx, text.lower())]
+    return found[0] if len(found) == 1 else None          # none, or two named: ask
+
+
+def all_styles():
+    return [s for s in (read_json(f) for f in sorted(STYLES_DIR.glob("*.json"))) if s]
+
+
+def ready_styles():
+    return [s for s in all_styles() if s["implementation_status"].startswith("implemented")]
+
+
+def menu(choice=None):
+    """No choice: only the looks. A choice (number, id or name): that look, then everything else."""
+    ready = ready_styles()
+    if not choice:
+        rows = ["PICK A LOOK FIRST. Show these to the user and ask which one. Nothing else starts until they answer.", ""]
+        for n, s in enumerate(ready, 1):
+            rows.append("  %d. %s  (%s)\n     %s" % (n, s["name"], s["id"], s["identity"]))
+            if s.get("picture") and (ROOT / s["picture"]).is_file():
+                rows.append("     picture: %s" % s["picture"])
+            if s.get("compare_picture") and (ROOT / s["compare_picture"]).is_file():
+                rows.append("     design next to its reference: %s" % s["compare_picture"])
+        later = [s["name"] for s in all_styles() if s not in ready]
+        if later:
+            rows += ["", "  Not built yet (can be built first if they want one): " + ", ".join(later)]
+        if (ROOT / "renders/styles/all_styles.png").is_file():
+            rows += ["", "All of them in one picture: renders/styles/all_styles.png"]
+        if (ROOT / "renders/styles/designs.png").is_file():
+            rows += ["The storybook designs in their own places: renders/styles/designs.png"]
+        rows += ["", "After they pick:  python tools/oddtown.py menu <number or id>"]
+        return "\n".join(rows)
+    key = str(choice).strip().lower()
+    pick = None
+    if key.isdigit() and 1 <= int(key) <= len(ready):
+        pick = ready[int(key) - 1]
+    for s in all_styles():
+        if key in (s["id"], s["name"].lower()) or style_named(key) == s["id"]:
+            pick = s
+    if pick is None:
+        return "no such look: %r\n\n%s" % (choice, menu())
+    if pick not in ready:
+        return "%s is not built yet (%s). Offer to build it, or pick another:\n\n%s" % (
+            pick["name"], pick["implementation_status"], menu())
+    rows = ["LOOK: %s (%s)" % (pick["name"], pick["id"]), pick["identity"], ""]
+    cast = [a for a in styles_registry().all_avatars(ROOT) if styles_registry().style_of(a) == pick["id"]]
+    if cast:
+        rows.append("Cast already built: " + ", ".join(cast))
+    if pick.get("sets"):
+        rows.append("Places already built: " + ", ".join(pick["sets"]))
+    others = [a for a in styles_registry().all_avatars(ROOT) if styles_registry().style_of(a) != pick["id"]]
+    if others:
+        rows.append("A story may also cast from other looks: " + ", ".join(others))
+    rows.append("(The story is still written without looking at these: new people and places get built.)")
+    if pick.get("direction"):
+        rows += ["", "How to direct this look:"] + ["- " + d for d in pick["direction"]]
+    producer = ROOT / "production" / "workflows" / "producer.md"
+    rows += ["", "Start the project with:  python tools/oddtown.py project new <name> --style %s --request \"...\"" % pick["id"],
+             "", "=" * 70, "", producer.read_text(encoding="utf-8")]
+    return "\n".join(rows)
 
 
 # ------------------------------------------------------------------ asset index (derived; manifest stays the authority)
@@ -190,6 +286,12 @@ def _stub_bpy():
     for name in ("bpy", "mathutils", "bmesh"):
         sys.modules.setdefault(name, types.ModuleType(name))
     sys.modules["mathutils"].Vector = lambda *a: a
+
+
+def styles_registry():
+    sys.path.insert(0, str(ROOT / "bounce" / "core"))
+    import styles
+    return styles
 
 
 def _load_engine():
@@ -209,13 +311,16 @@ def build_index():
         recs.append(dict(id=id_, category=category, style=style, tags=sorted({str(t).lower() for t in tags if t}), commercial=commercial,
                          status=status, note=note, **extra))
 
-    for f in sorted((ROOT / "assets/style02/cast").glob("*.json")):
+    for avatar in styles_registry().all_avatars(ROOT):
+        f = Path(styles_registry().record_path(avatar, ROOT))
+        sid = styles_registry().style_of(avatar)
         r = read_json(f)
-        bad = provenance.check_actor(man, "s02:" + r["id"])
-        tags = ["character", "style_02", "student" if r["id"] in ("kai", "nora") else "teacher", r["id"], r.get("body", {}).get("type", ""),
+        bad = provenance.check_actor(man, avatar)
+        tags = ["character", sid, "student" if r["id"] in ("kai", "nora") else "teacher" if sid == "style_02" else "person", r["id"],
+                r.get("body", {}).get("type", ""),
                 r.get("personality", "").split(".")[0], r["outfit"]["asset_id"], r["hair"]["asset_id"], r.get("series", "")]
         tags += [a["asset_id"] for a in r.get("accessories", [])] + r.get("capabilities", []) + r.get("performance", {}).get("gestures", [])
-        add("s02:" + r["id"], "character", "style_02", tags, bad is None, r.get("status", ""), r.get("personality", ""),
+        add(avatar, "character", sid, tags, bad is None, r.get("status", ""), r.get("personality", ""),
             rig=r.get("body", {}).get("rig"), version=r.get("version"), actions=r.get("capabilities", []), sha256=sha(f),
             wardrobe=[r["outfit"]["asset_id"]] + [a["asset_id"] for a in r.get("accessories", [])], reason=bad)
     for f in sorted((ROOT / "bounce/render/setlib").glob("*.py")):
@@ -223,7 +328,7 @@ def build_index():
         meta = read_json(f.with_suffix(".json"))
         spots = meta.get("spots", {})
         spot_names = list(spots.keys()) if isinstance(spots, dict) else [str(x) for x in spots]
-        add("set:" + f.stem, "environment", "style_02" if (f.stem == "classroom" or bad is None) else "legacy", [f.stem, "environment", meta.get("use", ""),
+        add("set:" + f.stem, "environment", meta.get("style") or ("style_02" if (f.stem == "classroom" or bad is None) else "legacy"), [f.stem, "environment", meta.get("use", ""),
             meta.get("look", "")] + spot_names[:12], bad is None,
             "cleared" if bad is None else "blocked", meta.get("use", ""), reason=bad, spots=spot_names)
     proplib = (ROOT / "bounce/render/proplib.py").read_text(encoding="utf-8")
@@ -239,6 +344,11 @@ def build_index():
         add("shot:" + name, "camera", "any", [name, "shot", t.get("purpose", "")], True, "verified", t.get("purpose", ""))
     for name in sorted(presets.PRESETS):
         add("light:" + name, "lighting", "any", [name, "lighting", "mood"] + name.split("_"), True, "verified")
+    for name, what in (("holo", "blue manhwa status window"), ("holo_red", "red warning window"),
+                       ("jade", "murim jade System window"), ("jade_red", "murim jade warning window")):
+        add("window:" + name, "system window", "any", ["system window", "sign", "level", "status", "quest", "reward", "warning",
+            "above head", "follow", "hud", "top of screen", "manhwa", name], True, "verified",
+            '%s: plan.json signs {"text", "follow": actor | "hud": true, "style": "%s"}' % (what, name))
     src = (ROOT / "bounce/tools/plan_story.py").read_text(encoding="utf-8")
     verbs = sorted(set(re.findall(r'verb == "(\w+)"', src)) | {v for grp in re.findall(r'verb in \(([^)]*)\)', src) for v in re.findall(r'"(\w+)"', grp)})
     for v in verbs:
@@ -688,8 +798,8 @@ def _asset_credits(p, d):
     man = provenance.Manifest()
     credits = []
     for cid in p.get("cast", []):
-        if cid.startswith("s02:"):
-            credits.append("%s: Original Studio Character (assets/style02/cast/%s.json)" % (cid, cid[4:]))
+        if styles_registry().parse(cid):
+            credits.append("%s: Original Studio Character (%s)" % (cid, Path(styles_registry().record_path(cid, "")).as_posix()))
     if "set:classroom" in p.get("environments", []):
         e = man.by_id.get("set-classroom-modern", {})
         if e:
@@ -886,6 +996,30 @@ def script_lock(name, revise_note=None):
     return "script locked (%d words)" % len(words(text))
 
 
+def cmd_bible(a):
+    """The novelist's story bible (tools/story_bible.py; flow in production/workflows/story_bible.md)."""
+    sys.path.insert(0, str(ROOT / "tools"))
+    import story_bible
+    d = pdir(a.name)
+    if a.action == "check":
+        probs = story_bible.check(d)
+        out("bible ok: complete and consistent (a person still judges whether it is good)" if not probs
+            else "\n".join("PROBLEM: " + x for x in probs))
+        if probs:
+            sys.exit(1)
+    elif a.action == "needs":
+        try:
+            out(story_bible.needs(d))
+        except ValueError as e:
+            sys.exit(str(e))
+    else:
+        probs, build = story_bible.covered(d, {r["id"] for r in build_index()}, NEGATIVE)
+        lines = ["PROBLEM: " + x for x in probs] + ["TO BUILD: " + x for x in build]
+        out("\n".join(lines) if lines else "covered: every element of the bible is matched to something real or signed off")
+        if probs:
+            sys.exit(1)
+
+
 # ------------------------------------------------------------------ memory stores
 
 def store(name):
@@ -1080,6 +1214,8 @@ def cmd_styles(a):
 # ------------------------------------------------------------------ CLI
 
 def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")      # the instructions contain arrows; old consoles choke
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("route"); s.add_argument("text", nargs="+"); s.add_argument("--json", action="store_true")
@@ -1087,6 +1223,7 @@ def main(argv=None):
     s.add_argument("--q", default=""); s.add_argument("--category"); s.add_argument("--style"); s.add_argument("--tag"); s.add_argument("--id")
     s.add_argument("--commercial", action="store_true"); s.add_argument("--limit", type=int, default=30); s.add_argument("--json", action="store_true")
     s = sub.add_parser("styles"); s.add_argument("style", nargs="?")
+    s = sub.add_parser("menu"); s.add_argument("choice", nargs="*")
     s = sub.add_parser("prefs"); s.add_argument("action", nargs="?"); s.add_argument("args", nargs="*")
     s = sub.add_parser("project"); s.add_argument("action"); s.add_argument("name", nargs="?"); s.add_argument("value", nargs="?")
     s.add_argument("--request"); s.add_argument("--style", default="style_02"); s.add_argument("--aspect", default="9:16")
@@ -1108,6 +1245,7 @@ def main(argv=None):
         s.add_argument("--" + f, type=t)
     s = sub.add_parser("series"); s.add_argument("action", choices=["show", "continuity", "check", "record"]); s.add_argument("series"); s.add_argument("clip", nargs="?"); s.add_argument("--note")
     s = sub.add_parser("estimate"); s.add_argument("name"); s.add_argument("--res")
+    s = sub.add_parser("bible"); s.add_argument("action", choices=["check", "needs", "covered"]); s.add_argument("name")
     a = ap.parse_args(argv)
     if a.cmd == "route":
         return out(route(" ".join(a.text)), a.json)
@@ -1116,6 +1254,8 @@ def main(argv=None):
         return out(res, True) if a.json else out("\n".join(fmt_asset(r) for r in res) or "nothing found: this may need to be built (production/workflows/missing_assets.md)")
     if a.cmd == "styles":
         return cmd_styles(a)
+    if a.cmd == "menu":
+        return out(menu(" ".join(a.choice)))
     if a.cmd == "prefs":
         return cmd_prefs(a)
     if a.cmd == "project":
@@ -1140,6 +1280,8 @@ def main(argv=None):
         return cmd_series(a)
     if a.cmd == "estimate":
         return out(estimate(a.name, a.res), True)
+    if a.cmd == "bible":
+        return cmd_bible(a)
 
 
 if __name__ == "__main__":

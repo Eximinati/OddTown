@@ -1,0 +1,85 @@
+{
+  "id": "pomp",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_08_murim",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "watercolour_man",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s08-pomp"
+  },
+  "face": {
+    "asset_id": "face-s08-pomp",
+    "family": "A1",
+    "traits": {
+      "eye_w": 0.8,
+      "eye_h": 0.8,
+      "brow_weight": 0.9
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#F7D3BC"
+  },
+  "hair": {
+    "asset_id": "hair-s08-pomp",
+    "color": "#8A6A58"
+  },
+  "outfit": {
+    "asset_id": "outfit-s08-pomp",
+    "robe": "#E3B04B",
+    "sash": "#8E5A78",
+    "trim": "#C9853A",
+    "pants": "#6E5A8C"
+  },
+  "signature": "#E3B04B",
+  "accessories": [],
+  "personality": "Cheerful follower who wants the next bun.",
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.8
+  },
+  "voice": "Narrated.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 75,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 2,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s08-pomp",
+    "face-s08-pomp",
+    "hair-s08-pomp",
+    "outfit-s08-pomp"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, designed from the written descriptions in the Broom story; no reference picture and no existing character."
+}

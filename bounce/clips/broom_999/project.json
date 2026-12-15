@@ -1,0 +1,338 @@
+{
+ "schema": 1,
+ "id": "broom_999",
+ "title": "Broom 999",
+ "request": "Generate another video for YouTube upload quality: mix of fictional, anime/manhwa regression, murim style with the best backgrounds instead of simple neon; brainrot type; story with a system, hype background objects, better camera angles; characters may come from any look.",
+ "workflow": "video",
+ "state": "assets_ready",
+ "created": "2026-12-14T21:06:12",
+ "updated": "2026-12-15T11:23:56",
+ "history": [
+  {
+   "ts": "2026-12-14T21:06:12",
+   "state": "requested",
+   "note": "project created"
+  },
+  {
+   "ts": "2026-12-14T22:56:28",
+   "state": "assets_ready",
+   "note": "Built and staged, check 0 problems. Narration so far is a free stand-in voice for timing only; waiting for the user's audio in bounce/clips/broom_999/my_voice/. Nothing approved yet. Next: stills reviewed, preview on user's say-so."
+  }
+ ],
+ "style": "style_03",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-14T21:35:35",
+    "note": "original",
+    "sha256": "177ac3165f8e3ad864cf6c815a8916ab40bae8146c25923f77ec7ff445d23ab8"
+   }
+  ],
+  "original_sha256": "177ac3165f8e3ad864cf6c815a8916ab40bae8146c25923f77ec7ff445d23ab8",
+  "locked": true
+ },
+ "cast": [
+  "s07:momo",
+  "s08:bo",
+  "s08:gahm",
+  "s08:lin",
+  "s08:mei",
+  "s08:pomp",
+  "s08:tao"
+ ],
+ "environments": [
+  "set:great_dustpan",
+  "set:heavens_lip",
+  "set:lantern_terrace",
+  "set:lantern_terrace_dark"
+ ],
+ "assets": {
+  "s07:momo": {
+   "version": "1.0.0",
+   "sha256": "342f02338ba2f8b538da76dc3b63b99aa08137936a5f20b951f4a27ec3fa500e",
+   "commercial": true
+  },
+  "s08:bo": {
+   "version": "1.0.0",
+   "sha256": "12529140be4576b4cbc1239f8f9a6c1bbafa2379ebe7d99713385dd821850c98",
+   "commercial": true
+  },
+  "s08:gahm": {
+   "version": "1.0.0",
+   "sha256": "d45ae81adef4aa6daa16e15b9e88c640ad57a2eb6f9b23cfb2c8f4f805b5a45e",
+   "commercial": true
+  },
+  "s08:lin": {
+   "version": "1.0.0",
+   "sha256": "41847feb3bf0153e46cc5c764361d8bb6ecc199f7eb5752afa03a2d0c5fe550f",
+   "commercial": true
+  },
+  "s08:mei": {
+   "version": "1.0.0",
+   "sha256": "9b8e2df788f9f7216c0235e1169e3aa8638b07be588e3064c734e69fc140d41c",
+   "commercial": true
+  },
+  "s08:pomp": {
+   "version": "1.0.0",
+   "sha256": "05c9eb9653d4777c5878eec464660861a7e5c0f349e06c2c6036d54fa308f929",
+   "commercial": true
+  },
+  "s08:tao": {
+   "version": "1.0.0",
+   "sha256": "4b585296b1ed890734e9a9f3e9b75d51966fa169693f86210bd267d481fa48e9",
+   "commercial": true
+  },
+  "set:great_dustpan": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "set:heavens_lip": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "set:lantern_terrace": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "set:lantern_terrace_dark": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  },
+  "prop:blossom": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:brick_stove": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:bun": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:calligraphy_stroke": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:crane_flock": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:dragon_spear": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:dust_puff": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:dust_ring": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:duster": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:floating_rock": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:founder_broom": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:goose": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:heaven_sword": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:ink_dragon": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:kitchen_hall": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:leaf_frog": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:life_lantern": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:life_lantern_dead": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:light_pillar": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:moon": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:mooncake": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:paper_tao": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:rice_pot": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:sky_carp": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:sneeze_fan": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:spirit_dragon": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:spirit_tao": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:tea_table_set": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:walking_mountain_clean": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "prop:walking_mountain_dirty": {
+   "version": null,
+   "sha256": null,
+   "commercial": "engine-procedural"
+  },
+  "fx:motes": {
+   "version": null,
+   "sha256": null,
+   "commercial": true
+  }
+ },
+ "audio": {
+  "provider": "user-supplied",
+  "voice": "AI-generated: Google AI Studio, Gemini 3.8 Flash TTS, voice Leda",
+  "raw_sha256": "daf345037ee99aebb488932b8ada61258c8953a57d39e4d5a91980490197e4e5",
+  "vo_sha256": "3860580bf78b09bb1beb5c5546e3002de2d566562283b4ddb7e20977d2cb63a8",
+  "rights_attestation": null,
+  "script_sha256": "177ac3165f8e3ad864cf6c815a8916ab40bae8146c25923f77ec7ff445d23ab8",
+  "duration_s": 84.756,
+  "words": 259
+ },
+ "render": {
+  "authorized_budget": {
+   "renderer": "Blender 3.6 legacy EEVEE on Intel HD 4600",
+   "resolution": "540x960",
+   "frames": 2035,
+   "max_seconds_per_frame": 20.0,
+   "stop_conditions": [
+    "first driver reset or crash",
+    "a frame slower than max_seconds_per_frame",
+    "memory pressure"
+   ],
+   "user_said": "Please prove it for publishing. I want to start today. Test it and make it production ready.",
+   "ts": "2026-12-15T11:23:56"
+  }
+ },
+ "approvals": {},
+ "feedback": [],
+ "revisions": [
+  {
+   "n": 1,
+   "ts": "2026-12-14T22:56:28",
+   "changed": [
+    "plan",
+    "script",
+    "voice"
+   ],
+   "plan": "782805ada6236139711e14478af38b15a0b53fc7c74ca0e16ff59834b2c76095",
+   "script": "177ac3165f8e3ad864cf6c815a8916ab40bae8146c25923f77ec7ff445d23ab8",
+   "voice": "4aee7e58a860f32fe36bba6eaf2fcae2e03760a3f137844875799da93e22d283",
+   "music": null,
+   "captions": null,
+   "video": null
+  },
+  {
+   "n": 2,
+   "ts": "2026-12-15T01:34:59",
+   "changed": [
+    "plan",
+    "voice",
+    "video"
+   ],
+   "plan": "cb458fdb84ac4a43f7823ddf59da31cbb769dc5afc125d25c252cde686335de1",
+   "script": "177ac3165f8e3ad864cf6c815a8916ab40bae8146c25923f77ec7ff445d23ab8",
+   "voice": "3860580bf78b09bb1beb5c5546e3002de2d566562283b4ddb7e20977d2cb63a8",
+   "music": null,
+   "captions": null,
+   "video": "dc77b1132de0061633bf404e2fa00566b267cf355ce0345f79d7c19566197410"
+  }
+ ],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

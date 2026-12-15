@@ -191,6 +191,9 @@ def cmd_check(a):
             for x in warn:
                 print("beat %2d picture warning: %s" % (i, x))
         plan = json.load(open(pp, encoding="utf8"))
+        for i, beat_ in enumerate(plan.get("beats", [])):      # held things in front of a face on purpose
+            for who, why in (beat_.get("face_cover_ok") or {}).items():
+                print("beat %2d face-cover waiver %r: %s   <- show the user" % (i, who, why))
         for x in picture_check.visual_coverage(plan):
             print("beat coverage warning:", x)
     tp = os.path.join(d, "timings.json")
@@ -215,6 +218,8 @@ def cmd_check(a):
             msgs.append("bodies overlap: %s + %s at %.2fs (%.2f studs)" % (x, y, t, ov))
         import shot_check                     # camera + extras/creature checks (OLD_VIDEO_ISSUES.md 10-18)
         msgs += shot_check.check(S)
+        import overlay_check                  # System windows and hand-held items in front of faces
+        msgs += overlay_check.check(S)
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
         for c0, c1 in zip(cuts, cuts[1:]):
             if c1 - c0 > 3.05:
@@ -364,8 +369,8 @@ def main():
     ap.add_argument("--text")
     ap.add_argument("--target", type=float, default=89.0)
     ap.add_argument("--jobs", default=None)
-    ap.add_argument("--max-pause", type=float, default=0.22,
-                    help="voice: longest silence kept between phrases, seconds (0.22 = tight Shorts pace; 0.6+ keeps dramatic pauses)")
+    ap.add_argument("--max-pause", type=float, default=0.35,
+                    help="voice: longest silence kept between phrases, seconds (0.35 keeps sentence stops; under 0.3 sounds choppy)")
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--provider", choices=["edge", "kokoro", "elevenlabs"], help="voice: pick the voice provider for this run (default: settings.json)")
     ap.add_argument("--voice-name", help="voice: pick the voice (e.g. am_michael, en-US-AndrewNeural)")

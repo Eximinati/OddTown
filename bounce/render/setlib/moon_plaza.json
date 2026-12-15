@@ -1,0 +1,83 @@
+{
+  "use": "night city square: wet dark paving, warm street lamps, a very large moon, far lit windows; lonely or dreamlike scenes",
+  "look": "moonlit",
+  "surface": "concrete",
+  "ambience": [
+    "amb_night",
+    30
+  ],
+  "stage": {
+    "x": [
+      -8,
+      8
+    ],
+    "y": [
+      -8,
+      7
+    ]
+  },
+  "lanes": [],
+  "spots": [
+    [
+      -11,
+      -9,
+      20
+    ],
+    [
+      11,
+      -9,
+      -20
+    ]
+  ],
+  "obstacles": [
+    {
+      "id": "lamp_left",
+      "x": [
+        -9.9,
+        -9.1
+      ],
+      "y": [
+        -6.4,
+        -5.6
+      ],
+      "h": 7.6
+    },
+    {
+      "id": "lamp_right",
+      "x": [
+        9.1,
+        9.9
+      ],
+      "y": [
+        -6.4,
+        -5.6
+      ],
+      "h": 7.6
+    },
+    {
+      "id": "bench_left",
+      "x": [
+        -16,
+        -11
+      ],
+      "y": [
+        -11.2,
+        -9.2
+      ],
+      "h": 2.9
+    },
+    {
+      "id": "bench_right",
+      "x": [
+        11,
+        16
+      ],
+      "y": [
+        -11.2,
+        -9.2
+      ],
+      "h": 2.9
+    }
+  ],
+  "style": "style_06"
+}

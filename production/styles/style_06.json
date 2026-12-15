@@ -2,13 +2,15 @@
  "id": "style_06",
  "name": "Faceless",
  "launch_priority": "3rd",
- "implementation_status": "planned",
+ "implementation_status": "implemented-production-candidate-unapproved",
  "identity": "Smooth mannequin-like characters with no face; emotion carried by posture, colour, props and camera.",
- "design_system": "Studio tokens + Style 06 override to be written",
- "character_architecture": "Same body rig as Style 02 with a blank head; optional accent colour per character",
+ "design_system": "Studio tokens; porcelain skin, matte clothes, one accent colour per person",
+ "character_architecture": "Two bodies. Storybook design (vesper): Jointed body with the design's own proportions: elbows and knees bend (blender/jointed_rig.py). The engine's walks, jumps and poses drive it; poses fold_arms, chin_hand and hand_on_hip use the new joints. Earlier cast: six-part block rig (CHARACTERS.md).",
  "geometry_language": "rounded capsules and boxes",
  "material_language": "matte single-colour skins, one accent",
  "environment_compat": [
+  "gothic_library",
+  "moon_plaza",
   "classroom (cleared set works as is)"
  ],
  "facial_capabilities": [
@@ -22,16 +24,34 @@
   "all"
  ],
  "camera_notes": "no BACK check needed for faces (no face): shots may be taken from any side; compose by silhouette",
- "asset_generation": "reuse blender/style02_import.py with the face disabled and a new head asset id (head-s06-blank)",
+ "asset_generation": "blender/style06_faceless.py + assets/style06/cast",
  "technical_requirements": [
   "new head asset + manifest",
   "shot_check face rules waived by capability, never globally"
  ],
  "commercial_provenance": "Commercial: every asset needs a manifest entry (cleared-original, verified CC0/PD/OFL or licensed with exact terms) pinned in assets/provenance_lock.json; Roblox-origin art is never used.",
  "minimum_capabilities_for_a_video": [
-  "head-s06-blank",
-  "cast record with capabilities without graphic_face"
+  "cast record in assets/style06/cast"
  ],
- "qualification_evidence": [],
- "commercial_status": "none"
+ "qualification_evidence": [
+  "renders/styles/style_06.png"
+ ],
+ "commercial_status": "none",
+ "picture": "renders/styles/style_06.png",
+ "sets": [
+  "gothic_library",
+  "moon_plaza"
+ ],
+ "direction": [
+  "No face, ever: head angle, shoulders, hands (hands_on_face, arms_crossed, shrug) and camera carry the feeling.",
+  "One accent colour per person, so viewers track who is who.",
+  "Night and strong single light sources suit it (look: moonlit). Glows belong at chest height, never over the head.",
+  "No speech verb: there is no mouth; the narrator speaks."
+ ],
+ "designs": [
+  "vesper: braid, gold-edged cloak, journal; jointed",
+  "the earlier simpler cast on the block rig"
+ ],
+ "reference_picture": "production/styles/reference/style_06.png",
+ "compare_picture": "renders/styles/compare_style_06.png"
 }

@@ -1,0 +1,91 @@
+{
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_06_faceless",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "R6-6joint",
+    "type": "smooth mannequin",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s06-blank",
+    "variant": "egg"
+  },
+  "face": {
+    "asset_id": "face-s06-blank",
+    "family": "B0",
+    "traits": {
+      "blank": true
+    }
+  },
+  "hair": {
+    "asset_id": "head-s06-blank",
+    "color": "#000000"
+  },
+  "voice": "Narrated; no mouth.",
+  "capabilities": [
+    "posture",
+    "accent_colour"
+  ],
+  "evidence": [],
+  "provenance": "Original Oddtown Studio procedural geometry; no upstream or Roblox art.",
+  "id": "june",
+  "signature": "#F2B134",
+  "skin": {
+    "material": "ceramic",
+    "color": "#D9C2AE"
+  },
+  "outfit": {
+    "asset_id": "outfit-s06-smooth",
+    "shirt": "#6B5B95",
+    "pants": "#2B2A3A",
+    "shoes": "#F2B134"
+  },
+  "accessories": [
+    {
+      "asset_id": "acc-s06-hood",
+      "wear": "always",
+      "default": true
+    }
+  ],
+  "personality": "Still and watchful; moves head first.",
+  "emotional_baseline": {
+    "emotion": "neutral",
+    "intensity": 0.5
+  },
+  "performance": {
+    "profile": "watchful",
+    "blink_seed": 53,
+    "blink_every_s": [
+      3.0,
+      5.0
+    ],
+    "reaction_delay_s": 0.2,
+    "lag": {
+      "head": 0.0,
+      "torso": 0.05,
+      "larm": 0.07,
+      "rarm": 0.07
+    },
+    "stance": {
+      "head.tilt": 6,
+      "torso.pitch": -1
+    },
+    "idle": {
+      "bob_deg": 0.7,
+      "period_s": 2.6,
+      "glance_deg": 5
+    },
+    "gestures": [
+      "head tilt",
+      "half step back"
+    ]
+  },
+  "dependencies": [
+    "head-s06-blank",
+    "face-s06-blank",
+    "outfit-s06-smooth",
+    "acc-s06-hood"
+  ]
+}

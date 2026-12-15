@@ -5,7 +5,7 @@
 | workflow | scope | steps (details in the files named) |
 |---|---|---|
 | ideas | ideas only, no render | `ideas.md` |
-| script / improve_script / own_script | words only | `ideas.md` (write), `../writing/craft.md`; own script: `script lock`, never edit unasked |
+| script / improve_script / own_script | words and story bible | `ideas.md` (write), `../writing/craft.md`, `story_bible.md`; own script: `script lock`, never edit unasked |
 | video / surprise | everything through a preview | `video.md` |
 | own_audio | keep the recording; timings come from it | `../audio/voice_and_music.md` |
 | character / environment | build and register only | `missing_assets.md` |

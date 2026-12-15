@@ -1,0 +1,806 @@
+{
+ "cast": {
+  "odo": "s05:odo_noarm",
+  "fennel": "s05:fennel",
+  "tavi": "s05:tavi",
+  "tavi_nohand": "s05:tavi_nohand",
+  "tavi_cheek": "s05:tavi_cheek",
+  "pim": "s05:pim"
+ },
+ "beats": [
+  {
+   "set": "calling_street",
+   "life": [
+    0,
+    0
+   ],
+   "text": "In this village, being forgotten takes you apart.",
+   "place": {
+    "odo": [
+     1.4,
+     0.0,
+     -8
+    ],
+    "fennel": [
+     -6.0,
+     2.0,
+     -90
+    ]
+   },
+   "do": [
+    {
+     "who": "odo",
+     "do": "face",
+     "face": "shocked",
+     "at": 0
+    },
+    {
+     "who": "odo",
+     "do": "pose",
+     "pose": {
+      "torso.roll": -8,
+      "head.tilt": -10
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "fennel",
+     "do": "walk",
+     "to": [
+      -2.0,
+      2.2
+     ],
+     "at": "w2"
+    },
+    {
+     "who": "fennel",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "fennel",
+     "do": "nod",
+     "at": "w6"
+    },
+    {
+     "who": "odo",
+     "do": "face",
+     "face": "sad",
+     "at": "w5"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "cube_burst",
+     "at": 0,
+     "pos": [
+      2.95,
+      0.1,
+      3.1
+     ],
+     "extent": [
+      0.45,
+      0.45,
+      0.9
+     ],
+     "n": 80,
+     "size": 0.2,
+     "colors": [
+      "#6A3356",
+      "#8a4a70",
+      "#E3B28F"
+     ],
+     "drift": [
+      1.2,
+      2.6,
+      1.8
+     ],
+     "dur": 2.2
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": "odo",
+     "az": 12
+    },
+    {
+     "at": "w3",
+     "type": "two_shot",
+     "on": [
+      "odo",
+      "fennel"
+     ],
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "sfx": [
+    [
+     "pop",
+     "w0",
+     0.8
+    ],
+    [
+     "ding",
+     "w5",
+     0.3
+    ]
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "I woke up missing a hand.",
+   "place": {
+    "tavi_nohand": [
+     1.1,
+     3.2,
+     25
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi_nohand",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    },
+    {
+     "who": "tavi_nohand",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 100,
+      "head.nod": 14
+     },
+     "at": "w3",
+     "keep": true
+    },
+    {
+     "who": "tavi_nohand",
+     "do": "face",
+     "face": "scared",
+     "at": "w3"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "cube_burst",
+     "at": 0,
+     "pos": [
+      2.3,
+      4.0,
+      2.8
+     ],
+     "extent": [
+      0.25,
+      0.25,
+      0.3
+     ],
+     "n": 26,
+     "size": 0.14,
+     "colors": [
+      "#E9BFA0",
+      "#F6EBD2"
+     ],
+     "drift": [
+      0.3,
+      0.6,
+      2.6
+     ],
+     "dur": 2.0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "tavi_nohand",
+     "az": -8
+    },
+    {
+     "at": "w3",
+     "type": "close",
+     "on": "tavi_nohand",
+     "az": 30
+    }
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Only my sister could bring it back.",
+   "place": {
+    "tavi_nohand": [
+     1.3,
+     3.2,
+     65
+    ],
+    "pim": [
+     -1.3,
+     3.2,
+     -65
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi_nohand",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "pim",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "pim",
+     "do": "face",
+     "face": "determined",
+     "at": "w4"
+    },
+    {
+     "who": "tavi_nohand",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 14,
+      "head.nod": 8
+     },
+     "at": "w4",
+     "keep": true
+    },
+    {
+     "who": "pim",
+     "do": "pose",
+     "pose": {
+      "torso.pitch": 14,
+      "head.nod": 8,
+      "larm.swing": 60,
+      "rarm.swing": 60
+     },
+     "at": "w4",
+     "keep": true
+    }
+   ],
+   "fx": [
+    {
+     "kind": "cube_ring",
+     "at": "w4",
+     "pos": [
+      -1.2,
+      1.0,
+      5.6
+     ],
+     "radius": 3.0,
+     "n": 20,
+     "size": 0.62,
+     "lit": 2,
+     "dur": 6.0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": "pim",
+     "az": 14
+    },
+    {
+     "at": "w3",
+     "type": "two_shot",
+     "on": [
+      "pim",
+      "tavi_nohand"
+     ],
+     "az": 0,
+     "world_az": true
+    }
+   ],
+   "contacts": [
+    [
+     "pim",
+     "tavi_nohand",
+     "w3",
+     "end"
+    ]
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "She had one memory of me left.",
+   "place": {
+    "tavi_nohand": [
+     1.3,
+     3.2,
+     65
+    ],
+    "pim": [
+     -1.3,
+     3.2,
+     -65
+    ]
+   },
+   "do": [
+    {
+     "who": "pim",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "tavi_nohand",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "frames": [
+    {
+     "name": "memory",
+     "pos": [
+      0.0,
+      3.0,
+      6.4
+     ],
+     "size": [
+      2.4,
+      2.4,
+      2.4
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "cube_ring",
+     "at": 0,
+     "pos": [
+      -1.2,
+      1.0,
+      5.6
+     ],
+     "radius": 3.0,
+     "n": 20,
+     "size": 0.62,
+     "lit": 2,
+     "dur": 6.0
+    },
+    {
+     "kind": "memory_cube",
+     "at": "w3",
+     "pos": [
+      0.0,
+      3.0,
+      7.6
+     ],
+     "size": 2.1,
+     "dur": 4.0
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "pim",
+     "az": 6
+    },
+    {
+     "at": "w3",
+     "type": "insert",
+     "on": "prop:memory",
+     "az": 0
+    }
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "She spent it",
+   "place": {
+    "tavi_nohand": [
+     1.3,
+     3.2,
+     65
+    ],
+    "pim": [
+     -1.3,
+     3.2,
+     -65
+    ]
+   },
+   "do": [
+    {
+     "who": "pim",
+     "do": "face",
+     "face": "determined",
+     "at": 0
+    },
+    {
+     "who": "tavi_nohand",
+     "do": "face",
+     "face": "scared",
+     "at": 0
+    },
+    {
+     "who": "pim",
+     "do": "pose",
+     "pose": {
+      "larm.swing": 95
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "tavi_nohand",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 100,
+      "head.tilt": 12
+     },
+     "at": 0,
+     "keep": true
+    }
+   ],
+   "fx": [
+    {
+     "kind": "memory_cube",
+     "at": 0,
+     "pos": [
+      -0.4,
+      4.4,
+      5.0
+     ],
+     "to": [
+      1.04,
+      4.98,
+      3.67
+     ],
+     "move": [
+      0.15,
+      0.6
+     ],
+     "size": 1.1,
+     "dur": 1.4
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium",
+     "on": [
+      "pim",
+      "tavi_nohand"
+     ],
+     "az": 0,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "on my",
+   "place": {
+    "pim": [
+     -1.3,
+     3.2,
+     -65
+    ],
+    "tavi_nohand": [
+     1.3,
+     3.2,
+     65
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi_nohand",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 100
+     },
+     "at": 0,
+     "keep": true
+    }
+   ],
+   "fx": [
+    {
+     "kind": "cube_burst",
+     "mode": "gather",
+     "at": 0,
+     "pos": [
+      1.04,
+      4.98,
+      3.67
+     ],
+     "extent": [
+      0.22,
+      0.22,
+      0.28
+     ],
+     "n": 40,
+     "size": 0.14,
+     "colors": [
+      "#E9BFA0",
+      "#ffd36a"
+     ],
+     "drift": [
+      0.2,
+      0.8,
+      1.6
+     ],
+     "dur": 0.9
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "tavi_nohand",
+     "az": -30
+    }
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "hand.",
+   "place": {
+    "pim": [
+     -1.3,
+     3.2,
+     -65
+    ],
+    "tavi": [
+     1.3,
+     3.2,
+     65
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 100
+     },
+     "at": 0,
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    }
+   ],
+   "fx": [
+    {
+     "kind": "motes",
+     "at": 0,
+     "pos": [
+      1.04,
+      4.98,
+      3.67
+     ],
+     "color": "#ffd36a",
+     "n": 14,
+     "mode": "burst",
+     "dur": 0.8,
+     "scale": 0.6
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": "tavi",
+     "az": -30
+    }
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "Then she politely asked,",
+   "place": {
+    "tavi": [
+     1.5,
+     3.4,
+     62
+    ],
+    "pim": [
+     -2.6,
+     2.8,
+     -30
+    ]
+   },
+   "do": [
+    {
+     "who": "pim",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    },
+    {
+     "who": "pim",
+     "do": "pose",
+     "pose": {
+      "head.tilt": 14,
+      "head.nod": 12
+     },
+     "at": "w2",
+     "keep": true
+    },
+    {
+     "who": "tavi",
+     "do": "pose",
+     "pose": {
+      "rarm.swing": 85,
+      "torso.pitch": 8
+     },
+     "at": 0,
+     "keep": true
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "two_shot",
+     "on": [
+      "pim",
+      "tavi"
+     ],
+     "az": 0,
+     "world_az": true
+    }
+   ]
+  },
+  {
+   "set": "kite_loft",
+   "life": [
+    0,
+    0
+   ],
+   "text": "\"What's your name?\"",
+   "place": {
+    "tavi": [
+     1.0,
+     4.2,
+     35
+    ],
+    "tavi_cheek": [
+     1.0,
+     4.2,
+     35
+    ],
+    "pim": [
+     -2.6,
+     2.2,
+     -40
+    ]
+   },
+   "do": [
+    {
+     "who": "tavi_cheek",
+     "do": "hide",
+     "at": 0
+    },
+    {
+     "who": "tavi",
+     "do": "hide",
+     "at": "w1"
+    },
+    {
+     "who": "tavi_cheek",
+     "do": "show",
+     "at": "w1"
+    },
+    {
+     "who": "pim",
+     "do": "face",
+     "face": "curious",
+     "at": 0
+    },
+    {
+     "who": "pim",
+     "do": "say",
+     "at": 0,
+     "until": "w2+0.3"
+    },
+    {
+     "who": "tavi",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "tavi_cheek",
+     "do": "face",
+     "face": "shocked",
+     "at": "w1"
+    }
+   ],
+   "fx": [
+    {
+     "kind": "cube_burst",
+     "at": "w1",
+     "pos": [
+      0.94,
+      4.95,
+      4.4
+     ],
+     "extent": [
+      0.14,
+      0.1,
+      0.14
+     ],
+     "n": 22,
+     "size": 0.12,
+     "colors": [
+      "#E9BFA0"
+     ],
+     "drift": [
+      0.3,
+      2.6,
+      0.4
+     ],
+     "dur": 1.2
+    }
+   ],
+   "shots": [
+    {
+     "at": 0,
+     "type": "medium_close",
+     "on": [
+      "tavi",
+      "pim"
+     ],
+     "az": 0,
+     "world_az": true,
+     "punch": "w1",
+     "punch_amount": 0.22
+    }
+   ],
+   "sfx": [
+    [
+     "pop",
+     "w1",
+     0.9
+    ]
+   ]
+  }
+ ]
+}

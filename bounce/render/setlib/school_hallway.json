@@ -1,0 +1,99 @@
+{
+  "use": "Style 02 Oakridge School Hallway with locker banks (Kai #104 and Marcus #112 open hero shelves), notice board, trophy case, exit doors, and corridor benches.",
+  "look": "hall",
+  "surface": "tile",
+  "ambience": ["amb_school_hall", 32],
+  "stage": {
+    "x": [-16.0, 16.0],
+    "y": [-4.4, 4.6]
+  },
+  "lanes": [],
+  "spots": [
+    [-4.5, -2.5, 180],
+    [0.0, -1.5, 0],
+    [4.5, -2.5, 180]
+  ],
+  "lighting_variants": [
+    "bright_everyday",
+    "warm_afternoon",
+    "supernatural_mystery",
+    "suspense",
+    "dramatic_confrontation",
+    "night_interior",
+    "emotional_closeup"
+  ],
+  "obstacles": [
+    {
+      "id": "locker_bank_west",
+      "x": [-11.0, -5.4],
+      "y": [-7.6, -5.7],
+      "h": 6.85
+    },
+    {
+      "id": "kai_locker_back",
+      "x": [-5.4, -3.6],
+      "y": [-7.6, -7.0],
+      "h": 6.85
+    },
+    {
+      "id": "kai_locker_door",
+      "x": [-6.7, -5.2],
+      "y": [-6.0, -4.65],
+      "h": 6.85
+    },
+    {
+      "id": "kai_locker_lower",
+      "x": [-5.3, -3.7],
+      "y": [-7.1, -5.75],
+      "h": 3.12
+    },
+    {
+      "id": "locker_bank_center",
+      "x": [-3.6, 3.6],
+      "y": [-7.6, -5.7],
+      "h": 6.85
+    },
+    {
+      "id": "marcus_locker_back",
+      "x": [3.6, 5.4],
+      "y": [-7.6, -7.0],
+      "h": 6.85
+    },
+    {
+      "id": "marcus_locker_door",
+      "x": [5.2, 6.7],
+      "y": [-6.0, -4.65],
+      "h": 6.85
+    },
+    {
+      "id": "marcus_locker_lower",
+      "x": [3.7, 5.3],
+      "y": [-7.1, -5.75],
+      "h": 3.12
+    },
+    {
+      "id": "locker_bank_east",
+      "x": [5.4, 11.0],
+      "y": [-7.6, -5.7],
+      "h": 6.85
+    },
+    {
+      "id": "hall_bench_west",
+      "x": [-6.8, -3.2],
+      "y": [5.35, 6.85],
+      "h": 1.60
+    },
+    {
+      "id": "hall_bench_east",
+      "x": [3.2, 6.8],
+      "y": [5.35, 6.85],
+      "h": 1.60
+    },
+    {
+      "id": "trophy_case_east",
+      "x": [14.1, 18.7],
+      "y": [-7.5, -6.5],
+      "h": 6.9
+    }
+  ]
+}
