@@ -171,8 +171,24 @@ def post_plan(clip, story, segments, args):
     ffmpeg_id = [ffmpeg, segcache.file_hash(ffmpeg) if ffmpeg else None]
     post_code = segcache.file_hash(HERE / "post.py")
     music = next(iter(sorted((clip / "audio").glob("music.*"))), None)
+    sys.path.insert(0, str(ROOT / "tools"))
+    import sounds                                            # what the script asks to hear, and its screen punches
+    timeline, beats_file = None, clip / "audio/beats.json"
+    if sounds.declared(clip):
+        sections, punches, problems, notes = sounds.timeline(clip)
+        if problems:
+            sys.exit("sound is missing, so nothing was rendered:" + "".join("\n  - " + p for p in problems))
+        timeline = dict(sections=sections, punches=punches)
+        caption_data["effects"] = punches
+        for note in notes:
+            print(note)
+    if not getattr(args, "list_changes", False):
+        if timeline:
+            beats_file.write_text(json.dumps(timeline, indent=1), encoding="utf8")
+        else:
+            beats_file.unlink(missing_ok=True)
     audio = [duration, sfx, ambience, args.music_db, ffmpeg_id, segcache.file_hash(ROOT / "audio_tools/mix.py"),
-             segcache.file_hash(clip / "audio/vo.wav"), [music.name, segcache.file_hash(music)] if music else None,
+             segcache.file_hash(clip / "audio/vo.wav"), [music.name, segcache.file_hash(music)] if music else None, timeline,
              {sample.name: segcache.file_hash(sample) for sample in (ROOT / "assets/sfx").glob("*.wav")}]
     keys = segcache.post_keys(sources=sources, grade=[args.grade, segcache.file_hash(HERE / "grade.py")],
                              captions=[caption_data, post_code, getattr(args, "mode", None) or provenance.mode_from_env(), [(font, segcache.file_hash(font))

@@ -217,20 +217,37 @@ def _flash_alpha(effects, t):
     return (a if a >= 0.02 else 0.0), col
 
 
+def _punch(kicks, t):
+    """(extra zoom, side shake -1..1) at time t: jumps on a kick, gone about a quarter second later. Zoom only, no flashing."""
+    for e in reversed(kicks):
+        dt = (t - e["t"]) * 30.0
+        if -1e-6 <= dt < 8:
+            z = 0.09 * e.get("peak", 1.0) * 0.5 ** (dt / 2.5)
+            return z, (0.7 if int(dt) % 2 else -0.7) if e.get("peak", 1.0) > 0.6 and dt < 5 else 0.0
+    return 0.0, 0.0
+
+
 def captions(fdir, data):
     """Burn flash effects and captions into the rendered frames (in place)."""
     caps = data.get("captions") or []
     flashes = [e for e in (data.get("effects") or []) if e.get("kind") == "flash"]
-    if not caps and not flashes:
+    kicks = [e for e in (data.get("effects") or []) if e.get("kind") == "beat"]
+    if not caps and not flashes and not kicks:
         return
     fps = data["fps"]
     for f in sorted(glob.glob(os.path.join(fdir, "*.png"))):
         t = (int(os.path.basename(f)[:-4]) - 1) / fps
         live = [c for c in caps if c[0] <= t + 1e-6 < c[1]]
         fa, fcol = _flash_alpha(flashes, t)
-        if not live and fa <= 0:
+        zoom, shake = _punch(kicks, t)
+        if not live and fa <= 0 and zoom <= 0:
             continue
         img = Image.open(f).convert("RGBA")
+        if zoom > 0:                                             # picture only: captions are drawn after, so they stay put
+            w, h = img.size
+            cw, ch = w / (1 + zoom), h / (1 + zoom)
+            x, y = (w - cw) / 2 + shake * (w - cw) / 2, (h - ch) / 2
+            img = img.resize((w, h), Image.BILINEAR, box=(x, y, x + cw, y + ch))
         if fa > 0:
             img = Image.blend(img, Image.new("RGBA", img.size, fcol + (255,)), min(1.0, fa))
         if live:

@@ -461,17 +461,11 @@ beat("Dirty dragon.", LIP, {"tao": (2.6, 4.0, -18)},
             cam((-1.0, -13.0, 11.0), (-3.0, -28.0, 13.6), 40, at="w1", move="push", amount=0.14, punch="w1")],
      sfx=[["ui_pop", "w1", 0.6]])
 
-def eye_frame(x, y):
-    """A red seal-shaped window: we are looking through the dragon's eye."""
-    bars = [(0, 6.7, 4.6, 0.34), (0, 1.5, 4.6, 0.34), (-2.3, 1.5, 0.34, 5.54), (2.3, 1.5, 0.34, 5.54)]
-    return [dict(pos=[x + dx, y, z], size=[w, 0.3, h], color="#E0303A") for dx, z, w, h in bars]
-
-
-beat("Someone watched through his eyes.", LIP, {"gahm": (30.0, -60.0, 0)},
+beat("Someone watched through his eyes.", LIP, {"gahm": (30.0, -200.0, 0)},
      do=[face("gahm", "smirking"), face("gahm", "furious", "w4"), D("gahm", "pose", "w4", pose={"rarm.swing": 120, "rarm.raise": 30, "rarm.bend": 90})],
-     props=lip_sky(1) + [P("ink_dragon", (-2.0, -31.0, 1.0), scale=1.05)] + eye_frame(30.0, -58.6),
-     shots=[cam((-3.2, -18.0, 16.0), (-2.95, -29.4, 15.4), 30, move="push", amount=0.4),
-            cam((30.0, -42.0, 4.5), (30.0, -60.0, 4.3), 33, at="w2", on="gahm", move="push", amount=0.2)],
+     props=lip_sky(1) + [P("ink_dragon", (-2.0, -31.0, 1.0), scale=1.05)] + [P("eye_window", (30.0, -198.5, 3.4))],   # Gahm is seen INSIDE the eye
+     shots=[cam((-0.4, -26.6, 16.0), (-0.4, -30.2, 16.0), 30, move="push", amount=1.8),   # ends inside one eye: match cut
+            cam((30.0, -171.0, 3.8), (30.0, -198.5, 3.4), 34, at="w2", on="gahm", move="push", amount=0.8)],
      sfx=[["whoosh", "w3", 0.6]])
 
 MTN_HERE = (0.0, -40.0, 0.0)

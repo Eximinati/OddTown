@@ -78,7 +78,7 @@ A good rule passes six tests:
 | ~25-30 s | loophole | The second rule, said like trivia, with its own picture. |
 | 15-40 s | loved one | Someone I love is taken or in danger. |
 | 35-55 s | first try | "So I..." it goes wrong. |
-| 55-80 s | escalation | The villain moves; helpers fail; a counter ticks. Something changes every 8-10 s. |
+| 55-80 s | escalation | The villain moves; helpers fail; a counter ticks. Every sentence or two brings something new. |
 | ~80-88 s | reveal | "That's when I realized..." |
 | 88-100 s | climax | The loophole fires. Fast action shots. |
 | last | button | A concrete callback to the start. Hard stop. |
@@ -97,7 +97,7 @@ For 30-60 s: one world example, no helper montage, reveal optional. Keep the hoo
 
 Shorts get pushed when people stay instead of swiping and watch to the end (or again). First 2.5 s: the rule and
 its consequence on screen, understandable with the sound off. By 40 s: it's personal (me losing, someone I love at
-risk). Middle: a new picture every second, a twist every 8-10 s. End: the loophole wins and the last line calls
+risk). Middle: a new picture every second, something new every sentence or two, linked by "but" or "therefore" (never "and then"; `production/writing/motion_camera_pacing.md`). End: the loophole wins and the last line calls
 back the start, so a replay feels seamless.
 
 ## 6. Ideas
@@ -167,3 +167,11 @@ and script; offer the story bible in one line.
 - [ ] Word count within 5% of the budget.
 - [ ] Loophole planted and paid off. Last line is a callback, not a moral.
 - [ ] Kid-safe, original names, no real brands or creator names.
+
+## Feelings, music and the ending (read bounce/STORY_PIPELINE.md, the last three sections)
+- Write a feeling for every beat and change it often: blushing, shy, flustered, nervous, starry, cooked, annoyed and the rest.
+  Embarrassment and crushes are shown on the face, not just said.
+- The ending must pay off something set up in the first third. No new rescuer and no unexplained jump at the end.
+- Sound is part of the script (read the Sound section of `bounce/STORY_PIPELINE.md`): name the music mood for each turn of the
+  story, the sound effects, and the few moments that deserve a screen punch (`hit`). If a mood or effect is missing, ask the user
+  for it; never substitute a weaker one.

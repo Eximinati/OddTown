@@ -94,8 +94,10 @@
       "version": "bundled-709befb",
       "file_hash": "bundled-in-repo",
       "local_path": "assets/avatars_classic/",
-      "modification_history": "Unmodified upstream bundle; do NOT use for original Oddtown IP commercial episodes",
-      "commercial_usage_status": "restricted-roblox-terms"
+      "modification_history": "Unmodified upstream bundle",
+      "attribution": "Avatars: Roblox and the respective Roblox catalog creators (roblox.com)",
+      "user_decision": "2026-12-16, user message: \"Update the style roblox for commercial use as we can just give credit and use it i confirmed it.\" Owner decision; no licence document was verified.",
+      "commercial_usage_status": "cleared-user-attested-credit"
     },
     {
       "asset_id": "quaternius-animated-robot-candidate",
@@ -655,6 +657,59 @@
       "local_path": "audio_tools/make_voice.py#elevenlabs",
       "modification_history": "none",
       "commercial_usage_status": "blocked-plan-terms-unrecorded"
+    },
+    {
+      "asset_id": "voice-provider-google-ai-studio",
+      "category": "voice-provider",
+      "creator": "Google (Gemini TTS, AI Studio)",
+      "source_url": "https://aistudio.google.com/generate-speech",
+      "license": "Google AI Studio / Gemini API terms",
+      "license_evidence": "Terms not read or verified in this session.",
+      "download_date": "2026-12-16",
+      "version": "gemini-3.8-flash-tts",
+      "file_hash": "n/a",
+      "local_path": "audio_tools/make_voice.py#google-ai-studio",
+      "modification_history": "none",
+      "user_decision": "2026-12-16: asked which narrator to use for the production render (commercial rights), the user answered: \"Use Google Ai studio.\"",
+      "commercial_usage_status": "cleared-user-attested-credit"
+    },
+    {
+      "asset_id": "music-phonk-m3FdDWZ36DI",
+      "category": "music",
+      "creator": "Alex-Productions",
+      "source_url": "https://youtu.be/m3FdDWZ36DI",
+      "license": "CC BY 3.0 (credit required)",
+      "license_evidence": "assets/music/phonk_m3FdDWZ36DI.license.txt: uploader's own channel, licence field and description read 2026-12-16",
+      "download_date": "2026-12-16",
+      "version": "1",
+      "file_hash": "sha256:6e385e81a3d4acb941d0957a8dd888a3c21c7d3d5d0168eabc7ba40074041674",
+      "local_path": "assets/music/phonk_m3FdDWZ36DI.mp3",
+      "modification_history": "audio extracted from the YouTube upload with yt-dlp",
+      "attribution": "Last Call by Alex-Productions, https://youtu.be/m3FdDWZ36DI, CC BY 3.0, music promoted by https://onsound.eu/",
+      "commercial_usage_status": "cleared-cc-by",
+      "moods": [
+        "sigma",
+        "hype"
+      ]
+    },
+    {
+      "asset_id": "music-phonk-noVxce8ajD4",
+      "category": "music",
+      "creator": "Alex-Productions",
+      "source_url": "https://youtu.be/noVxce8ajD4",
+      "license": "CC BY 3.0 (credit required)",
+      "license_evidence": "assets/music/phonk_noVxce8ajD4.license.txt: uploader's own channel, licence field and description read 2026-12-16",
+      "download_date": "2026-12-16",
+      "version": "1",
+      "file_hash": "sha256:2764e3d753e33999bf259e1ed97a1d8e4419e0668360171ee138a20cea7dfb41",
+      "local_path": "assets/music/phonk_noVxce8ajD4.mp3",
+      "modification_history": "audio extracted from the YouTube upload with yt-dlp",
+      "attribution": "Ascend by Alex-Productions, https://youtu.be/noVxce8ajD4, CC BY 3.0, music promoted by https://onsound.eu/",
+      "commercial_usage_status": "cleared-cc-by",
+      "moods": [
+        "sigma",
+        "hype"
+      ]
     },
     {
       "asset_id": "voice-provider-user-supplied",
@@ -2335,6 +2390,58 @@
       "covers": [
         "bounce/render/setlib/great_dustpan.json"
       ]
+    },
+    {
+      "asset_id": "music-sad_piano10",
+      "category": "music",
+      "moods": [
+        "sad"
+      ],
+      "creator": "see source",
+      "source_url": "https://3dvalley.com/api/v1/assets/nx:nx-free-audio-collection.Piano_Pack_-_Track_10",
+      "license": "CC0-1.0",
+      "license_evidence": "3D Valley library search result, license field CC0-1.0, read 2026-12-16",
+      "download_date": "2026-12-16",
+      "version": "1",
+      "file_hash": "sha256:23b3a56a5a5f207423f276a98b655043e311964460189dbe61fd6c7f6e028d79",
+      "local_path": "assets/music/sad_piano10.mp3",
+      "modification_history": "none",
+      "commercial_usage_status": "cleared-cc0"
+    },
+    {
+      "asset_id": "music-happy_hopeful",
+      "category": "music",
+      "moods": [
+        "happy",
+        "funny"
+      ],
+      "creator": "see source",
+      "source_url": "https://3dvalley.com/api/v1/assets/fpd:freepd-comedy.Hopeful",
+      "license": "CC0-1.0",
+      "license_evidence": "3D Valley library search result, license field CC0-1.0, read 2026-12-16",
+      "download_date": "2026-12-16",
+      "version": "1",
+      "file_hash": "sha256:cbd585a3c26795a994495864d0e297222f9c679457a3baea7d322017973d99d9",
+      "local_path": "assets/music/happy_hopeful.mp3",
+      "modification_history": "none",
+      "commercial_usage_status": "cleared-cc0"
+    },
+    {
+      "asset_id": "music-epic_titans",
+      "category": "music",
+      "moods": [
+        "epic"
+      ],
+      "creator": "see source",
+      "source_url": "https://3dvalley.com/api/v1/assets/fpd:freepd-epic.Strength_of_the_Titans",
+      "license": "CC0-1.0",
+      "license_evidence": "3D Valley library search result, license field CC0-1.0, read 2026-12-16",
+      "download_date": "2026-12-16",
+      "version": "1",
+      "file_hash": "sha256:7b97a9253a244cb1d279c3294269bde3cc4e5971d389df0af0ec969b03fbd52c",
+      "local_path": "assets/music/epic_titans.mp3",
+      "modification_history": "none",
+      "commercial_usage_status": "cleared-cc0"
     }
   ]
 }

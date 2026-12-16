@@ -26,6 +26,7 @@ Somebody else builds what you describe, later. You never decide anything by what
 ## What you may read
 
 - `bounce/clips/<name>/bible/brief.md`: your assignment. Read it first.
+- `production/writing/motion_camera_pacing.md`: binding rules for pace, whole-body action and camera.
 - `production/writing/craft.md`, `production/writing/hooks_rehooks.md`, `production/writing/originality_review.md`.
 - The one or two genre files that match the brief, all in `production/genres/`: `character_comedy_drama_romance.md`,
   `conflict_action_survival.md`, `speculative_worlds.md`, `suspense_mystery_thriller_horror.md`,
@@ -71,7 +72,10 @@ These are craft heuristics, not promises. Never claim a video will go viral.
 - Personal stakes early: someone specific, someone the viewer has seen for a moment and likes.
 - Always one open question on screen. Answer one, open another.
 - A rehook near 40%: a fact that changes what the opening meant.
-- Something changes every 8-10 seconds: a discovery, a cost, a reversal, a new place.
+- Every sentence or two brings something new, linked by "but" or "therefore", never "and then". Fast story,
+  same speaking speed.
+- Each `action` says what the whole body does (travel, jump, fall, lean, step back), not only hands and face.
+- The camera travels: use `static` for at most one shot in four.
 - The climax is won by a rule planted earlier. The ending echoes the first image. No moral, no "follow for more".
 - Vary the pictures: wide against extreme close, stillness against speed, warm light against cold.
 - When done, reread it as a bored viewer. Mark the line where you would swipe, fix it, then finalise.
@@ -140,3 +144,11 @@ These are craft heuristics, not promises. Never claim a video will go viral.
 
 Short: the title, the narration word count, the files written, the choices you made that the brief did not, and any
 weak line in a locked script. If you were sent check errors, fix exactly those and say what you changed.
+
+## Feelings, music and the ending (read bounce/STORY_PIPELINE.md, the last three sections)
+- Write a feeling for every beat and change it often: blushing, shy, flustered, nervous, starry, cooked, annoyed and the rest.
+  Embarrassment and crushes are shown on the face, not just said.
+- The ending must pay off something set up in the first third. No new rescuer and no unexplained jump at the end.
+- Sound is part of the script (read the Sound section of `bounce/STORY_PIPELINE.md`): name the music mood for each turn of the
+  story, the sound effects, and the few moments that deserve a screen punch (`hit`). If a mood or effect is missing, ask the user
+  for it; never substitute a weaker one.

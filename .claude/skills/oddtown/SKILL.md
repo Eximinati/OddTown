@@ -26,5 +26,12 @@ python tools/oddtown.py route "<their words>"
 Follow those. Do not work from memory of them, and do not read them before the look is picked.
 
 ## Rules that apply even before a look is picked
-Approvals are only the user's own words; nothing is pushed or published; ask before anything paid, a large download, deleting
+Approvals are only the user's own words (if they explicitly tell you to approve on your own, you may record it, quoting their message); nothing is pushed or published; ask before anything paid, a large download, deleting
 their data or a long new render. A user's own script is never edited.
+
+## Music, effects and the screen beat
+
+- Sound is part of the script (read the Sound section of `bounce/STORY_PIPELINE.md`): name the music mood for each turn of the
+  story, the sound effects, and the few moments that deserve a screen punch (`hit`). If a mood or effect is missing, ask the user
+  for it; never substitute a weaker one.
+- Before previewing, run `python tools/sounds.py <clip>` and clear every PROBLEM it lists.

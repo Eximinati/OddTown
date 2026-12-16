@@ -64,8 +64,56 @@ import persona  # noqa: E402
 
 F = anim.F30
 FPS = 24
-AUTO = [("medium", "chest", 20), ("wide", "chest", -35), ("close", "chest", 10), ("medium", "high", 55),
-        ("medium", "ground", -50), ("wide", "high", 120), ("close", "chest", -25)]
+# neighbours differ by 30+ degrees (no jump cuts) and none goes behind the subject (the 180 degree line)
+AUTO = [("medium", "chest", 35), ("wide", "chest", -30), ("close", "chest", 5), ("medium", "high", 45),
+        ("medium", "ground", -35), ("wide", "high", 50), ("close", "chest", -40)]
+AUTO_MOVES = ("push", "orbit", "crane", "push", "pull")      # the camera travels on every cut: that is what reads as 3D
+PASSIVE = ("face", "look", "gaze", "say", "sfx", "nod", "alive", "accent")
+
+
+def auto_body(b):
+    """beat["do"] plus a whole-body reaction for every actor whose only direction is their face or voice.
+    Turn off with "auto_body": false on the beat."""
+    do = list(b.get("do") or [])
+    if b.get("auto_body") is False or re.search(r"\b(sat|sits?|sitting|froze|freezes|frozen|(perfectly|stood|held) still|lay|lying|asleep)\b",
+                                                str(b.get("text") or "").lower()):     # the line says they hold still
+        return do
+    place = b.get("place") or {}
+    skip = {d["who"] for d in do if "who" in d and d.get("do") not in PASSIVE}
+    skip |= {d[k] for d in do for k in ("to", "target", "on") if isinstance(d.get(k), str)}      # hugged, lifted, ...
+    skip |= set(b.get("flying") or {}) | {n for n, pl in place.items() if pl and len(pl) > 3 and pl[3]}
+    skip |= {x for c in b.get("contacts") or [] for x in c[:2]}
+    added, done = [], set()
+    for d in do:
+        who = d.get("who")
+        if d.get("do") != "face" or who in skip or who in done or d.get("face") in ("neutral", "sleep"):
+            continue
+        done.add(who)
+        face, at = str(d.get("face")), d.get("at", 0.0)
+
+        def crowded(px, py, room):
+            return any(math.hypot(px - o[0], py - o[1]) < room for n, o in place.items() if n != who and o)
+
+        def step(dist, dur):     # along the actor's own facing (+ = back): they never turn their back to the lens
+            x, y, yaw = ((list(place.get(who) or []) + [0.0, 0.0, 0.0])[:3])
+            to = (x + math.sin(math.radians(yaw)) * dist, y - math.cos(math.radians(yaw)) * dist)
+            if crowded(to[0], to[1], 4.0):
+                return None                                                     # no room to step
+            return {"who": who, "do": "backwards", "dist": dist, "dur": dur, "at": at}
+
+        if re.search("shock|terr|surpris|panic|scream|fluster", face):
+            added.append(step(1.6, 0.45))
+        elif re.search("cry|sad|sob|teary|scared|worried|afraid|nervous|shy|blush|cooked", face):
+            added.append(step(0.9, 0.9))
+        elif re.search("angry|furious|determined|annoyed", face):
+            added.append(step(-1.5, 0.6))
+        elif re.search("happy|joy|love|excited|laugh|starry|grin", face):
+            x, y = (list(place.get(who) or []) + [0.0, 0.0])[:2]
+            if not crowded(x, y, 5.0):                                          # a hop flings the arms out
+                added.append({"who": who, "do": "hop", "at": at})
+        else:                    # thinking, smug, confused...: a real shift of weight
+            added.append(step(-0.8, 0.7))
+    return [d for d in added if d] + do                                    # added first: the plan's own face keys win at the same time
 
 
 def _words(text):
@@ -493,7 +541,7 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
-    for d in b.get("do", []):
+    for d in auto_body(b):
         verb = d["do"]
         t = at(d.get("at", 0.0))
         if verb == "sfx":
@@ -1078,12 +1126,17 @@ def _auto_shots(S, i, group, falls, walkers, reactions, dur):
             C.kick(sh, fall[0])
             continue
         size, height, az = AUTO[(i * 3 + k) % len(AUTO)]
+        if height == "ground" and not setinfo.get(S.set).get("open_air"):    # indoors a floor-level lens films the ceiling
+            height = "chest"
         subj = walker or (group if len(group) > 1 and size != "close" else (group[0] if group else None))
         if subj is None:
             continue
         hook = i == 0 and k == 0
-        sh = C.shot(S, c, subj, size="medium" if hook else size, height=height, az=az,
-                    move="push", amount=0.45 if hook else 0.25, follow=bool(walker))
+        move = "push" if hook or walker else AUTO_MOVES[(i + k) % len(AUTO_MOVES)]
+        side = 1.0 if az >= 0 else -1.0                             # an orbit swings toward the face, never behind it
+        arc = dict(orbit=-12.0 * side, orbit_drift=-0.3 * side) if move == "orbit" else {}
+        sh = C.shot(S, c, subj, size="medium" if hook else size, height=height, az=az, move=move, **arc,
+                    amount=0.45 if hook else None if move in ("orbit", "crane") else 0.25, follow=bool(walker))
         r = next((t for t, a in reactions if c <= t < c + 1.0), None)
         if r is not None:
             C.punch(sh, r, 0.13)

@@ -40,9 +40,12 @@ class Actors(Base):
         for who in ("s02:kai", "s02:nora", "s02:vance"):
             self.assertIsNone(P.check_actor(self.man, who), who)
 
-    def test_roblox_origin_avatars_are_blocked(self):
-        for who in ("red", "mia", "classic_blue"):
-            self.assertIn("Roblox-origin", P.check_actor(self.man, who))
+    def test_bundled_roblox_avatars_are_allowed_with_credit(self):
+        for who in ("red", "mia"):
+            self.assertIsNone(P.check_actor(self.man, who))
+
+    def test_roblox_avatars_outside_the_bundle_are_blocked(self):
+        self.assertIn("Roblox-origin", P.check_actor(self.man, "someone_downloaded_later"))
 
     def test_unknown_style02_character_is_blocked(self):
         self.assertIn("no Style 02 identity record", P.check_actor(self.man, "s02:nobody"))
@@ -70,11 +73,11 @@ class Files(Base):
                 f = next((ROOT / p).glob("*.png"))
             self.assertIsNone(P.check_path(self.man, f), p)
 
-    def test_bundled_roblox_avatar_files_are_blocked(self):
+    def test_bundled_roblox_avatar_files_are_allowed_with_credit(self):
         f = next((ROOT / "assets" / "avatars_classic").rglob("*.png"), None)
         if f is None:
             self.skipTest("no bundled avatar on this machine")
-        self.assertIn("restricted-roblox-terms", P.check_path(self.man, f))
+        self.assertIsNone(P.check_path(self.man, f))
 
     def test_a_file_with_no_manifest_entry_is_blocked(self):
         d = ROOT / "assets" / "textures"
@@ -169,7 +172,7 @@ class Modes(Base):
     BAKE = {"set": "classroom", "actors": {"kai": "s02:kai"}}
 
     def test_diagnostic_never_blocks_and_commercial_does(self):
-        bake = {"set": "classroom", "actors": {"a": "red"}}
+        bake = {"set": "classroom", "actors": {"a": "someone_downloaded_later"}}
         P.preflight(self.clip_with_voice("edge"), [bake], P.DIAGNOSTIC).enforce()
         with self.assertRaises(RuntimeError) as cm:
             P.preflight(self.tmp, [bake], P.COMMERCIAL).enforce()
@@ -269,7 +272,7 @@ class CodexReviewRegressions(Base):
         self.assertEqual(P.check_dirs(self.man, ("assets/sfx", "assets/fonts", "assets/style02/posters", "assets/style02/wardrobe")), [])
 
     def test_a_role_that_changes_avatar_between_beats_is_checked_in_every_beat(self):
-        bakes = [{"set": "classroom", "actors": {"hero": "red"}}, {"set": "classroom", "actors": {"hero": "s02:kai"}}]
+        bakes = [{"set": "classroom", "actors": {"hero": "someone_downloaded_later"}}, {"set": "classroom", "actors": {"hero": "s02:kai"}}]
         rep = P.preflight(self.tmp, bakes, P.COMMERCIAL, need_audio=False)
         self.assertIn("Roblox-origin", rep.text())
 

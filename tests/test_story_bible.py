@@ -23,7 +23,8 @@ GOOD = dict(
                     background_life="pigeons", ambience="wind")],
     music_cues=[dict(id="m1", description="slow low strings")],
     shots=[dict(SHOT, id="sh001", words="In this town bells eat names."),
-           dict(SHOT, id="sh002", words='Ren whispered, "Not mine."', mouth="ren"),
+           dict(SHOT, id="sh002", words='Ren whispered, "Not mine."', mouth="ren",
+                camera={"size": "close", "angle": "eye", "move": "orbit"}),
            dict(SHOT, id="sh003", words="The bell turned.")])
 
 
@@ -53,6 +54,14 @@ class Bible(unittest.TestCase):
 
     def test_a_consistent_bible_passes(self):
         self.assertEqual(story_bible.check(self.clip), [])
+
+    def test_jump_cuts_and_a_frozen_camera_are_caught(self):
+        for s in self.data["shots"]:
+            s["camera"] = {"size": "wide", "angle": "eye", "move": "static"}
+        self.data["shots"].append(dict(self.data["shots"][2], id="sh004", words="Again."))
+        self.save()
+        self.assert_problem("static camera")
+        self.assert_problem("repeats the size and angle")
 
     def test_shots_must_spell_the_narration(self):
         self.data["shots"][2]["words"] = "The bell spun."

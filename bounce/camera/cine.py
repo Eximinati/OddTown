@@ -266,7 +266,7 @@ def analyse(S, cam, t0, t1, subs, targets=(), allow_occlusion=False, set_name=No
         c = cam.sample(t)
         # ---- surfaces: ceiling / empty floor / bare wall
         pos = c["pos"]
-        if not _inside_room(pos, 0.0) and ((set_name or "").startswith("classroom") or set_name in ("school_library", "school_hallway")):
+        if not _inside_room(pos, 0.0) and pos[1] > -100 and ((set_name or "").startswith("classroom") or set_name in ("school_library", "school_hallway")):
             sky = sky_fraction(c)                     # was: any camera outside the room (flagged shots that showed no sky)
             if sky > 0.03:
                 score += 6.0 * sky

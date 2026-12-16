@@ -461,3 +461,86 @@ settings.json, e.g. edge `es-MX-JorgeNeural`; dubs also need `pip install faster
 
 Captions come from `captions.json` (the spoken language); `timings.json` keeps the source words so every `wN` still
 lands in its beat. Spanish runs ~15 % longer than English: expect the 1.25x speed cap.
+
+## Movement and camera (rules: production/writing/motion_camera_pacing.md)
+
+- Automatic shots travel: push, orbit, crane, pull. `push` and `pull` move the camera itself (`"dolly": 0` for lens only).
+  A `"cam"` shot can ask for `"move": "crane"` or `"orbit"`.
+- An actor whose only direction is a `face` gets a whole-body reaction (step back, step in, hop, shift). Direct them
+  with a real verb instead when the line names an action; `"auto_body": false` turns it off for a beat.
+- **Seen inside an eye:** put the `eye_window` prop between the camera and the person, at the height of the middle of
+  their body, and push in. Example (person at y=0):
+  `"props": [{"prop": "eye_window", "pos": [0, 2, 3.4]}]`,
+  `"shots": [{"at": "w0", "cam": [0, 27, 3.6], "to": [0, 0, 3.4], "fov": 34, "move": "push", "amount": 0.9, "on": "gahm"}]`
+
+## Feelings (faces) - use them
+
+A face that changes is what makes a viewer care. Give the person a line is about a NEW face on the word where the feeling
+hits (`{"who": "leo", "do": "face", "face": "shy", "at": "w3"}`), and give the one who reacts a face too. Aim for at least
+one change every 2-3 seconds; never leave someone on `neutral` while something happens to them.
+
+Classic cast faces (names in `assets/generated/faces/`):
+| feeling | faces |
+|---|---|
+| crush, embarrassed, cringe | `blushing`, `shy`, `flustered`, `love` |
+| awkward, trying to hide it | `nervous`, `sus` |
+| delight | `happy`, `joy`, `grin`, `starry` (wow / best moment) |
+| let down, done for | `sad`, `teary`, `cry`, `sob`, `cooked` |
+| anger | `annoyed`, `angry`, `furious` |
+| shock, fear | `shock`, `scream`, `terror`, `worried` |
+| other | `smug`, `evil`, `pain`, `dizzy`, `talk`, `blank` |
+
+`shy`, `flustered`, `nervous`, `annoyed`, `starry`, `cooked` are drawn by `tools/extra_faces.py` (classic cast only).
+
+## Sound: music, effects and the screen beat (every style)
+
+The script decides what is heard, in the bible and then in `plan.json`. `python tools/sounds.py list` shows the moods,
+the tracks we have and every effect name.
+
+| mood | use it for |
+|---|---|
+| `sigma` | a cold win, a comeback, a power move (phonk) |
+| `hype` | fast, competitive, rising (phonk) |
+| `sad` | loss, loneliness, being left out |
+| `happy` / `funny` | relief, friendship / awkward, silly |
+| `suspense` | something is wrong, a countdown, a secret |
+| `epic` | giant stakes, a battle, a reveal |
+| `romantic` | a crush, a blush, a soft moment |
+
+```
+"music": "funny"                     the bed for the video
+beat: "music": "sad"                 change it from this beat on (1-3 changes per Short; change when the story turns)
+beat: "hit": "w4"                    this moment DESERVES a screen punch
+beat: "sfx": [["punch", "w4", 0.7]]  an effect on a word
+```
+
+**Missing means ask.** If a mood or effect is not there, never swap in another one, the built-in synth or a lesser
+sound. First search the free 3D Valley library (`search_assets`, type audio; take only a `strong` or `good` match with a
+CC0 licence; record it in `assets/manifest.json`). If nothing fits, tell the user in plain words what to download and
+where it may come from, then run `python tools/sounds.py add <file> --mood <mood> --source "<their own words about where
+it is from>"`. Without their words the track works in previews only. Making music or sounds with 3D Valley
+`generate_*` costs the user's credits: state the price and wait for a yes. Effects the user gives go in `Sounds/`.
+
+### Screen beat: only moments that deserve it
+
+A punch needs BOTH: a moment the script marks with `hit`, AND a main beat of the music there (the downbeat or
+half-bar, never every kick). The music is slid under the narration so they meet; `check` says which moments got one.
+
+- Mark only what deserves it: the fall, the disappearing, the big number, the reveal, the win. 2-4 per 30 s.
+  A line of ordinary talk gets none. If everything punches, nothing does.
+- At least 2.5 s between punches. Zoom only, no flashing. Captions stay still.
+- Picture on the beat or a hair early, never late (viewers notice sound running ahead of picture sooner than behind).
+- The drop or the mood change belongs on the story's turn; the quiet before it makes it bigger.
+
+Why: people feel some beats as stronger than others, from loudness, pitch, timbre and their place in the bar
+([accent and metre](https://pmc.ncbi.nlm.nih.gov/articles/PMC4658149)); the drop after a build is where listeners report
+the strongest reaction ([Solberg & Dibben 2019](https://eprints.whiterose.ac.uk/145911/)); sync errors are noticed from
+about 45 ms with sound ahead and 125 ms behind ([ITU-R BT.1359](https://www.itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.1359-1-199811-I!!PDF-E.pdf),
+measured on speech). The 2.5 s gap, 2-4 per 30 s and zoom size are this studio's house choices, not research.
+
+## Endings
+
+The last line must answer something the viewer already saw: set it up in the first third (who the person is, what they
+did, why it matters), then pay it off. A rescuer who appears for the first time at the end, or a number that jumps with no
+shown reason, reads as nonsense. Say the ending out loud to someone who has not read the bible: "why did that happen?"
+must have an answer already on screen.

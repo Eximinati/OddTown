@@ -746,6 +746,8 @@ _STORY_PROPS = {"murim_props": (                     # bigger story sets of prop
     "walking_mountain_clean",
     "ink_dragon",
     "calligraphy_stroke",
+    "eye_window",
+    "eye_window_human",
 )}
 
 

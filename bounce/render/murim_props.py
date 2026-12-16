@@ -459,6 +459,8 @@ def ink_dragon(k):
     radii = [0.08 + 1.15 * math.sin(math.pi * min(1.0, i / 108)) for i in range(97)]
     p.tube(path, radii, black, sides=14)
     p.tube([(x + 0.5, y - 0.3, z + 0.35) for x, y, z in path], [r * 1.18 for r in radii], grey, sides=10)
+    if human:                                                            # an eyebrow, so it reads as a face, not a window
+        p.tube([(x, 0.3, 4.3 - 0.07 * x * x) for x in (-3.6, -2.0, 0.0, 2.0, 3.6)], [0.14, 0.34, 0.42, 0.34, 0.14], lid)
     rng = random.Random(21)
     for i in range(10, 92, 3):                                          # dry-brush mane and drips
         x, y, z = path[i]
@@ -577,8 +579,40 @@ def blossom(k):
     p.ball((0, 0.09, 0.4), (0.09, 0.05, 0.09), m("#FFD24A", emit=0.6))
 
 
+def eye_window(k, human=False):
+    """Seen INSIDE a creature's eye: a wall of dark hide with an eye-shaped opening, placed by the opening's middle,
+    between the camera and the person seen in the eye. Push the camera in to go through it."""
+    p = P(k)
+    hide, lid = m("#C98F6B" if human else "#0B0B10", 0.85), m("#5A3424" if human else "#1C1C26", 0.6)
+    n, rx, rz = 72, 3.3, 3.3
+    px, pz = (1.0, 1.3) if human else (0.3, 0.3)          # person: an almond; dragon: a square seal
+    rings = (("#6B3A1F", 0.8), ("#F4EFEA", 0.95)) if human else (("#FF2A2A", 1.6), ("#7A0E12", 1.0))
+    def rim(s, i):
+        a = math.tau * i / n
+        c, d = math.cos(a), math.sin(a)                                                 # a square seal, like the dragon's eyes
+        return math.copysign(abs(c) ** px, c) * rx * s * (1.3 if human else 1.0), math.copysign(abs(d) ** pz, d) * (2.1 if human else rz) * s
+    for s0, s1, mat in ((1.0, 1.14, glow(*rings[0])), (1.14, 1.3, glow(*rings[1])), (1.3, 14.0, hide)):
+        for i in range(n):
+            p.poly([rim(s0, i), rim(s1, i), rim(s1, i + 1), rim(s0, i + 1)], mat, depth=0.08)
+    for part in (range(0, n // 2 + 1), range(n // 2, n + 1)):          # upper and lower lid
+        pts = [(x, 0.2, z) for x, z in (rim(1.34, i) for i in part)]
+        p.tube(pts, [0.16] + [0.38] * (len(pts) - 2) + [0.16], lid)
+    p.box((0, 20.0, -3.37), (90.0, 40.0, 0.02), hide, bevel=0.0)          # hides the floor in front (opening middle at z 3.4)
+    rng = random.Random(21)
+    for _ in range(0 if human else 150):                                # scales around a creature's eye
+        x, z = rim(rng.uniform(1.55, 3.4), rng.uniform(0, n))
+        r = rng.uniform(0.25, 0.6)
+        p.ball((x, 0.05, z), (r, 0.14, r * 0.8), lid, sides=8)
+    for size in ((0.9, 0.05, 0.24), (0.24, 0.05, 0.9)):               # the same white cross the dragon's eyes carry
+        p.box((-2.05, 0.14, 2.05), size, glow("#FFE8E0", 1.6))
+
+
+def eye_window_human(k):
+    eye_window(k, human=True)
+
+
 BUILDERS = {f.__name__: f for f in (
     blossom,    life_lantern, life_lantern_dead, sky_carp, crane_flock, floating_rock,
     heaven_sword, dragon_spear, founder_broom, light_pillar, spirit_dragon, leaf_frog, bun, mooncake, rice_pot, brick_stove,
     kitchen_hall, tea_table_set, goose, duster, paper_tao, spirit_tao, sneeze_fan, dust_puff, dust_ring, moon,
-    walking_mountain_dirty, walking_mountain_clean, ink_dragon, calligraphy_stroke)}
+    walking_mountain_dirty, walking_mountain_clean, ink_dragon, calligraphy_stroke, eye_window, eye_window_human)}

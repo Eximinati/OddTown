@@ -42,6 +42,8 @@ PROPS = {
     "walking_mountain_clean": dict(size=(32.0, 20.0, 0.1)),
     "ink_dragon": dict(size=(13.0, 8.0, 16.0)),
     "calligraphy_stroke": dict(size=(46.0, 4.0, 10.0)),
+    "eye_window_human": dict(size=(0.1, 0.1, 0.1)),
+    "eye_window": dict(size=(0.1, 0.1, 0.1)),      # a frame around the view: it never counts as blocking it
     # hand props
     "controller":   dict(size=(1.4, 0.8, 0.45), hand=True),
     "sword_crystal": dict(size=(0.9, 2.95, 0.24), hand=True, grip=(0.0, 0.14, -1.9)),

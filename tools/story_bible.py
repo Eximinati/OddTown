@@ -177,6 +177,16 @@ def check(clip):
             elif not any(flags[at:at + len(words)]):
                 problems.append(tag + "mouth moves but none of its words are quoted dialogue")
         at += len(words)
+    # production/writing/motion_camera_pacing.md: a travelling camera and no jump cuts
+    cams = [(s.get("location"), s["camera"].get("size"), s["camera"].get("angle"), s["camera"].get("move"))
+            if isinstance(s, dict) and isinstance(s.get("camera"), dict) else (None,) * 4 for s in shots]
+    still = sum(1 for c in cams if c[3] == "static")
+    if len(cams) >= 4 and still > len(cams) // 4:
+        problems.append("%d of %d shots have a static camera (at most one in four): give them a push_in, orbit, "
+                        "tracking or crane" % (still, len(cams)))
+    for n, (a, b) in enumerate(zip(cams, cams[1:]), 2):
+        if a[1] and a[:3] == b[:3]:
+            problems.append("shot %d repeats the size and angle of the shot before it: that reads as a glitch, change one" % n)
     if spoken != narration:
         i = next((k for k, (a, b) in enumerate(zip(spoken, narration)) if a != b), min(len(spoken), len(narration)))
         problems.append("the shots' words do not spell narration.txt: first difference at word %d (shots %r, narration %r)" % (

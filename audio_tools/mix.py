@@ -4,6 +4,7 @@
 import json, os, re, sys, wave, subprocess, glob
 import numpy as np
 SR = 48000
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load(p):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-ar', str(SR), '-ac', '1', 'audio/_t.wav'], check=True); p = 'audio/_t.wav'
     f = wave.open(p); return np.frombuffer(f.readframes(f.getnframes()), dtype=np.int16).astype(np.float32) / 32768
@@ -43,7 +44,22 @@ def bed(d):  # 112 bpm, C major I-V-vi-IV, marimba plucks + soft bass + shaker. 
     return out[:int(d * SR)]
 vo = load('audio/vo.wav'); n = int(float(sys.argv[1]) * SR) if len(sys.argv) > 1 else len(vo) + int(0.35 * SR); pad = lambda x: np.pad(x, (0, max(0, n - len(x))))[:n]; vo = pad(vo)
 mfile = next((f for f in sorted(glob.glob('audio/music.*'))), None)
-music = pad(np.tile(load(mfile), 1 + n // max(1, len(load(mfile))))) if mfile else bed(n / SR)
+timeline = json.load(open('audio/beats.json')) if os.path.exists('audio/beats.json') else None
+if timeline and timeline.get('sections'):                                     # tools/sounds.py: one bed per mood, faded
+    music = np.zeros(n)
+    for sec in timeline['sections']:
+        x = load(os.path.join(ROOT, sec['file']))[int(sec['offset'] * SR):]
+        i0, i1 = int(sec['t0'] * SR), min(n, int(sec['t1'] * SR))
+        if i1 <= i0 or not len(x):
+            continue
+        part = np.tile(x, 1 + (i1 - i0) // len(x))[:i1 - i0]
+        part = part * 10 ** ((-20 - rms(part)) / 20)
+        f = min(int(0.15 * SR), len(part) // 2)
+        part[:f] *= np.linspace(0, 1, f); part[-f:] *= np.linspace(1, 0, f)
+        music[i0:i1] += part * (1.0 if sec['mood'] in ('sigma', 'hype', 'epic') else 0.55)
+    mfile = 'timeline'
+else:
+    music = pad(np.tile(load(mfile), 1 + n // max(1, len(load(mfile))))) if mfile else bed(n / SR)
 # ---- sound effects: assets/sfx samples first (name_0..k.wav random variant, or name.wav), synth SFX as fallback
 LIB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "sfx")
 ALIAS = {"thud": "hit_soft", "pop": "ui_pop", "tick": "ui_toggle", "whoosh": "whoosh"}
@@ -56,6 +72,10 @@ def sample(name, t):
         fs = sorted(glob.glob(os.path.join(LIB, name + "_[0-9]*.wav"))) or sorted(glob.glob(os.path.join(LIB, name + ".wav")))
         _lib[name] = [load(f) for f in fs]
     v = _lib[name]
+    if not v and name not in SFX:                             # a sound the user put in Sounds/
+        f = os.path.join(ROOT, 'Sounds', name + '.wav')
+        if os.path.exists(f):
+            v = _lib[name] = [load(f)]
     if not v:
         return None
     return v[int(t * 1000 + 7) % len(v)]
@@ -93,7 +113,10 @@ for t0, t1, name, db in (json.load(open('amb.json')) if os.path.exists('amb.json
     amb[i0:i1] += seg
 # duck the music under the voice; level relative to the voice (MUSIC_DB under, default 22)
 e = smooth(np.abs(vo), int(0.12 * SR)); duck = 1 - 0.45 * np.clip(e / (e.max() * 0.25 + 1e-9), 0, 1)
-music *= 10 ** ((vr - float(os.environ.get("MUSIC_DB", 22)) - rms(music)) / 20); music *= duck
+level = float(os.environ.get("MUSIC_DB", 22))
+if mfile == 'timeline' and level == 21:                                            # the default; a level the user picked stays
+    level = 10.0
+music *= 10 ** ((vr - level - rms(music)) / 20); music *= duck
 mix = vo + music + sfx + amb; fade = int(0.05 * SR); mix[-fade:] *= np.linspace(1, 0, fade)
 save('audio/mix.wav', mix * 0.8)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'audio/mix.wav', '-af', 'acompressor=threshold=-18dB:ratio=3:attack=5:release=80,loudnorm=I=-14:TP=-1:LRA=5', '-ar', '48000', '-ac', '2', 'audio/final_audio.wav'], check=True)

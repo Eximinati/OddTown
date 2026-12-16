@@ -144,3 +144,10 @@ Run it in the background if you can. If the computer struggles, set `"render_job
   Save it as `bounce/clips/<name>/audio/music.mp3` (no singing!), then run `python make_video.py post <name>` (a
   few seconds; it only redoes the sound and captions).
 - Want changes? Small sound/caption changes: `post`. Picture changes: edit plan.json, `check`, then `final` again.
+
+## Music, effects and the screen beat
+
+- Sound is part of the script (read the Sound section of `bounce/STORY_PIPELINE.md`): name the music mood for each turn of the
+  story, the sound effects, and the few moments that deserve a screen punch (`hit`). If a mood or effect is missing, ask the user
+  for it; never substitute a weaker one.
+- Before previewing, run `python tools/sounds.py <clip>` and clear every PROBLEM it lists.

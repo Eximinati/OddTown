@@ -32,7 +32,8 @@ MANIFEST = ROOT / "assets" / "manifest.json"
 LOCK = ROOT / "assets" / "provenance_lock.json"      # sha256 of every cleared file covered by a folder / wildcard entry
 COMMERCIAL, DIAGNOSTIC = "commercial", "diagnostic"
 CLEARED = {"cleared-original", "cleared-mit", "cleared-cc0", "cleared-ofl", "cleared-cc0-verified-source",
-           "cleared-royalty-free-no-resale", "cleared-apache-2.0"}
+           "cleared-royalty-free-no-resale", "cleared-apache-2.0", "cleared-cc-by",
+           "cleared-user-attested-credit"}   # the owner of this studio decided it, with credit; not a verified licence
 CODE_DIRS = ("bounce/", "blender/", "tools/", "audio_tools/", "docs/", "tests/")
 CODE_SUFFIX = {".py", ".md", ".txt"}
 PENDING_HASHES = ("pending-download", "pending", "")
@@ -185,6 +186,11 @@ def write_lock(man=None):
 
 def check_actor(man, avatar):
     if not styles.parse(avatar):
+        e = man.by_id.get("roblox-bundled-avatars")
+        d = man.root / "assets" / "avatars_classic"
+        if e and man.usable(e) and not _blocking(e) and Path(avatar).name == avatar and \
+                ((d / avatar).is_dir() or any(d.glob(avatar + ".*"))):
+            return None
         return ("avatar %r is a legacy Roblox-origin asset (restricted-roblox-terms): only studio originals "
                 "(%s) may be used commercially" % (avatar, ", ".join(p + ":<id>" for p in styles.STYLES)))
     cid = styles.parse(avatar)[1]
@@ -243,7 +249,7 @@ def check_set(man, set_name):
 
 
 VOICE_PROVIDERS = {"edge": "voice-provider-edge", "kokoro": "voice-provider-kokoro",
-                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied"}
+                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied", "google-ai-studio": "voice-provider-google-ai-studio"}
 
 
 def check_voice(man, clip):
@@ -303,11 +309,21 @@ def check_voice(man, clip):
 
 
 def check_music(man, clip):
-    for f in sorted((Path(clip) / "audio").glob("music.*")):
+    used = sorted((Path(clip) / "audio").glob("music.*"))
+    beats = Path(clip) / "audio" / "beats.json"
+    if beats.is_file():
+        used = [man.root / s["file"] for s in json.loads(beats.read_text(encoding="utf-8")).get("sections", [])]
+    sfx = Path(clip) / "sfx.json"                       # effects taken from the user's Sounds folder need a record too
+    if sfx.is_file():
+        for name in sorted({e[1] for e in json.loads(sfx.read_text(encoding="utf-8"))}):
+            own = man.root / "Sounds" / (name + ".wav")
+            if own.is_file() and not list((man.root / "assets" / "sfx").glob(name + "*.wav")):
+                used.append(own)
+    for f in used:
         hits = man.by_hash(sha256_file(f))
         if not hits or any(_blocking(e) or e.get("commercial_usage_status") == "restricted-roblox-terms" for e in hits) \
                 or not any(man.usable(e) for e in hits):
-            return "audio/%s is not recorded as cleared (add a manifest entry with file_hash sha256:%s)" % (
+            return "%s is not recorded as cleared (add a manifest entry with file_hash sha256:%s)" % (
                 f.name, sha256_file(f)[:12] + "...")
     return None
 
@@ -353,6 +369,10 @@ def preflight(clip, bakes, mode, need_audio=True, man=None):
     for s in sorted(sets):
         rep.add("set", check_set(man, s))
     for face in sorted(faces):                           # every face picture of every frame, not only the first
+        if not os.path.isabs(face):                      # a classic avatar's face is a NAME: check the picture it loads
+            face = str(man.root / "assets" / "generated" / "faces" / (face + ".png"))
+            if not os.path.isfile(face):                 # no picture for that name: the renderer loads nothing
+                continue
         rep.add("face", check_path(man, face))
         if mode == COMMERCIAL:                           # generated at render time: prove it is what the generator draws
             rep.add("face", check_generated_face(face))

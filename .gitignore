@@ -34,3 +34,18 @@ renders/phase_1a/**/_iterations/
 references
 # lock files
 memory/.memory.lock
+
+# audio whose licence or origin does not allow putting it in a public repo, and local render leftovers
+Sounds/
+assets/music/phonk_*.mp3
+FINISHED_VIDEOS/
+bounce/clips/*/audio/music.*
+bounce/clips/*/audio/beats.json
+bounce/clips/*/.job.lock
+bounce/clips/*/.project.lock
+bounce/clips/*/.post-cache/
+bounce/clips/*/out.provenance.json
+Sounds.rar
+RENDER_ALL.bat
+render_all.py
+.claude/rules/

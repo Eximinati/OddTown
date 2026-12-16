@@ -242,6 +242,9 @@ def cmd_check(a):
     except Exception as e:                 # noqa: BLE001  (never hide the staging result behind a clearance error)
         print("\nPROVENANCE: could not be checked (%s)" % e)
     print("\n%d problem(s)" % bad)
+    if _sounds().declared(clip_dir(a.name)) and os.path.isfile(os.path.join(clip_dir(a.name), "timings.json")):
+        print("SOUND:", flush=True)
+        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sounds.py"), clip_dir(a.name)])
 
 
 def _render(a, extra):
@@ -332,6 +335,19 @@ def _require_1080p_authorization(a):
                  "to draw the full size, add  --authorize-1080p.")
 
 
+def _require_story_bible(name):
+    """The batch of 2026-12-16 skipped the story writer and nothing stopped it. A full-size video needs the bible
+    (production/workflows/story_bible.md), or "quick": true in plan.json when the user asked for a quick one."""
+    d = clip_dir(name)
+    plan = os.path.join(d, "plan.json")
+    if name == "demo" or os.path.exists(os.path.join(d, "bible", "production.json")):
+        return
+    if os.path.exists(plan) and json.load(open(plan, encoding="utf8")).get("quick"):
+        return
+    sys.exit("This video has no story bible, so the full-size video is not drawn. Run the story writer "
+             "(production/workflows/story_bible.md), or add \"quick\": true to its plan.json if you asked for a quick one.")
+
+
 def _require_project_approvals(a):
     """A clip that has a /oddtown project record (bounce/clips/<name>/project.json) may only be finalised when the user's look, audio and
     final approvals exist and still match the files as they are NOW. --authorize-1080p is permission to spend the render time, not
@@ -344,6 +360,18 @@ def _require_project_approvals(a):
     if problems:
         sys.exit("final is blocked until the user has approved this exact version:" + chr(10) + "  - " + (chr(10) + "  - ").join(problems) +
                  chr(10) + "(the assistant records an approval only from the user's own words: tools/oddtown.py project approve)")
+
+
+def _sounds():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import sounds
+    return sounds
+
+
+def _require_sound(name):
+    """A final never falls back to the built-in synth bed: the script chooses music (tools/sounds.py) or the user supplies a file."""
+    if not _sounds().declared(clip_dir(name)) and not glob.glob(os.path.join(clip_dir(name), "audio", "music.*")):
+        sys.exit("no music is chosen for this video: set \"music\" in plan.json (see python tools/sounds.py list), or ask the user for a track")
 
 
 def cmd_cast():
@@ -426,6 +454,8 @@ def main():
             sys.exit("final on a /oddtown project cannot run in diagnostic mode (use `preview` for diagnostic renders).")
         _require_1080p_authorization(a)
         _require_project_approvals(a)
+        _require_story_bible(a.name)
+        _require_sound(a.name)
         _render(a, ["--res", res_for("final", a.name), "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)

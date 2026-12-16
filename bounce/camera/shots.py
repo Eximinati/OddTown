@@ -65,10 +65,11 @@ P = dict(
     backing_az=60.0, backing_range=(5.0, 25.0),  # backing=True: search az +-60 for a prop 5-25 studs behind
     # ---- shot opening ease-out + drift (section 0.1/0.2)
     decay=0.85,                  # velocity x0.85 per 30 fps frame (0.80-0.89) == lerp alpha 0.15
-    amount=dict(push=0.30, pull=0.15, orbit=0.0, hold=0.0),
-    drift=dict(push=0.35, pull=0.30, orbit=0.22, hold=0.0),   # %/fr; sign from move (orbit drifts out)
+    amount=dict(push=0.30, pull=0.15, orbit=0.0, hold=0.0, crane=0.12),
+    drift=dict(push=0.35, pull=0.30, orbit=0.22, hold=0.0, crane=0.20),   # %/fr; sign from move (orbit drifts out)
     orbit=dict(orbit=20.0), orbit_drift=dict(orbit=0.45),      # deg of az ease-out / deg per fr after
-    shot_dolly=0.15,             # share of shot zoom done by dolly (V2 S1 near/far ratio ~0.85: mostly lens)
+    shot_dolly=1.0,              # share of shot zoom done by dolly: 1.0 = the camera really travels (parallax), 0 = lens only
+    crane_el=16.0,               # "crane": starts this many degrees lower and rises to the framed angle
     # ---- damped follow (critique #7): c += 0.15 (subject - c) per fr; z weight 0.35, +-0.5 dead zone
     follow_alpha=0.15, follow_z=0.35, follow_dead=0.5, follow_lead=0.12,
     # ---- beat punch (bell) [0.03,0.08,0.16,0.21,0.17,0.14,0.11,0.08,0.04,0.01] x total over 10 fr
@@ -423,7 +424,7 @@ def frame(S, subject, t, size="medium", height="chest", az=0.0, fov=None, side=0
 
 def _install_move(cam, t0, move, amount, drift, roll, orbit, orbit_drift, pan, tilt, dolly, decay):
     """Opening ease-out (velocity x decay per fr, already full speed on frame 1) then constant drift."""
-    sgn = {"push": 1, "pull": -1, "orbit": -1, "hold": 0}[move]
+    sgn = {"push": 1, "pull": -1, "orbit": -1, "hold": 0, "crane": 1}[move]
     amount = P["amount"][move] if amount is None else amount
     drift = P["drift"][move] if drift is None else drift
     _check_amount("amount", amount, -0.9, 3.0)
@@ -448,6 +449,11 @@ def _install_move(cam, t0, move, amount, drift, roll, orbit, orbit_drift, pan, t
             return -A * r ** n
         return -A * r ** n_sw + D * (n - n_sw)
     R.zoom(z, k)
+    if move == "crane":
+        b = R.base(t0)                                              # never start under the floor
+        low = math.degrees(math.asin(max(-1.0, min(1.0, (1.0 - b["tz"]) / (b["dist"] * 1.3)))))
+        drop = max(0.0, min(P["crane_el"], b["el"] - low))
+        R.off(lambda tt: dict(el=-drop * r ** (max(0.0, _fr(tt, t0)) / 3.0)))     # a slow rise, not a snap
     if orbit or orbit_drift or roll or pan or tilt:
         def o(tt):
             n = max(0.0, _fr(tt, t0))
