@@ -25,6 +25,29 @@ python tools/oddtown.py route "<their words>"
 `menu <look>` prints that look's direction notes followed by all the production instructions (`production/workflows/producer.md`).
 Follow those. Do not work from memory of them, and do not read them before the look is picked.
 
+## Characters and places: the script decides
+
+The picked look is the story's home look, not a limit. Use every look and set the engine has, wherever the script calls for it.
+
+- **Characters:** cast each role by what the script says about them. Any `sNN:id` can go in plan.json's `cast`, from any
+  look, in the same video; `menu <look>` lists them all (s01 Blocky to s07 Spirit-kin, plus the s08 murim story cast).
+  The older Roblox avatars are in `python make_video.py cast`.
+- **Places:** each line plays in the place it names. Look first at the built-in sets (`bounce/core/setinfo.py`) and the
+  saved ones (`bounce/render/setlib/*.json`).
+- **Nobody fits? Make them.**
+  - A Roblox-style avatar: the `new-character` skill.
+  - A block character in one of the looks: copy the nearest record to `assets/style<NN>/cast/<new-id>.json`, set `id`,
+    colours, hair and personality, and keep its status. For Voxel that file is all it takes. Only a new shape (hair,
+    outfit, accessory, another look, a jointed design) also needs that look's builder in `blender/`
+    (`bounce/core/styles.py` names it) and `assets/manifest.json` entries: CHARACTERS.md, "Characters in other looks"
+    and "Storybook designs".
+  - Always run `python tools/rig_check.py`, then show the user a still:
+    `python tools/set_shot.py <set> --actor "sNN:<id>@0,0,0,happy"`.
+- **No place fits? Build it:** `bounce/STORY_PIPELINE.md`, "0d. Making and keeping new sets".
+- Every look and set is fine for previews. Some are not yet cleared for a published final: `provenance.py` decides
+  (`python tools/oddtown.py assets --category environment --commercial` lists the cleared sets). Say so when you pick one.
+- Never swap in a stand-in without the user's yes.
+
 ## Rules that apply even before a look is picked
 Approvals are only the user's own words (if they explicitly tell you to approve on your own, you may record it, quoting their message); nothing is pushed or published; ask before anything paid, a large download, deleting
 their data or a long new render. A script the user calls exact or final is never edited.

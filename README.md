@@ -11,6 +11,19 @@ the other tools have free options.
 
 ---
 
+## Use it from Codex, Claude, OpenCode, Antigravity or Cline
+
+Install [Node.js](https://nodejs.org) and [Git](https://git-scm.com/downloads), then run this in a terminal:
+
+```
+npx skills add eximinati/oddtown --skill oddtown-studio -g
+```
+
+Pick your AI tool when it asks. Then tell it: *"set up oddtown"*. It downloads the rest of the project (about 500 MB)
+the first time. If you're told "not found" or asked to log in, the project is private: ask its owner to add you on GitHub.
+
+---
+
 ## Start here (about 15 minutes, no coding)
 
 New to all of this? **[TUTORIAL.md](TUTORIAL.md)** walks through every click, with what you'll see at each step.
