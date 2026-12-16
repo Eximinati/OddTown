@@ -24,7 +24,7 @@ You'll see the Claude app with a chat box.
 ## Part 2: Get the Town Story Engine (2 min)
 
 **Step 3. Download it**
-- Open https://github.com/eximinati/oddtown/archive/refs/heads/phase-2-oddtown-master-skill.zip
+- Open https://github.com/eximinati/oddtown/archive/refs/heads/main.zip
   and the download starts. (Once it's set up, type `/oddtown` to make videos; the README explains it.)
 
 **Step 4. Unzip it**

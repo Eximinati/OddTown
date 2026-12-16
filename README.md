@@ -22,8 +22,8 @@ New to all of this? **[TUTORIAL.md](TUTORIAL.md)** walks through every click, wi
 
 ### 2. Get this folder
 
-1. Download it: **[oddtown.zip](https://github.com/eximinati/oddtown/archive/refs/heads/phase-2-oddtown-master-skill.zip)**.
-   This is the newest version, with `/oddtown`. (The green **Code** button on the front page may give you an older one.)
+1. Download it: **[oddtown.zip](https://github.com/eximinati/oddtown/archive/refs/heads/main.zip)**.
+   (Or click the green **Code** button on the front page, then **Download ZIP**.)
 2. Open your Downloads, right-click the ZIP, click **Extract All**, and put it somewhere easy, like your Desktop.
 
 ### 3. Open it in Claude
