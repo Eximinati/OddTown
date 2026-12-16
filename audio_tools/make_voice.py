@@ -159,6 +159,19 @@ def register_own_audio(src, dest_audio_dir, rights_statement=None):
     return dst
 
 
+def register_google(src, dest_audio_dir, voice="Leda"):
+    """A narration the user generated in Google AI Studio and downloaded: recorded as that, never as their own recording."""
+    import shutil
+    ext = os.path.splitext(src)[1].lower()
+    if ext not in (".mp3", ".wav"):
+        raise ValueError("the Google download is a .wav or .mp3, not %r" % ext)
+    os.makedirs(dest_audio_dir, exist_ok=True)
+    dst = os.path.join(dest_audio_dir, "vo_raw" + ext)
+    shutil.copyfile(src, dst)
+    _write_provenance(dest_audio_dir, dst, "google-ai-studio", voice, False)
+    return dst
+
+
 def make(clip, provider=None, voice=None, speed=None, dest=None):
     """Writes into a scratch folder first: a failed or interrupted run never destroys the existing narration.
     dest: put the new voice in this folder instead of <clip>/audio (the transactional `voice` command stages there)."""

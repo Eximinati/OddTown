@@ -2,7 +2,7 @@
 
     python make_video.py new <name> --script my_script.txt      start a video from YOUR script (or --text "...")
     python make_video.py new <name>                             empty folder; write script.txt yourself / with the skill
-    python make_video.py voice <name> [--target 89]             makes the narration from script.txt (free voice by
+    python make_video.py voice <name> [--target 120]             makes the narration from script.txt (free voice by
                                                                 default, see settings.json) -> vo.wav + word timings.
                                                                 Your own recording at audio/vo_raw.mp3 always wins.
                                                                 --redo makes a new voice even if one exists.
@@ -93,6 +93,11 @@ def cmd_voice(a):
             import make_voice as MV
             def make_raw(dest):
                 MV.register_own_audio(own, str(dest), getattr(a, "rights", None))
+        elif getattr(a, "google", None):
+            sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
+            import make_voice as MV
+            def make_raw(dest):
+                MV.register_google(a.google, str(dest), getattr(a, "voice_name", None) or "Leda")
         elif not have or a.redo:
             def make_raw(dest):
                 make_voice(d, dest=str(dest), provider=getattr(a, "provider", None), voice=getattr(a, "voice_name", None), speed=getattr(a, "speed", None))
@@ -395,7 +400,7 @@ def main():
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
-    ap.add_argument("--target", type=float, default=89.0)
+    ap.add_argument("--target", type=float, default=120.0)   # Shorts run 66-120 s; only longer narration is sped up
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--max-pause", type=float, default=0.35,
                     help="voice: longest silence kept between phrases, seconds (0.35 keeps sentence stops; under 0.3 sounds choppy)")
@@ -403,6 +408,7 @@ def main():
     ap.add_argument("--provider", choices=["edge", "kokoro", "elevenlabs"], help="voice: pick the voice provider for this run (default: settings.json)")
     ap.add_argument("--voice-name", help="voice: pick the voice (e.g. am_michael, en-US-AndrewNeural)")
     ap.add_argument("--speed", type=float, help="voice: speaking speed for a made voice (1.0 normal, 0.9 slower; default settings.json)")
+    ap.add_argument("--google", help="voice: the .wav you downloaded from Google AI Studio speech")
     ap.add_argument("--own-audio", help="voice: use YOUR recording of the script (mp3/wav/m4a...) instead of a made voice")
     ap.add_argument("--rights", help="voice --own-audio: your own words about who owns the recording (the commercial gate needs them)")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")

@@ -60,7 +60,9 @@ if heard:
 else:
     align = N.aligner()
     T = N.fill(align(a, toks), toks, dur)
-json.dump(dict(words=toks, times=[[round(s, 3), round(e, 3)] for s, e in T], duration=round(dur, 3)),
+TAIL = 1.0                                                    # quiet after the last word, so the ending can land
+write(os.path.join(A, "vo.wav"), np.concatenate([a, np.zeros(int(TAIL * SR), np.float32)]), SR)
+json.dump(dict(words=toks, times=[[round(s, 3), round(e, 3)] for s, e in T], duration=round(dur + TAIL, 3)),
           open(os.path.join(clip, "timings.json"), "w"), indent=0)
 if not heard:
     miss = sum(1 for x in align(a, toks) if x is None)
@@ -68,4 +70,4 @@ if not heard:
         sys.exit("only %d of %d script words were found in the narration: it does not match this script" % (len(toks) - miss, len(toks)))
 print("timings: %s" % ("Whisper (at least 80% of the script words heard)" if heard else "built-in aligner"))
 print("raw %.1fs  tidy %.1fs  speed %.3f  final %.1fs  words %d%s" % (
-    len(read(raw, SR)) / SR, d0, speed, dur, len(toks), "" if heard else "  unaligned %d" % miss))
+    len(read(raw, SR)) / SR, d0, speed, dur + TAIL, len(toks), "" if heard else "  unaligned %d" % miss))

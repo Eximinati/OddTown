@@ -27,7 +27,7 @@ Follow those. Do not work from memory of them, and do not read them before the l
 
 ## Rules that apply even before a look is picked
 Approvals are only the user's own words (if they explicitly tell you to approve on your own, you may record it, quoting their message); nothing is pushed or published; ask before anything paid, a large download, deleting
-their data or a long new render. A user's own script is never edited.
+their data or a long new render. A script the user calls exact or final is never edited.
 
 ## Music, effects and the screen beat
 
@@ -35,3 +35,39 @@ their data or a long new render. A user's own script is never edited.
   story, the sound effects, and the few moments that deserve a screen punch (`hit`). If a mood or effect is missing, ask the user
   for it; never substitute a weaker one.
 - Before previewing, run `python tools/sounds.py <clip>` and clear every PROBLEM it lists.
+
+## A script file: `/oddtown my_script.txt`
+
+The user can hand over a rough script (a file, or pasted). Turn it into a finished video:
+
+1. Pick the look first (Step 0). Read the file. Copy it to `bounce/clips/<name>/script_original.txt` and never change that copy.
+2. If they said "use it exactly" (or "don't change it"): keep every word, only stage it. Otherwise make it the house way, keeping
+   their idea, characters and ending: run the story bible (`oddtown-novelist`), tighten the hook, make each event cause the next,
+   pay the ending off from something set up early, and bring it to the length below.
+3. Show the new script as plain text and say in two or three lines what you changed. Wait for a yes, or their edits.
+4. Ask about the narration (next section), then do everything else yourself: staging, faces, music and effects, checks,
+   preview. Stop only for a missing sound or their approval.
+
+**Length:** unless they ask otherwise, 1 minute 6 seconds to 2 minutes (about 200-360 words at a natural speaking pace).
+Never speed the voice up to fit; add or cut story instead.
+
+## Ask this once: who reads it?
+
+Use AskUserQuestion with two options.
+
+**Edge voice (free, automatic).** Run `python make_video.py voice <name>`. Say that it is fine for previews, but its terms for
+publishing are not verified, so a video meant to be posted needs the Google voice or their own recording.
+
+**Google voice (AI Studio).** Google Flow cannot export narration by itself, so the voice is made in Google AI Studio and they
+download it. Give them these steps with the final script pasted underneath, ready to copy:
+
+1. Open https://aistudio.google.com/generate-speech and sign in.
+2. Click **Create new dialog** (one speaker).
+3. Model: **Gemini 3.8 Flash TTS** (the newest Flash TTS on the list).
+4. Voice: click the speaker card, search **Leda** (youthful, higher pitch). For a calmer or deeper story, suggest one other voice.
+5. **Style**: "Storyteller for a short video: lively, clear, quick but never rushed; a tiny pause before each twist."
+6. Paste the script in the box, press **Run**, listen, then press the download arrow next to the player (a .wav file).
+7. Send the file, or tell us where it saved.
+
+When they send it: `python make_video.py voice <name> --google "<file>"`. If the words in the audio do not match the script, the
+command says so; ask them to generate it again. You cannot hear it: ask them to listen.

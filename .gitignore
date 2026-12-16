@@ -35,10 +35,11 @@ references
 # lock files
 memory/.memory.lock
 
-# audio whose licence or origin does not allow putting it in a public repo, and local render leftovers
-Sounds/
-assets/music/phonk_*.mp3
+# local render leftovers and private working files
 FINISHED_VIDEOS/
+renders/
+bounce/clips/_batch30/
+bounce/clips/*/my_voice/
 bounce/clips/*/audio/music.*
 bounce/clips/*/audio/beats.json
 bounce/clips/*/.job.lock
@@ -49,3 +50,11 @@ Sounds.rar
 RENDER_ALL.bat
 render_all.py
 .claude/rules/
+# the overnight test batch and audio scratch files
+bounce/clips/n0*_*/
+bounce/clips/n10_*/
+bounce/clips/*/audio/_t*.wav
+# your own video projects (story bibles, drafts, test videos): made by the skill, not part of it
+bounce/clips/*/bible/
+bounce/clips/*/script.v*.txt
+bounce/clips/aura_test/

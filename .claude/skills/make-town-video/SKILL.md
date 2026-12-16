@@ -21,7 +21,7 @@ If `settings.json` is missing or a command says something isn't installed, use t
   "Want me to make this, or change anything?" Wait for a yes.
 - **They say "quick" or "simple":** skip the bible and say so.
 - **They have nothing:** use `town-story-scripts` to pitch 3 ideas and let them pick.
-- **Length:** for a first video suggest 45-60 seconds (renders faster). Default otherwise ~90 s.
+- **Length:** default 1:06 to 2:00 (about 200-360 words), unless the user asks for another length.
 - Pick a short folder name: lowercase, underscores (`nose_grows`).
 
 ## 2. Start it

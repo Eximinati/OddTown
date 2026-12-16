@@ -13,8 +13,7 @@ beginners. Show them the script as plain text and ask before building.
 ## 1. Before writing
 
 1. If there's no premise, pitch ideas (section 6) and let the user pick. Ask at most one question.
-2. Length: ask, or suggest **45-60 s for a first video** (faster to render). Longer stories (90-140 s) are where this
-   format usually does best once they're comfortable.
+2. Length: unless they ask otherwise, **1:06 to 2:00** (aim near 1:30). Say that a longer video takes longer to draw.
 3. Cast: invent the characters the story needs, with short original names. Who plays or gets built is decided after the
    story, not before.
 4. If `my-notes/what-works.md` exists, read it first: the user's own results beat anything in this file.
@@ -23,7 +22,7 @@ beginners. Show them the script as plain text and ask before building.
 
 | thing | target |
 |---|---|
-| narration pace | about 4.3 words per second, no pauses over 0.8 s |
+| narration pace | about 3 words per second (natural voice, never sped up), no long pauses |
 | first sentence | 12 words or fewer, contains the rule AND its consequence |
 | shots | a new picture about every second |
 | narrator | first person ("I") works best; third person is fine too |
@@ -31,10 +30,9 @@ beginners. Show them the script as plain text and ask before building.
 
 | video | words | shots |
 |---|---|---|
-| 30 s | 130 | 28 |
-| 60 s | 260 | 55 |
-| 90 s | 390 | 82 |
-| 120 s | 520 | 110 |
+| 66 s | 200 | 45 |
+| 90 s | 270 | 62 |
+| 120 s | 360 | 82 |
 
 Count the words; don't estimate. Stay within 5%.
 
