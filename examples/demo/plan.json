@@ -101,7 +101,7 @@
      ],
      "fov": 55,
      "move": "push",
-     "amount": 0.3
+     "amount": 0.08
     },
     {
      "at": "w5",

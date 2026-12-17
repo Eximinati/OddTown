@@ -32,6 +32,16 @@ RING_PEAK = 2.5                        # peak brightness factor of a shockwave r
 TIME_RESET_PEAK = 45.0                 # watts of the time_reset flash, 2 units from the wall (was 700: a white wall)
 
 
+def _curve(ob, path, index):
+    """The animation curve of one channel, or None (Blender 5 keeps curves in layers)."""
+    act = ob.animation_data and ob.animation_data.action
+    if not act:
+        return None
+    curves = act.fcurves if hasattr(act, "fcurves") else [
+        fc for layer in act.layers for strip in layer.strips for bag in strip.channelbags for fc in bag.fcurves]
+    return next((fc for fc in curves if fc.data_path == path and fc.array_index == index), None)
+
+
 def _sets():
     import sets
     return sets
@@ -374,7 +384,7 @@ def clock(e, fps):
                 hands[nm].keyframe_insert("rotation_euler", index=1, frame=f0 + k)
     if moving:                                        # hold the end pose: the next clock effect starts at the same pose written as
         for nm in hands:                              # a different number of turns, and Blender must not spin the hand between them
-            fc = hands[nm].animation_data.action.fcurves.find("rotation_euler", index=1) if hands[nm].animation_data else None
+            fc = _curve(hands[nm], "rotation_euler", 1)
             if fc is None:
                 print("WARNING: clock hand %s has no curve to hold" % nm)
                 continue

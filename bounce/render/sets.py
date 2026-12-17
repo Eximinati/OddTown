@@ -1351,7 +1351,8 @@ def _jade(p, fps):
 
     def part(name, at, size, color, strength=1.0, alpha=1.0, bevel=0.12):
         mm = emit_mat("jade_" + name, color, strength, alpha)
-        mm.shadow_method = "NONE"
+        if hasattr(mm, "shadow_method"):
+            mm.shadow_method = "NONE"
         ob = box("jade_" + name, at, size, mm, bevel=bevel)
         ob.parent = root
         return ob
@@ -1425,7 +1426,8 @@ def _holo(p, fps):
 
     def part(name, at, size, color, strength=1.0, alpha=1.0, bevel=0.03):
         mm = emit_mat("holo_%s_%s" % (name, color.lstrip("#")), color, strength, alpha)
-        mm.shadow_method = "NONE"
+        if hasattr(mm, "shadow_method"):
+            mm.shadow_method = "NONE"
         ob = box("holo_" + name, at, size, mm, bevel=bevel)
         ob.parent = root
         return ob

@@ -147,3 +147,7 @@ Tell Claude what happened in normal words (*"it says Blender was not found"*). I
 | "No voice could be made" | Check your internet, or say *"switch to the Kokoro voice"*. |
 | The computer gets really slow while rendering | Say *"render with fewer jobs"* (Claude sets `render_jobs` to 1). |
 | It asks for your Roblox password or cookie | **It never should. Never give those to anyone.** For Roblox clothes, use the free API key in CHARACTERS.md. |
+
+## If the video crashes while drawing (older computers)
+
+Newer versions of Blender cannot draw on some older graphics cards. Install **Blender 3.6 LTS** from blender.org, then tell Claude: *"use Blender 3.6"*.

@@ -106,3 +106,7 @@ Finish with something like:
 > - **Make a character:** say "make a new character" (see the cast: assets/cast_lineup.jpg).
 
 Don't explain all the commands. They talk to you; you run the commands.
+
+## If drawing crashes on an older computer
+
+`setup_check.py` can say all is ready and drawing still crash. If the demo fails with `EXCEPTION_ACCESS_VIOLATION` or "OpenGL implementation doesn't support", the graphics card is too old for this Blender. Ask the user to install Blender 3.6 LTS from blender.org, set `"blender"` in `settings.json` to its blender.exe, and run the demo again.

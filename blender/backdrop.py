@@ -46,7 +46,8 @@ def add(name, radius=150.0, eye=4.0, turn=180.0, strength=0.97, floor=None):
     me.materials.append(m)
     ob = bpy.data.objects.new("backdrop", me)
     bpy.context.scene.collection.objects.link(ob)
-    m.shadow_method = "NONE"                  # the screen must not shade the stage
+    if hasattr(m, "shadow_method"):                  # the screen must not shade the stage
+        m.shadow_method = "NONE"
     top = eye + radius * math.tan(math.radians(ELEV_HI))     # close the sky above, for shots that look straight up
     w, h = img.size
     row = img.pixels[(h - 2) * w * 4:(h - 1) * w * 4]        # Blender stores pictures bottom row first
@@ -54,7 +55,8 @@ def add(name, radius=150.0, eye=4.0, turn=180.0, strength=0.97, floor=None):
     cm = bpy.data.materials.new("backdrop_cap_" + name)
     cm.use_nodes = True
     cm["no_haze"] = True
-    cm.shadow_method = "NONE"
+    if hasattr(cm, "shadow_method"):
+        cm.shadow_method = "NONE"
     ct = cm.node_tree
     ct.nodes.clear()
     co, ce = ct.nodes.new("ShaderNodeOutputMaterial"), ct.nodes.new("ShaderNodeEmission")
@@ -71,7 +73,8 @@ def add(name, radius=150.0, eye=4.0, turn=180.0, strength=0.97, floor=None):
     if floor:
         import sets
         fm = sets.emit_mat("backdrop_floor_" + name, floor, 1.0)
-        fm.shadow_method = "NONE"
+        if hasattr(fm, "shadow_method"):
+            fm.shadow_method = "NONE"
         z = eye + radius * math.tan(math.radians(ELEV_LO)) + 0.5
         ring = [(radius * math.cos(math.tau * i / 64), radius * math.sin(math.tau * i / 64), z) for i in range(64)]
         fme = bpy.data.meshes.new("backdrop_floor")

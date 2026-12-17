@@ -40,7 +40,7 @@ def obj(col, name, bm, material, parent=None, smooth=True):
     bm.free()
     if material:
         me.materials.append(material)
-    if smooth:
+    if smooth and hasattr(me, "use_auto_smooth"):
         me.use_auto_smooth = True
         me.auto_smooth_angle = math.radians(50)
     ob = bpy.data.objects.new(name, me)

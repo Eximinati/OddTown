@@ -295,7 +295,8 @@ POMP = dict(thigh=0.62, shin=0.66, torso=1.80, neck=0.0, head_half=0.62, shoulde
 def _ink_outline(col, ink, width):
     """A drawn line round every shape: a slightly bigger inside-out shell that only shows at the rim."""
     ink.use_backface_culling = True
-    ink.shadow_method = "NONE"
+    if hasattr(ink, "shadow_method"):
+        ink.shadow_method = "NONE"
     for ob in list(col.objects):
         if ob.type == "MESH" and len(ob.data.materials) == 1 and "_face" not in ob.data.materials[0].name and len(ob.data.polygons) > 8:
             ob.data.materials.append(ink)

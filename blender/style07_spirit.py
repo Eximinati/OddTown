@@ -91,7 +91,8 @@ def _ink(name):
     emit.inputs["Color"].default_value = (*lin(INK), 1.0)
     nt.links.new(emit.outputs[0], out.inputs["Surface"])
     m.use_backface_culling = True
-    m.shadow_method = "NONE"
+    if hasattr(m, "shadow_method"):
+        m.shadow_method = "NONE"
     return m
 
 
