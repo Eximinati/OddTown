@@ -1,7 +1,7 @@
 # Oddtown Studio — Agent & Production Guidelines
 
 ## Mission & Character Style Priorities
-Produce original, high-quality, commercially monetizable 3D animated Shorts (~30s) and weekly episodes (5–10 min) on local hardware with zero paid API dependencies.
+Produce original, high-quality, commercially monetizable 3D animated Shorts (about 66-120 s) and weekly episodes (5–10 min) on local hardware with zero paid API dependencies.
 
 ### Finalized Character Styles
 - **Style 01**: Blocky characters
@@ -24,17 +24,47 @@ Produce original, high-quality, commercially monetizable 3D animated Shorts (~30
 - FFmpeg `C:/ffmpeg/bin/ffmpeg.exe`, Python 3.12 (`oddtown-studio/.venv`) or the system Python.
 - Antigravity's `run_command` runs in an isolated desktop where Blender cannot open a GPU context: launch renders from a normal terminal, or let the person run them.
 
-## The /oddtown master skill (Phase 2)
-- **Claude Code**: type `/oddtown <what you want>` (`.claude/skills/oddtown/SKILL.md`). **Codex / Antigravity**: `.agents/skills/oddtown/SKILL.md` and `.agent/skills/oddtown/SKILL.md` point at the same file; both use the same tools.
-  Discovery is verified for Claude Code and Antigravity (`.agent/skills/oddtown/SKILL.md`); Codex discovery is unverified here.
-- **Story first**: after the draft script, write the story bible (`production/workflows/story_bible.md`; agent `.claude/agents/oddtown-novelist.md`) without looking at engine assets. Never simplify a story to fit them.
+## Using this with any AI tool
+Claude Code, Codex, OpenCode, Cursor, Antigravity, or anything else that can read files and run commands.
+
+**Start here:** read `CLAUDE.md` in this folder. Despite the name it is the instructions for every AI tool: who you are talking to,
+the commands and the house rules. Then, for anything to do with making a video, follow `.claude/skills/oddtown/SKILL.md`.
+
+**Where each tool finds the skills.** The real skills are in `.claude/skills/<name>/SKILL.md`. `.agents/skills/<name>/SKILL.md` holds a
+pointer to each one.
+
+| tool | reads this file | finds skills in |
+|---|---|---|
+| Claude Code | `CLAUDE.md` | `.claude/skills/` |
+| Codex | `AGENTS.md` | `.agents/skills/` |
+| OpenCode | `AGENTS.md` | `.agents/skills/` and `.claude/skills/` |
+| Cursor | `AGENTS.md` | `.agents/skills/` |
+| Antigravity | `AGENTS.md` | `.agents/skills/` (older versions: `.agent/skills/`) |
+
+If your tool lists no skills, nothing is lost: open the SKILL.md file yourself and follow it. There is no slash command to need;
+"make a video about a cat who can lie" is enough.
+
+**The few steps that are worded for Claude Code, and what to do instead:**
+
+| the skill says | if your tool does not have that |
+|---|---|
+| `AskUserQuestion` | ask in chat, with numbered options, and wait for the answer |
+| the `oddtown-novelist` agent / Agent tool / `subagent_type` | read `.claude/agents/oddtown-novelist.md` and do that job yourself, as its own pass, without opening engine files until it is written |
+| `SendMessage` to that agent | do the fix yourself in the same way |
+| `run_in_background` | run the render in a normal long-running terminal and wait for it; do not start a second one |
+| "Read the image" / look at a sheet | open the PNG or JPG with your image tool; if you cannot see images, give the user the path and ask them to look |
+| "use the advisor" | skip it |
+
+## The /oddtown master skill
+- **Story first**: every new video, whether you wrote the script or the user sent it, gets the story bible before staging (`production/workflows/story_bible.md`; agent `.claude/agents/oddtown-novelist.md`), written without looking at engine assets. `preview` refuses until `oddtown.py bible check` passes. Never simplify a story to fit them.
 - Deterministic tools: `python tools/oddtown.py route|assets|styles|prefs|project|script|ideas|lessons|performance|series|estimate` (docstring lists every command).
 - Knowledge (load only what the task needs): `production/README.md`. Memory: `memory/*.json`, `series/<id>/`, `bounce/clips/<name>/project.json`. Guide: `docs/phase_2/oddtown_guide.md`.
 - Gates: user approvals are the user's own words only; paid/large downloads/new render workloads/commercial asset approval/final approval/publication need a question first; nothing is pushed or published automatically.
 
 ## Style 02 production candidates (Phase 1A, unapproved)
 - Cast `s02:kai`, `s02:nora`, `s02:vance` (records `assets/style02/cast/`). Faces `bounce/core/face_state.py`; movement `bounce/moves/persona.py`; loader `blender/style02_cast.py`; interfaces `docs/phase_1a/CONTRACTS.md`.
-- Extra plan verbs: `gaze`, `say` (that actor's dialogue only, never narration), `accent`, `pose: fear|cheer`; chalk words: `"style": "chalk"` on a sign; System windows: `"follow": "<actor>"` (above a head) or `"hud": true` (top of screen) on a sign (`bounce/STORY_PIPELINE.md`).
+- Acting and camera for any line (read before staging): `production/direction/performance.md`.
+- Extra plan verbs: `gesture` (talk, call, laugh, cry, ...), `gaze`, `say` (that actor's dialogue only, never narration), `accent`, `pose: fear|cheer`; chalk words: `"style": "chalk"` on a sign; System windows: `"follow": "<actor>"` (above a head) or `"hud": true` (top of screen) on a sign (`bounce/STORY_PIPELINE.md`).
 - Checks: `python -m unittest discover tests`, `python tools/check_clearance.py <clip>`.
 
 ## Engineering Philosophy
@@ -60,12 +90,12 @@ python tools/oddtown.py project resume
 ## Project memory (archeus — auto-maintained)
 <!-- Written by archeus from this project's semantic memory graph. Do not edit here — the next pass replaces it. Rebuild: the project's Memory tab -> Build with Claude -->
 
-- **oddtown-studio** — Local 3D animated story video creation engine combining Roblox-style character customization, procedural staging, narration generation, and Blender…
-  modules: rbx, docs/subphase_1_1b, renders, series, production/genres, production/writing (+23)
-- lessons: 40 learned
+- **oddtown-studio** — Oddtown Studio is a local animation pipeline that generates vertical story videos from scripts using Roblox-style blocky characters, procedural…
+  modules: rbx, docs/subphase_1_1b, renders, series, production/genres, production/writing (+25)
+- lessons: 52 learned
   · Never fabricate approval or ratings; user must explicitly approve before marking — Project requirement: no approvals are real until the user states them explicitly. Test passes…
   · Independent code review catches render-blocking bugs early — Having Codex review code before rendering large batches found critical bugs (board text…
   · Render recovery with BOUNCE_RESUME — When renders interrupt, use `BOUNCE_RESUME=1 python bounce/tools/story_render.py` to resume…
-- depends: tools → (root), tools → rbx, (root) → rbx
+- depends: tests → bounce/core, tools → (root), tools → rbx
 Detail on demand: run `archeus recall "<topic>"` (Bash) for the task-relevant subgraph of this project's memory.
 <!-- ARCHEUS:MEMORY:END -->

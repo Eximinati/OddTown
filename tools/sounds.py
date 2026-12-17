@@ -57,6 +57,51 @@ def declared(clip):
     return any(d.get(k) for k in ("music",)) or any(b.get(k) for b in d.get("beats", []) for k in ("music", "hit"))
 
 
+def picked(clip):
+    """mood -> the track this video already uses. Kept, so adding songs to the library never changes a video that was
+    previewed or approved. To choose again, delete audio/music_pick.json."""
+    try:
+        data = json.loads((_clip(clip) / "audio" / "music_pick.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def remember(clip, sections):
+    """Record which track each mood got. Called by the renderer (never by a dry run). Moods the video no longer uses are dropped."""
+    picks = {s["mood"]: s["file"] for s in sections}
+    path = _clip(clip) / "audio" / "music_pick.json"
+    if picks and picks != picked(clip):
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(picks, indent=1, sort_keys=True), encoding="utf-8")
+
+
+def _track_for(clip, mood, tracks, kept):
+    """The one track this video plays for `mood`, or None when the track it used before is gone."""
+    if mood in kept:
+        return next((r for r in tracks if r["local_path"] == kept[mood]), None)
+    return tracks[int(hashlib.sha256(clip.name.encode()).hexdigest(), 16) % len(tracks)]
+
+
+def chosen_files(clip):
+    """The music files (repo-relative) a render of this video would play right now. Read from plan.json, not from the
+    last render's beats.json: the commercial gate asks before anything is drawn or mixed."""
+    clip = _clip(clip)
+    plan = json.loads((clip / "plan.json").read_text(encoding="utf-8"))
+    mood, moods = plan.get("music"), []
+    for b in plan.get("beats", []):
+        mood = b.get("music", mood)
+        if mood and mood not in moods:
+            moods.append(mood)
+    lib, kept, files = library(), picked(clip), []
+    for mood in moods:
+        tracks = [r for r in lib if mood in r["moods"]]
+        row = _track_for(clip, mood, tracks, kept) if tracks else None
+        if row and row["local_path"] not in files:
+            files.append(row["local_path"])
+    return files
+
+
 def timeline(clip):
     """-> (sections, punches, problems, notes). Times are seconds in the finished video."""
     clip = _clip(clip)
@@ -82,7 +127,7 @@ def timeline(clip):
         wanted = [e[0] for e in b.get("sfx", [])] + [d.get("name") for d in b.get("do", []) if d.get("do") == "sfx"]
         problems += ["beat %d asks for the sound %r and we do not have it: ask the user to put %s.wav in the Sounds folder"
                      % (n, w, w) for w in wanted if w and w not in have]
-    sections, punches, lib = [], [], library()
+    sections, punches, lib, kept = [], [], library(), picked(clip)
     for k, (t0, mood) in enumerate(changes):
         t1 = changes[k + 1][0] if k + 1 < len(changes) else end
         if not mood:
@@ -94,7 +139,11 @@ def timeline(clip):
                             "python tools/sounds.py add <file> --mood %s --source \"<their words>\""
                             % (mood, MOODS.get(mood, "unknown mood"), mood))
             continue
-        row = tracks[int(hashlib.sha256(clip.name.encode()).hexdigest(), 16) % len(tracks)]
+        row = _track_for(clip, mood, tracks, kept)
+        if row is None:
+            problems.append("this video uses %s for %r and that track is gone: put it back, or delete audio/music_pick.json to "
+                            "pick another (the user then has to approve the sound again)" % (kept[mood], mood))
+            continue
         bpm, drop, main = beats.analyse(ROOT / row["local_path"])
         mine = [h for h in hits if t0 <= h < t1]
         offset = drop

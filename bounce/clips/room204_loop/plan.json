@@ -613,7 +613,7 @@
      "az": -8,
      "world_az": true,
      "fov": 62,
-     "el": 7
+     "el": 12
     }
    ]
   },
@@ -2183,7 +2183,7 @@
      "at": 0,
      "type": "insert",
      "on": "prop:mug",
-     "az": 10,
+     "az": -25,
      "world_az": true
     },
     {

@@ -86,7 +86,7 @@ Say: "Now let's make a quick test video to prove everything works. It takes abou
 
 Run `python make_video.py demo` (run it in the background if your tool allows long commands; it prints progress).
 
-- When it finishes, tell them where it is: `bounce/clips/demo/out.mp4`, and open the folder or file for them if
+- When it finishes, tell them where it is: the path printed after `YOUR VIDEO:` (normally `Videos/Oddtown/demo/`), and open the folder or file for them if
   you can. Say: "Open it and have a look and a listen! It's a small test version; real videos are full HD."
 - You can look at `bounce/clips/demo/sheet_01.jpg` yourself to confirm the picture is right. You can't hear audio:
   ask them whether the voice sounds OK.

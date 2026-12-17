@@ -176,7 +176,7 @@ Characters use the furniture and do the thing the line says, instead of standing
 
 | verb | plan.json | notes |
 |---|---|---|
-| sit | `{"do": "sit", "on": "chair3"}` | seats in `core/propinfo.py` SEATS: dining_room chair1-5 (behind the table), park bench1-4, school_front bench, bedroom bed (edge); `"floor"`; `"swing1"`/`"swing2"` on a swing_set prop in the beat (hands go up on the chains) |
+| sit | `{"do": "sit", "on": "chair3"}` | seats in `core/propinfo.py` SEATS: dining_room chair1-5 (behind the table), park bench1-4, school_front bench, bedroom bed (edge); `"floor"`; `"swing1"`/`"swing2"` on a swing_set prop in the beat (hands go up on the chains). **On another character:** `"on": "jax"` = in their lap if jax is sitting, on top of them if jax is lying or has fallen. Give jax the sit / fall / lie earlier in time, walk the sitter up to them first, keep jax still until the sitter does `stand`. Pick a seat with open space in front: the sitter's legs stick out forward, and only tables listed in `propinfo.SURFACES` are checked |
 | stand | `{"do": "stand"}` | gets up from sitting |
 | lie / sleep | `{"do": "sleep", "on": "bed"}` or `{"do": "lie", "x", "y", "z", "yaw"}` | on the back; sleep adds the closed-eye `sleep` face and breathing |
 | eat | `{"do": "eat", "item": "cookie", "until": "w9"}` | hand to mouth, repeated |
@@ -544,3 +544,15 @@ The last line must answer something the viewer already saw: set it up in the fir
 did, why it matters), then pay it off. A rescuer who appears for the first time at the end, or a number that jumps with no
 shown reason, reads as nonsense. Say the ending out loud to someone who has not read the bible: "why did that happen?"
 must have an answer already on screen.
+
+## Acting and direction (2026-12-17)
+
+What to show for a line is in `production/direction/performance.md`: emotions, gestures, shots, kinds of video.
+
+- New verb: `{"who": "mia", "do": "gesture", "kind": "call", "at": "w5", "until": "w9"}`. Kinds: talk, call, no, yes, laugh, cry, shiver,
+  clap, beckon, stomp, look_around, double_take, beg.
+- New poses: slump, cower, fists, proud, shout, whisper, gasp, present, reach, offer, beg, shy, yuck, cover_ears, victory, bow,
+  salute, wipe_eyes, sneaky, listen.
+- `"acting": 2` at the top of plan.json (new videos): a face with no other direction gets a pose in place instead of a step
+  backwards, and `check` enforces ESTABLISH, INTRO, SPEAKER, EMOTION and BACKSTEP. Older plans get them as advice only.
+- A character's "Ugh!": `"voice_sfx"` in plan.json, made by `make_video.py voice`.

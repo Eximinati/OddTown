@@ -1337,27 +1337,6 @@
       "review_status": "production-candidate-unapproved"
     },
     {
-      "asset_id": "set-moon-plaza",
-      "category": "environment",
-      "creator": "Oddtown Studio",
-      "source_url": "local:bounce/render/setlib/moon_plaza.py",
-      "license": "Original (Studio Owned)",
-      "license_evidence": "Procedural, authored for this repository; no external, upstream or Roblox art used",
-      "download_date": "2026-12-14",
-      "version": "1.0.0",
-      "file_hash": "procedural (git history of the generator)",
-      "local_path": "bounce/render/setlib/moon_plaza.py",
-      "generator": "bounce/render/setlib/moon_plaza.py",
-      "dependencies": [],
-      "style": "style_06_faceless",
-      "modification_history": "Created 2026-12-14",
-      "commercial_usage_status": "cleared-original",
-      "review_status": "production-candidate-unapproved",
-      "covers": [
-        "bounce/render/setlib/moon_plaza.json"
-      ]
-    },
-    {
       "asset_id": "set-calling-street",
       "category": "environment",
       "creator": "Oddtown Studio",
@@ -2442,6 +2421,24 @@
       "local_path": "assets/music/epic_titans.mp3",
       "modification_history": "none",
       "commercial_usage_status": "cleared-cc0"
+    },
+    {
+      "asset_id": "music-suspense_bg1",
+      "category": "music",
+      "moods": [
+        "suspense"
+      ],
+      "creator": "unknown",
+      "source_url": "local",
+      "license": "as stated by the user",
+      "license_evidence": "user statement",
+      "download_date": "",
+      "version": "1",
+      "file_hash": "sha256:7b290b40840d0bb62bd3096848da665f36cf41502efc32242ac724dc46cd8b61",
+      "local_path": "assets/music/suspense_bg1.mp3",
+      "modification_history": "none",
+      "commercial_usage_status": "cleared-user-attested-credit",
+      "user_decision": "2026-12-17, asked where bg1.mp3 came from: \"it's copyright free\". Not checked against a licence page; artist and source unknown."
     }
   ]
 }

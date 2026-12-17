@@ -58,7 +58,9 @@ Type **`/oddtown`** and say what you want. Or just talk to Claude:
 - *"Here's my script: ..."* (say "exactly" if you don't want it changed)
 - *"Make a new character: a gym coach with a beard."*
 
-Your finished video appears at `bounce/clips/<name>/out.mp4` (1080x1920, ready for Shorts / TikTok / Reels).
+Your videos appear in your own **Videos > Oddtown** folder, outside this project: `<name> - preview.mp4` for the quick version
+and `<name> - final.mp4` for the full-size one (1080x1920, ready for Shorts / TikTok / Reels). Want another folder? Set
+`"videos_folder"` in `settings.json`, or just tell the AI.
 
 
 ## `/oddtown`: from a rough idea to a finished video
@@ -183,7 +185,7 @@ Claude runs these for you, but you can too:
 
 ```
 python setup_check.py --fix                         install / check everything
-python make_video.py demo                           test video -> bounce/clips/demo/out.mp4
+python make_video.py demo                           test video -> Videos/Oddtown/demo/
 python make_video.py new my_video --text "In this town, ..."
 # write bounce/clips/my_video/plan.json  (format: top of bounce/tools/plan_story.py; example: examples/demo)
 python make_video.py voice my_video                 narration + word timings (Google: add --google file.wav)

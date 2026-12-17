@@ -729,7 +729,7 @@ class ProvenanceAndLegacyGuards(Sandbox):
         with redirect_stdout(out_buf), redirect_stderr(err_buf):
             rc = provenance.main(["present_roll", "--mode", "commercial"])
         self.assertEqual(rc, 1)
-        self.assertIn("kokoro", out_buf.getvalue().lower())
+        self.assertIn("voice:", out_buf.getvalue().lower())   # the narration audio is not shipped
         with redirect_stdout(io.StringIO()), redirect_stderr(err_buf):
             rc2 = provenance.main(["no_such_clip_xyz", "--mode", "commercial"])
         self.assertEqual(rc2, 2)

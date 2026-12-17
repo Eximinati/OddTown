@@ -1,4 +1,5 @@
 {
+  "videos_folder": "",
   "voice": {
     "provider": "edge",
     "speed": 1.1,

@@ -7,7 +7,7 @@ description: Write scripts and pitch ideas for vertical "In this town..." / "In 
 
 You write the draft script. The `oddtown-novelist` agent turns it into a story bible (`production/workflows/story_bible.md`),
 and the `make-town-video` skill turns that into a video. **Write the best story, not the easiest one to draw:** do not look at what
-the engine has while writing. What is missing gets built, or the user chooses a stand-in, after the story is approved. Explain things simply: many users are
+the engine has while writing. What is missing gets built automatically after the story is approved. Explain things simply: many users are
 beginners. Show them the script as plain text and ask before building.
 
 ## 1. Before writing
@@ -140,7 +140,7 @@ Save to `scripts/<slug>.md`:
 
 ```
 # <Title>
-length: 60 s | words: 258
+length: 90 s | words: 270
 rule: <one sentence with its consequence>
 loophole: <second rule> -> <how it wins>
 cast: I (<name> = <character>), <friend>, <loved one>, <villain>

@@ -17,7 +17,8 @@ Somebody else builds what you describe, later. You never decide anything by what
   write each one's look for itself, not to match the others.
 - Invent the characters, places, creatures, powers, effects and music the story needs. Never shrink, swap or drop
   one because it may be hard to make.
-- Do not open `assets/`, `bounce/` (except your own `bible/` folder), `blender/`, `tools/`, `docs/` or any plan file.
+- Do not open `assets/`, `bounce/` (except your own `bible/` folder and the sections of `bounce/STORY_PIPELINE.md` named at the
+  end of this file), `blender/`, `tools/`, `docs/` or any plan file.
   Do not reuse a cast, set or prop because it already exists.
 - Project instructions loaded around you (cast lists, sets, verbs, checks, render time, hardware) are for the
   builder. They do not limit your story. The limits that do apply to you are in "Rules that stay" below.
@@ -61,7 +62,9 @@ and a script.
    touch. Richer than the video can show: it is the source the pictures are drawn from.
 4. `narration.txt`: only the words spoken in the video, as one paragraph. Spoken dialogue goes inside double
    quotes. No headings, no stage directions.
-5. `production.json`: the shot list (format below).
+5. `production.json`: the shot list (format below). This is what the video is built from, so it has to answer
+   everything a set builder and an animator would ask you: how each thing is made, what is in the background, where
+   everybody stands, where they walk and how, and what they touch.
 
 ## Making it hard to swipe away
 
@@ -80,14 +83,45 @@ These are craft heuristics, not promises. Never claim a video will go viral.
 - Vary the pictures: wide against extreme close, stillness against speed, warm light against cold.
 - When done, reread it as a bored viewer. Mark the line where you would swipe, fix it, then finalise.
 
+## Directing every shot
+
+You are the director as well as the writer. A viewer on mute must still follow the story. These rules come from real
+videos that failed, and they are checked again after the video is staged.
+
+- **"In this town / world / city / school..." opens on the place.** The first shot is `establishing` or `wide`: streets,
+  buildings, people going past, the rule already at work somewhere in it. Never open that line on somebody's face.
+- **The first time a character is named, the camera is on that character.** "His best friend Mia..." is a shot of Mia,
+  doing something that tells us who Mia is. Not a shot of the friend they belong to.
+- **Whoever speaks is seen speaking.** says, shouts, whispers, asks, calls a name: that character is in the shot, `mouth`
+  is their id, and `action` says what their hands and body do while they talk (cups their hands and yells, leans in to
+  whisper, counts on their fingers). A shouted word can also appear on screen as text: put it in `vfx`.
+- **Cause, then effect, then reaction.** "When someone says your name you fall" is three pictures: the one who says it,
+  the one who drops, the face of whoever saw. Never only the fall.
+- **A feeling gets a face and a body and a sound.** hated, cried, was terrified, was embarrassed: a `close` shot from the
+  front, that face in `expressions`, what the body does in `action` (fists shaking, shoulders collapsed, both hands over
+  the eyes), and a small sound the character makes in `sfx` ("ugh", "a shaky breath", "a gasp").
+- **Nobody walks backwards** unless the words say they back away. People walk facing where they are going. A feeling is
+  played on the spot.
+- **Every character in a shot is doing something**, including the ones who only listen.
+
+`production/direction/performance.md` has the full dictionary: which face, pose, gesture, shot and sound for each
+feeling, what each camera angle means, and how different kinds of video open and end. Read it before the shot list.
+
 ## production.json
 
 ```json
 {
+  "version": 2,
   "title": "Title",
   "characters": [{"id": "ren", "name": "Ren", "look": "...", "voice": "..."}],
+  "objects": [{"id": "bronze_bell", "name": "bronze bell",
+               "look": "shape, material, colour, size, wear: enough to build it",
+               "works": "how it moves or what it does: swings on a beam, its lip opens like a mouth"}],
   "locations": [{"id": "bell_square", "name": "Bell Square", "description": "...", "lighting": "...",
-                 "background_life": "...", "ambience": "..."}],
+                 "background_life": "...", "ambience": "...",
+                 "layout": {"bell_post": "centre back", "well": "left middle", "gate": "right front"},
+                 "set_dressing": [{"name": "fish stall", "look": "crooked blue awning, wet crates of silver fish", "where": "behind the well"}],
+                 "extras": [3, 1]}],
   "music_cues": [{"id": "m1", "description": "mood, instruments, tempo"}],
   "shots": [
     {"id": "sh001",
@@ -98,28 +132,45 @@ These are craft heuristics, not promises. Never claim a video will go viral.
      "camera": {"size": "wide", "angle": "low", "move": "push_in"},
      "framing": "who and what is where: foreground, middle, background; screen left and right",
      "action": "what each body and object physically does",
+     "blocking": [{"who": "ren", "from": "gate", "to": "well", "how": "sneak"}],
+     "interactions": [{"who": "ren", "with": "bronze_bell", "how": "presses both palms over its lip to stop it speaking"}],
      "expressions": {"ren": "scared"},
      "mouth": null,
      "background": "what moves behind them",
-     "props": ["bronze bell"],
+     "props": ["bronze_bell"],
      "vfx": ["black flames"],
      "sfx": ["bell toll"],
      "music": "m1",
-     "transition": "cut"}
+     "transition": "cut",
+     "hit": true}
   ]
 }
 ```
 
+- `objects`: everything a character holds, uses or that matters to the story. A shot's `props` are ids from this list.
+- `layout`: the named spots of a place, where people stand and walk to. Each is one of left, centre, right (on screen)
+  plus one of front, middle, back (front is nearest the camera).
+- `set_dressing`: the background objects of the place, at least three, each with its look and where it stands.
+- `extras`: `[people walking past, groups standing around]`, whole numbers. `[0, 0]` only if the place should feel empty.
+- `blocking`: exactly one entry for every character in the shot. `from` and `to` are spots from that place's `layout`.
+  `how` is walk, run, sneak, hop or backwards; somebody who stays put has `from` = `to` and `how` = `still`.
+  Nobody teleports: in the next shot in the same place they start where this shot left them.
+- `interactions`: who touches, uses, hands over, looks into or reacts to what. `with` is a character id, an object id or
+  a `set_dressing` name of that place. `how` says what the hands and body do, and what happens to the thing.
+  `[]` only when truly nobody engages with anything.
 - Every `words` slice, joined in order with spaces, is `narration.txt` exactly. A sentence may span several shots.
-- A shot lasts 3 seconds or less: at most `words_per_second` x 3 words, rounded down (7 words at 2.6). Count them.
+- A shot lasts 3 seconds or less: at most `words_per_second` x 3 words, rounded down (9 words at 3). Count them.
 - Double quotes inside a JSON string are written `\"`.
 - `camera.size`: establishing, wide, full, medium, medium_close, close, extreme_close, two_shot, over_shoulder, pov,
   insert, reaction. `angle`: eye, low, high, ground, top_down, dutch. `move`: static, push_in, pull_back, pan, tilt,
   tracking, orbit, crane, handheld, whip_pan.
-- `mouth`: the id of the character whose lips move, only when the shot's words are inside double quotes and that
-  character is on screen. Otherwise `null` (the narrator is talking, nobody's mouth moves).
+- `mouth`: the id of the character whose lips move: the shot's words are inside double quotes, or they describe that
+  character saying something ("Mia said it all day long", "someone shouts your name"). They must be on screen.
+  Otherwise `null` (the narrator is talking, nobody's mouth moves).
 - What the narration names is visible in that shot.
 - `music` is a cue id or `null`. Lists may be empty. `expressions` may be `{}`.
+- `hit`: add `"hit": true` only to the two or three moments that deserve a screen punch (a slam, a reveal). Leave it out
+  of every other shot. It is not a visual effect: never write it inside `vfx`.
 - Every character `name` also appears in `characters.md`; every location `name` also appears in `world.md`.
 - Valid JSON: no comments, no trailing commas.
 

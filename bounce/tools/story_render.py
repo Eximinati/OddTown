@@ -184,6 +184,7 @@ def post_plan(clip, story, segments, args):
             print(note)
     if not getattr(args, "list_changes", False):
         if timeline:
+            sounds.remember(clip, timeline["sections"])
             beats_file.write_text(json.dumps(timeline, indent=1), encoding="utf8")
         else:
             beats_file.unlink(missing_ok=True)
@@ -314,6 +315,12 @@ def main(argv=None, command=None):
     clip = Path(args.clip).resolve()
     if not (clip / "story.py").is_file():
         ap.error(f"No story.py in {clip}.")
+    if not (args.list_changes or args.only_post):                # the same gate as make_video.py: no way round it from here
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+        import story_bible
+        problems = story_bible.gate(clip)
+        if problems:
+            ap.error("This video is not drawn yet:\n  - " + "\n  - ".join(problems[:8]))
     command = command or f"story_render.py {clip.name}" + (" --only-post" if args.only_post else "")
     joblock.interrupt_signals()
     lock = nullcontext() if args.list_changes else joblock.JobLock(clip / ".job.lock", command)
@@ -343,6 +350,10 @@ def main(argv=None, command=None):
             report.enforce()                        # commercial: stops here, before any Blender job or encode
             pending = [segment for segment in segments if segment.reason]
             selected = [segment for segment in pending if segment.index in chosen | forced]
+            from bounce.core import videos
+            kind = videos.kind_of(clip) if args.only_post else "final" if args.quality == "final" else "preview"
+            if not args.list_changes:
+                videos.keep_existing_final(clip)    # before anything draws over a finished full-size video
             if args.list_changes:
                 post_process(clip, story, segments, args)
                 if pending and (args.only_post or len(selected) != len(pending)):
@@ -365,8 +376,12 @@ def main(argv=None, command=None):
             if segcache.read_record(post_settings) != config:
                 segcache.write_record(post_settings, config)
             stamp = provenance.stamp(clip, args.mode, report)
+            videos.mark(clip, kind)
             print("done ->", clip / "out.mp4", "| asset clearance:", "cleared" if stamp["publishable_assets"] else
                   "NOT cleared for publishing (%s mode)" % args.mode)
+            saved = videos.save(clip, kind)
+            if saved:
+                print("YOUR VIDEO:", saved)
     except KeyboardInterrupt:
         print(joblock.STOPPED, file=sys.stderr)
         raise SystemExit(130) from None

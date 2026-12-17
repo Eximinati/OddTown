@@ -13,6 +13,10 @@ Hardware: i7-4790, about 16 GB RAM, Intel HD Graphics 4600 (1 GB shared). Blende
 Add `--mode commercial` to see exactly what will ship (3D text and captions use only the bundled Montserrat/Fredoka; the default
 diagnostic mode for previews may use Windows fonts). `final` is commercial by default.
 
+**Update 2026-12-17:** 1080x1920 has now been drawn and timed here: about 8-12 s per frame (2 videos, 2,833 frames), and previews about 2-4 s per
+frame (12 videos, 9,005 frames). Details: `docs/reports/2026-12-17-assets-render-time-and-story-flow.md`. `tools/oddtown.py estimate` measures
+this itself. The older notes below are kept as they were written.
+
 ## What was measured (this session, same machine)
 
 | run | frames | wall time | per frame |

@@ -79,7 +79,7 @@ Just answer in the chat, like *"the free one"* or *"a girl's voice"*.
 Claude makes a short test video to check everything works. It takes 1-5 minutes.
 
 When it's done, Claude tells you: **YOUR TEST VIDEO IS READY** and where it is:
-`town-story-engine` > `bounce` > `clips` > `demo` > **`out.mp4`**
+your **Videos** folder > `Oddtown` > `demo` > **`demo - preview.mp4`**
 
 Open it! It's a 10-second clip: Leo falls over every time someone says his name.
 
@@ -110,13 +110,13 @@ Claude does everything itself and tells you what it's doing:
 3. Makes the narrator voice.
 4. Checks for problems (people overlapping, faces hidden...) and fixes them.
 5. Makes a quick preview and looks at it.
-6. Draws the full-quality video. **This is the slow part: about 5-30 minutes** depending on the length and your
+6. Draws the full-quality video. **This is the slow part: from half an hour to many hours** depending on the length and your
    computer.
 
 Keep clicking **Allow** when it asks.
 
 **Step 13. Get your video**
-Claude tells you where it is: `bounce` > `clips` > `<your video's name>` > **`out.mp4`**.
+Claude tells you where it is: your **Videos** folder > `Oddtown` > `<your video's name>`.
 It's 1080x1920 (vertical), ready to upload to YouTube Shorts, TikTok or Reels.
 
 > Claude can see the pictures but can't hear the sound, so **listen to it yourself**. If something sounds off,

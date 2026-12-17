@@ -31,7 +31,8 @@ plan.json
 Verbs: walk run scurry carry (to [x,y], "stop": false keeps walking), fall (face, direction), fall_back,
 drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (out of the floor), slide (dist, after a fall), backwards (dist, dur), get_up,
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
-point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on), stand,
+point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on: a seat, floor, or
+another character's name = their lap / on top of them when they lie), stand,
 lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item). See STORY_PIPELINE "Using the set".
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
@@ -71,9 +72,28 @@ AUTO_MOVES = ("push", "orbit", "crane", "push", "pull")      # the camera travel
 PASSIVE = ("face", "look", "gaze", "say", "sfx", "nod", "alive", "accent")
 
 
-def auto_body(b):
+# acting 2: what a face does to the body when the plan says nothing else. In place: nobody walks anywhere for a feeling.
+FEELING_POSES = (("shock|terr|surpris|panic|scream|fluster", "recoil"), ("scared|afraid", "cower"),
+                 ("cry|sob|teary", "wipe_eyes"), ("sad|tired", "slump"), ("worried|nervous", "guard_chest"),
+                 ("shy|blush|embarrass|cooked", "shy"), ("disgust", "yuck"), ("angry|furious|annoyed|determined", "fists"),
+                 ("confident", "proud"), ("smug|smirk|relieved", "hips"), ("confused", "shrug"),
+                 ("curious|suspicious", "lean_inspect"))
+
+
+def acting2(p, clip):
+    """New videos act in place and are held to the direction check. Plans from before 2026-12-17 keep how they were drawn."""
+    if isinstance(p.get("acting"), int):
+        return p["acting"] >= 2
+    try:
+        with open(os.path.join(clip, "project.json"), encoding="utf8") as f:
+            return json.load(f).get("bible_required") is True
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
+def auto_body(b, v2=False):
     """beat["do"] plus a whole-body reaction for every actor whose only direction is their face or voice.
-    Turn off with "auto_body": false on the beat."""
+    Turn off with "auto_body": false on the beat. v2: a pose in place; v1 (older videos): a step, often backwards."""
     do = list(b.get("do") or [])
     if b.get("auto_body") is False or re.search(r"\b(sat|sits?|sitting|froze|freezes|frozen|(perfectly|stood|held) still|lay|lying|asleep)\b",
                                                 str(b.get("text") or "").lower()):     # the line says they hold still
@@ -101,6 +121,11 @@ def auto_body(b):
                 return None                                                     # no room to step
             return {"who": who, "do": "backwards", "dist": dist, "dur": dur, "at": at}
 
+        if v2 and not re.search("happy|joy|love|excited|laugh|starry|grin", face):
+            name = next((p for pat, p in FEELING_POSES if re.search(pat, face)), None)
+            if name:
+                added.append({"who": who, "do": "pose", "pose": name, "at": at})
+            continue
         if re.search("shock|terr|surpris|panic|scream|fluster", face):
             added.append(step(1.6, 0.45))
         elif re.search("cry|sad|sob|teary|scared|worried|afraid|nervous|shy|blush|cooked", face):
@@ -502,6 +527,86 @@ def _depth_at(a, t):
     return d
 
 
+# ------------------------------------------------------------------ sitting on another character
+
+def _sitters_last(do, cast):
+    """Someone sitting on a person needs that person posed first, whatever order the plan lists them in: the person's
+    actions come before the sitter's (everything else keeps its order)."""
+    on = {d.get("who"): d["on"] for d in do if d.get("do") == "sit" and d.get("on") in cast}
+    if not on:
+        return do
+
+    def depth(who, seen=()):
+        if who not in on:
+            return 0
+        if who in seen:
+            raise ValueError("%s cannot sit on each other: one of them has to be underneath" % " and ".join(sorted(seen)))
+        return 1 + depth(on[who], seen + (who,))
+    return sorted(do, key=lambda d: depth(d.get("who")))
+
+
+def _seat_on_person(S, a, tg, t, end, d):
+    """-> (seat for moves/sit.py, studs to step forward when standing up again). The seat is read off the other
+    character's own pose at t: the top of their thighs if they are sitting (a lap), the top of their body if they
+    are lying down or have fallen over."""
+    w = tg.world(t)
+    T = anim._euler(w["eul"]["Torso"])
+    ux, uy, uz = anim._mv(T, (0, 0, 1))                  # the way their spine points, in their own space
+    pts, _ = anim.body_points(w["eul"])                  # 8 corners each: torso, head, two arms, two legs
+    c, s = math.cos(w["yaw"]), math.sin(w["yaw"])
+    lx, ly, lz = w["loc"]
+
+    def world(local):
+        return [(lx + x * c - y * s, ly + x * s + y * c, lz + z) for x, y, z in local]
+
+    def upright_legs(name):
+        piv, half, cen = anim.PARTS[name]
+        M = anim._mm(T, anim.joint_matrix(name, w["eul"][name]))
+        return -anim._mv(M, (0, 0, -1))[2] > 0.64        # the leg points more down than out
+
+    if uz < 0.64:                                        # lying, fallen or on all fours
+        top = world(pts[:8])
+        yaw = tg.value("root.yaw", t) if math.hypot(ux, uy) < 1e-3 else \
+            math.degrees(math.atan2(-(ux * c - uy * s), ux * s + uy * c))
+        step = 2.8
+    elif not upright_legs("Left Leg") and not upright_legs("Right Leg"):      # sitting: their lap
+        top = world(pts[32:])
+        yaw = tg.value("root.yaw", t)
+        step = 2.8
+    else:
+        raise ValueError("%s cannot sit on %s yet: %s is standing up at that moment. Give %s a \"sit\" (for a lap) or a "
+                         "\"fall\" / \"lie\" (to sit on them) earlier than this." % (a.name, tg.name, tg.name, tg.name))
+    x = sum(p[0] for p in top) / len(top)
+    y = sum(p[1] for p in top) / len(top)
+    h = float(d.get("h", max(p[2] for p in top)))
+    yaw = float(d.get("yaw", yaw))
+
+    px, py = a.value("root.x", t), a.value("root.y", t)
+    if math.hypot(px - x, py - y) > 3.5:
+        r = math.radians(yaw)
+        sides = [(x + k * 2.8 * math.cos(r), y + k * 2.8 * math.sin(r)) for k in (1, -1)]
+        gx, gy = min(sides, key=lambda q: math.hypot(q[0] - px, q[1] - py))
+        raise ValueError("%s is %.1f studs from %s, too far to sit on them. Walk them over first: "
+                         "{\"who\": \"%s\", \"do\": \"walk\", \"to\": [%.1f, %.1f]}, or place them there."
+                         % (a.name, math.hypot(px - x, py - y), tg.name, a.name, gx, gy))
+    r = math.radians(yaw)
+    for name, (sx0, sy0, sx1, sy1, top_z) in propinfo.SURFACES.get(S.set, {}).items():
+        legs = [(x - math.sin(r) * k, y + math.cos(r) * k) for k in (0.5, 1.0, 1.5, 2.0)]
+        if top_z > h + 0.15 and any(sx0 <= qx <= sx1 and sy0 <= qy <= sy1 for qx, qy in legs):
+            raise ValueError("%s's legs would go through the %s if they sat on %s here. Pick a seat with nothing in front of it, "
+                             "or give the sit a \"yaw\" that turns them away from it." % (a.name, name.replace("_", " "), tg.name))
+    x0, y0, yaw0 = (tg.value("root." + k, t) for k in ("x", "y", "yaw"))
+    tt = t
+    while tt < end:
+        if math.hypot(tg.value("root.x", tt) - x0, tg.value("root.y", tt) - y0) > 0.15 or \
+                abs((tg.value("root.yaw", tt) - yaw0 + 180) % 360 - 180) > 5:
+            raise ValueError("%s moves at %.1fs while %s is still sitting on them. Have %s \"stand\" first, or move %s "
+                             "in a later beat." % (tg.name, tt, a.name, a.name, tg.name))
+        tt += 0.1
+    _contact(S, a, tg, max(0.0, t - 1.5), end + 1.0)
+    return dict(x=x, y=y, yaw=yaw, h=h, box=False), step
+
+
 # ------------------------------------------------------------------ build one beat
 
 def build_beat(plan, i):
@@ -541,7 +646,7 @@ def build_beat(plan, i):
     at = lambda v: _at(b, v, T0)  # noqa: E731
     dur = S.duration
     busy, falls, walkers, reactions = set(), [], [], []
-    for d in auto_body(b):
+    for d in _sitters_last(auto_body(b, acting2(plan.p, plan.clip)), cast):
         verb = d["do"]
         t = at(d.get("at", 0.0))
         if verb == "sfx":
@@ -609,6 +714,8 @@ def build_beat(plan, i):
             A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0), at_xyz=d.get("xyz"))   # xyz: aim the head
         elif verb == "nod":
             A.nod(a, t)
+        elif verb == "gesture":                      # {"kind": "talk", "until": "w6"}: moves.act.GESTURES
+            A.gesture(a, t, at(d["until"]) if "until" in d else min(dur, t + 1.4), d.get("kind", "talk"), face=d.get("face"))
         elif verb == "shock":
             if persona.profile(a):
                 persona.react(a, t, scene=S, face=d.get("face"))
@@ -697,20 +804,40 @@ def build_beat(plan, i):
             reactions.append((t, a))
         elif verb == "loop":                         # repeated arm motion: scrub / stir / sharpen
             A.loop(a, t, at(d["until"]) if "until" in d else dur, kind=d.get("kind", "scrub"))
-        elif verb == "sit":                          # {"on": "chair2" | "bench1" | "bed" | "swing1" | "floor", "h"}
+        elif verb == "sit":                          # {"on": "chair2" | "bench1" | "bed" | "swing1" | "floor" | a cast name}
             on = d.get("on", "floor")
             if on == "floor":
                 st_ = dict(h=0.0)
+            elif on in cast or on in actors:
+                if on not in actors or on == d["who"]:
+                    raise ValueError("beat %d: %s cannot sit on %r: %s" % (i, d["who"], on, "that is themselves" if on == d["who"]
+                                     else "they are not in this beat. Add them to the beat's \"place\"."))
+                up = [at(e.get("at", 0.0)) for e in b.get("do", []) if e.get("do") == "stand" and e.get("who") == d["who"]]
+                st_, a.step_off = _seat_on_person(S, a, actors[on], t, min([u for u in up if u > t] + [dur]), d)
+                px, py = a.value("root.x", t), a.value("root.y", t)
+                far = math.hypot(px - st_["x"], py - st_["y"])
+                if far > 0.6:            # come in close first: the sit itself covers its last steps in 2 frames
+                    lead = 0.2 * far
+                    a.move(t, lead, {"root.x": st_["x"] + (px - st_["x"]) * 0.6 / far,
+                                     "root.y": st_["y"] + (py - st_["y"]) * 0.6 / far}, ease="smooth")
+                    t += lead
             else:
-                st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
+                try:
+                    st_ = propinfo.seat(b.get("set", "baseplate"), on, S.props)
+                except KeyError:
+                    seats = sorted(propinfo.SEATS.get(b.get("set", "baseplate"), {}))
+                    raise ValueError("beat %d: there is nothing called %r to sit on in %s. Use \"floor\", %sa character in "
+                                     "the beat (%s), or \"swing1\" with a swing_set prop." %
+                                     (i, on, b.get("set", "baseplate"), "a seat here (%s), " % ", ".join(seats) if seats else "",
+                                      ", ".join(sorted(actors)))) from None
             st_["box"] = False
             done = SI.sit(a, t, seat=st_, scene=S, face=d.get("face"))
             if on.startswith("swing"):
                 done = U.hold_ropes(a, done)
             SI.sit_idle(a, done, at(d["until"]) if "until" in d else dur)
             reactions.append((t, a))
-        elif verb == "stand":
-            SI.stand_up(a, t, face=d.get("face"))
+        elif verb == "stand":                        # off a person: far enough forward to clear their legs
+            SI.stand_up(a, t, face=d.get("face"), forward=a.__dict__.pop("step_off", None))
         elif verb in ("lie", "sleep"):              # {"x", "y", "z" (bed top 2.5), "yaw"} or {"on": "bed"}
             if d.get("on") == "bed":
                 lx, ly, lz, lyaw = -8.6, -3.6, 2.6, 0.0

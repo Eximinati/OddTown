@@ -24,6 +24,43 @@ TEXT_FIELDS = ("time_weather", "framing", "action", "background", "transition")
 LIST_FIELDS = ("characters", "props", "vfx", "sfx")
 MAX_SHOT_SECONDS = 3.0
 STATUSES = ("unresolved", "have", "build", "substitute", "drop")
+HOWS = ("still", "walk", "run", "sneak", "hop", "backwards")
+MARK = re.compile(r"^(left|centre|right) (front|middle|back)$")
+_WRITER = r"(?:the )?(?:story ?writer|novelist|story bible|bible)"
+QUICK_WORDS = re.compile(r"\b(?:quick (?:one|video|version|test)|make it quick|just (?:a )?quick|(?:skip|without|no) %s|jaldi)\b" % _WRITER, re.I)
+
+
+# "Mia said it all day long": nobody is quoted, but we watch Mia talk
+_SPEAKING = re.compile(r"\b(says|said|saying|shout(s|ed|ing)?|yell(s|ed|ing)?|scream(s|ed|ing)?|whisper(s|ed|ing)?|asks|asked|call(s|ed|ing)? (out|your|his|her|their))\b|!", re.I)
+
+def _json(path):
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def required(clip):
+    """Videos started since 2026-12-17 carry this in their record. Older ones are left as they were."""
+    return _json(Path(clip) / "project.json").get("bible_required") is True
+
+
+def quick(clip):
+    """True when plan.json holds the user's own words asking for a video without the novelist. `true` is not their words."""
+    said = _json(Path(clip) / "plan.json").get("quick")
+    return isinstance(said, str) and bool(QUICK_WORDS.search(said))
+
+
+def gate(clip):
+    """Why this video may not be checked clean or drawn yet; empty = the novelist has done its job, or is not required."""
+    if not required(clip) or quick(clip):
+        return []
+    if not (Path(clip) / "bible" / "production.json").is_file():
+        return ["this video has no story bible yet. Run the novelist first: production/workflows/story_bible.md (the user's own "
+                "script too, with `script_mode: locked`). Only if the USER asked for a quick one without it: put their words in "
+                "plan.json as \"quick\": \"<what they said>\""]
+    return ["story bible: " + p for p in check(clip)]
 
 
 def _text(path):
@@ -85,9 +122,86 @@ def load(clip):
     return data, None
 
 
-def check(clip):
-    """-> list of problems; empty means the bible is complete and consistent (not that it is good: a person judges that)."""
+def _staging_detail(data, chars, problems):
+    """Version 2: how things are made, what is in the background, who walks where and who touches what."""
+    objects = _items(data, "objects", ("name", "look", "works"), problems)
+    layouts, dressing = {}, {}
+    for p in data.get("locations") if isinstance(data.get("locations"), list) else []:
+        if not isinstance(p, dict) or not isinstance(p.get("id"), str):
+            continue
+        tag = "production.json: locations %r " % p["id"]
+        lay = p.get("layout")
+        if not isinstance(lay, dict) or not lay or not all(isinstance(v, str) and MARK.match(v) for v in lay.values()):
+            problems.append(tag + "needs 'layout': named spots, each \"left|centre|right front|middle|back\", e.g. {\"door\": \"left back\"}")
+            lay = lay if isinstance(lay, dict) else {}
+        layouts[p["id"]] = set(lay)
+        rows = p.get("set_dressing")
+        rows = rows if isinstance(rows, list) else []
+        ok = [r for r in rows if isinstance(r, dict) and all(isinstance(r.get(k), str) and r[k].strip() for k in ("name", "look", "where"))]
+        if len(ok) < 3 or len(ok) != len(rows):
+            problems.append(tag + "needs 'set_dressing': at least 3 background objects, each with 'name', 'look' (shape, material, "
+                            "colour, size) and 'where'")
+        dressing[p["id"]] = {r["name"] for r in ok}
+        ex = p.get("extras")
+        if not (isinstance(ex, list) and len(ex) == 2 and all(type(n) is int and 0 <= n <= 12 for n in ex)):
+            problems.append(tag + "needs 'extras': [people walking past, groups standing around], whole numbers, [0, 0] if the place is empty")
+    shots = data.get("shots")
+    before = None
+    for n, s in enumerate(shots if isinstance(shots, list) else []):
+        if not isinstance(s, dict):
+            continue
+        tag = "shot %s: " % (s.get("id") or "#%d" % (n + 1))
+        loc = s.get("location") if isinstance(s.get("location"), str) else None
+        on = [c for c in s.get("characters") if isinstance(c, str)] if isinstance(s.get("characters"), list) else []
+        for x in s.get("props") if isinstance(s.get("props"), list) else []:
+            if isinstance(x, str) and x not in objects:
+                problems.append(tag + "prop %r is not an id in 'objects' (every prop needs its look and how it works)" % x)
+        marks, now = layouts.get(loc, set()), {}
+        rows = s.get("blocking")
+        if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+            problems.append(tag + "needs 'blocking': one {who, from, to, how} per character on screen")
+            rows = []
+        for r in rows:
+            who, a, b, how = (r.get(k) if isinstance(r.get(k), str) else None for k in ("who", "from", "to", "how"))
+            if who not in on:
+                problems.append(tag + "blocking for %r, who is not on screen" % r.get("who"))
+                continue
+            if who in now:
+                problems.append(tag + "%r has two blocking entries" % who)
+            now[who] = b
+            if a not in marks or b not in marks:
+                problems.append(tag + "blocking for %r: 'from' and 'to' must be spots in the layout of %r" % (who, loc))
+            elif how not in HOWS:
+                problems.append(tag + "blocking for %r: how %r is not one of: %s" % (who, r.get("how"), ", ".join(HOWS)))
+            elif (how == "still") != (a == b):
+                problems.append(tag + "blocking for %r: 'still' means from and to are the same spot, anything else means they differ" % who)
+            if before and before[0] == loc and who in before[1] and a != before[1][who]:
+                problems.append(tag + "%r starts at %r but the shot before left them at %r: they would teleport" % (who, a, before[1][who]))
+        problems += [tag + "%r is on screen with no blocking (how: still if they stay put)" % c for c in on if c in chars and c not in now]
+        if "hit" in s and type(s["hit"]) is not bool:
+            problems.append(tag + "'hit' is true (this moment deserves a screen punch) or left out")
+        acts = s.get("interactions")
+        if not isinstance(acts, list) or not all(isinstance(r, dict) for r in acts):
+            problems.append(tag + "needs 'interactions': a list of {who, with, how} (empty if nobody touches or uses anything)")
+            acts = []
+        for r in acts:
+            if r.get("who") not in on:
+                problems.append(tag + "interaction by %r, who is not on screen" % r.get("who"))
+            known = set(chars) | set(objects) | dressing.get(loc, set())
+            if not isinstance(r.get("with"), str) or r["with"] not in known:
+                problems.append(tag + "interaction with %r: it must be a character id, an id from 'objects', or a set_dressing name "
+                                "of this place" % r.get("with"))
+            if not isinstance(r.get("how"), str) or not r["how"].strip():
+                problems.append(tag + "interaction by %r needs 'how'" % r.get("who"))
+        before = (loc, now)
+
+
+def check(clip, strict=None):
+    """-> list of problems; empty means the bible is complete and consistent (not that it is good: a person judges that).
+    strict: the bible must be version 2 (objects, background, blocking, interactions). Default: when the video requires a bible."""
     clip = Path(clip)
+    if strict is None:
+        strict = required(clip)
     bible = clip / "bible"
     problems = ["bible/%s is missing or empty" % f for f in FILES if not _text(bible / f).strip()]
     data, bad = load(clip)
@@ -129,6 +243,12 @@ def check(clip):
         for row in rows.values():
             if isinstance(row.get("name"), str) and row["name"].lower() not in written:
                 problems.append("%r is in production.json but not described in %s" % (row["name"], doc))
+
+    if data.get("version") == 2:
+        _staging_detail(data, chars, problems)
+    elif strict:
+        problems.append('production.json needs "version": 2, with objects, each place\'s layout, set_dressing and extras, and each shot\'s '
+                        "blocking and interactions (.claude/agents/oddtown-novelist.md, \"production.json\")")
 
     shots = data.get("shots")
     if not isinstance(shots, list) or not shots or not all(isinstance(s, dict) for s in shots):
@@ -174,8 +294,8 @@ def check(clip):
         elif mouth is not None:
             if not isinstance(mouth, str) or mouth not in on_screen:
                 problems.append(tag + "mouth %r is not a character on screen" % mouth)
-            elif not any(flags[at:at + len(words)]):
-                problems.append(tag + "mouth moves but none of its words are quoted dialogue")
+            elif not any(flags[at:at + len(words)]) and not _SPEAKING.search(" ".join(words)):
+                problems.append(tag + "mouth moves but none of its words are quoted dialogue or about somebody speaking")
         at += len(words)
     # production/writing/motion_camera_pacing.md: a travelling camera and no jump cuts
     cams = [(s.get("location"), s["camera"].get("size"), s["camera"].get("angle"), s["camera"].get("move"))
@@ -204,6 +324,10 @@ def requirements(data):
     chars = {c["id"]: c for c in data["characters"]}
     places = {p["id"]: p for p in data["locations"]}
     cues = {m["id"]: m for m in data["music_cues"]}
+    objects = {o["id"]: "%s: %s; %s" % (o["name"], o["look"], o["works"]) for o in data.get("objects") or []}
+    for p in data["locations"]:
+        for r in p.get("set_dressing") or []:
+            add("background object", "%s: %s (%s, %s)" % (r["name"], r["look"], p["name"], r["where"]), "-")
     for s in data["shots"]:
         sid, place = s["id"], places[s["location"]]
         add("location", "%s: %s" % (place["name"], place["description"]), sid)
@@ -220,7 +344,9 @@ def requirements(data):
             add("background", s["background"], sid)
         for kind, field in (("prop", "props"), ("vfx", "vfx"), ("sfx", "sfx")):
             for item in s[field]:
-                add(kind, item, sid)
+                add(kind, objects.get(item, item) if kind == "prop" else item, sid)
+        for r in s.get("interactions") or []:
+            add("interaction", "%s with %s: %s" % (r["who"], r["with"], r["how"]), sid)
         if s["music"]:
             add("music", cues[s["music"]]["description"], sid)
         if s["mouth"]:

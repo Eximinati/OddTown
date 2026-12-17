@@ -42,12 +42,22 @@ Engine commands are in CLAUDE.md (`make_video.py new|voice|check|preview|final|p
 
 ## Step 3: do the workflow (details in `production/workflows/`)
 
-Order that avoids wasted renders: idea → draft script → **story bible** (`oddtown-novelist` agent, `production/workflows/story_bible.md`) → user's yes → `script lock` → `bible needs` + build list (`assets`) → plan.json from the bible → `check` = 0 → missing assets built and registered → **voice first** → stills (look at them) → preview in the background → self-review → show the user.
+Order that avoids wasted renders: idea → draft script → **story bible** (`oddtown-novelist` agent, `production/workflows/story_bible.md`) → user's yes → `script lock` → `bible needs`, build what is missing → plan.json from the bible → `check` = 0 → missing assets built and registered → **voice first** → stills (look at them) → preview in the background → self-review → show the user.
 Effort modes change *how much thinking and checking*, never the safety rules: economy = reuse, one pass, targeted stills; balanced = research when useful, strong story, relevant review, selective refinement;
 premium = deeper research, advisor on key decisions, up to 2 bounded refinement passes. Use the advisor before fixing an approach and before saying done; use Codex (`codex exec --sandbox read-only`) for independent code review only when asked or when engine code changed.
 **The story comes first.** Ideas, scripts and the story bible are written without looking at what the engine has; never bend them to fit it.
-After approval, reuse an asset only when it really matches the bible; otherwise build it, or the user chooses a stand-in or a cut
-(`bible covered` records their yes). Prefer deterministic tools over model reasoning.
+After approval, reuse an asset only when it really matches the bible; otherwise build it. Prefer deterministic tools over model reasoning.
+
+## Build without asking
+A missing prop, set, character, outfit, effect or animation that you can make in code is ordinary work. Do not ask for permission and
+do not show a list to approve: build it, check it in a still, register it, and tell the user in one line what you made.
+Ask only when it is important:
+- it costs money, or needs something downloaded from the internet;
+- it would change or delete something they already have;
+- it changes their story: a stand-in for what was written, or leaving something out (`bible covered` records their yes);
+- it cannot be built.
+New builds are fine in previews straight away. Before a full-size video for posting, ask once, for all of them together, whether
+they are cleared to publish.
 
 ## Visual styles
 Seven styles are described in `production/styles/`. `python tools/oddtown.py menu` lists the ones that are built (all still unapproved candidates).

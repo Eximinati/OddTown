@@ -1,4 +1,14 @@
-Copy the line for the track you used into the video description.
+If a video uses one of these two tracks, the artist requires this text in the video description, exactly as written.
+(The app puts it in a "paste in description.txt" file next to the video for you.)
 
-Last Call by Alex-Productions, https://youtu.be/m3FdDWZ36DI, CC BY 3.0, music promoted by https://onsound.eu/
-Ascend by Alex-Productions, https://youtu.be/noVxce8ajD4, CC BY 3.0, music promoted by https://onsound.eu/
+phonk_m3FdDWZ36DI.mp3
+
+Phonk Powerful | Last Call by Alex-Productions
+https://youtu.be/m3FdDWZ36DI
+Music promoted by http://onsound.eu/
+
+phonk_noVxce8ajD4.mp3
+
+Phonk Powerful | Ascend by Alex-Productions
+https://youtu.be/noVxce8ajD4
+Music promoted by http://onsound.eu/

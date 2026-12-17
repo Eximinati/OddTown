@@ -43,12 +43,19 @@ The picked look is the story's home look, not a limit. Use every look and set th
     and "Storybook designs".
   - Always run `python tools/rig_check.py`, then show the user a still:
     `python tools/set_shot.py <set> --actor "sNN:<id>@0,0,0,happy"`.
+- **Direct every line:** read `production/direction/performance.md` before staging any video, of any kind (feelings, gestures, poses, camera shots, sounds). `check` measures the main rules, and the preview is not shown to the user until the five questions in `make-town-video` step 6 are all yes.
 - **No place fits? Build it:** `bounce/STORY_PIPELINE.md`, "0d. Making and keeping new sets".
-- Every look and set is fine for previews. Some are not yet cleared for a published final: `provenance.py` decides
+- **Stage from the story bible with the tool, not by hand:** `python tools/oddtown.py bible plan <name> --cast ... --set ...` writes
+  plan.json with the novelist's shots, faces, sounds, effects, music and lighting already in; `bible todo <name>` lists what is left to
+  build (`production/workflows/story_bible.md`, section 5).
+- **Building is automatic.** A missing prop, set, character, outfit or effect is ordinary work: build it without asking and say
+  in one line what you made. What still needs a question is in `production/workflows/producer.md`, "Build without asking".
+- Every look and set is fine for previews. Some are not yet cleared for a published final: `bounce/core/provenance.py` decides
   (`python tools/oddtown.py assets --category environment --commercial` lists the cleared sets). Say so when you pick one.
 - Never swap in a stand-in without the user's yes.
 
 ## Rules that apply even before a look is picked
+If your AI tool has no AskUserQuestion, ask the same question in chat with numbered options and wait for the answer.
 Approvals are only the user's own words (if they explicitly tell you to approve on your own, you may record it, quoting their message); nothing is pushed or published; ask before anything paid, a large download, deleting
 their data or a long new render. A script the user calls exact or final is never edited.
 
@@ -63,16 +70,25 @@ their data or a long new render. A script the user calls exact or final is never
 
 The user can hand over a rough script (a file, or pasted). Turn it into a finished video:
 
-1. Pick the look first (Step 0). Read the file. Copy it to `bounce/clips/<name>/script_original.txt` and never change that copy.
-2. If they said "use it exactly" (or "don't change it"): keep every word, only stage it. Otherwise make it the house way, keeping
-   their idea, characters and ending: run the story bible (`oddtown-novelist`), tighten the hook, make each event cause the next,
-   pay the ending off from something set up early, and bring it to the length below.
+1. Pick the look first (Step 0). Read the file. Copy it to `bounce/clips/<name>/script_user.txt` and never change that copy
+   (`script lock` keeps its own `script.original.txt`; do not create that one by hand).
+2. **The novelist runs either way** (`production/workflows/story_bible.md`). If they said "use it exactly" (or "don't change it"): keep every
+   word, `script lock` it, then run the novelist with `script_mode: locked`: it leaves the words alone and writes what is on screen around
+   them. Otherwise run it with `script_mode: draft` and make it the house way, keeping their idea, characters and ending: tighten the hook,
+   make each event cause the next, pay the ending off from something set up early, and bring it to the length below.
 3. Show the new script as plain text and say in two or three lines what you changed. Wait for a yes, or their edits.
 4. Ask about the narration (next section), then do everything else yourself: staging, faces, music and effects, checks,
    preview. Stop only for a missing sound or their approval.
 
 **Length:** unless they ask otherwise, 1 minute 6 seconds to 2 minutes (about 200-360 words at a natural speaking pace).
 Never speed the voice up to fit; add or cut story instead.
+
+## Where the videos go
+
+Every preview and final is copied out of the engine to the user's own folder: `Videos/Oddtown/<name>/` in their home folder
+(or `videos_folder` in settings.json). The render prints the exact path after `YOUR VIDEO:`. Give the user that path, never a
+path inside `bounce/clips/`. A preview replaces the last preview; a final is never replaced. If the video uses something that needs
+credit, a `... - paste in description.txt` file appears next to it: tell the user to paste that under the video when they post it.
 
 ## Ask this once: who reads it?
 

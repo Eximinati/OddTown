@@ -53,6 +53,8 @@ render_all.py
 # the overnight test batch and audio scratch files
 bounce/clips/n0*_*/
 bounce/clips/n10_*/
+bounce/clips/demo/
+bounce/clips/*/plan.backup-*.json
 bounce/clips/*/audio/_t*.wav
 # your own video projects (story bibles, drafts, test videos): made by the skill, not part of it
 bounce/clips/*/bible/

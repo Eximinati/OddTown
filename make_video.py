@@ -51,11 +51,32 @@ def clip_dir(name):
 
 def cmd_new(a):
     d = clip_dir(a.name)
-    os.makedirs(os.path.join(d, "audio"), exist_ok=True)
     text = a.text or (open(a.script, encoding="utf8").read() if a.script else "")
     text = re.sub(r"\s+", " ", text).strip()
+    sp = os.path.join(d, "script.txt")
+    had_script = os.path.exists(sp)
+    if text and had_script:
+        with open(sp, encoding="utf8") as f:
+            old = f.read()
+        if old.split() and old.split() != text.split():
+            if not getattr(a, "replace", False):
+                sys.exit("a video called %r already exists, with a different script. Nothing was changed.\n"
+                         "  A new video:                        pick another name\n"
+                         "  The user asked to rewrite this one: add --replace (the old script is kept as a backup)" % a.name)
+            n = 1
+            while os.path.exists(os.path.join(d, "script.backup-%d.txt" % n)):
+                n += 1
+            with open(os.path.join(d, "script.backup-%d.txt" % n), "w", encoding="utf8") as f:
+                f.write(old)
+            print("old script kept as", os.path.join(d, "script.backup-%d.txt" % n))
+    os.makedirs(os.path.join(d, "audio"), exist_ok=True)
     if text:
-        open(os.path.join(d, "script.txt"), "w", encoding="utf8").write(text)
+        with open(sp, "w", encoding="utf8") as f:
+            f.write(text)
+    if not had_script and a.name != "demo" and not os.path.exists(os.path.join(d, "project.json")):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))    # every new video gets a record, so `final` asks for the user's yes
+        import oddtown
+        oddtown.new_project(a.name, oddtown.AUTO_REQUEST)
     if not os.path.exists(os.path.join(d, "story.py")):
         open(os.path.join(d, "story.py"), "w").write(STUB)
     pp = os.path.join(d, "plan.json")
@@ -65,8 +86,12 @@ def cmd_new(a):
         beats = [dict(text=s.strip(), set="baseplate", place={}, do=[]) for s in sents if s.strip()]
         json.dump(dict(cast={}, beats=beats), open(pp, "w", encoding="utf8"), indent=2)
     print("ready:", d)
-    print("next: stage plan.json (sets, places, actions), then: python make_video.py voice", a.name,
-          "   (or put your own recording at audio/vo_raw.mp3 first)")
+    if _story_bible().gate(d):
+        print("next: the novelist (production/workflows/story_bible.md, also for the user's own script), then "
+              "python tools/oddtown.py bible plan %s. Nothing is drawn before that." % a.name)
+    else:
+        print("next: stage plan.json (sets, places, actions), then: python make_video.py voice", a.name,
+              "   (or put your own recording at audio/vo_raw.mp3 first)")
 
 
 def make_voice(d, dest=None, provider=None, voice=None, speed=None):
@@ -108,6 +133,10 @@ def cmd_voice(a):
             subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), str(staging),
                             os.path.join(str(staging), "script.txt"), str(a.target), str(a.max_pause)], check=True)
         voicetxn.transact(d, make_raw, prep)
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import voice_sfx                    # plan.json "voice_sfx": a character going "Ugh!"
+        for line in voice_sfx.build(d):
+            print(line)
 
 
 def cmd_dub(a):
@@ -201,12 +230,34 @@ def cmd_check(a):
                 print("beat %2d face-cover waiver %r: %s   <- show the user" % (i, who, why))
         for x in picture_check.visual_coverage(plan):
             print("beat coverage warning:", x)
+        for x in _story_bible().gate(d)[:8]:
+            bad += 1
+            print("STORY:", x)
+        if os.path.exists(os.path.join(d, "bible", "production.json")):   # what the novelist wrote is still in the video
+            sys.path.insert(0, os.path.join(ROOT, "tools"))
+            import bible_plan
+            lost, hints = bible_plan.gaps(d)
+            for x in lost:
+                bad += 1
+                print("STORY:", x)
+            for x in hints:
+                print("story warning:", x)
     tp = os.path.join(d, "timings.json")
     if os.path.exists(pp) and os.path.exists(tp):    # the wall clock must agree with every clock time the narrator says
         import clock_audit
         for problem in clock_audit.audit(json.load(open(pp, encoding="utf8")), json.load(open(tp, encoding="utf8"))):
             bad += 1
             print("CLOCK:", problem)
+    director = None
+    if os.path.exists(pp):                  # is the camera on what the line is about? (bounce/tools/direct_check.py)
+        import direct_check
+        director = direct_check.Director(d)
+        if len(director.p.get("beats", [])) != len(st.SEGMENTS):
+            director = None
+        else:
+            for i in range(len(st.SEGMENTS)):
+                for rule, why in director.waivers(i).items():
+                    print("beat %2d direction waiver %s: %s   <- show the user" % (i, rule, why))
     for i, seg in enumerate(st.SEGMENTS):
         name, t0, t1, set_name = seg[:4]
         os.environ["SEG"] = str(i)
@@ -223,6 +274,10 @@ def cmd_check(a):
             msgs.append("bodies overlap: %s + %s at %.2fs (%.2f studs)" % (x, y, t, ov))
         import shot_check                     # camera + extras/creature checks (OLD_VIDEO_ISSUES.md 10-18)
         msgs += shot_check.check(S)
+        advice = director.check_beat(i, S) if director else []
+        if director and director.strict:
+            msgs += advice
+            advice = []
         import overlay_check                  # System windows and hand-held items in front of faces
         msgs += overlay_check.check(S)
         cuts = sorted([c[0] for c in S.cuts] + [S.duration])
@@ -238,6 +293,8 @@ def cmd_check(a):
         for m in msgs:
             print("    - " + m)
         bad += len(msgs)
+        for m in advice:                      # a video staged before these rules: told, not blocked
+            print("    ~ direction advice: " + m)
     try:                                   # asset clearance: advisory here; `final` enforces it (--mode commercial)
         from bounce.core import provenance
         from bounce import run as _run
@@ -246,10 +303,21 @@ def cmd_check(a):
         print("\n" + provenance.preflight(d, bakes, "diagnostic").text())
     except Exception as e:                 # noqa: BLE001  (never hide the staging result behind a clearance error)
         print("\nPROVENANCE: could not be checked (%s)" % e)
-    print("\n%d problem(s)" % bad)
     if _sounds().declared(clip_dir(a.name)) and os.path.isfile(os.path.join(clip_dir(a.name), "timings.json")):
         print("SOUND:", flush=True)
-        subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sounds.py"), clip_dir(a.name)])
+        if subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sounds.py"), clip_dir(a.name)]).returncode:
+            bad += 1
+    print("\n%d problem(s)" % bad)
+    return bad
+
+
+def _require_clean_check(name):
+    """A full-size video is hours of drawing: it does not start while `check` still finds problems. Its own process, so
+    nothing the check loads or sets leaks into the render."""
+    print("checking the staging before the full-size render...", flush=True)
+    if subprocess.run([sys.executable, os.path.abspath(__file__), "check", name]).returncode:
+        sys.exit("final has not started: `check` found problems (listed above). Fix them in plan.json, run  "
+                 "python make_video.py check %s  until it says 0 problem(s), then run final again." % name)
 
 
 def _render(a, extra):
@@ -333,24 +401,43 @@ def res_for(profile, name):
 
 
 def _require_1080p_authorization(a):
-    """1080x1920 on the Intel HD 4600 is not qualified (not benchmarked, long and heavy): the user must ask for it."""
+    """A full-size render takes hours on most computers: the user must ask for it."""
     if not getattr(a, "authorize_1080p", False):
-        sys.exit("final draws 1080x1920 (1920x1080 for a 16:9 project), which has not been qualified on this computer's Intel HD 4600 (Blender 3.6) and needs "
-                 "your say-so. Use  preview  (540x960) or  preview --profile draft  (360x640) for now. When you have decided "
-                 "to draw the full size, add  --authorize-1080p.")
+        sys.exit("final draws the full size (1080x1920, or 1920x1080 for a 16:9 project). That can take hours, so it needs your say-so. "
+                 "How long on this computer:  python tools/oddtown.py estimate %s --res 1080x1920\n"
+                 "Use  preview  (540x960) or  preview --profile draft  (360x640) for now. When you have decided to draw the full size, "
+                 "add  --authorize-1080p." % a.name)
 
 
-def _require_story_bible(name):
-    """The batch of 2026-12-16 skipped the story writer and nothing stopped it. A full-size video needs the bible
-    (production/workflows/story_bible.md), or "quick": true in plan.json when the user asked for a quick one."""
-    d = clip_dir(name)
-    plan = os.path.join(d, "plan.json")
-    if name == "demo" or os.path.exists(os.path.join(d, "bible", "production.json")):
+def _story_bible():
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import story_bible
+    return story_bible
+
+
+def _require_story_bible(name, final=True):
+    """No video is drawn before the novelist has said what is on screen (production/workflows/story_bible.md), unless the
+    user asked for a quick one. Videos from before this rule keep their old, looser gate, at full size only."""
+    if name == "demo":
         return
+    d = clip_dir(name)
+    sb = _story_bible()
+    if sb.required(d):
+        problems = sb.gate(d)
+        if problems:
+            sys.exit("This video is not drawn yet:\n  - " + "\n  - ".join(problems[:8]))
+        return
+    if not final:
+        return
+    data = sb.load(d)[0]
+    if data and isinstance(data.get("shots"), list) and data["shots"]:
+        return
+    plan = os.path.join(d, "plan.json")
     if os.path.exists(plan) and json.load(open(plan, encoding="utf8")).get("quick"):
         return
     sys.exit("This video has no story bible, so the full-size video is not drawn. Run the story writer "
-             "(production/workflows/story_bible.md), or add \"quick\": true to its plan.json if you asked for a quick one.")
+             "(production/workflows/story_bible.md). Only if the user asked for a quick one, put their words in plan.json "
+             "as \"quick\": \"<what they said>\".")
 
 
 def _require_project_approvals(a):
@@ -400,6 +487,7 @@ def main():
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
+    ap.add_argument("--replace", action="store_true", help="new: replace the script of a video that already exists (keeps a backup)")
     ap.add_argument("--target", type=float, default=120.0)   # Shorts run 66-120 s; only longer narration is sped up
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--max-pause", type=float, default=0.35,
@@ -448,8 +536,11 @@ def main():
     elif a.cmd == "voice":
         cmd_voice(a)
     elif a.cmd == "check":
-        cmd_check(a)
+        if cmd_check(a):
+            sys.exit(1)
     elif a.cmd == "preview":
+        if not a.list_changes:
+            _require_story_bible(a.name, final=False)
         res, samples = PROFILES[a.profile or "preview"]
         res = res_for(a.profile or "preview", a.name)
         _render(a, ["--res", res, "--samples", samples, "--jobs", str(a.jobs or "4")])   # --jobs 2 halves the memory (each Blender job holds about 1.3 GB)
@@ -462,6 +553,8 @@ def main():
         _require_project_approvals(a)
         _require_story_bible(a.name)
         _require_sound(a.name)
+        if not a.list_changes:
+            _require_clean_check(a.name)
         _render(a, ["--res", res_for("final", a.name), "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     elif a.cmd == "dub":
         cmd_dub(a)

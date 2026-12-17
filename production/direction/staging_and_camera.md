@@ -1,5 +1,7 @@
 # Staging and camera (the rules `make_video.py check` enforces, with how to satisfy them)
 
+What to show for a line (feelings, gestures, poses, which shot and why): `performance.md`, next to this file. Read that first.
+
 Full rules: `bounce/STORY_PIPELINE.md` (read it before staging); shot catalogue: `python tools/oddtown.py assets --category camera`; verbs:
 `--category animation`.
 - **Face rule (Style 02):** faces are flat pictures. A subject must face within 70° of the lens or `BACK`/`SIDE` fires. Students facing the board are filmed from the

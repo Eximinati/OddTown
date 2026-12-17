@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -38,7 +39,10 @@ class Sound(unittest.TestCase):
             clip = Path(d)
             (clip / "plan.json").write_text(json.dumps(dict(music="suspense", beats=[dict(text="a b", sfx=[["kazoo", "w0"]])])))
             (clip / "timings.json").write_text(json.dumps(dict(times=[[0, 1], [1, 2]], duration=2)))
-            sections, punches, problems, _ = sounds.timeline(clip)
+            empty = clip / "manifest.json"                         # its own empty library: songs added to the real one don't matter
+            empty.write_text(json.dumps(dict(assets=[])))
+            with mock.patch.object(sounds, "MANIFEST", empty):
+                sections, punches, problems, _ = sounds.timeline(clip)
         self.assertEqual((sections, punches), ([], []))
         self.assertIn("kazoo", " ".join(problems))
         self.assertIn("suspense", " ".join(problems))

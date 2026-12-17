@@ -20,6 +20,7 @@ DEFAULTS = {
     "render_jobs": 3,
     "gentle_gpu": False,           # true for old or unstable graphics cards: slower, much lighter on the card
     "gpu_pause_seconds": 0.5,      # rest after each frame in gentle mode
+    "videos_folder": "",           # where finished videos are copied; empty = Videos/Oddtown in your home folder
 }
 
 

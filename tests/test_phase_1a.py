@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import tempfile
+from pathlib import Path
 import unittest
 from unittest import mock
 
@@ -76,6 +77,11 @@ class GentleGpu(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "bounce"))
         import run
         calls = []
+        lock_dir = tempfile.TemporaryDirectory()               # its own lock: a render that is running must not fail this test
+        self.addCleanup(lock_dir.cleanup)
+        p = mock.patch.object(run.joblock, "GPU_LOCK", Path(lock_dir.name) / ".gpu.lock")
+        p.start()
+        self.addCleanup(p.stop)
 
         def fake_blender(cmd, **kw):                       # stands in for Blender: no graphics card used
             calls.append(kw["env"]["BOUNCE_RESUME"])

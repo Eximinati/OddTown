@@ -1,4 +1,4 @@
-# Script craft for Style 02 Shorts (50-75 s ≈ 130-190 spoken words at ~2.6 words/s)
+# Script craft for Shorts (66-120 s ≈ 200-360 spoken words at ~3 words/s)
 
 **Rule zero:** a user's own script is used word for word (`oddtown.py script lock`, `script check`). Suggestions go beside it, never into it.
 

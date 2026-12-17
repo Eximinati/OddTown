@@ -147,6 +147,29 @@ POSES = {
                      "head.nod": 14, "head.tilt": -4},
     "turn_away": {"arms.raise": (5, 5), "arms.swing": (-6, -6), "torso.twist": 14,
                   "head.nod": 10, "head.turn": 16},
+    # ---- emotion and everyday acting (production/direction/performance.md says when to use which)
+    "slump": {"arms.raise": (2, 2), "arms.swing": (12, 12), "torso.pitch": 15, "head.nod": 30},
+    "cower": {"arms.swing": (150, 138), "arms.twist": (26, 30), "torso.pitch": 20, "torso.twist": 16, "head.nod": 16,
+              "head.tilt": 12},
+    "fists": {"arms.swing": (-16, -16), "arms.raise": (19, 19), "torso.pitch": 11, "head.nod": 9},
+    "proud": {"arms.raise": (25, 25), "arms.swing": (-13, -13), "torso.pitch": -9, "head.nod": -15},
+    "shout": {"rarm.swing": 161, "rarm.raise": 8, "rarm.twist": -7, "larm.raise": 26, "larm.swing": -12, "torso.pitch": 10,
+              "head.nod": -7},
+    "whisper": {"rarm.swing": 156, "rarm.raise": 10, "rarm.twist": -8, "torso.roll": 8, "head.tilt": 14, "torso.pitch": 8},
+    "gasp": {"arms.swing": (108, 108), "arms.twist": (36, 36), "torso.pitch": -8, "head.nod": -8},
+    "present": {"rarm.swing": 66, "rarm.twist": -38, "head.turn": -12, "head.tilt": 8},
+    "reach": {"rarm.swing": 94, "larm.swing": -20, "torso.pitch": 15},
+    "offer": {"arms.swing": (78, 78), "arms.twist": (16, 16), "torso.pitch": 8, "head.nod": 4},
+    "beg": {"arms.swing": (92, 92), "arms.twist": (36, 36), "torso.pitch": 19, "head.nod": -15},
+    "shy": {"arms.swing": (-18, -18), "arms.twist": (30, 30), "head.nod": 20, "head.tilt": 16, "torso.twist": 14},
+    "yuck": {"arms.swing": (68, 68), "arms.twist": (-22, -22), "torso.pitch": -14, "head.turn": 26, "head.nod": 6},
+    "cover_ears": {"arms.swing": (170, 170), "arms.raise": (16, 16), "torso.pitch": 10, "head.nod": 12},
+    "victory": {"rarm.swing": 170, "rarm.raise": -16, "larm.raise": 24, "head.nod": -14, "torso.pitch": -6},
+    "bow": {"arms.swing": (16, 16), "torso.pitch": 38, "head.nod": 12},
+    "salute": {"rarm.swing": 146, "rarm.twist": 24, "head.nod": -4},
+    "wipe_eyes": {"rarm.swing": 138, "rarm.twist": 38, "larm.swing": 8, "torso.pitch": 10, "head.nod": 19},
+    "sneaky": {"arms.swing": (48, 48), "arms.twist": (34, 34), "torso.pitch": 22, "head.nod": -10},
+    "listen": {"rarm.swing": 156, "rarm.raise": 6, "torso.roll": 10, "head.tilt": 18, "head.turn": 16},
 }
 POSES["ta-da"] = POSES["tada"] = POSES["both_arms_up"]
 POSES["carry"] = POSES["hold_forward"]
@@ -477,6 +500,64 @@ def look_at(a, t, target_xyz, *, dur=3 * F, body=0.25, tilt=None, torso_twist=No
         layer = a.sample(body_time)["torso.twist"] - a._raw("torso.twist", body_time)
         a.move(t + F, dur, {"torso.twist": torso_twist - layer})
     return t + dur
+
+
+# ------------------------------------------------------------------ moving gestures
+
+# kind -> (base pose, seconds per cycle, [(fraction of the cycle, {channel: value}), ...]). Values are absolute targets.
+GESTURES = {
+    "talk": ({}, 1.04, [(0.00, {"rarm.swing": 68, "rarm.twist": -26, "larm.swing": 8, "larm.twist": 0, "head.nod": 7, "head.tilt": 7}),
+                        (0.25, {"rarm.swing": 42, "rarm.twist": -10, "head.nod": -3}),
+                        (0.50, {"larm.swing": 68, "larm.twist": -26, "rarm.swing": 8, "rarm.twist": 0, "head.nod": 7, "head.tilt": -7}),
+                        (0.75, {"larm.swing": 42, "larm.twist": -10, "head.nod": -3})]),
+    "call": ("shout", 0.64, [(0.00, {"torso.pitch": 20, "head.nod": -14, "larm.raise": 40}),
+                             (0.55, {"torso.pitch": 2, "head.nod": 0, "larm.raise": 16})]),
+    "no": ({}, 0.56, [(0.00, {"head.turn": 24}), (0.50, {"head.turn": -24})]),
+    "yes": ({}, 0.52, [(0.00, {"head.nod": 17}), (0.50, {"head.nod": -5})]),
+    "laugh": ("guard_chest", 0.36, [(0.00, {"torso.pitch": -15, "head.nod": -20}), (0.50, {"torso.pitch": 6, "head.nod": -4})]),
+    "cry": ("wipe_eyes", 0.46, [(0.00, {"torso.pitch": 17, "head.nod": 27}), (0.50, {"torso.pitch": 7, "head.nod": 15})]),
+    "shiver": ("guard_chest", 0.20, [(0.00, {"torso.roll": 4, "head.tilt": -5}), (0.50, {"torso.roll": -4, "head.tilt": 5})]),
+    "clap": ({"arms.swing": (92, 92), "head.nod": -4}, 0.34, [(0.00, {"larm.twist": 40, "rarm.twist": 40}),
+                                                              (0.50, {"larm.twist": 4, "rarm.twist": 4})]),
+    "beckon": ({"head.tilt": 8}, 0.62, [(0.00, {"rarm.swing": 92}), (0.50, {"rarm.swing": 146})]),
+    "stomp": ("fists", 0.58, [(0.00, {"rleg.swing": 48, "head.nod": -4}), (0.50, {"rleg.swing": 0, "head.nod": 16})]),
+    "look_around": ({}, 1.60, [(0.00, {"head.turn": 42, "torso.twist": 12}), (0.50, {"head.turn": -42, "torso.twist": -12})]),
+    "double_take": ({}, 1.20, [(0.00, {"head.turn": 38}), (0.38, {"head.turn": 4}), (0.58, {"head.turn": 44, "head.nod": -10}),
+                               (0.72, {"head.turn": 0, "head.nod": -14, "torso.pitch": -8})]),
+    "beg": ("beg", 0.66, [(0.00, {"arms.swing": (108, 108)}), (0.50, {"arms.swing": (78, 78)})]),
+}
+
+
+def gesture(a, t0, t1, kind="talk", face=None, scene=None):
+    """A gesture that keeps going from t0 to t1 and then lets go (arms down, head front by t1 + 6 fr):
+    talk, call, no, yes, laugh, cry, shiver, clap, beckon, stomp, look_around, double_take, beg."""
+    if kind not in GESTURES:
+        raise ValueError("unknown gesture %r: use one of %s" % (kind, ", ".join(sorted(GESTURES))))
+    base, per, keys = GESTURES[kind]
+    if face:
+        a.face(t0, face)
+    t = t0
+    if base:
+        pose(a, t0, base if isinstance(base, str) else dict(base), dip=False)
+        t = t0 + 4 * F
+    touched = set(anim._expand(_full(base) if isinstance(base, str) else dict(base)))
+    for _f, ch in keys:
+        touched |= set(anim._expand(dict(ch)))
+    once = kind == "double_take"
+    start, stop = t, t1
+    while t < stop - 2 * F:
+        for k, (fr, ch) in enumerate(keys):
+            ta = t + fr * per
+            if ta >= stop - F:
+                break
+            nxt = keys[k + 1][0] if k + 1 < len(keys) else 1.0
+            a.move(ta, min(max(2 * F, (nxt - fr) * per * 0.7), stop - ta), dict(ch), ease="smooth")
+        t += per
+        if once:
+            break
+    rest = {c: 0.0 for c in touched}
+    a.move(max(start, stop), 6 * F, rest, ease="smooth")
+    return stop + 6 * F
 
 
 # ------------------------------------------------------------------ loops

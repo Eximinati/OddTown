@@ -1,5 +1,7 @@
 # Acting, effects, lighting
 
+The dictionary of feelings -> face, pose, gesture, shot and sound is `performance.md`, next to this file.
+
 **Acting:** face = emotion name (`oddtown.py assets --category expression`): intensity 0-1, gaze x5, blink, accents; body = verbs (`--category animation`),
 `pose` with channel dicts for custom postures; persona offsets live in `bounce/moves/persona.py`. Show feeling with a held beat and a small action, not a
 pile of faces. Student faces are small in wides: tell it with posture and a prop; use a close-up only when the face carries the beat.

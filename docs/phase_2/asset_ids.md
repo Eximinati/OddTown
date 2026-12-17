@@ -108,7 +108,7 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `sfx-kenney-bundled` | audio | cleared-cc0 |  |
 | `sfx-bigsoundbank-bundled` | audio | cleared-royalty-free-no-resale |  |
 | `fonts-fredoka-montserrat` | font | cleared-ofl |  |
-| `roblox-bundled-avatars` | character | restricted-roblox-terms |  |
+| `roblox-bundled-avatars` | character | cleared-user-attested-credit |  |
 | `quaternius-animated-robot-candidate` | character | cleared-cc0-verified-source |  |
 | `quaternius-scifi-essentials-candidate` | props | cleared-cc0-verified-source |  |
 | `kenney-city-furniture-candidates` | environment | cleared-cc0-verified-source |  |
@@ -139,6 +139,9 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `voice-provider-edge` | voice-provider | blocked-unverified-rights |  |
 | `voice-provider-kokoro` | voice-provider | candidate-pending-review |  |
 | `voice-provider-elevenlabs` | voice-provider | blocked-plan-terms-unrecorded |  |
+| `voice-provider-google-ai-studio` | voice-provider | cleared-user-attested-credit |  |
+| `music-phonk-m3FdDWZ36DI` | music | cleared-cc-by |  |
+| `music-phonk-noVxce8ajD4` | music | cleared-cc-by |  |
 | `voice-provider-user-supplied` | voice-provider | user-attested-own-recording |  |
 | `prop-s02-roll-book` | props | cleared-original | style_02_roblox_like |
 | `set-guild-rooftop` | environment | cleared-original | style_02_roblox_like |
@@ -168,7 +171,6 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `face-s07-anime` | face | cleared-original | style_07_spirit_kin |
 | `hair-s07-locks` | hair | cleared-original | style_07_spirit_kin |
 | `outfit-s07-spirit` | clothing | cleared-original | style_07_spirit_kin |
-| `set-moon-plaza` | environment | cleared-original | style_06_faceless |
 | `set-calling-street` | environment | cleared-original | style_05_voxel |
 | `set-kite-loft` | environment | cleared-original | style_05_voxel |
 | `head-s01-facet` | character-head | candidate-pending-review | style_01_blocky |
@@ -223,5 +225,8 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `set-lantern-terrace-dark` | environment | cleared-original | style_03_fantasy |
 | `set-heavens-lip` | environment | cleared-original | style_03_fantasy |
 | `set-great-dustpan` | environment | cleared-original | style_03_fantasy |
+| `music-sad_piano10` | music | cleared-cc0 |  |
+| `music-happy_hopeful` | music | cleared-cc0 |  |
+| `music-epic_titans` | music | cleared-cc0 |  |
 
-213 files are pinned in `assets/provenance_lock.json`.
+364 files are pinned in `assets/provenance_lock.json`.

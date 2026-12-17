@@ -308,11 +308,23 @@ def check_voice(man, clip):
     return None
 
 
+def _music_used(man, clip):
+    """The music this render will mix (audio_tools/mix.py): the moods in plan.json if it names any, else audio/music.*.
+    Never the last render's beats.json, which is rewritten only after this check has run."""
+    own = sorted((Path(clip) / "audio").glob("music.*"))
+    if not (Path(clip) / "plan.json").is_file():
+        return own
+    tools = str(ROOT / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import sounds
+    if not sounds.declared(clip):
+        return own
+    return [man.root / f for f in sounds.chosen_files(clip)]
+
+
 def check_music(man, clip):
-    used = sorted((Path(clip) / "audio").glob("music.*"))
-    beats = Path(clip) / "audio" / "beats.json"
-    if beats.is_file():
-        used = [man.root / s["file"] for s in json.loads(beats.read_text(encoding="utf-8")).get("sections", [])]
+    used = _music_used(man, clip)
     sfx = Path(clip) / "sfx.json"                       # effects taken from the user's Sounds folder need a record too
     if sfx.is_file():
         for name in sorted({e[1] for e in json.loads(sfx.read_text(encoding="utf-8"))}):

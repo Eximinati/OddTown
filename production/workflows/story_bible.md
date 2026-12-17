@@ -1,11 +1,15 @@
 # Story bible: the novelist step (between the script and the staging)
 
-Every new video gets one, unless the user asks for a quick version. The `oddtown-novelist` agent writes a light novel
+Every new video gets one: a script you wrote **and a script the user sent**. The `oddtown-novelist` agent writes a light novel
 and a shot-by-shot production script **without looking at what the engine has**. You (the producer) brief it, check it,
 show it to the user, and only then work out how to build it.
 
+This is enforced. A video started with `make_video.py new` or `oddtown.py project new` is not previewed or drawn until
+`bible check` passes. The one way out is the user asking for a quick video without it, in their words, in plan.json:
+`"quick": "<what they said>"`.
+
 ```
-idea -> draft script -> NOVELIST -> bible check -> user's yes -> script lock -> bible needs -> build list -> plan.json
+idea -> draft script -> NOVELIST -> bible check -> user's yes -> script lock -> bible plan -> bible todo -> build + stage
 user's own script ----> NOVELIST (words locked) ----^
 ```
 
@@ -13,8 +17,8 @@ user's own script ----> NOVELIST (words locked) ----^
 
 ```
 script_mode: draft          (locked = the user's own words; then `make_video.py new <name> --script file` and `script lock` first)
-target_words: 156           (seconds x words_per_second)
-words_per_second: 2.6       (2.6 for /oddtown narration; 4.3 for the quick make-town-video format)
+target_words: 270           (seconds x words_per_second)
+words_per_second: 3         (measured: a natural, not sped up, narration is about 3 words a second)
 title idea / premise / genre / length in seconds / aspect / series id (if any)
 what the user asked for, in their words
 ## script
@@ -42,7 +46,9 @@ python tools/oddtown.py bible check <name>
 
 Send the problems back to the same agent (SendMessage) and check again; after two rounds, fix the rest yourself. The
 check proves the files are complete and consistent: every shot's words spell the narration, every name is defined,
-mouths move only on dialogue, no shot over 3 s. It cannot tell whether the story is good. Read the narration and
+mouths move only on dialogue, no shot over 3 s. It also requires what the video is staged from: every object's look and how it
+works, each place's background objects and background people, where every character walks from and to and how (nobody teleports
+between shots), and who touches or uses what. It cannot tell whether the story is good. Read the narration and
 novel yourself, and run `production/writing/originality_review.md`.
 
 ## 4. The user decides
@@ -56,16 +62,30 @@ the novel is. Ask if they want it made or changed. Changes go back to the noveli
 
 ```
 python tools/oddtown.py bible needs <name>       writes bible/coverage.json: everything the shots ask for
-python tools/oddtown.py bible covered <name>     lists what is still open, then the build list
+python tools/oddtown.py bible covered <name>     lists what is still open, then what to build
+
+That long list (one row per sentence) is optional. The normal way is:
+
+python tools/oddtown.py bible plan <name> --cast <id>=<character> --set <place>=<set>   writes plan.json from the shot list
+python tools/oddtown.py bible todo <name>        the short checklist: characters, places, props, effects, sounds, music
+
+`bible plan` puts every shot on its word with its framing, faces, spoken lines, sound effects, effects, props, music and
+a lighting mood, places everyone on their spot, makes them walk, run or hop where the novelist said, adds the background
+people and puts held things in hands. Do not retype those by hand. Your work is what is left: build the places with their
+background objects and the props as described (`bible todo` prints each one's look), stage what the hands do with things
+(each beat's "story" list has action, blocking and interactions), and move anyone a set's furniture is in the way of.
+`make_video.py check` then compares the video with the bible and fails if music, sounds, effects, lighting, places,
+walking, interactions or background people went missing. If the user wants one of those left out, record it: "story_waived": {"music": "<their words>"}.
 ```
 
 For each entry set `status`: `have` (+ `asset_id` from `python tools/oddtown.py assets --q ...`; lip movement is
 `verb:say`, camera sizes are `shot:` ids), `build` (+ `note`), `substitute` (+ `note` + `user_said`) or `drop`
 (+ `user_said`). `have` means it truly matches the description, not that it is the nearest thing.
 
-The story is never edited to fit the assets. Show the user the build list and what it costs in work and render time,
-and let them choose: build it, use a stand-in, or leave it out. That is the usual ask-first gate for new work, not a
-chance to rewrite. Building follows `production/workflows/missing_assets.md`.
+The story is never edited to fit the assets. Whatever can be built is marked `build` and built without asking
+(`production/workflows/producer.md`, "Build without asking"), following `production/workflows/missing_assets.md`. Tell the user
+in a line or two what you are making and carry on. Ask only if something cannot be built and would need a stand-in or a cut:
+those two change their story, so they need their yes.
 
 Say these plainly when they apply (check them again with `assets`, they change):
 
@@ -75,7 +95,8 @@ Say these plainly when they apply (check them again with `assets`, they change):
   The cast can mix characters from any look (`python tools/oddtown.py assets --category character`).
 - Mouths open and close during dialogue; they are not matched to each sound.
 - There is one narrator voice. Separate character voices need the user's own recordings or new voice support.
-- Music is not composed here. The cue describes what to look for; the user adds a cleared `music.mp3`.
+- Music is not composed here. Match each cue to a mood from `python tools/sounds.py list` and put it in plan.json as `"music"`
+  (on the plan, or on the beat where it changes). If no track has that mood, ask the user for one.
 
 ## 6. Turn the shot list into `plan.json`
 

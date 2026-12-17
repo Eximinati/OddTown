@@ -24,6 +24,8 @@ scan the repository. Every command prints compact text (or JSON with --json). Pu
     python tools/oddtown.py series show|continuity <series>                the series bible, loaded in compact form
     python tools/oddtown.py estimate <name> [--res WxH]                    frames, hours on this computer, authorization text
     python tools/oddtown.py bible check|needs|covered <name>                the novelist's story bible: consistent? what does it need? all matched?
+    python tools/oddtown.py bible plan <name> --cast id=avatar --set loc=set   write plan.json from the bible's shot list
+    python tools/oddtown.py bible todo <name>                               the short checklist: what is left to build
 
 Files: memory/*.json (preferences, ideas, lessons, performance), series/<id>/, bounce/clips/<name>/project.json.
 """
@@ -50,10 +52,10 @@ STATES = ["requested", "researching", "idea_selected", "script_prepared", "scrip
 REWORK = {"script_prepared", "production_planned", "assets_resolving", "audio_ready", "storyboard_ready", "refinement_requested",
           "preview_ready"}                     # a project may step back to these (feedback, a changed script, a new voice)
 NEXT_ACTION = {
-    "requested": "research or pick an idea (production/workflows/ideas.md), or take the user's script as it is",
+    "requested": "research or pick an idea (production/workflows/ideas.md). The user's own script: keep it as it is, `script lock`, then the novelist around it (production/workflows/story_bible.md)",
     "researching": "finish research, write the idea into the project (ideas add), pick one",
     "idea_selected": "draft the script (production/writing/), then the story bible (production/workflows/story_bible.md), originality review, user's yes, `script lock`",
-    "script_prepared": "review the script (production/qa/script_review.md), then `script lock`",
+    "script_prepared": "review the script (production/qa/review_checklists.md), then `script lock`",
     "script_locked": "story bible if there is none (production/workflows/story_bible.md), `bible needs`, then stage plan.json from it, `make_video.py check` to 0 problems",
     "production_planned": "resolve assets: `oddtown.py assets` for every id; build only what is missing (production/workflows/missing_assets.md)",
     "assets_resolving": "finish missing assets, register them (manifest + lock), then state assets_ready",
@@ -122,15 +124,24 @@ def out(data, as_json=False):
 ROUTES = [   # first match wins; (workflow, regex). `scope` tells the skill what NOT to do.
     ("video", r"\b(phase 3|creative intelligence|reference analysis|reference-inspired|creative-production|creative director)\b"),
     ("video", r"\b(analyze|study|inspect)\b.*\b(reference videos?|rejected (video|output)|creative references?)\b"),
-    ("resume", r"\b(resume|continue|carry on|pick up)\b.*\b(previous|last|project|video|where)\b|\bresume\b"),
+    ("resume", r"\b(resume|continue|carry on|pick up)\b.*\b(previous|last|project|video|where)\b|^(?:/oddtown )?(?:please )?resume\b"),
     ("series_continue", r"\b(continue|next|sequel)\b.*\b(episode|season|series|part)\b|\bepisode \d+"),
-    ("final", r"\b(final|export|deliver)\b.*\b(video|render|export|version)?\b"),
-    ("thumbnail_title", r"\b(thumbnail|title|description|tags)\b"),
+    # "final", "music", "title"... are ordinary words in a story idea: they only name a job when they are used as one
+    ("final", r"^(?:/oddtown )?(?:final|finali[sz]e|export|deliver)\b|\bfinal (?:video|render|export|version|cut|mp4)\b"
+              r"|\b(?:render|draw|make|do|run|create|export)\b.{0,20}\bthe final\b|\bfinali[sz]e (?:it|the|my)\b"
+              r"|\b(?:export|deliver) (?:it|the|my|this)\b"),
+    ("thumbnail_title", r"\bthumbnails?\b|^(?:(?!\b(?:about|where|who|whose)\b).)*\b(?:titles?|description|tags)\b"),
     ("dub", r"\b(dub|translate|another language|in (spanish|hindi|urdu|french|german|arabic))\b"),
-    ("replace_music", r"\b(music|soundtrack)\b.*\b(replace|change|only|swap|remove|no)\b|\b(replace|change|swap)\b.*\bmusic\b"),
+    ("replace_music", r"\b(?:replace|change|swap|remove|mute)\b.{0,24}\b(?:music|soundtrack)\b"
+                      r"|\b(?:music|soundtrack)\b.{0,16}\b(?:replaced|changed|swapped|removed)\b"
+                      r"|\b(?:different|other) (?:music|soundtrack)\b|^(?:/oddtown )?no music\b"),
     ("change_wardrobe", r"\b(clothes|outfit|wardrobe|costume|hair)\b.*\b(change|replace|new|different)\b|\b(change|replace)\b.*\b(clothes|outfit|hair)\b"),
-    ("refine", r"\b(scene \d+|beat \d+|ending|opening|hook|camera|darker|brighter|longer|shorter|cinematic|dramatic|more scared|slower|faster|captions?)\b.*"
-              r"|\b(make|improve|change|fix)\b.*\b(scene|ending|opening|shot|effect|clock|lighting)\b"),
+    ("refine", r"\b(?:scene|beat) \d+\b"
+              r"|\b(?:make|improve|change|fix|redo|remove)\b.{0,30}\b(?:scene|ending|opening|hook|shot|effect|clock|lighting|camera|captions?)\b"
+              r"|^(?:/oddtown )?(?:the )?(?:ending|opening|hook|camera|captions?)\b"
+              r"|\b(?:make (?:it|her|him|them|this|that)|looks?|make the .{0,30}) (?:a (?:bit|little) )?(?:more )?"
+              r"(?:darker|brighter|longer|shorter|cinematic|dramatic|scared|slower|faster)\b"
+              r"|^(?:/oddtown )?(?:a (?:bit|little) )?(?:darker|brighter|longer|shorter|slower|faster)\b"),
     ("preview", r"\b(preview|draft|render a test)\b"),
     ("styles", r"\b(show|list|what)\b.*\bstyles?\b"),
     ("characters_list", r"\b(show|list|see|which)\b.*\b(characters?|cast|actors?)\b"),
@@ -145,6 +156,14 @@ ROUTES = [   # first match wins; (workflow, regex). `scope` tells the skill what
     ("surprise", r"\bsurprise\b"),
     ("video", r"\b(suspense|horror|comedy|romance|mystery|regression|isekai|time loop|thriller|drama|fantasy)\b"),
 ]
+# "make a video about ..." is new work, whatever words the story idea contains. Words between the article and "video" may
+# describe it (horror, funny, 60 second) but not turn it into another job (a thumbnail for the video, a shorter video).
+_NOT_A_DESCRIPTION = (r"(?:thumbnail|title|character|set|script|preview|test|draft|final|shorter|longer|darker|brighter|faster|slower|more|"
+                      r"better|for|of|from|in|to|with)\b")
+NEW_VIDEO = (r"\b(?:make|create|produce|generate)(?: me)? (?:a|an|another|one more)(?: new)?"
+             r"(?: (?!" + _NOT_A_DESCRIPTION + r")[\w'-]+){0,4} (?:video|short|film|movie)\b"
+             r"|\bmake (?:it|this) (?:into )?a (?:video|short)\b")
+
 SCOPE = {   # what each workflow may produce; anything else is out of scope unless the user asks
     "ideas": "ideas only: no script, no render", "script": "script and story bible only: no render", "improve_script": "edit the script, keep the original",
     "own_script": "use the words exactly; stage, voice and render only what is asked", "own_audio": "keep the audio; derive timings from it",
@@ -183,6 +202,8 @@ def route(text):
             continue
         if re.search(rx, asked) and name not in found:
             found.append(name)
+    if re.search(NEW_VIDEO, asked) and found[:1] != ["video"]:
+        found = ["video"] + [f for f in found if f in ("own_script", "own_audio", "script", "ideas", "surprise")]
     if not found:
         return dict(workflow="ask", also=[], constraints=[], style=named, needs_style=named is None,
                     scope="request not understood: ask one short question")
@@ -495,14 +516,22 @@ def save_project(name, p):
         write_json(d / "project.json", p)
 
 
+AUTO_REQUEST = "started with make_video.py new"
+
+
 def new_project(name, request, style="style_02", aspect="9:16", workflow="video", series=None):
     _safe_id(name, "project")
     d = CLIPS / name
     if (d / "project.json").exists():
+        old = read_json(d / "project.json")
+        if old.get("request") == AUTO_REQUEST and request != AUTO_REQUEST:      # the empty record `new` made: fill it in, keep the rest
+            old.update(request=request, style=style, aspect=aspect, aspect_requested=aspect, workflow=workflow, series=series)
+            save_project(name, old)
+            return old
         sys.exit("project %s already exists (use `project resume %s`)" % (name, name))
     d.mkdir(parents=True, exist_ok=True)
     p = dict(schema=1, id=name, title=name.replace("_", " ").title(), request=request, workflow=workflow, state="requested",
-             created=now(), updated=now(), history=[dict(ts=now(), state="requested", note="project created")], style=style, aspect=aspect, aspect_requested=aspect,
+             created=now(), updated=now(), bible_required=True, history=[dict(ts=now(), state="requested", note="project created")], style=style, aspect=aspect, aspect_requested=aspect,
              series=series, genre={}, idea={}, research=[], script=dict(versions=[]), cast=[], environments=[], assets={}, audio={}, render={},
              approvals={}, feedback=[], revisions=[], exports=[], blockers=[],
              usage=dict(models=[], new_assets=0, reused_assets=0, render_seconds=0.0, cache_hits=0, refinements=0, regenerated_segments=0))
@@ -549,12 +578,37 @@ def set_state(name, state, note=""):
 COVERS = {"look": ["plan", "story_py", "timings", "video"], "audio": ["voice", "timings", "script", "music"],
           "final": ["plan", "story_py", "timings", "voice", "script", "music", "captions", "video"]}
 NEGATIVE = re.compile(r"\b(no|nope|not|never|don'?t|do not|stop|wait|reject(ed)?|bad|wrong|redo|cancel|disapprove|refuse)\b", re.I)
+# An approval must SAY yes. These read like a refusal word by word but are a yes, so they are read first.
+_YES_ANYWAY = re.compile(r"\bno (?:more )?(?:changes?|notes?|problems?|issues?|edits?)(?: needed)?\b|\bnothing (?:is )?(?:wrong|to (?:change|fix))\b"
+                         r"|\bnot bad(?: at all)?\b|\b(?:do not|don'?t) (?:change (?:a thing|anything|it)|ask(?: me)?)\b|\bno need to (?:change|ask)\b")
+_HOLDS_BACK = re.compile(r"\b(?:maybe|later|idk|unsure|not sure|hmm+|but|terrible|awful|sucks?|horrible|hate|worse|worst|boring|ugly|broken|nahi+n?)\b")
+_SAYS_YES = re.compile(r"\b(?:yes|yeah|yep|yup|ya|ok|okay|okey|sure|approved?|good|great|perfect|nice|love|fine|ship(?: it)?|go ahead|proceed|do it|"
+                       r"publish|lgtm|awesome|amazing|cool|right|correct|haan|han|theek|thik|sahi|ach+a|bilkul)\b")
+
+
+def approval_words_problem(said):
+    """Why these words cannot be recorded as the user's yes (None = they can). The real protection is that an approval is tied
+    to the exact files it was about; this only stops the obvious mistakes."""
+    t = said.strip().lower().replace("\u2019", "'")
+    rest = _YES_ANYWAY.sub(" ", t)
+    if t.endswith("?"):
+        return "that is a question, not a yes"
+    if NEGATIVE.search(rest):
+        return "that reads as a no"
+    if _HOLDS_BACK.search(rest):
+        return "that holds back or criticises the video"
+    if not _SAYS_YES.search(rest) and rest == t:
+        return "nothing in it says yes"
+    return None
 
 
 def current_hashes(name):
     """Fingerprints of everything an approval can be about: plan, story.py, timings, script, narration, music, captions, rendered video."""
     d = pdir(name)
     music = [sha(f) for f in sorted((d / "audio").glob("music.*"))]
+    pick = d / "audio" / "music_pick.json"              # library tracks: which ones, and their exact bytes
+    if pick.is_file():
+        music += [sha(pick)] + [sha(ROOT / str(f)) or "missing" for _, f in sorted(read_json(pick).items())]
     caps = [sha(f) for f in (d / "captions.json", d / "post.json") if f.is_file()]
     return dict(plan=sha(d / "plan.json"), story_py=sha(d / "story.py"), timings=sha(d / "timings.json"),
                 script=sha(d / "script.txt"), voice=sha(d / "audio" / "vo.wav"),
@@ -653,8 +707,9 @@ def approve(name, scope, said):
         sys.exit("scope must be look, audio or final")
     if not isinstance(said, str) or len(said.strip()) < 2:
         sys.exit("an approval is only ever the USER's own words: --user-said \"...\" (never write one for them)")
-    if NEGATIVE.search(said):
-        sys.exit("those words do not read as an approval (%r). Ask the user again; record only a clear yes." % said.strip())
+    why = approval_words_problem(said)
+    if why:
+        sys.exit("those words do not read as an approval (%r: %s). Ask the user again; record only a clear yes." % (said.strip(), why))
     d = pdir(name)
     need = {"look": d / "out.mp4", "audio": d / "audio" / "vo.wav", "final": d / "out.mp4"}[scope]
     if not need.is_file():
@@ -807,7 +862,8 @@ def _asset_credits(p, d):
     credits.append("Fonts: Fredoka & Montserrat (SIL Open Font License 1.1, assets/fonts/)")
     if (d / "sfx.json").is_file() or (d / "amb.json").is_file():
         credits.append("SFX/Ambience: Kenney (CC0 1.0) & BigSoundBank / Joseph Sardin (royalty-free, no raw resale; assets/sfx/LICENSES.md)")
-    return credits
+    from bounce.core import credits as needed
+    return needed.required(d) + credits
 
 
 def _rel(path):
@@ -1002,7 +1058,8 @@ def cmd_bible(a):
     import story_bible
     d = pdir(a.name)
     if a.action == "check":
-        probs = story_bible.check(d)
+        brand_new = not (d / "project.json").exists() and not (d / "script.txt").exists()      # an AI draft: its bible comes before `new`
+        probs = story_bible.check(d, strict=story_bible.required(d) or brand_new)
         out("bible ok: complete and consistent (a person still judges whether it is good)" if not probs
             else "\n".join("PROBLEM: " + x for x in probs))
         if probs:
@@ -1010,6 +1067,22 @@ def cmd_bible(a):
     elif a.action == "needs":
         try:
             out(story_bible.needs(d))
+        except ValueError as e:
+            sys.exit(str(e))
+    elif a.action in ("plan", "todo"):
+        import bible_plan
+        try:
+            if a.action == "todo":
+                return out(bible_plan.todo(d))
+            pairs = {}
+            for flag, given in (("--cast", a.cast), ("--set", a.set)):
+                pairs[flag] = {}
+                for x in given or []:
+                    k, eq, v = x.partition("=")
+                    if not (k and eq and v):
+                        raise ValueError("write it as %s id=name, not %r" % (flag, x))
+                    pairs[flag][k] = v
+            out(bible_plan.write(d, pairs["--cast"], pairs["--set"], a.replace))
         except ValueError as e:
             sys.exit(str(e))
     else:
@@ -1176,6 +1249,41 @@ def cmd_series(a):
 
 # ------------------------------------------------------------------ cost estimate
 
+# Seconds per frame measured on the computer this was built on (i7-4790, Intel HD 4600, Blender 3.6, December 2026: 9,000 preview
+# frames from 12 videos, 2,800 full-size frames from 2 videos). Used only until this computer has drawn enough to measure itself.
+FALLBACK_RATES = {(540, 960): (1.8, 4.2), (1080, 1920): (8.2, 11.8)}
+
+
+def measured_rate(res):
+    """(low, high, videos) seconds per frame at this resolution, from the videos already drawn here; None if too few.
+    Each finished segment leaves render_record.json, so the time between two of them is the time the second one took."""
+    want = sorted(int(x) for x in res.split("x"))
+    per_clip = []
+    for clip in sorted(CLIPS.iterdir()) if CLIPS.is_dir() else []:
+        done = []
+        for rec in (clip / "segs").glob("*/render_record.json"):
+            r = read_json(rec)
+            fr, size = r.get("frames") or [], r.get("resolution") or []
+            if len(fr) == 2 and len(size) == 2:
+                done.append((rec.stat().st_mtime, fr[1] - fr[0] + 1, sorted(size)))
+        done.sort()
+        rates = sorted((t1 - t0) / n for (t0, _, _), (t1, n, size) in zip(done, done[1:])
+                       if size == want and n >= 24 and 0.8 < (t1 - t0) / n < 120)
+        if rates:
+            per_clip.append(rates[len(rates) // 2])
+    if not per_clip:
+        return None
+    per_clip.sort()
+    n = len(per_clip)
+    if n < 4:
+        return per_clip[0] * 0.85, per_clip[-1] * 1.2, n
+    return per_clip[n // 4], per_clip[(3 * n) // 4], n
+
+
+def _duration_text(minutes):
+    return "%d min" % round(minutes) if minutes < 90 else "%.1f hours" % (minutes / 60)
+
+
 def estimate(name, res=None):
     d = pdir(name)
     tm = read_json(d / "timings.json")
@@ -1186,12 +1294,27 @@ def estimate(name, res=None):
     cached = sum(1 for s in (d / "segs").glob("*/cache_key.json")) if (d / "segs").is_dir() else 0
     p = read_json(d / "project.json")
     res = res or ("960x540" if plan.get("aspect") == "16:9" else "540x960")
-    lo, hi = frames * 3.0, frames * 4.2
-    text = ("%.0f s of video = %d frames in %d segments (%d already cached). On this computer (Blender 3.6, Intel HD 4600, one job): about %.0f-%.0f minutes "
-            "at %s, plus about 20 s start-up per segment. 1080p is unqualified and needs its own authorisation.") % (
-        dur, frames, segs, cached, lo / 60, hi / 60 + segs / 3.0, res)
+    size = tuple(sorted(int(x) for x in res.split("x")))
+    found = measured_rate(res)
+    if found:
+        lo_s, hi_s = found[0], found[1]
+        basis = "Based on %d video(s) already drawn at this size on this computer" % found[2]
+    elif size in FALLBACK_RATES:
+        lo_s, hi_s = FALLBACK_RATES[size]
+        basis = "This computer has not drawn this size yet, so this is from the computer the engine was built on and may be far off"
+    else:
+        scale = max(1.0, (size[0] * size[1] / (540 * 960)) ** 0.7)
+        lo_s, hi_s = FALLBACK_RATES[(540, 960)][0], FALLBACK_RATES[(540, 960)][1] * scale
+        basis = "Nobody has timed this size, so this is a rough guess"
+    lo, hi = frames * lo_s / 60, frames * hi_s / 60
+    text = "%.0f s of video = %d frames in %d segments (%d already cached). At %s: about %s to %s (%.1f-%.1f s a frame). %s." % (
+        dur, frames, segs, cached, res, _duration_text(lo), _duration_text(hi), lo_s, hi_s, basis)
+    if size[1] >= 1920:
+        text += " Full size is unqualified until the user asks for it: it needs --authorize-1080p."
+    else:
+        text += " Full size (1080p) is unqualified until the user asks for it, and takes several times longer: run estimate with --res 1080x1920."
     return dict(seconds=round(dur, 1), frames=frames, segments=segs, segments_cached=cached, resolution=res,
-                minutes_low=round(lo / 60), minutes_high=round(hi / 60 + segs / 3.0), authorization_text=text,
+                seconds_per_frame=[round(lo_s, 1), round(hi_s, 1)], minutes_low=round(lo), minutes_high=round(hi), authorization_text=text,
                 budget=p.get("render", {}).get("authorized_budget"))
 
 
@@ -1245,7 +1368,8 @@ def main(argv=None):
         s.add_argument("--" + f, type=t)
     s = sub.add_parser("series"); s.add_argument("action", choices=["show", "continuity", "check", "record"]); s.add_argument("series"); s.add_argument("clip", nargs="?"); s.add_argument("--note")
     s = sub.add_parser("estimate"); s.add_argument("name"); s.add_argument("--res")
-    s = sub.add_parser("bible"); s.add_argument("action", choices=["check", "needs", "covered"]); s.add_argument("name")
+    s = sub.add_parser("bible"); s.add_argument("action", choices=["check", "needs", "covered", "plan", "todo"]); s.add_argument("name")
+    s.add_argument("--cast", action="append"); s.add_argument("--set", action="append"); s.add_argument("--replace", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "route":
         return out(route(" ".join(a.text)), a.json)
