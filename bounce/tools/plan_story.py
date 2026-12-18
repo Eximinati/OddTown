@@ -33,7 +33,7 @@ drop (height: falls out of the sky, impact at "at"), sink (to/by, slam), pop (ou
 help_up (target), jump (dx, dy, height), hop, pose (pose, face), look (turn, nod), nod, shock, wave (side),
 point (xy), face (face), turn (yaw), alive (until), hide, show, sfx (name, gain), hold (item), sit (on: a seat, floor, or
 another character's name = their lap / on top of them when they lie), stand,
-lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item). See STORY_PIPELINE "Using the set".
+struggle, trim, push_lamp (until), dragged/pull (to, dur), count (points, until), lie, sleep (on: bed), eat (item, until), ride (to, until), give (to, item). See STORY_PIPELINE "Using the set".
 Actors with no actions in a beat stay alive (breathing). Shots: omitted -> automatic coverage (a cut every
 <= 2.2 s, size/angle variety, follow on walkers, a low kick shot on every fall, a punch on reactions).
 """
@@ -62,6 +62,7 @@ import use as U  # noqa: E402
 import face_state  # noqa: E402
 import styles  # noqa: E402
 import persona  # noqa: E402
+import story_acts  # noqa: E402
 
 F = anim.F30
 FPS = 24
@@ -626,6 +627,7 @@ def build_beat(plan, i):
     for k, name in enumerate(sorted(who)):
         x, y, yaw = (b.get("place", {}).get(name) or [-3.5 * (len(who) - 1) / 2 + 3.5 * k, 0.0, 0.0])[:3]
         actors[name] = S.actor(name, avatar=cast.get(name, name), x=x, y=y, yaw=yaw)
+        actors[name].body_scale = float((plan.p.get("scale") or {}).get(name, 1.0))      # plan "scale": {"finn": 0.72} = a smaller child
         pl = b.get("place", {}).get(name) or []
         if styles.parse(actors[name].avatar):                     # studio cast: its own posture and timing
             persona.attach(actors[name], face_state.load_record(styles.parse(actors[name].avatar)[1]), S.duration)
@@ -710,6 +712,12 @@ def build_beat(plan, i):
             else:
                 A.pose(a, t, ({"fear": "hands_on_head", "cheer": "both_arms_up"}.get(name, name) if isinstance(name, str) else name), face=d.get("face"))
             reactions.append((t, a))
+        elif verb in ("struggle", "trim", "push_lamp"):     # moves/story_acts.py: whole-body story actions
+            story_acts.cycle(a, t, at(d["until"]) if "until" in d else dur, verb)
+        elif verb in ("dragged", "pull"):
+            story_acts.travel(a, t, d["to"], d.get("dur", 1.5), verb, S)
+        elif verb == "count":
+            story_acts.count(a, t, at(d["until"]) if "until" in d else dur, d["points"], S)
         elif verb == "look":
             A.look(a, t, turn=d.get("turn", 0.0), nod=d.get("nod", 0.0), at_xyz=d.get("xyz"))   # xyz: aim the head
         elif verb == "nod":

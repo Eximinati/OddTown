@@ -1,0 +1,35 @@
+{
+ "use": "Ilan Street: a narrow seaside town street with houses in odd colours, metal-leaf trees, an empty playground and Ilan's grey-green door. Moon Duty.",
+ "look": "day",
+ "surface": "concrete",
+ "ambience": [
+  "amb_street",
+  30
+ ],
+ "stage": {
+  "x": [
+   -4.5,
+   4.5
+  ],
+  "y": [
+   -6,
+   7
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -5,
+   -11,
+   15
+  ],
+  [
+   5,
+   -11,
+   -15
+  ]
+ ],
+ "style": "style_03",
+ "obstacles": [],
+ "open_air": true
+}

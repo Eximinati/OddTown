@@ -1,0 +1,32 @@
+{
+  "id": "mason",
+  "version": "1.0.0",
+  "series": "kick-grandpa",
+  "style": "style_02_roblox_like",
+  "status": "production-candidate-unapproved",
+  "body": {"rig": "R6-6joint", "type": "compact-broad", "units": "studs"},
+  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
+  "face": {"asset_id": "face-s02-f1", "family": "F1", "traits": {"brow_weight": 1.0, "lashes": false, "eye_w": 1.0, "eye_h": 1.0, "freckles": false}},
+  "skin": {"material": "skin", "color": "#D9A27B"},
+  "hair": {"asset_id": "hair-s02-short-textured", "color": "#2C221E"},
+  "signature": "#2563EB",
+  "outfit": {"asset_id": "outfit-s02-kai-hoodie", "tint": "#2563EB", "continuity": "cobalt-blue hoodie stays on; same cuffs and sneakers throughout"},
+  "accessories": [],
+  "personality": "Impatient teen gamer who cares deeply underneath once he slows down.",
+  "emotional_baseline": {"emotion": "neutral", "intensity": 0.4},
+  "voice": "Teen male, mid-pitch, conversational.",
+  "performance": {
+    "profile": "eager",
+    "blink_seed": 19,
+    "blink_every_s": [2.4, 4.0],
+    "reaction_delay_s": 0.0,
+    "lag": {"head": 0.02, "larm": 0.03, "rarm": 0.03},
+    "stance": {"torso.pitch": 3, "head.nod": -1},
+    "idle": {"bob_deg": 1.2, "period_s": 1.7, "glance_deg": 7},
+    "gestures": ["swipe", "point", "neck-rub"]
+  },
+  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent"],
+  "evidence": [],
+  "dependencies": ["head-s02-h1", "face-s02-f1", "hair-s02-short-textured", "outfit-s02-kai-hoodie"],
+  "provenance": "Original Oddtown Studio procedural geometry and textures; no upstream or Roblox art."
+}

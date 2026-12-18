@@ -1,0 +1,30 @@
+# Changelog
+
+## v2.0.0 — Town Story Engine, product version 2
+
+### The novelist now writes the whole picture (story bible version 3)
+- Every shot says who does what: `performance` (act, with, to, points, gesture, seconds) and `object_moves` (rolls, slides, falls, flies, swings, appears, vanishes, snaps).
+- Every character has an age, height and build. Height becomes real body size in the video.
+- Every place has a colour palette (never neon), 5+ background objects and 3+ named background people (baker, dog walker, kid on a scooter...). The checker blocks the video without them. An empty place needs a written reason.
+- Stories over 45 s need two named side characters. An object that moves must be shown earlier. A verb in the words ("trims", "counts", "drags", "tries") needs a body doing it.
+- `tools/novelist.py` runs the novelist as a fresh AI for tools with no helper agents (Codex, OpenCode, Antigravity, Claude). Version 2 bibles still work.
+
+### New movement
+- `struggle` (tries hard, cannot lift his shoes), `trim`, `push_lamp`, `dragged`, `pull`, `count` (arm jab and body twist per point). A shadow is its own figure, and the shadow hand is a real hand.
+
+### Look
+- Clear bright daytime sky, smooth Roblox houses and streets (pitched roofs, framed windows, shutters, flower boxes), phone-first framing. Never neon.
+- New `sunset` colour grade: recolours the sky to violet, coral and orange and warms the town, without redrawing (`--only-post --grade sunset`).
+- Previews are now 360x640 by default (much faster). `--profile preview` gives 540x960.
+
+### Skills and docs
+- `production/workflows/staging_playbook.md`: recipes per action and per genre (horror, comedy, romance, action, mystery, fantasy, sci-fi, school, survival, sports, cooking, mythology, kids, drama).
+- The user's own sounds folder is part of the library. A "never neon" rule is in CLAUDE.md.
+
+### Example video
+- "The Ninth Streetlight" (`bounce/clips/ninth_lamp_rbx`), drawn at 1080x1920 in bright day and sunset looks.
+
+### Known issues
+- `test_commercial_gate.test_a_fully_cleared_clip_passes` fails until the new characters and sets are added to `assets/provenance_lock.json` (a rights review step).
+- Finn and Mara are tinted existing outfits (stand-ins). Background people in the drawing step are still generic walkers; the named looks are not drawn yet.
+- The Edge voice is flagged "rights unverified": videos are marked not cleared for publishing.

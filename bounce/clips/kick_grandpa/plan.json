@@ -1,0 +1,1287 @@
+{
+ "from_bible": true,
+ "acting": 2,
+ "cast": {
+  "mason": "s02:mason",
+  "grandpa": "s02:grandpa",
+  "rex": "s02:rex",
+  "cole": "s02:cole",
+  "tessa": "s02:tessa"
+ },
+ "beats": [
+  {
+   "text": "One more YES and this noob was out. I had the last vote. For three days, he'd kept coming back to our lobby. Same crooked hat.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "rex": [
+     -4.2,
+     -5.0,
+     0
+    ],
+    "cole": [
+     -8.4,
+     -1.5,
+     10
+    ],
+    "grandpa": [
+     0.0,
+     -2.2,
+     0
+    ],
+    "mason": [
+     4.5,
+     -2.2,
+     -10
+    ],
+    "tessa": [
+     8.6,
+     -1.5,
+     -15
+    ]
+   },
+   "do": [
+    {
+     "who": "rex",
+     "do": "walk",
+     "to": [
+      -4.2,
+      -1.8
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "point",
+     "xy": [
+      0.0,
+      -2.2
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "pose": "cower",
+     "at": "w2"
+    },
+    {
+     "who": "tessa",
+     "do": "pose",
+     "pose": "fold_arms",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "smug",
+     "at": "w0"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "worried",
+     "at": "w0"
+    },
+    {
+     "who": "rex",
+     "do": "face",
+     "face": "smug",
+     "at": "w0"
+    },
+    {
+     "who": "cole",
+     "do": "face",
+     "face": "joy",
+     "at": "w0"
+    },
+    {
+     "who": "tessa",
+     "do": "face",
+     "face": "worried",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "establishing",
+     "on": [
+      "rex",
+      "grandpa",
+      "mason"
+     ]
+    },
+    {
+     "at": "w8",
+     "type": "close",
+     "on": "mason"
+    },
+    {
+     "at": "w14",
+     "type": "medium",
+     "on": "grandpa"
+    },
+    {
+     "at": "w20",
+     "type": "two_shot",
+     "on": [
+      "grandpa",
+      "mason"
+     ]
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Rex and Cole crowd Grandpa near the parapet while Mason holds his hand poised over the floating vote_panel reading YES 4/5",
+     "framing": "Foreground right: Mason facing the floating vote_panel; midground left: Rex and Cole crowding Grandpa toward the lava_edge parapet; background right: Tessa seated on lobby_bench",
+     "background": "Obby runner stretches by the archway gate; warm amber lava churns below the parapet",
+     "blocking": [
+      "mason: stays at mason_spot",
+      "grandpa: stays at lava_edge",
+      "rex: walk from plaza_center to lava_edge",
+      "cole: walk from plaza_front to lava_edge",
+      "tessa: stays at lobby_bench"
+     ],
+     "interactions": [
+      "mason + vote panel: raises right hand toward the green YES button"
+     ]
+    },
+    {
+     "at": "w8",
+     "action": "Mason shifts his weight forward, finger poised inches from the YES button on vote_panel",
+     "framing": "Mason centred in foreground, vote_panel crisp in front of his chest; blurred plaza behind",
+     "background": "Plaza spectator leans by the stone pillar in soft focus",
+     "blocking": [
+      "mason: stays at mason_spot"
+     ],
+     "interactions": [
+      "mason + vote panel: holds index finger ready over YES"
+     ]
+    },
+    {
+     "at": "w13",
+     "action": "Grandpa takes stiff, hesitant beginner steps forward off the respawn_pad, arms held out slightly for balance",
+     "framing": "Grandpa stepping off the circular respawn_pad at centre back; Tessa watching from lobby_bench on screen right",
+     "background": "Obby runner jogs through the archway gate behind them",
+     "blocking": [
+      "grandpa: walk from respawn_pad to plaza_center",
+      "tessa: stays at lobby_bench"
+     ],
+     "interactions": [
+      "grandpa + respawn pad: steps awkwardly off the brass-rimmed stone pad"
+     ]
+    },
+    {
+     "at": "w20",
+     "action": "Grandpa tilts his head eagerly, looking around the plaza with hopeful eyes beneath his crooked hat",
+     "framing": "Close on Grandpa's head and shoulders, highlighting his crooked red-and-cream holiday hat tilted to one side",
+     "background": "Stone pillar and archway gate drift past as camera orbits",
+     "blocking": [
+      "grandpa: stays at plaza_center"
+     ],
+     "interactions": [
+      "grandpa + crooked holiday hat: hat wobbles slightly as he turns his head"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "signs": [
+    {
+     "text": "KICK NOOB_74?  YES 4/5",
+     "hud": true
+    }
+   ],
+   "sfx": [
+    [
+     "tick",
+     "w0",
+     0.5
+    ],
+    [
+     "ding",
+     "w13",
+     0.45
+    ]
+   ]
+  },
+  {
+   "text": "Day one, he walked into a pillar. Day two, he kept waving at me. I walked right past him.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "grandpa": [
+     -2.2,
+     1.2,
+     0
+    ],
+    "mason": [
+     3.8,
+     -2.0,
+     0
+    ],
+    "tessa": [
+     7.2,
+     1.8,
+     -18
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "walk",
+     "to": [
+      -2.2,
+      2.2
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "shock",
+     "at": "w4"
+    },
+    {
+     "who": "grandpa",
+     "do": "wave",
+     "at": "w8"
+    },
+    {
+     "who": "mason",
+     "do": "walk",
+     "to": [
+      3.8,
+      -0.8
+     ],
+     "at": "w13"
+    },
+    {
+     "who": "tessa",
+     "do": "pose",
+     "pose": "fold_arms",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "medium",
+     "on": "grandpa"
+    },
+    {
+     "at": "w8",
+     "type": "close",
+     "on": "grandpa"
+    },
+    {
+     "at": "w14",
+     "type": "two_shot",
+     "on": [
+      "grandpa",
+      "mason"
+     ]
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Grandpa walks stiffly into the stone_pillar, bonks his forehead, and stumbles back a step while Tessa winces",
+     "framing": "Left middle: Grandpa walking straight into the tall stone_pillar; right middle: Tessa on lobby_bench reacting",
+     "background": "Bench sitter turns to look at the bump",
+     "blocking": [
+      "grandpa: walk from plaza_center to stone_pillar",
+      "tessa: stays at lobby_bench"
+     ],
+     "interactions": [
+      "grandpa + stone pillar: walks straight into the stone column and recoils"
+     ]
+    },
+    {
+     "at": "w7",
+     "action": "Grandpa leans forward on his toes and waves both hands eagerly in big, slow arcs",
+     "framing": "Grandpa centred in plaza_center, facing screen right toward where Mason approaches",
+     "background": "Archway gate and runners moving in background",
+     "blocking": [
+      "grandpa: walk from stone_pillar to plaza_center"
+     ]
+    },
+    {
+     "at": "w14",
+     "action": "Mason walks briskly right past Grandpa without glancing over, while Grandpa's raised hand drops to his side",
+     "framing": "Foreground: Mason striding briskly from centre front toward archway_gate; midground: Grandpa's waving arm dropping slowly",
+     "background": "Stone pillar and lobby bench in soft focus",
+     "blocking": [
+      "mason: walk from plaza_front to archway_gate",
+      "grandpa: stays at plaza_center"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "step_concrete",
+     "w14",
+     0.5
+    ],
+    [
+     "hit_soft",
+     "w4",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Today, two players were pushing him toward the lava. I laughed too. I was about to press YES",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "rex": [
+     -3.8,
+     -3.5,
+     5
+    ],
+    "cole": [
+     -7.6,
+     -1.5,
+     10
+    ],
+    "grandpa": [
+     0.8,
+     -2.5,
+     0
+    ],
+    "mason": [
+     4.2,
+     -2.5,
+     -10
+    ],
+    "tessa": [
+     7.2,
+     1.8,
+     -18
+    ]
+   },
+   "do": [
+    {
+     "who": "rex",
+     "do": "point",
+     "xy": [
+      0.2,
+      -2.5
+     ],
+     "at": "w2"
+    },
+    {
+     "who": "rex",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    },
+    {
+     "who": "cole",
+     "do": "gesture",
+     "kind": "laugh",
+     "at": "w4"
+    },
+    {
+     "who": "cole",
+     "do": "face",
+     "face": "joy",
+     "at": "w4"
+    },
+    {
+     "who": "grandpa",
+     "do": "pose",
+     "pose": "cower",
+     "at": "w3"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "scared",
+     "at": "w2"
+    },
+    {
+     "who": "mason",
+     "do": "gesture",
+     "kind": "laugh",
+     "at": "w8"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "happy",
+     "at": "w8"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "two_shot",
+     "on": [
+      "rex",
+      "grandpa"
+     ],
+     "az": 18
+    },
+    {
+     "at": "w4",
+     "type": "close",
+     "on": "rex"
+    },
+    {
+     "at": "w9",
+     "type": "close",
+     "on": "mason"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Rex and Cole shove Grandpa forward by the shoulders toward the stone parapet while Grandpa stumbles",
+     "framing": "Rex and Cole crowding Grandpa from plaza_center toward lava_edge on screen left",
+     "background": "Plaza spectator by the stone pillar watches nervously",
+     "blocking": [
+      "rex: walk from plaza_center to lava_edge",
+      "cole: walk from plaza_center to lava_edge",
+      "grandpa: walk from plaza_center to lava_edge"
+     ],
+     "interactions": [
+      "rex + grandpa: shoves Grandpa's shoulder toward the parapet",
+      "cole + grandpa: pushes Grandpa from behind while snickering"
+     ]
+    },
+    {
+     "at": "w6",
+     "action": "Grandpa teeters on the parapet above the amber lava; Mason doubles over slightly, laughing and pointing with Rex and Cole",
+     "framing": "Quick pan from Grandpa teetering over the amber lava moat to Mason at mason_spot laughing",
+     "background": "Warm amber lava bubbles below the parapet edge",
+     "blocking": [
+      "mason: stays at mason_spot",
+      "grandpa: stays at lava_edge",
+      "rex: stays at lava_edge",
+      "cole: stays at lava_edge"
+     ]
+    },
+    {
+     "at": "w12",
+     "action": "Mason leans forward, extending his index finger within an inch of the YES button",
+     "framing": "Close on Mason's smirking face and his right hand reaching right into the green YES button on vote_panel",
+     "background": "Blurred blue stone plaza behind Mason",
+     "blocking": [
+      "mason: stays at mason_spot"
+     ],
+     "interactions": [
+      "mason + vote panel: finger reaches right up to the green YES button"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "signs": [
+    {
+     "text": "KICK NOOB_74?  YES 4/5",
+     "hud": true
+    }
+   ],
+   "sfx": [
+    [
+     "punch_light",
+     "w4",
+     0.45
+    ],
+    [
+     "tick",
+     "w13",
+     0.45
+    ]
+   ]
+  },
+  {
+   "text": "when a chat bubble popped up. \"Hello. I'm looking for my grandson. Mason Plays.\"",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "rex": [
+     -5.2,
+     -3.5,
+     10
+    ],
+    "cole": [
+     -5.2,
+     2.2,
+     10
+    ],
+    "grandpa": [
+     0.0,
+     -2.2,
+     0
+    ],
+    "mason": [
+     4.2,
+     -2.2,
+     -10
+    ],
+    "tessa": [
+     7.8,
+     2.5,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "pop",
+     "at": "w4"
+    },
+    {
+     "who": "grandpa",
+     "do": "say",
+     "until": "w14",
+     "at": "w6"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "happy",
+     "at": "w6"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "shock",
+     "at": "w12"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "medium",
+     "on": "grandpa"
+    },
+    {
+     "at": "w6",
+     "type": "two_shot",
+     "on": [
+      "grandpa",
+      "mason"
+     ]
+    },
+    {
+     "at": "w12",
+     "type": "close",
+     "on": "mason"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "A crisp white chat_bubble pops into view above Grandpa's head as Rex and Cole freeze mid-shove",
+     "framing": "Grandpa at lava_edge looking up earnestly as the crisp white chat_bubble pops open above his crooked hat; Rex and Cole pause beside him",
+     "background": "Amber lava glow behind the stone parapet",
+     "blocking": [
+      "grandpa: stays at lava_edge",
+      "rex: stays at lava_edge",
+      "cole: stays at lava_edge"
+     ]
+    },
+    {
+     "at": "w6",
+     "action": "Grandpa speaks earnestly, hands clasped gently in front of his cardigan",
+     "framing": "Grandpa centred in frame with the crisp white chat_bubble clearly readable above his crooked hat",
+     "background": "Quiet stone plaza in soft focus, all background chatter silenced",
+     "blocking": [
+      "grandpa: stays at lava_edge"
+     ]
+    },
+    {
+     "at": "w12",
+     "action": "Grandpa blinks hopefully beneath the chat_bubble in total silence",
+     "framing": "Tight insert on the white chat_bubble showing the words Mason Plays. just above Grandpa's wire-rim glasses and hopeful eyes",
+     "background": "Cool blue twilight stone softly blurred",
+     "blocking": [
+      "grandpa: stays at lava_edge"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "music": "sad",
+   "signs": [
+    {
+     "text": "HELLO. I AM LOOKING FOR\nMY GRANDSON. MASON_PLAYS.",
+     "follow": "grandpa"
+    }
+   ],
+   "sfx": [
+    [
+     "ui_pop",
+     "w4",
+     0.55
+    ],
+    [
+     "click",
+     "w7",
+     0.4
+    ]
+   ]
+  },
+  {
+   "text": "That was my username.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "mason": [
+     3.8,
+     -2.0,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "shock",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "pose",
+     "pose": "fear",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "extreme_close",
+     "on": "mason"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mason recoils slightly, jaw dropping, hand frozen inches from the vote_panel",
+     "framing": "Extreme close on Mason's shocked face, eyes wide, hand frozen mid-air beside his shoulder",
+     "background": "Cool slate plaza blurred",
+     "blocking": [
+      "mason: stays at mason_spot"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "hit": [
+    "w0"
+   ],
+   "music": "sad",
+   "signs": [
+    {
+     "text": "MASON_PLAYS",
+     "follow": "mason"
+    }
+   ]
+  },
+  {
+   "text": "Last month, Grandpa called me twice. Both times, I told him, \"I'm busy gaming.\"",
+   "set": "mason_bedroom",
+   "place": {
+    "mason": [
+     0.0,
+     -1.5,
+     0
+    ],
+    "grandpa": [
+     3.6,
+     1.8,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "sad",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "gesture",
+     "kind": "look_around",
+     "at": "w2"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "sad",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "close",
+     "on": "mason"
+    },
+    {
+     "at": "w2",
+     "type": "medium",
+     "on": "grandpa"
+    },
+    {
+     "at": "w8",
+     "type": "close",
+     "on": "mason"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mason sits hunched at his gaming_pc typing rapidly while his smartphone vibrates beside his mouse",
+     "framing": "Mason seated at wooden desk facing gaming_pc; smartphone in foreground right buzzing with two missed calls from Grandpa",
+     "background": "Warm afternoon sunlight through the bedroom window; rumpled bed behind",
+     "blocking": [
+      "mason: stays at desk_chair"
+     ],
+     "interactions": [
+      "mason + gaming PC: hands clack rapidly on the mechanical keyboard",
+      "mason + smartphone: glances sideways at the buzzing phone"
+     ]
+    },
+    {
+     "at": "w6",
+     "action": "Mason waves one hand dismissively toward the smartphone without taking his eyes off the monitor",
+     "framing": "Side-front medium_close of Mason in his desk chair, smartphone visible on desk in foreground",
+     "background": "Bookshelf and afternoon sunbeam behind Mason",
+     "blocking": [
+      "mason: stays at desk_chair"
+     ],
+     "interactions": [
+      "mason + smartphone: waves hand dismissively at the phone"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "music": "sad",
+   "signs": [
+    {
+     "text": "2 MISSED CALLS: GRANDPA",
+     "hud": true
+    }
+   ],
+   "sfx": [
+    [
+     "ui_error",
+     "w3",
+     0.5
+    ],
+    [
+     "ui_drop",
+     "w10",
+     0.45
+    ]
+   ]
+  },
+  {
+   "text": "He'd made an account just to find me.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "grandpa": [
+     -1.2,
+     -2.2,
+     -8
+    ],
+    "mason": [
+     3.8,
+     -2.0,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "sad",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "sad",
+     "at": "w0"
+    },
+    {
+     "who": "grandpa",
+     "do": "walk",
+     "to": [
+      -1.5,
+      -2.2
+     ],
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "medium",
+     "on": "grandpa"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mason's eyes glisten, then his brows knit firmly and his fists clench at his sides",
+     "framing": "Back to Ember Spawn Plaza: close on Mason's face as guilt turns into fierce determination",
+     "background": "Cool blue twilight stone behind Mason",
+     "blocking": [
+      "mason: stays at mason_spot"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon"
+  },
+  {
+   "text": "I hit NO and ran between them. \"Back off! Grandpa, press W.\" He took one tiny step.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "rex": [
+     -4.5,
+     -3.5,
+     10
+    ],
+    "cole": [
+     -7.2,
+     -1.5,
+     10
+    ],
+    "grandpa": [
+     -1.2,
+     -3.5,
+     0
+    ],
+    "mason": [
+     2.8,
+     -5.2,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mason",
+     "do": "run",
+     "to": [
+      2.8,
+      -2.0
+     ],
+     "at": "w2"
+    },
+    {
+     "who": "mason",
+     "do": "point",
+     "xy": [
+      -4.5,
+      -3.5
+     ],
+     "at": "w6"
+    },
+    {
+     "who": "mason",
+     "do": "say",
+     "until": "w11",
+     "at": "w6"
+    },
+    {
+     "who": "grandpa",
+     "do": "walk",
+     "to": [
+      -1.2,
+      -2.2
+     ],
+     "at": "w12"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "angry",
+     "at": "w5"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "happy",
+     "at": "w12"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "medium",
+     "on": "mason"
+    },
+    {
+     "at": "w6",
+     "type": "two_shot",
+     "on": [
+      "grandpa",
+      "mason"
+     ]
+    },
+    {
+     "at": "w12",
+     "type": "close",
+     "on": "grandpa"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mason slams the red NO button, making the vote_panel vanish, then sprints across the plaza and plants himself between the bullies and Grandpa",
+     "framing": "Mason slaps the red NO button on vote_panel at mason_spot and sprints across the stone straight between Rex/Cole and Grandpa at lava_edge",
+     "background": "Warm golden light begins to break across the stone plaza",
+     "blocking": [
+      "mason: run from mason_spot to lava_edge",
+      "grandpa: stays at lava_edge",
+      "rex: backwards from lava_edge to plaza_center",
+      "cole: backwards from lava_edge to plaza_center"
+     ],
+     "interactions": [
+      "mason + vote panel: slaps the red NO button firmly"
+     ]
+    },
+    {
+     "at": "w7",
+     "action": "Mason holds one arm out to shield Grandpa, shouts at Rex and Cole to back off, then turns gently to Grandpa",
+     "framing": "Mason foreground centre-left shielding Grandpa, pointing firmly at Rex and Cole on right, then turning warmly to Grandpa",
+     "background": "Tessa stands up from the lobby bench in the background",
+     "blocking": [
+      "mason: stays at lava_edge",
+      "rex: stays at plaza_center",
+      "cole: stays at plaza_center",
+      "grandpa: stays at lava_edge"
+     ],
+     "interactions": [
+      "mason + rex: points firmly telling them to back off"
+     ]
+    },
+    {
+     "at": "w12",
+     "action": "Grandpa lifts one foot carefully and takes a tiny, stiff, triumphant step forward",
+     "framing": "Grandpa at lava_edge taking one tiny, wobbly step toward Mason standing just ahead at plaza_front",
+     "background": "Warm golden sunlight across the stone plaza",
+     "blocking": [
+      "grandpa: walk from lava_edge to plaza_front",
+      "mason: walk from lava_edge to plaza_front"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "music": "happy",
+   "hit": [
+    "w0"
+   ],
+   "signs": [
+    {
+     "text": "VOTE CANCELLED: NO",
+     "hud": true
+    }
+   ],
+   "sfx": [
+    [
+     "ui_confirm",
+     "w2",
+     0.55
+    ],
+    [
+     "step_concrete",
+     "w12",
+     0.45
+    ]
+   ]
+  },
+  {
+   "text": "\"Found you! How do I jump?\" \"Like this!\" He jumped straight into me, then waved.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "grandpa": [
+     -1.2,
+     -2.0,
+     -5
+    ],
+    "mason": [
+     2.6,
+     -2.0,
+     -15
+    ]
+   },
+   "do": [
+    {
+     "who": "grandpa",
+     "do": "say",
+     "until": "w5",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "say",
+     "until": "w7",
+     "at": "w6"
+    },
+    {
+     "who": "grandpa",
+     "do": "jump",
+     "at": "w8"
+    },
+    {
+     "who": "grandpa",
+     "do": "wave",
+     "at": "w13"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "joy",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "joy",
+     "at": "w6"
+    },
+    {
+     "who": "mason",
+     "do": "walk",
+     "to": [
+      1.8,
+      -2.0
+     ],
+     "at": "w6"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "two_shot",
+     "on": [
+      "grandpa",
+      "mason"
+     ]
+    },
+    {
+     "at": "w8",
+     "type": "medium",
+     "on": "grandpa"
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Grandpa beams behind his glasses, lifting both hands cheerfully as he asks Mason how to jump",
+     "framing": "Grandpa beaming up at Mason in warm golden light",
+     "background": "Stone pillar and archway gate glowing in warm golden light",
+     "blocking": [
+      "grandpa: stays at plaza_front",
+      "mason: stays at plaza_front"
+     ]
+    },
+    {
+     "at": "w6",
+     "action": "Mason bends his knees and springs into a clean, cheerful demonstration hop in place",
+     "framing": "Mason centred at plaza_front, grinning brightly",
+     "background": "Warm golden plaza behind Mason",
+     "blocking": [
+      "mason: stays at plaza_front"
+     ]
+    },
+    {
+     "at": "w8",
+     "action": "Grandpa crouches, leaps awkwardly straight into Mason's chest for a warm hug, then turns and waves happily to the plaza",
+     "framing": "Two-shot of Grandpa and Mason at plaza_front: Grandpa leaps right into Mason's arms, then turns toward the plaza and waves",
+     "background": "Tessa smiling beside the lobby bench",
+     "blocking": [
+      "grandpa: stays at plaza_front",
+      "mason: stays at plaza_front"
+     ],
+     "interactions": [
+      "grandpa + mason: jumps straight into Mason's arms in a clumsy hug"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "boing",
+     "w6",
+     0.5
+    ],
+    [
+     "sparkle",
+     "w8",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "This time, everyone waved back.",
+   "set": "ember_spawn_plaza",
+   "place": {
+    "cole": [
+     -8.4,
+     -1.5,
+     10
+    ],
+    "rex": [
+     -4.4,
+     -2.5,
+     5
+    ],
+    "grandpa": [
+     -0.4,
+     -2.2,
+     0
+    ],
+    "mason": [
+     3.6,
+     -2.2,
+     0
+    ],
+    "tessa": [
+     7.6,
+     -2.6,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "tessa",
+     "do": "walk",
+     "to": [
+      7.6,
+      -1.6
+     ],
+     "at": "w0"
+    },
+    {
+     "who": "tessa",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "mason",
+     "do": "wave",
+     "at": "w0"
+    },
+    {
+     "who": "grandpa",
+     "do": "wave",
+     "at": "w0"
+    },
+    {
+     "who": "rex",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "cole",
+     "do": "wave",
+     "at": "w1"
+    },
+    {
+     "who": "tessa",
+     "do": "face",
+     "face": "happy",
+     "at": "w0"
+    },
+    {
+     "who": "mason",
+     "do": "face",
+     "face": "joy",
+     "at": "w0"
+    },
+    {
+     "who": "grandpa",
+     "do": "face",
+     "face": "joy",
+     "at": "w0"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "wide",
+     "on": [
+      "rex",
+      "grandpa",
+      "mason",
+      "tessa"
+     ]
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Grandpa and Mason stand side by side as Tessa, Rex, Cole, and every player across the plaza raise their arms and wave back",
+     "framing": "Wide pull-back of Ember Spawn Plaza bathed in warm golden light: Grandpa and Mason together at plaza_front; Tessa, Rex, Cole, and all background players waving back",
+     "background": "Obby runner, bench sitter, and plaza spectator all wave back in warm golden light",
+     "blocking": [
+      "grandpa: stays at plaza_front",
+      "mason: stays at plaza_front",
+      "tessa: stays at lobby_bench",
+      "rex: stays at plaza_center",
+      "cole: stays at plaza_center"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    3
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "ting",
+     "w2",
+     0.5
+    ]
+   ]
+  }
+ ],
+ "scale": {
+  "mason": 0.95,
+  "grandpa": 1.0,
+  "rex": 0.95,
+  "cole": 0.95,
+  "tessa": 0.95
+ },
+ "music": "suspense"
+}

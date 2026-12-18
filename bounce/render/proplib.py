@@ -715,7 +715,9 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "dragon_scale dragon_collar dragon_collar_broken").split()}
 
 
-_STORY_PROPS = {"murim_props": (                     # bigger story sets of props live in their own files
+_STORY_PROPS = {"ninth_props": ("tall_post", "tall_post_awake", "shadow_hand", "shadow_hand_grip", "lamp_eight", "lamp_eight_post", "red_ball", "warning_board", "brass_pole", "pole_half", "shutter_bar", "shadow_wall", "shadow_kid_a", "shadow_kid_b", "shadow_kid_c", "trim_lamp_off", "trim_lamp_on", "grab_arm", "num1", "num2", "num3", "num4", "num5", "num6", "num7", "num8", "num9"),
+                "moon_props": ("long_brush", "blue_pendant", "calendar", "small_ship", "pip"),
+                "murim_props": (                     # bigger story sets of props live in their own files
     "blossom",
     "life_lantern",
     "life_lantern_dead",

@@ -1,0 +1,32 @@
+{
+  "id": "cole",
+  "version": "1.0.0",
+  "series": "kick-grandpa",
+  "style": "style_02_roblox_like",
+  "status": "production-candidate-unapproved",
+  "body": {"rig": "R6-6joint", "type": "compact-broad", "units": "studs"},
+  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
+  "face": {"asset_id": "face-s02-f1", "family": "F1", "traits": {"brow_weight": 1.2, "lashes": false, "eye_w": 1.0, "eye_h": 0.92, "freckles": false}},
+  "skin": {"material": "skin", "color": "#D6A07A"},
+  "hair": {"asset_id": "hair-s02-kai-layered", "color": "#2E2520"},
+  "signature": "#475569",
+  "outfit": {"asset_id": "outfit-s02-vance-waistcoat", "tint": "#475569", "continuity": "slate grey vest over dark shirt"},
+  "accessories": [],
+  "personality": "Follower who piles on with Rex.",
+  "emotional_baseline": {"emotion": "annoyed", "intensity": 0.45},
+  "voice": "Non-speaking.",
+  "performance": {
+    "profile": "eager",
+    "blink_seed": 29,
+    "blink_every_s": [2.5, 4.2],
+    "reaction_delay_s": 0.08,
+    "lag": {"head": 0.025, "larm": 0.03, "rarm": 0.03},
+    "stance": {"torso.pitch": 3, "head.nod": -1},
+    "idle": {"bob_deg": 1.3, "period_s": 1.6, "glance_deg": 8},
+    "gestures": ["point", "laugh", "shove"]
+  },
+  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent"],
+  "evidence": [],
+  "dependencies": ["head-s02-h1", "face-s02-f1", "hair-s02-kai-layered", "outfit-s02-vance-waistcoat"],
+  "provenance": "Original Oddtown Studio procedural geometry and textures; no upstream or Roblox art."
+}

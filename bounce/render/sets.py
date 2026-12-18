@@ -97,6 +97,15 @@ LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long sha
     ambient=dict(color="#b48ad8", strength=0.55),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
     clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+LOOKS["dusk_clear"] = dict(    # early evening for phones: golden low sun, soft peach-to-blue sky, neutral shade (faces stay natural)
+    exposure=0.12, sat=1.05, contrast=0.05, lift=(0.012, 0.01, 0.012),
+    bloom=0.3, bloom_threshold=0.92, bloom_size=0.5,
+    haze=dict(color="#f4d2b0", start=60.0, scale=170.0, max=0.45),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=3.4, elev=18.0, az=-70.0, color="#ffd9a6", angle=2.5),
+    ambient=dict(color="#a9bcdc", strength=0.72),
+    sky=[(0.0, "#ffe2a8"), (0.06, "#ffc48a"), (0.22, "#f2a58e"), (0.55, "#7fa0d8"), (1.0, "#4f78c0")],
+    clouds=[(0.5, "#f2c6b0"), (0.75, "#fff0da")])
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 LOOKS["voxel_dawn"] = dict(    # frosty village morning: cold blue light, a low peach sun on the roofs

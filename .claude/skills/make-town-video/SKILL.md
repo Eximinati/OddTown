@@ -47,7 +47,7 @@ characters, or should I?"). Need someone who doesn't exist (a coach, a robot kid
 ## 3. Stage it: write plan.json
 
 Before the first video in a session, read:
-1. `bounce/STORY_PIPELINE.md` (all rules: hooks, sets, props, verbs, checks): the whole file.
+1. `production/workflows/staging_playbook.md` (turns each line into real body movement; read it first), then `bounce/STORY_PIPELINE.md` (all rules: hooks, sets, props, verbs, checks): the whole file.
 2. The docstring at the top of `bounce/tools/plan_story.py` (the plan.json format and every verb).
 3. `examples/demo/plan.json` (a small working example).
 4. `production/direction/performance.md`: which face, pose, gesture, camera shot and sound for what the line says.

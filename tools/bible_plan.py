@@ -165,7 +165,10 @@ def _spot(mark, taken):
     return x, y
 
 
-def _block(beat, group, place, here):
+BESIDE_ACTS = story_bible.BESIDE
+
+
+def _block(beat, group, place, here, objects=None, moves=None):
     """Version 2: where everybody stands and every walk, from the shots' blocking."""
     layout = place["layout"]
     at_now = {}                                         # character -> (x, y) as the beat plays
@@ -193,7 +196,100 @@ def _block(beat, group, place, here):
             else:
                 beat["do"].append({"who": who, "do": GAITS[r["how"]], "to": [x, y], "at": at})
             at_now[who] = (x, y)
+        if objects is not None:
+            _perform(beat, s, word, layout, objects, at_now, moves)
         word += len(s["words"].split())
+
+
+ACT_VERBS = {"trim": "trim", "push": "push_lamp", "struggle": "struggle", "jump": "jump", "cheer": "pose", "cower": "pose", "recoil": "pose"}
+ACT_POSES = {"cheer": "cheer", "cower": "cower", "recoil": "recoil"}
+GESTURES = {"cry": "cry", "laugh": "laugh", "shout": "call", "talk": "talk", "nod": "yes", "shake_head": "no", "wave": "wave"}
+
+
+def _perform(beat, s, word, layout, objects, at_now, moves):
+    """Version 3: the shot's `performance` and `object_moves` -> plan.json verbs. Whoever uses a thing stands beside it, turned to it."""
+    n = len(s["words"].split())
+    end = "w%d" % (word + n)
+    here = lambda m: _spot(layout[m], [])                                    # noqa: E731
+    spot = lambda x: here(x) if x in layout else here(objects[x]["at"]) if x in objects and objects[x].get("at") in layout else None   # noqa: E731
+    for r in s.get("performance") or []:
+        who, act = r["who"], r["act"]
+        at = "w%d" % (word + int(r.get("at", 0)))
+        thing = spot(r["with"]) if isinstance(r.get("with"), str) else None
+        if act in BESIDE_ACTS and thing:
+            side = 1.0 if thing[0] < 0 else -1.0                            # stand on the side nearer the middle of the picture
+            x, y = round(thing[0] + side * 2.4, 1), thing[1]
+            if at_now.get(who) is None or math.hypot(at_now[who][0] - x, at_now[who][1] - y) > 1.0:
+                beat["do"].append({"who": who, "do": "walk", "to": [x, y], "at": at})
+                at = "w%d+0.9" % (word + int(r.get("at", 0)))
+            beat["do"].append({"who": who, "do": "turn", "yaw": round(-55 * (-side)), "at": at})
+            at_now[who] = (x, y)
+        if act in ("dragged", "pull"):
+            x, y = spot(r["to"])
+            beat["do"].append({"who": who, "do": act, "to": [x, y], "dur": float(r.get("seconds", max(1.2, n * 0.33))), "at": at})
+            at_now[who] = (x, y)
+        elif act == "count":
+            beat["do"].append({"who": who, "do": "count", "points": [list(spot(p)) for p in r["points"]], "at": at, "until": end})
+        elif act in ("trim", "push", "struggle"):
+            beat["do"].append({"who": who, "do": ACT_VERBS[act], "at": at, "until": end})
+        elif act == "pull" or act == "dragged":
+            pass
+        elif act in ACT_POSES:
+            beat["do"].append({"who": who, "do": "pose", "pose": ACT_POSES[act], "at": at})
+        elif act == "jump":
+            beat["do"].append({"who": who, "do": "jump", "dx": 0.0, "dy": 0.0, "height": 2.0, "at": at})
+        elif act == "fall":
+            beat["do"].append({"who": who, "do": "fall_back", "at": at})
+        elif act in GESTURES:
+            beat["do"].append({"who": who, "do": "gesture", "kind": GESTURES[act], "at": at, "until": end})
+        elif act == "point" and thing:
+            beat["do"].append({"who": who, "do": "point", "xy": [thing[0], thing[1]], "at": at})
+        elif act == "look":
+            beat["do"].append({"who": who, "do": "look", "turn": round(-20 * (1 if (thing or (0, 0))[0] < at_now.get(who, (0, 0))[0] else -1)), "nod": -5, "at": at})
+        elif act == "hold":
+            beat["do"].append({"who": who, "do": "hold", "item": r["with"], "arm": "down", "at": at})
+        elif act == "sit":
+            beat["do"].append({"who": who, "do": "sit", "on": r.get("with", "floor"), "at": at})
+        elif act == "dance":                                                # the person keeps still; their shadow dances on a wall
+            x, y = at_now.get(who, (0.0, 0.0))
+            beat.setdefault("_dancers", []).append((who, word, n, x, y))
+    for r in s.get("object_moves") or []:
+        moves.append((r, word, n))
+
+
+def _object_props(beat, moves, props, layout, objects, known, at_now):
+    """Version 3: paths and show / hide for the props that move, and the shadow dancers."""
+    out = []
+    for r, word, n in moves:
+        key = _prop_for(objects[r["object"]]["name"], known)
+        if key is None:
+            continue
+        def pos(m, default):
+            if isinstance(m, str) and m.startswith("hand:"):
+                x, y = (beat["place"].get(m[5:]) or [default[0], default[1]])[:2]
+                return (x + 0.8, y, 2.6)
+            return (*_spot(layout[m], []), 0.0) if m in layout else (*default, 0.0)
+        a, b = pos(r.get("from"), (0.0, 1.0)), pos(r.get("to"), (0.0, 1.0))
+        t0, t1 = "w%d" % (word + int(r.get("at", 0))), "w%d" % (word + n)
+        p = dict(props.get(key) or {"prop": key, "pos": [a[0], a[1], a[2]]})
+        how = r["how"]
+        if how in ("rolls", "slides", "falls", "flies", "moves"):
+            lift = 0.9 if how in ("rolls", "falls") else 0.0
+            p["path"] = [[t0, a[0], a[1], 0, a[2]], [t0 + "+0.5", (a[0] * 2 + b[0]) / 3, (a[1] * 2 + b[1]) / 3, 0, lift], [t1, b[0], b[1], 0, b[2]]]
+            p["show"] = t0
+        elif how == "appears":
+            p["show"] = t0
+        elif how in ("vanishes", "snaps"):
+            p["hide"] = t0
+        elif how == "swings":
+            p["path"] = [[t0, a[0], a[1], 90, a[2], 0]] + [["%s+%.1f" % (t0, 0.4 * i), a[0], a[1], 90, a[2], (35 if i % 2 else -35)] for i in range(1, 6)]
+        props[key] = p
+    for who, word, n, x, y in beat.pop("_dancers", []):
+        out.append({"prop": "shadow_wall", "pos": [round(x - 3.0, 1), round(y - 0.3, 1), 0]})
+        for i in range(int(n * 0.33 / 0.34) + 1):
+            out.append({"prop": "shadow_kid_" + "abc"[i % 3], "pos": [round(x - 3.0, 1), round(y, 1), 0],
+                        "show": "w%d+%.2f" % (word, i * 0.34), "hide": "w%d+%.2f" % (word, (i + 1) * 0.34)})
+    return out
 
 
 def _prop_spot(key, group, named, known, beat, set_name, k):
@@ -243,7 +339,8 @@ def draft(clip, cast, sets):
         raise ValueError("not in the story bible: %s (characters: %s; places: %s)" % (", ".join(wrong), ", ".join(ids), ", ".join(places)))
     known, notes, beats, mood, first_mood = _props_known(), [], [], None, None
     named = {o["id"]: o["name"] for o in data.get("objects") or []}
-    v2 = data.get("version") == 2
+    v2 = data.get("version") in (2, 3)
+    objects = {o["id"]: o for o in data.get("objects") or []}
     set_of = {}
     for loc in places:
         name = sets.get(loc, loc)
@@ -261,7 +358,11 @@ def draft(clip, cast, sets):
                 "do": [], "shots": [], "story": []}
         if v2:
             beat["life"] = list(places[loc]["extras"])
-            _block(beat, group, places[loc], here)
+            town_people = len(places[loc].get("background_people") or [])
+            if sum(beat["life"]) < town_people:               # version 3: every named town person is somebody on screen
+                beat["life"][0] += town_people - sum(beat["life"])
+            moves = []
+            _block(beat, group, places[loc], here, objects if data.get("version") == 3 else None, moves)
         light = _first(LIGHTS, group[0]["time_weather"]) or _first(LIGHTS, places[loc]["lighting"]) or "bright_everyday"
         beat["lighting"] = light
         cue = next((s["music"] for s in group if s["music"]), None)
@@ -316,10 +417,16 @@ def draft(clip, cast, sets):
             beat["sfx"] = sfx
         if fx:
             beat["fx"] = fx
+        if v2 and data.get("version") == 3:
+            extra = _object_props(beat, moves, props, places[loc]["layout"], objects, known, None)
+            props = {**props, **{"%s#%d" % (e["prop"], i): e for i, e in enumerate(extra)}}
         if props:
             beat["props"] = list(props.values())
         beats.append(beat)
     plan = {"from_bible": True, "acting": 2, "cast": dict(cast), "beats": beats}
+    sizes = {c["id"]: story_bible.HEIGHTS[c["height"]] for c in data["characters"] if c.get("height") in story_bible.HEIGHTS}
+    if any(v != 1.0 for v in sizes.values()):
+        plan["scale"] = sizes
     if first_mood:
         plan["music"] = first_mood
     elif cues:
@@ -438,7 +545,7 @@ def gaps(clip):
             found["effects"] = "the story has visual effects in %d shots and this video has %d" % (want, have)
         if beats and not any(b.get("lighting") or b.get("look") for b in beats):
             found["lighting"] = "the story describes the light and no beat has a \"lighting\""
-        if data.get("version") == 2 and beats:
+        if data.get("version") in (2, 3) and beats:
             verbs = [d.get("do") for b in beats for d in b.get("do") or []]
             want = sum(1 for s in shots for r in s.get("blocking") or [] if r.get("how") != "still")
             have = sum(1 for v in verbs if v in ("walk", "run", "scurry", "carry", "backwards", "jump", "ride", "slide"))

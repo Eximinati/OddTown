@@ -58,6 +58,18 @@ class Set:
         return K.loft(self.col, self.name + "_c", [(x, y, z, r, r), (x, y, z + h, r if r2 is None else r2, r if r2 is None else r2)],
                       self.mat(color, **kw), sides=sides, smooth=False)
 
+    def gable(self, at, size, color):
+        """A smooth pitched roof: the ridge runs along x, the sloped sides face +y and -y, a triangle closes each end.
+        at = middle of the bottom, size = (width x, depth y, ridge height)."""
+        x, y, z = self._p(at)
+        hx, hy, rh = size[0] / 2, size[1] / 2, size[2]
+        bm = bmesh.new()
+        v = lambda px, py, pz: bm.verts.new((x + px, y + py, z + pz))                # noqa: E731
+        b0, b1, b2, b3, r0, r1 = v(-hx, -hy, 0), v(hx, -hy, 0), v(hx, hy, 0), v(-hx, hy, 0), v(-hx, 0, rh), v(hx, 0, rh)
+        for f in ((b0, b1, r1, r0), (b2, b3, r0, r1), (b3, b0, r0), (b1, b2, r1)):
+            bm.faces.new(f)
+        return K.obj(self.col, self.name + "_roof", bm, self.mat(color, rough=0.6), smooth=False)
+
     def disc(self, at, radius, material, sides=48):
         """A flat disc facing the camera (+y)."""
         x, y, z = self._p(at)

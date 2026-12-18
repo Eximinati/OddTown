@@ -30,6 +30,8 @@ Put only story facts in the brief. No cast list, no sets, no "keep it simple". F
 
 ## 2. Run the novelist
 
+No helper agents in your tool (Codex, OpenCode, Antigravity, Cursor)? Run `python tools/novelist.py <name> --with codex|opencode|agy` (the tool you are in). It starts a fresh copy of that AI for the story only, checks the result and sends problems back once. Without `--with` it prints what to paste into a new, empty chat. Never write the story in the chat that has been reading the engine.
+
 Use the Agent tool with `subagent_type: "oddtown-novelist"` and a prompt that names the clip: "Write the story bible
 for bounce/clips/<name>/. Read bible/brief.md first." If that agent type is not listed (it is loaded when the session
 starts), run a general-purpose agent told to read `.claude/agents/oddtown-novelist.md` and follow it exactly. Tools
@@ -117,3 +119,7 @@ Format: the docstring of `bounce/tools/plan_story.py`. Keep the shot order, word
 Shot times are provisional until the voice exists; the word timings then place them. When `make_video.py check`
 forces a change that alters what a shot shows, tell the user which shot and why. Then continue with
 `production/workflows/video.md`.
+
+## Acting in the shot list (version 3)
+
+Every shot says what each body does (`performance`: act, with, to, gesture) and what each prop does (`object_moves`), and a prop must be on screen before it pays off. `bible check` refuses a shot whose words name an action nobody performs. `bible plan` turns them into movement; see `production/workflows/staging_playbook.md`.

@@ -9,7 +9,7 @@
     python make_video.py check <name>                           every beat: picture matches the line, collisions
                                                                 (incl. extras/creatures), hook motion, cut rate,
                                                                 camera (back of head, blocked, tiny, edge, inside)
-    python make_video.py preview <name>                         540x960 render + contact sheets (fast)
+    python make_video.py preview <name>                         360x640 render + contact sheets (fast; --profile preview = 540x960)
     python make_video.py final <name>                           1080x1920 final -> bounce/clips/<name>/out.mp4
     python make_video.py cast                                   list the characters you can use
     python make_video.py demo [--final]                         make the built-in test video (checks everything works)
@@ -405,7 +405,7 @@ def _require_1080p_authorization(a):
     if not getattr(a, "authorize_1080p", False):
         sys.exit("final draws the full size (1080x1920, or 1920x1080 for a 16:9 project). That can take hours, so it needs your say-so. "
                  "How long on this computer:  python tools/oddtown.py estimate %s --res 1080x1920\n"
-                 "Use  preview  (540x960) or  preview --profile draft  (360x640) for now. When you have decided to draw the full size, "
+                 "Use  preview  (360x640) or  preview --profile preview  (540x960) for now. When you have decided to draw the full size, "
                  "add  --authorize-1080p." % a.name)
 
 
@@ -507,7 +507,7 @@ def main():
     ap.add_argument("--captions", choices=["word", "phrase", "hybrid"], help="preview/final/post: caption style (default word)")
     ap.add_argument("--cap-placement", choices=["auto", "fixed"], help="preview/final/post: caption placement")
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
-    ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640, preview = 540x960 (default)")
+    ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640 (default), preview = 540x960")
     ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
                     help="preview/final/post: commercial stops on any asset not cleared in assets/manifest.json "
@@ -541,8 +541,8 @@ def main():
     elif a.cmd == "preview":
         if not a.list_changes:
             _require_story_bible(a.name, final=False)
-        res, samples = PROFILES[a.profile or "preview"]
-        res = res_for(a.profile or "preview", a.name)
+        res, samples = PROFILES[a.profile or "draft"]
+        res = res_for(a.profile or "draft", a.name)
         _render(a, ["--res", res, "--samples", samples, "--jobs", str(a.jobs or "4")])   # --jobs 2 halves the memory (each Blender job holds about 1.3 GB)
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])

@@ -1,0 +1,35 @@
+{
+ "use": "Earth Clouds: a cloud deck above a flat silver sea, slender towers standing up through the clouds. Moon Duty.",
+ "look": "day",
+ "surface": "concrete",
+ "ambience": [
+  "amb_suburb",
+  30
+ ],
+ "stage": {
+  "x": [
+   -4.5,
+   4.5
+  ],
+  "y": [
+   -6,
+   7
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -5,
+   -11,
+   15
+  ],
+  [
+   5,
+   -11,
+   -15
+  ]
+ ],
+ "style": "style_03",
+ "obstacles": [],
+ "open_air": true
+}

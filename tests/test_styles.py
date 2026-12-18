@@ -27,7 +27,7 @@ class Registry(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
 
     def test_every_character_names_its_body_and_moves_its_own_way(self):
-        jointed = {"s01:bram", "s03:liora", "s04:bolt", "s05:rook", "s06:vesper"}     # the storybook designs
+        jointed = {"s01:bram", "s01:ilan", "s03:liora", "s04:bolt", "s05:rook", "s06:vesper"}     # the storybook designs
         jointed |= {"s08:%s" % c for c in ("tao", "mei", "bo", "lin", "pomp", "gahm")}     # the peak sect
         for avatar in styles.all_avatars(ROOT):
             r = record(avatar)

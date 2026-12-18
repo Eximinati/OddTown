@@ -653,7 +653,10 @@ for i, fr in enumerate(frames):
     for name, st in fr["actors"].items():
         rig = rigs[name]
         r = rig["root"]
-        r.location = st["loc"]
+        sc = st.get("scale", 1.0)                           # a smaller or taller body: the feet stay on the floor
+        r.location = (st["loc"][0], st["loc"][1], st["loc"][2] * sc)
+        r.scale = (sc, sc, sc)
+        r.keyframe_insert("scale", frame=f)
         r.rotation_euler = (0, 0, st["yaw"])
         r.keyframe_insert("location", frame=f)
         r.keyframe_insert("rotation_euler", frame=f)

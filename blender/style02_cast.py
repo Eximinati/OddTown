@@ -76,6 +76,14 @@ def import_cast(cast_id, name=None, face_path=None, accessories=None):
     if missing:
         raise ValueError("outfit %s has no mesh for %s" % (rec["outfit"]["asset_id"], missing))
 
+    tint = rec["outfit"].get("tint")          # optional colour for the top (torso and arms)
+    if tint:
+        mat = style02_wardrobe._flat("Tint", "cotton", tint)
+        for part in ("Torso", "Left Arm", "Right Arm"):
+            for ob in outfit.get(part, [])[:1]:
+                if ob.data.materials:
+                    ob.data.materials[0] = mat
+
     root = _empty(name + "_root", col)
     joints, parts = {}, {}
     for part in PARTS:

@@ -1,0 +1,3 @@
+{"use": "warm front room with a shuttered window, a stool, a shelf of lamp wicks and a bowl of apples",
+ "look": "room", "surface": "wood", "ambience": ["amb_room", 30], "open_air": false, "style": "style_02",
+ "stage": {"x": [-6, 6], "y": [-2, 6]}, "lanes": [], "spots": [], "obstacles": []}

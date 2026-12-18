@@ -49,7 +49,7 @@ If your tool lists no skills, nothing is lost: open the SKILL.md file yourself a
 | the skill says | if your tool does not have that |
 |---|---|
 | `AskUserQuestion` | ask in chat, with numbered options, and wait for the answer |
-| the `oddtown-novelist` agent / Agent tool / `subagent_type` | read `.claude/agents/oddtown-novelist.md` and do that job yourself, as its own pass, without opening engine files until it is written |
+| the `oddtown-novelist` agent / Agent tool / `subagent_type` | run `python tools/novelist.py <clip> --with codex` (or `opencode`, `agy`, `claude`: the tool you are in). It starts a fresh AI that has not seen the engine. In Cursor or if that fails, leave out `--with`: it prints what to paste into a new, empty chat. Do not write the story in this chat |
 | `SendMessage` to that agent | do the fix yourself in the same way |
 | `run_in_background` | run the render in a normal long-running terminal and wait for it; do not start a second one |
 | "Read the image" / look at a sheet | open the PNG or JPG with your image tool; if you cannot see images, give the user the path and ask them to look |
@@ -64,6 +64,7 @@ If your tool lists no skills, nothing is lost: open the SKILL.md file yourself a
 ## Style 02 production candidates (Phase 1A, unapproved)
 - Cast `s02:kai`, `s02:nora`, `s02:vance` (records `assets/style02/cast/`). Faces `bounce/core/face_state.py`; movement `bounce/moves/persona.py`; loader `blender/style02_cast.py`; interfaces `docs/phase_1a/CONTRACTS.md`.
 - Acting and camera for any line (read before staging): `production/direction/performance.md`.
+- Staging the bible into plan.json (recipes for trims, counts, drags, struggles, shadows; look at frame strips, `check` cannot see acting): `production/workflows/staging_playbook.md`.
 - Extra plan verbs: `gesture` (talk, call, laugh, cry, ...), `gaze`, `say` (that actor's dialogue only, never narration), `accent`, `pose: fear|cheer`; chalk words: `"style": "chalk"` on a sign; System windows: `"follow": "<actor>"` (above a head) or `"hud": true` (top of screen) on a sign (`bounce/STORY_PIPELINE.md`).
 - Checks: `python -m unittest discover tests`, `python tools/check_clearance.py <clip>`.
 

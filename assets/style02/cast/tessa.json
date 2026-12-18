@@ -1,0 +1,32 @@
+{
+  "id": "tessa",
+  "version": "1.0.0",
+  "series": "kick-grandpa",
+  "style": "style_02_roblox_like",
+  "status": "production-candidate-unapproved",
+  "body": {"rig": "R6-6joint", "type": "compact-broad", "units": "studs"},
+  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
+  "face": {"asset_id": "face-s02-f1", "family": "F1", "traits": {"brow_weight": 0.9, "lashes": true, "eye_w": 1.04, "eye_h": 1.04, "freckles": true}},
+  "skin": {"material": "skin", "color": "#DFA984"},
+  "hair": {"asset_id": "hair-s02-long-layered", "color": "#3B2820"},
+  "signature": "#EAB308",
+  "outfit": {"asset_id": "outfit-s02-kai-hoodie", "tint": "#EAB308", "continuity": "bright yellow windbreaker hoodie"},
+  "accessories": [{"asset_id": "acc-s02-headphones-neck", "wear": "always", "default": true}],
+  "personality": "Lobby bystander who laughs at first, then warms up and waves back.",
+  "emotional_baseline": {"emotion": "neutral", "intensity": 0.4},
+  "voice": "Non-speaking.",
+  "performance": {
+    "profile": "observant",
+    "blink_seed": 41,
+    "blink_every_s": [2.6, 4.4],
+    "reaction_delay_s": 0.1,
+    "lag": {"head": 0.025, "larm": 0.035, "rarm": 0.035},
+    "stance": {"torso.pitch": 1, "head.nod": 0},
+    "idle": {"bob_deg": 1.0, "period_s": 2.0, "glance_deg": 7},
+    "gestures": ["laugh", "wave", "fold_arms"]
+  },
+  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent"],
+  "evidence": [],
+  "dependencies": ["head-s02-h1", "face-s02-f1", "hair-s02-long-layered", "outfit-s02-kai-hoodie", "acc-s02-headphones-neck"],
+  "provenance": "Original Oddtown Studio procedural geometry and textures; no upstream or Roblox art."
+}

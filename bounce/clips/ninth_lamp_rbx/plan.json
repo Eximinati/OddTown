@@ -1,0 +1,4258 @@
+{
+ "from_bible": true,
+ "acting": 2,
+ "cast": {
+  "mara": "s02:mara",
+  "finn": "s02:finn"
+ },
+ "beats": [
+  {
+   "text": "In this town, Pine Street has eight lamps. Count nine, and it takes your shadow. Mara trims the real lamps every dusk, while her little brother Finn counts them.",
+   "set": "pine_street",
+   "place": {
+    "mara": [
+     2.6,
+     1.6,
+     24
+    ],
+    "finn": [
+     -2.1,
+     3.4,
+     -8
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "happy"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "happy"
+    },
+    {
+     "who": "finn",
+     "do": "hold",
+     "at": "w0",
+     "item": "red_ball",
+     "arm": "down",
+     "until": "w22"
+    },
+    {
+     "who": "mara",
+     "do": "walk",
+     "at": "w0",
+     "to": [
+      2.3,
+      2.0
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "turn",
+     "at": "w14",
+     "yaw": 58
+    },
+    {
+     "who": "finn",
+     "do": "jump",
+     "at": "w0",
+     "dx": 0.0,
+     "dy": 0.0,
+     "height": 3.0
+    },
+    {
+     "who": "mara",
+     "do": "trim",
+     "at": "w15",
+     "until": "w22"
+    },
+    {
+     "who": "mara",
+     "do": "hide",
+     "at": "w22"
+    },
+    {
+     "who": "finn",
+     "do": "walk",
+     "at": "w20",
+     "to": [
+      -1.2,
+      4.6
+     ]
+    },
+    {
+     "who": "finn",
+     "do": "turn",
+     "at": "w21",
+     "yaw": 0
+    },
+    {
+     "who": "finn",
+     "do": "count",
+     "at": "w22",
+     "points": [
+      [
+       4.2,
+       -1.0
+      ],
+      [
+       1.4,
+       -1.0
+      ],
+      [
+       -1.4,
+       -1.0
+      ],
+      [
+       -4.2,
+       -1.0
+      ],
+      [
+       4.2,
+       -7.0
+      ],
+      [
+       1.4,
+       -7.0
+      ],
+      [
+       -1.4,
+       -7.0
+      ],
+      [
+       -4.2,
+       -7.0
+      ]
+     ],
+     "until": "w29"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w22",
+     "face": "joy"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.0,
+      20.0,
+      8.5
+     ],
+     "to": [
+      0.0,
+      -2.0,
+      4.6
+     ],
+     "fov": 50,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": "w8",
+     "cam": [
+      0.0,
+      17.0,
+      7.0
+     ],
+     "to": [
+      -0.6,
+      -3.0,
+      8.4
+     ],
+     "fov": 36,
+     "move": "push",
+     "amount": 0.12
+    },
+    {
+     "at": "w12",
+     "cam": [
+      1.2,
+      15.0,
+      6.0
+     ],
+     "to": [
+      1.0,
+      2.0,
+      4.6
+     ],
+     "fov": 38,
+     "move": "push",
+     "amount": 0.06
+    },
+    {
+     "at": "w15",
+     "cam": [
+      1.2,
+      15.0,
+      5.6
+     ],
+     "to": [
+      1.4,
+      1.8,
+      4.8
+     ],
+     "fov": 34,
+     "move": "push",
+     "amount": 0.08
+    },
+    {
+     "at": "w22",
+     "cam": [
+      0.0,
+      15.0,
+      6.0
+     ],
+     "to": [
+      0.0,
+      -3.0,
+      6.0
+     ],
+     "fov": 46,
+     "move": "push",
+     "amount": 0.04
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "shutters slam one after another from back to front like a falling row of dominoes; the baker and neighbours run indoors; the Tall Guest takes three long stilt steps out from behind the pine and freezes in line with the lamps",
+     "framing": "the whole street running away from us: eight warm lamps in two rows, fountain mid-distance, moon top, townsfolk in foreground; far end: the tall unlit post striding out from behind the pine",
+     "background": "cat sprints along the wall, washing flaps, fog rolls toward the camera",
+     "blocking": [
+      "guest: walk from far_end to ninth_base"
+     ],
+     "interactions": [
+      "guest + leaning pine: brushes past it so the branches shake"
+     ]
+    },
+    {
+     "at": "w8",
+     "action": "a neighbour's shutter slams beside the board, the board swings on its nail cord, the camera pushes into the painted ninth post",
+     "framing": "the painted warning board fills the frame: nine posts and the little person with the pulled shadow; a lamp's warm light across it",
+     "background": "a hand yanking the shutter closed at the frame edge, moth fluttering past",
+     "blocking": []
+    },
+    {
+     "at": "w15",
+     "action": "Mara rises on her toes, hooks the lantern with the brass pole, draws it down to peer at the flame, then taps the pole twice on the stone and rocks back on her heels",
+     "framing": "Mara left of centre under lamp eight, the chain and latch large in the foreground, warm street and moon behind",
+     "background": "moths circle, the last shutter claps",
+     "blocking": [
+      "mara: stays at lamp_eight"
+     ],
+     "interactions": [
+      "mara + lamp eight lantern: hooks its ring with the pole and lowers it a little to check the wick"
+     ]
+    },
+    {
+     "at": "w22",
+     "action": "Finn hops crack to crack from the fountain toward us, holding up fingers one at a time, tongue out, sleeves flapping, red ball tucked under his arm",
+     "framing": "Finn centre, facing us, lamps receding behind him",
+     "background": "cat watches from the wall, fountain trickles",
+     "blocking": [
+      "finn: hop from house_door to street_middle"
+     ],
+     "interactions": [
+      "finn + red ball: clamps it under one arm while counting on the other hand"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    2
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "thud",
+     "w9",
+     0.8
+    ],
+    [
+     "click",
+     "w19",
+     0.7
+    ],
+    [
+     "sparkle",
+     "w19",
+     0.4
+    ],
+    [
+     "ding",
+     "w22+0.00",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+0.23",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+0.46",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+0.69",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+0.92",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+1.15",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+1.38",
+     0.35
+    ],
+    [
+     "ding",
+     "w22+1.61",
+     0.35
+    ]
+   ],
+   "props": [
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       55
+      ],
+      [
+       "w2",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -45
+      ],
+      [
+       "w4",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       35
+      ],
+      [
+       "w6",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -25
+      ],
+      [
+       "w8",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       12
+      ]
+     ]
+    },
+    {
+     "prop": "num9",
+     "pos": [
+      -0.6,
+      -3.0,
+      8.6
+     ],
+     "scale": 1.5,
+     "show": "w9",
+     "path": [
+      [
+       "w9",
+       -0.6,
+       -3.0,
+       0,
+       8.6,
+       0,
+       0.30000000000000004
+      ],
+      [
+       "w9+0.12",
+       -0.6,
+       -3.0,
+       0,
+       8.6,
+       0,
+       2.0250000000000004
+      ],
+      [
+       "w9+0.25",
+       -0.6,
+       -3.0,
+       0,
+       8.6,
+       0,
+       1.5
+      ]
+     ],
+     "hide": "w12"
+    },
+    {
+     "prop": "red_ball",
+     "pos": [
+      -3.2,
+      3.6,
+      0
+     ],
+     "show": "w22"
+    },
+    {
+     "prop": "trim_lamp_off",
+     "pos": [
+      0.4,
+      2.2,
+      0
+     ],
+     "hide": "w19"
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      0.4,
+      2.2,
+      0
+     ],
+     "show": "w19",
+     "hide": "w22"
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      4.2,
+      -1.0,
+      0
+     ],
+     "scale": 0.72,
+     "show": "w22"
+    },
+    {
+     "prop": "num1",
+     "pos": [
+      4.2,
+      0.0,
+      6.04
+     ],
+     "scale": 2.1,
+     "show": "w22+0.00",
+     "path": [
+      [
+       "w22+0.00",
+       4.2,
+       0.0,
+       0,
+       6.04,
+       0,
+       0.42000000000000004
+      ],
+      [
+       "w22+0.00+0.12",
+       4.2,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.8350000000000004
+      ],
+      [
+       "w22+0.00+0.25",
+       4.2,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.1
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      1.4,
+      -1.0,
+      0
+     ],
+     "scale": 0.72,
+     "show": "w22"
+    },
+    {
+     "prop": "num2",
+     "pos": [
+      1.4,
+      0.0,
+      6.04
+     ],
+     "scale": 2.1,
+     "show": "w22+0.23",
+     "path": [
+      [
+       "w22+0.23",
+       1.4,
+       0.0,
+       0,
+       6.04,
+       0,
+       0.42000000000000004
+      ],
+      [
+       "w22+0.23+0.12",
+       1.4,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.8350000000000004
+      ],
+      [
+       "w22+0.23+0.25",
+       1.4,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.1
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      -1.4,
+      -1.0,
+      0
+     ],
+     "scale": 0.72,
+     "show": "w22"
+    },
+    {
+     "prop": "num3",
+     "pos": [
+      -1.4,
+      0.0,
+      6.04
+     ],
+     "scale": 2.1,
+     "show": "w22+0.46",
+     "path": [
+      [
+       "w22+0.46",
+       -1.4,
+       0.0,
+       0,
+       6.04,
+       0,
+       0.42000000000000004
+      ],
+      [
+       "w22+0.46+0.12",
+       -1.4,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.8350000000000004
+      ],
+      [
+       "w22+0.46+0.25",
+       -1.4,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.1
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      -4.2,
+      -1.0,
+      0
+     ],
+     "scale": 0.72,
+     "show": "w22"
+    },
+    {
+     "prop": "num4",
+     "pos": [
+      -4.2,
+      0.0,
+      6.04
+     ],
+     "scale": 2.1,
+     "show": "w22+0.69",
+     "path": [
+      [
+       "w22+0.69",
+       -4.2,
+       0.0,
+       0,
+       6.04,
+       0,
+       0.42000000000000004
+      ],
+      [
+       "w22+0.69+0.12",
+       -4.2,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.8350000000000004
+      ],
+      [
+       "w22+0.69+0.25",
+       -4.2,
+       0.0,
+       0,
+       6.04,
+       0,
+       2.1
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      4.2,
+      -7.0,
+      0
+     ],
+     "scale": 1.25,
+     "show": "w22"
+    },
+    {
+     "prop": "num5",
+     "pos": [
+      4.2,
+      -6.0,
+      9.75
+     ],
+     "scale": 2.5,
+     "show": "w22+0.92",
+     "path": [
+      [
+       "w22+0.92",
+       4.2,
+       -6.0,
+       0,
+       9.75,
+       0,
+       0.5
+      ],
+      [
+       "w22+0.92+0.12",
+       4.2,
+       -6.0,
+       0,
+       9.75,
+       0,
+       3.375
+      ],
+      [
+       "w22+0.92+0.25",
+       4.2,
+       -6.0,
+       0,
+       9.75,
+       0,
+       2.5
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      1.4,
+      -7.0,
+      0
+     ],
+     "scale": 1.25,
+     "show": "w22"
+    },
+    {
+     "prop": "num6",
+     "pos": [
+      1.4,
+      -6.0,
+      9.75
+     ],
+     "scale": 2.5,
+     "show": "w22+1.15",
+     "path": [
+      [
+       "w22+1.15",
+       1.4,
+       -6.0,
+       0,
+       9.75,
+       0,
+       0.5
+      ],
+      [
+       "w22+1.15+0.12",
+       1.4,
+       -6.0,
+       0,
+       9.75,
+       0,
+       3.375
+      ],
+      [
+       "w22+1.15+0.25",
+       1.4,
+       -6.0,
+       0,
+       9.75,
+       0,
+       2.5
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      -1.4,
+      -7.0,
+      0
+     ],
+     "scale": 1.25,
+     "show": "w22"
+    },
+    {
+     "prop": "num7",
+     "pos": [
+      -1.4,
+      -6.0,
+      9.75
+     ],
+     "scale": 2.5,
+     "show": "w22+1.38",
+     "path": [
+      [
+       "w22+1.38",
+       -1.4,
+       -6.0,
+       0,
+       9.75,
+       0,
+       0.5
+      ],
+      [
+       "w22+1.38+0.12",
+       -1.4,
+       -6.0,
+       0,
+       9.75,
+       0,
+       3.375
+      ],
+      [
+       "w22+1.38+0.25",
+       -1.4,
+       -6.0,
+       0,
+       9.75,
+       0,
+       2.5
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_on",
+     "pos": [
+      -4.2,
+      -7.0,
+      0
+     ],
+     "scale": 1.25,
+     "show": "w22"
+    },
+    {
+     "prop": "num8",
+     "pos": [
+      -4.2,
+      -6.0,
+      9.75
+     ],
+     "scale": 2.5,
+     "show": "w22+1.61",
+     "path": [
+      [
+       "w22+1.61",
+       -4.2,
+       -6.0,
+       0,
+       9.75,
+       0,
+       0.5
+      ],
+      [
+       "w22+1.61+0.12",
+       -4.2,
+       -6.0,
+       0,
+       9.75,
+       0,
+       3.375
+      ],
+      [
+       "w22+1.61+0.25",
+       -4.2,
+       -6.0,
+       0,
+       9.75,
+       0,
+       2.5
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "motes",
+     "at": "w15",
+     "on": "mara"
+    }
+   ]
+  },
+  {
+   "text": "She swings lamp eight by its chain, and Finn's shadow dances across the stones. \"Again!\"",
+   "set": "pine_street",
+   "place": {
+    "mara": [
+     2.6,
+     -1.9,
+     -30
+    ],
+    "finn": [
+     -0.9,
+     1.0,
+     -6
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "grin"
+    },
+    {
+     "who": "mara",
+     "do": "push_lamp",
+     "at": "w0",
+     "until": "w14"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "happy"
+    },
+    {
+     "who": "finn",
+     "do": "hold",
+     "at": "w0",
+     "item": "red_ball",
+     "arm": "down"
+    },
+    {
+     "who": "finn",
+     "do": "look",
+     "at": "w2",
+     "turn": 30
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w7",
+     "face": "shock"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w14",
+     "face": "joy"
+    },
+    {
+     "who": "finn",
+     "do": "say",
+     "at": "w14",
+     "until": "w15"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      3.0,
+      14.0,
+      5.4
+     ],
+     "to": [
+      2.6,
+      -1.4,
+      4.8
+     ],
+     "fov": 38,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w7",
+     "cam": [
+      -1.4,
+      13.0,
+      4.6
+     ],
+     "to": [
+      -2.0,
+      -1.5,
+      3.8
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.06
+    },
+    {
+     "at": "w14",
+     "cam": [
+      -0.4,
+      9.0,
+      3.4
+     ],
+     "to": [
+      -0.9,
+      1.0,
+      3.0
+     ],
+     "fov": 34,
+     "move": "push",
+     "amount": 0.06
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mara glances at Finn, grips the chain with both hands, leans her whole body back, and lets the lantern go in a wide swing; Finn drops the ball to his feet and crouches ready",
+     "framing": "Mara left with the chain, lantern sweeping across the top of the frame, Finn centre",
+     "background": "the warm light sweeps across the house fronts",
+     "blocking": [
+      "mara: stays at lamp_eight",
+      "finn: stays at street_middle"
+     ],
+     "interactions": [
+      "mara + iron chain and latch: pulls the chain aside and releases it so the lantern swings"
+     ]
+    },
+    {
+     "at": "w7",
+     "action": "Finn throws both arms up, wiggles his hips and stamps; the long shadow swings with the lantern and dances with him; Mara shifts her weight side to side in time",
+     "framing": "looking down: Finn small and yellow, his giant crisp shadow sweeping left and right over the cobbles, Mara at frame left",
+     "background": "cat bats at a moving shadow",
+     "blocking": [
+      "finn: stays at street_middle",
+      "mara: stays at lamp_eight"
+     ],
+     "interactions": [
+      "finn + eight lamp posts: dances in the moving light of lamp eight"
+     ]
+    },
+    {
+     "at": "w14",
+     "action": "the warm light on the wall behind him sways smaller and smaller until it hangs still; Finn looks at it, then bounces up into frame, both sleeves flung high, begging for another swing",
+     "framing": "Finn's face fills the frame, warm light crossing it",
+     "background": "lantern light on the wall settling to a stop",
+     "blocking": [
+      "finn: stays at street_middle"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "metal",
+     "w0",
+     0.5
+    ],
+    [
+     "whoosh",
+     "w0",
+     0.5
+    ]
+   ],
+   "props": [
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       38
+      ],
+      [
+       "w2",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -38
+      ],
+      [
+       "w4",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       38
+      ],
+      [
+       "w6",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -38
+      ],
+      [
+       "w8",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       38
+      ],
+      [
+       "w10",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -38
+      ],
+      [
+       "w12",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       38
+      ],
+      [
+       "w14",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -38
+      ]
+     ]
+    },
+    {
+     "prop": "shadow_wall",
+     "pos": [
+      -3.2,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "shadow_kid_a",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0",
+     "hide": "w0+0.34"
+    },
+    {
+     "prop": "shadow_kid_b",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+0.34",
+     "hide": "w0+0.68"
+    },
+    {
+     "prop": "shadow_kid_c",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+0.68",
+     "hide": "w0+1.02"
+    },
+    {
+     "prop": "shadow_kid_a",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+1.02",
+     "hide": "w0+1.36"
+    },
+    {
+     "prop": "shadow_kid_b",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+1.36",
+     "hide": "w0+1.70"
+    },
+    {
+     "prop": "shadow_kid_c",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+1.70",
+     "hide": "w0+2.04"
+    },
+    {
+     "prop": "shadow_kid_a",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+2.04",
+     "hide": "w0+2.38"
+    },
+    {
+     "prop": "shadow_kid_b",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+2.38",
+     "hide": "w0+2.72"
+    },
+    {
+     "prop": "shadow_kid_c",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+2.72",
+     "hide": "w0+3.06"
+    },
+    {
+     "prop": "shadow_kid_a",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+3.06",
+     "hide": "w0+3.40"
+    },
+    {
+     "prop": "shadow_kid_b",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+3.40",
+     "hide": "w0+3.74"
+    },
+    {
+     "prop": "shadow_kid_c",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+3.74",
+     "hide": "w0+4.08"
+    },
+    {
+     "prop": "shadow_kid_a",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+4.08",
+     "hide": "w0+4.42"
+    },
+    {
+     "prop": "shadow_kid_b",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+4.42",
+     "hide": "w0+4.76"
+    },
+    {
+     "prop": "shadow_kid_c",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+4.76",
+     "hide": "w0+5.10"
+    },
+    {
+     "prop": "shadow_kid_a",
+     "pos": [
+      -3.2,
+      -2.2,
+      0
+     ],
+     "show": "w0+5.10",
+     "hide": "w0+5.44"
+    }
+   ]
+  },
+  {
+   "text": "But his red ball rolls away. \"Mara, look! I can count to nine!\" Mara's smile drops.",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -0.6,
+     1.4,
+     -6
+    ],
+    "mara": [
+     3.6,
+     -0.6,
+     8
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w2",
+     "face": "shock"
+    },
+    {
+     "who": "finn",
+     "do": "look",
+     "at": "w3",
+     "turn": -30,
+     "nod": 20
+    },
+    {
+     "who": "finn",
+     "do": "run",
+     "at": "w3",
+     "to": [
+      -2.0,
+      1.4
+     ]
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w6",
+     "face": "grin"
+    },
+    {
+     "who": "finn",
+     "do": "say",
+     "at": "w6",
+     "until": "w13"
+    },
+    {
+     "who": "finn",
+     "do": "hold",
+     "at": "w0",
+     "item": "red_ball",
+     "arm": "down",
+     "until": "w2"
+    },
+    {
+     "who": "finn",
+     "do": "count",
+     "at": "w8",
+     "points": [
+      [
+       -1.0,
+       -5.0
+      ],
+      [
+       -2.5,
+       -4.0
+      ],
+      [
+       -4.6,
+       -2.5
+      ]
+     ],
+     "until": "w13"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "happy"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w13",
+     "face": "terror"
+    },
+    {
+     "who": "mara",
+     "do": "pose",
+     "at": "w14",
+     "pose": "recoil"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      -0.5,
+      13.0,
+      4.5
+     ],
+     "to": [
+      -1.6,
+      0.6,
+      2.4
+     ],
+     "fov": 40,
+     "move": "hold",
+     "amount": 0.0
+    },
+    {
+     "at": "w6",
+     "cam": [
+      1.5,
+      11.0,
+      4.0
+     ],
+     "to": [
+      -1.8,
+      1.0,
+      3.2
+     ],
+     "fov": 38,
+     "move": "hold",
+     "amount": 0.0
+    },
+    {
+     "at": "w8",
+     "cam": [
+      -1.5,
+      22.0,
+      9.0
+     ],
+     "to": [
+      -4.4,
+      -2.0,
+      11.5
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w13",
+     "type": "close",
+     "on": "mara",
+     "az": -6
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Finn's stamp knocks the ball; it bounces off a cobble and rolls down the street; Finn chases it with his arms out, leaning forward",
+     "framing": "red ball huge in the foreground rolling toward screen right, Finn's green boots chasing behind",
+     "background": "the warm circles of light pass by, then one stretch of plain grey moonlit stone",
+     "blocking": [
+      "finn: run from street_middle to under_ninth"
+     ],
+     "interactions": [
+      "finn + red ball: kicks it by accident and runs after it"
+     ]
+    },
+    {
+     "at": "w6",
+     "action": "Finn traps the ball between his boots, straightens up, puffs his chest and thrusts up both hands showing nine fingers with one thumb folded, bouncing on his toes; the Tall Guest stays perfectly still, then tilts its head a little",
+     "framing": "Finn in the foreground right, proud; the camera rises past him to reveal the tall unlit post looming right behind with its shut painted face",
+     "background": "warm lamps behind, none under the ninth post",
+     "blocking": [
+      "finn: stays at under_ninth",
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "finn + red ball: traps it between his boots while he holds up nine fingers"
+     ]
+    },
+    {
+     "at": "w13",
+     "action": "she turns still smiling, then the smile falls, her shoulders rise, her body rocks back half a step and the pole tips in her loosening hand",
+     "framing": "Mara's face front on, warm lamp on one cheek",
+     "background": "lantern hanging almost still behind her",
+     "blocking": [
+      "mara: stays at lamp_eight"
+     ],
+     "interactions": [
+      "mara + brass lamp pole: her fingers go slack and then clench it again"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "boing",
+     "w4",
+     0.6
+    ],
+    [
+     "ding",
+     "w10",
+     0.4
+    ],
+    [
+     "thud",
+     "w12",
+     0.9
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "red_ball",
+     "pos": [
+      -1.5,
+      1.8,
+      0
+     ],
+     "show": "w2",
+     "path": [
+      [
+       "w2",
+       -1.5,
+       1.8,
+       0,
+       2.6
+      ],
+      [
+       "w4",
+       -2.2,
+       1.6,
+       0,
+       0.0
+      ],
+      [
+       "w8",
+       -4.2,
+       0.0,
+       0,
+       0.0
+      ]
+     ]
+    },
+    {
+     "prop": "num9",
+     "pos": [
+      -4.6,
+      -1.2,
+      20.5
+     ],
+     "scale": 1.0,
+     "show": "w12",
+     "path": [
+      [
+       "w12",
+       -4.6,
+       -1.2,
+       0,
+       20.5,
+       0,
+       0.2
+      ],
+      [
+       "w12+0.12",
+       -4.6,
+       -1.2,
+       0,
+       20.5,
+       0,
+       1.35
+      ],
+      [
+       "w12+0.25",
+       -4.6,
+       -1.2,
+       0,
+       20.5,
+       0,
+       1.0
+      ]
+     ],
+     "hide": "w13"
+    }
+   ]
+  },
+  {
+   "text": "Finn stands under a lamp with no light. \"Finn, run to me!\" He tries, but his shoes will not lift.",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -1.9,
+     1.2,
+     -10
+    ],
+    "mara": [
+     3.8,
+     0.6,
+     16
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "worried"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "shock"
+    },
+    {
+     "who": "mara",
+     "do": "say",
+     "at": "w8",
+     "until": "w12"
+    },
+    {
+     "who": "mara",
+     "do": "gesture",
+     "at": "w8",
+     "kind": "call",
+     "until": "w12"
+    },
+    {
+     "who": "mara",
+     "do": "run",
+     "at": "w9",
+     "to": [
+      2.2,
+      0.8
+     ]
+    },
+    {
+     "who": "finn",
+     "do": "struggle",
+     "at": "w12",
+     "until": "w20"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w12",
+     "face": "scared"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w15",
+     "face": "pain"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w18",
+     "face": "cry"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.5,
+      13.0,
+      3.6
+     ],
+     "to": [
+      -2.4,
+      0.5,
+      5.0
+     ],
+     "fov": 46,
+     "move": "push",
+     "amount": 0.06
+    },
+    {
+     "at": "w8",
+     "type": "medium",
+     "on": "mara",
+     "az": 8
+    },
+    {
+     "at": "w12",
+     "type": "medium",
+     "on": "finn",
+     "az": -8
+    },
+    {
+     "at": "w15",
+     "cam": [
+      -1.6,
+      9.0,
+      3.4
+     ],
+     "to": [
+      -1.9,
+      1.2,
+      1.2
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": "w18",
+     "type": "close",
+     "on": "finn",
+     "az": 4
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Finn looks from his pointing finger up to the head above him; his arm sinks and he hunches into his collar",
+     "framing": "two posts side by side: left a real lamp with a warm circle of light; right Finn under the Tall Guest on cold grey stone with no circle",
+     "background": "fog curls around the three iron feet",
+     "blocking": [
+      "finn: stays at under_ninth",
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "finn + guest: tips his head far back to look up at it"
+     ]
+    },
+    {
+     "at": "w8",
+     "action": "she cups one hand beside her mouth, shouts, and sprints forward, pole in the other hand, braid bouncing",
+     "framing": "Mara running at the camera, scarf tail flying, lamps sliding past",
+     "background": "a shutter cracks open and a neighbour peeks out, then slams it",
+     "blocking": [
+      "mara: run from lamp_eight to street_middle"
+     ],
+     "interactions": [
+      "mara + brass lamp pole: carries it low at her side as she runs"
+     ]
+    },
+    {
+     "at": "w12",
+     "action": "Finn crouches and heaves to run, his body lurching forward and back while the boots stay glued; he drops the ball and tugs at one leg with both hands",
+     "framing": "green boots huge in the foreground, Finn's straining face above them",
+     "background": "iron foot of the post at the edge of the frame",
+     "blocking": [
+      "finn: stays at under_ninth"
+     ],
+     "interactions": [
+      "finn + red ball: lets it fall and it rolls out of frame"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "thud",
+     "w16",
+     0.6
+    ],
+    [
+     "rise",
+     "w13",
+     0.5
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       6
+      ],
+      [
+       "w5",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -6
+      ],
+      [
+       "w10",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       6
+      ],
+      [
+       "w15",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -6
+      ],
+      [
+       "w20",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       6
+      ]
+     ]
+    },
+    {
+     "prop": "trim_lamp_off",
+     "pos": [
+      -3.6,
+      1.6,
+      0
+     ]
+    },
+    {
+     "prop": "shadow_hand",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 55,
+     "scale": 0.1,
+     "show": "w14",
+     "path": [
+      [
+       "w0",
+       -4.4,
+       -2.0,
+       55,
+       0.0,
+       0.0,
+       0.1
+      ],
+      [
+       "w13",
+       -4.4,
+       -2.0,
+       55,
+       0.0,
+       0.0,
+       0.1
+      ],
+      [
+       "w16",
+       -4.4,
+       -2.0,
+       55,
+       0.0,
+       0.0,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Then she sees its shadow. It is a hand, pinning his down. Its painted eyes open.",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -1.9,
+     1.2,
+     -10
+    ],
+    "mara": [
+     2.4,
+     1.4,
+     14
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "cry"
+    },
+    {
+     "who": "finn",
+     "do": "struggle",
+     "at": "w0",
+     "until": "w16"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "shock"
+    },
+    {
+     "who": "mara",
+     "do": "walk",
+     "at": "w0",
+     "to": [
+      1.4,
+      1.4
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "point",
+     "at": "w3",
+     "xy": [
+      -2.5,
+      0.5
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w8",
+     "face": "terror"
+    },
+    {
+     "who": "mara",
+     "do": "pose",
+     "at": "w9",
+     "pose": "recoil"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      -2.4,
+      7.0,
+      17.0
+     ],
+     "to": [
+      -2.7,
+      -0.3,
+      0.0
+     ],
+     "fov": 42,
+     "move": "push",
+     "amount": 0.08
+    },
+    {
+     "at": "w8",
+     "cam": [
+      -1.6,
+      11.0,
+      12.0
+     ],
+     "to": [
+      -2.3,
+      0.4,
+      0.8
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w12",
+     "cam": [
+      -4.4,
+      14.0,
+      9.0
+     ],
+     "to": [
+      -4.6,
+      -1.5,
+      13.4
+     ],
+     "fov": 30,
+     "move": "push",
+     "amount": 0.1
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mara arrives running, sees the ground, digs her heels in and skids to a stop, her upper body pitching forward and her eyes going down",
+     "framing": "over Mara's shoulder: Finn beyond, the ground filling the lower half, the post's shadow just entering the frame",
+     "background": "fog parts off the stones",
+     "blocking": [
+      "mara: run from street_middle to beside_finn",
+      "finn: stays at under_ninth",
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "finn + mara: stretches both arms toward her"
+     ]
+    },
+    {
+     "at": "w5",
+     "action": "two long shadow fingers slide over Finn's shadow and clamp down; Finn jerks as if his coat were caught; Mara recoils a step",
+     "framing": "from straight above, pale cobbles: a thin post, but its crisp dark shadow is a huge hand with four crooked fingers lying across Finn's small shadow; Mara at the bottom edge",
+     "background": "moonlit cobble pattern, no people",
+     "blocking": [
+      "finn: stays at under_ninth",
+      "guest: stays at ninth_base",
+      "mara: stays at beside_finn"
+     ],
+     "interactions": [
+      "guest + finn: its shadow hand pins his shadow to the stones; its iron body does not touch him"
+     ]
+    },
+    {
+     "at": "w12",
+     "action": "the head tilts with a jerk; the painted eyelids fold upward, showing round eyes whose black dots swing down to look at us; the mouth line curls into a jagged smile",
+     "framing": "the cracked bone-white pane fills the frame, moon behind it",
+     "background": "flakes of rust drifting",
+     "blocking": [
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "guest + eight lamp posts: turns its face away from the real lamps and tilts it down toward the children"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "hit": [
+    "w5"
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w3",
+     0.5
+    ],
+    [
+     "thud",
+     "w8",
+     0.7
+    ],
+    [
+     "metal",
+     "w13",
+     0.7
+    ],
+    [
+     "rise",
+     "w14",
+     0.6
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ],
+     "hide": "w13"
+    },
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ],
+     "show": "w13"
+    },
+    {
+     "prop": "shadow_hand_grip",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 52,
+     "scale": 1.0,
+     "path": [
+      [
+       "w0",
+       -4.4,
+       -2.0,
+       52,
+       0.0,
+       0.0,
+       1.0
+      ],
+      [
+       "w5",
+       -4.4,
+       -2.0,
+       55,
+       0.0,
+       0.0,
+       1.05
+      ]
+     ]
+    }
+   ],
+   "fx": [
+    {
+     "kind": "light_pulse",
+     "at": "w13",
+     "on": "finn"
+    }
+   ]
+  },
+  {
+   "text": "It starts dragging him in. Mara pulls until her heels skid. She swings her brass pole at its face, but there is no flame to snuff.",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -0.6,
+     2.2,
+     -16
+    ],
+    "mara": [
+     1.6,
+     3.0,
+     14
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "cry"
+    },
+    {
+     "who": "finn",
+     "do": "dragged",
+     "at": "w0",
+     "to": [
+      -2.6,
+      -0.2
+     ],
+     "dur": 3.4
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w5",
+     "face": "determined"
+    },
+    {
+     "who": "mara",
+     "do": "pull",
+     "at": "w5",
+     "to": [
+      0.0,
+      1.2
+     ],
+     "dur": 1.7
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w7",
+     "face": "pain"
+    },
+    {
+     "who": "mara",
+     "do": "run",
+     "at": "w11",
+     "to": [
+      -0.8,
+      0.8
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "hold",
+     "at": "w12",
+     "item": "brass_pole"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w11",
+     "face": "furious"
+    },
+    {
+     "who": "mara",
+     "do": "push_lamp",
+     "at": "w14",
+     "until": "w21"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w21",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.0,
+      14.0,
+      6.0
+     ],
+     "to": [
+      -2.0,
+      0.4,
+      2.6
+     ],
+     "fov": 42,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w5",
+     "cam": [
+      0.0,
+      13.0,
+      5.0
+     ],
+     "to": [
+      -0.6,
+      1.2,
+      3.0
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w9",
+     "cam": [
+      1.0,
+      8.0,
+      3.4
+     ],
+     "to": [
+      0.0,
+      1.4,
+      1.0
+     ],
+     "fov": 42,
+     "move": "push",
+     "amount": 0.08
+    },
+    {
+     "at": "w11",
+     "cam": [
+      -6.6,
+      -3.2,
+      4.6
+     ],
+     "to": [
+      0.2,
+      1.4,
+      3.4
+     ],
+     "fov": 44,
+     "move": "hold",
+     "amount": 0.0
+    },
+    {
+     "at": "w21",
+     "cam": [
+      -1.0,
+      16.0,
+      9.0
+     ],
+     "to": [
+      -4.0,
+      -1.5,
+      11.5
+     ],
+     "fov": 36,
+     "move": "push",
+     "amount": 0.05
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "the shadow fingers curl inward and Finn skids backwards toward the post, boots flat on the stones, arms windmilling; Mara lunges after him",
+     "framing": "side view: Mara left, Finn centre sliding toward the iron feet on the right, shadow fingers curling",
+     "background": "fog sucked toward the post",
+     "blocking": [
+      "finn: backwards from under_ninth to drag_spot",
+      "guest: stays at ninth_base",
+      "mara: stays at beside_finn"
+     ],
+     "interactions": [
+      "mara + finn: reaches out and misses his sleeve"
+     ]
+    },
+    {
+     "at": "w5",
+     "action": "Mara drops the pole beside her, grabs both yellow sleeves and throws her whole weight backwards; she is still towed forward, heels scraping two lines",
+     "framing": "Mara left and Finn right, stretched between their clasped sleeves, her heels in the lower foreground",
+     "background": "moonlit house fronts sliding past",
+     "blocking": [
+      "mara: walk from beside_finn to under_ninth",
+      "finn: stays at drag_spot"
+     ],
+     "interactions": [
+      "mara + finn: both hands clamped on his sleeves, hauling; the sleeves stretch"
+     ]
+    },
+    {
+     "at": "w11",
+     "action": "she snatches up the pole, takes two running steps, winds it back over her shoulder and leaps, swinging the cap at the painted face",
+     "framing": "Mara mid leap in the foreground, pole in a big arc, the painted face high on the right, Finn below",
+     "background": "moon large behind the head",
+     "blocking": [
+      "mara: run from under_ninth to drag_spot",
+      "guest: stays at ninth_base",
+      "finn: stays at drag_spot"
+     ],
+     "interactions": [
+      "mara + brass lamp pole: swings it two-handed at the head"
+     ]
+    },
+    {
+     "at": "w19",
+     "action": "the cap bonks the card, tears a corner and shows the hollow inside; the jagged smile does not change; Mara's arms jolt from the impact",
+     "framing": "the brass cap clanking on the torn pane: through the crack, an empty box, no wick, no flame; Mara's face small behind the pole",
+     "background": "dust sifting out of the empty head",
+     "blocking": [
+      "mara: stays at drag_spot",
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "mara + guest: pokes the snuffing cap into the empty head"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "rise",
+     "w0",
+     0.6
+    ],
+    [
+     "whoosh",
+     "w5",
+     0.5
+    ],
+    [
+     "whoosh",
+     "w14",
+     0.7
+    ],
+    [
+     "whoosh",
+     "w18",
+     0.7
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90
+    },
+    {
+     "prop": "shadow_hand_grip",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 52,
+     "scale": 1.05,
+     "path": [
+      [
+       "w0",
+       -4.4,
+       -2.0,
+       52,
+       0.0,
+       0.0,
+       1.05
+      ],
+      [
+       "w5",
+       -4.4,
+       -2.0,
+       50,
+       0.0,
+       0.0,
+       0.8
+      ],
+      [
+       "w11",
+       -4.4,
+       -2.0,
+       45,
+       0.0,
+       0.0,
+       0.55
+      ]
+     ]
+    }
+   ],
+   "contacts": [
+    [
+     "finn",
+     "mara",
+     0.0,
+     9.0
+    ]
+   ]
+  },
+  {
+   "text": "It catches the pole and snaps it. \"Mara, I'm scared!\" Finn sobs.",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -3.6,
+     -0.8,
+     -10
+    ],
+    "mara": [
+     1.0,
+     2.4,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "determined"
+    },
+    {
+     "who": "mara",
+     "do": "hold",
+     "at": "w0",
+     "item": "brass_pole",
+     "until": "w5"
+    },
+    {
+     "who": "mara",
+     "do": "pull",
+     "at": "w1",
+     "to": [
+      1.6,
+      2.8
+     ],
+     "dur": 0.9
+    },
+    {
+     "who": "mara",
+     "do": "fall_back",
+     "at": "w6"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w5",
+     "face": "shock"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "scared"
+    },
+    {
+     "who": "finn",
+     "do": "say",
+     "at": "w7",
+     "until": "w10"
+    },
+    {
+     "who": "finn",
+     "do": "gesture",
+     "at": "w9",
+     "kind": "cry",
+     "until": "w12"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      1.5,
+      17.0,
+      6.5
+     ],
+     "to": [
+      -1.8,
+      0.2,
+      4.6
+     ],
+     "fov": 42,
+     "move": "push",
+     "amount": 0.1
+    },
+    {
+     "at": "w7",
+     "cam": [
+      0.0,
+      8.0,
+      3.8
+     ],
+     "to": [
+      -3.5,
+      -0.8,
+      3.0
+     ],
+     "fov": 34,
+     "move": "push",
+     "amount": 0.06
+    },
+    {
+     "at": "w10",
+     "type": "medium",
+     "on": "finn",
+     "az": -8
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "an iron arm unfolds from the post, catches the pole in the middle and bends it until it cracks in two; the jerk flings Mara backwards through the air and she lands sprawling under lamp eight",
+     "framing": "thin iron arm in the foreground gripping the pole, Mara thrown toward the left of frame",
+     "background": "the two brass halves spinning away",
+     "blocking": [
+      "guest: stays at ninth_base",
+      "mara: backwards from drag_spot to fall_spot"
+     ],
+     "interactions": [
+      "guest + brass lamp pole: grips it and snaps it into two bent halves that clatter down"
+     ]
+    },
+    {
+     "at": "w7",
+     "action": "Finn hugs himself, chin trembling, tears rolling, and reaches one sleeve toward us while sliding a little further",
+     "framing": "Finn's face front on, moonlit and clear, painted shutters soft behind",
+     "background": "fog drifting past",
+     "blocking": [
+      "finn: stays at drag_spot"
+     ],
+     "interactions": [
+      "finn + mara: stretches his sleeve toward her"
+     ]
+    },
+    {
+     "at": "w10",
+     "action": "Finn's shoulders shake as he slides an inch; Mara pushes up on her elbows, then slumps back",
+     "framing": "Mara sprawled large in the foreground left, broken pole halves beside her, Finn small and yellow far right under the post",
+     "background": "shutters stay closed, one eye at a slat",
+     "blocking": [
+      "mara: stays at fall_spot",
+      "finn: stays at drag_spot",
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "mara + brass lamp pole: picks up one broken half, looks at it and lets it drop"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "hit": [
+    "w0"
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w1",
+     0.8
+    ],
+    [
+     "metal",
+     "w1",
+     0.8
+    ],
+    [
+     "snap",
+     "w5",
+     1.0
+    ],
+    [
+     "thud",
+     "w6",
+     0.6
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "shadow_hand_grip",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 45,
+     "scale": 0.45
+    },
+    {
+     "prop": "grab_arm",
+     "pos": [
+      -4.3,
+      -1.8,
+      4.2
+     ],
+     "yaw": 34,
+     "show": "w1",
+     "hide": "w7"
+    },
+    {
+     "prop": "pole_half",
+     "pos": [
+      -0.9,
+      0.5,
+      4.2
+     ],
+     "show": "w5",
+     "path": [
+      [
+       "w5",
+       -0.9,
+       0.5,
+       25,
+       4.2
+      ],
+      [
+       "w6",
+       -2.0,
+       3.2,
+       70,
+       0.1
+      ]
+     ]
+    },
+    {
+     "prop": "pole_half",
+     "pos": [
+      -0.9,
+      0.5,
+      4.2
+     ],
+     "show": "w5",
+     "path": [
+      [
+       "w5",
+       -0.9,
+       0.5,
+       25,
+       4.2
+      ],
+      [
+       "w6",
+       1.8,
+       3.2,
+       -40,
+       0.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "Above her, something creaks. Her own chain. If a lamp swings, every shadow swings.",
+   "set": "pine_street",
+   "place": {
+    "mara": [
+     2.6,
+     1.6,
+     10
+    ],
+    "finn": [
+     -2.6,
+     0.4,
+     -14
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "worried"
+    },
+    {
+     "who": "mara",
+     "do": "look",
+     "at": "w0",
+     "turn": -20,
+     "nod": -18
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w4",
+     "face": "shock"
+    },
+    {
+     "who": "mara",
+     "do": "point",
+     "at": "w4",
+     "xy": [
+      4.2,
+      -2.0
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w7",
+     "face": "determined"
+    },
+    {
+     "who": "mara",
+     "do": "pose",
+     "at": "w9",
+     "pose": "proud"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "cry"
+    },
+    {
+     "who": "finn",
+     "do": "gesture",
+     "at": "w0",
+     "kind": "talk",
+     "until": "w13"
+    },
+    {
+     "who": "mara",
+     "do": "walk",
+     "at": "w0",
+     "to": [
+      3.0,
+      2.4
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "turn",
+     "at": "w3",
+     "yaw": 12
+    },
+    {
+     "who": "mara",
+     "do": "push_lamp",
+     "at": "w7",
+     "until": "w13"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "close",
+     "on": "mara",
+     "az": -10
+    },
+    {
+     "at": "w4",
+     "cam": [
+      3.0,
+      12.0,
+      5.0
+     ],
+     "to": [
+      4.2,
+      -2.0,
+      6.2
+     ],
+     "fov": 34,
+     "move": "push",
+     "amount": 0.08
+    },
+    {
+     "at": "w7",
+     "cam": [
+      0.0,
+      15.0,
+      6.0
+     ],
+     "to": [
+      -0.4,
+      -1.0,
+      4.6
+     ],
+     "fov": 44,
+     "move": "push",
+     "amount": 0.05
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mara lies on her back; her eyes lift and follow the lantern as it sways; she raises her head from the stones",
+     "framing": "Mara's face front on at the cobbles; the camera tilts up to the warm lantern swaying gently against the violet sky",
+     "background": "moths bobbing around the glass",
+     "blocking": [
+      "mara: stays at fall_spot"
+     ],
+     "interactions": [
+      "mara + lamp eight lantern: watches it swing above her"
+     ]
+    },
+    {
+     "at": "w4",
+     "action": "the chain tugs and creaks, the latch rattles in its hook",
+     "framing": "the iron chain running from the lantern down to the hooked latch, warm light on the links",
+     "background": "moon behind the post",
+     "blocking": []
+    },
+    {
+     "at": "w7",
+     "action": "the lantern sways a little; Mara sits up fast and follows the moving shadow with her whole head and body; one shadow finger slides off, then settles back",
+     "framing": "Mara sitting up lower left; the camera pans with a sliding shadow across the cobbles to Finn, where one claw slips off his shadow",
+     "background": "other shadows leaning together with the sway",
+     "blocking": [
+      "mara: stays at fall_spot",
+      "finn: stays at drag_spot"
+     ],
+     "interactions": [
+      "mara + lamp eight lantern: looks from it to the claw and back"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "metal",
+     "w2",
+     0.6
+    ],
+    [
+     "metal",
+     "w5",
+     0.6
+    ],
+    [
+     "ding",
+     "w10",
+     0.5
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       14
+      ],
+      [
+       "w3",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -14
+      ],
+      [
+       "w6",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       14
+      ],
+      [
+       "w9",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -14
+      ],
+      [
+       "w12",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       14
+      ]
+     ]
+    },
+    {
+     "prop": "shadow_hand",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 40,
+     "scale": 0.75,
+     "path": [
+      [
+       "w0",
+       -4.4,
+       -2.0,
+       40,
+       0.0,
+       0.0,
+       0.75
+      ],
+      [
+       "w7",
+       -4.4,
+       -2.0,
+       52,
+       0.0,
+       0.0,
+       0.8
+      ],
+      [
+       "w10",
+       -4.4,
+       -2.0,
+       34,
+       0.0,
+       0.0,
+       0.8
+      ],
+      [
+       "w13",
+       -4.4,
+       -2.0,
+       52,
+       0.0,
+       0.0,
+       0.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "\"Finn! Dance with me!\" She drags the lantern back and lets it fly.",
+   "set": "pine_street",
+   "place": {
+    "mara": [
+     2.6,
+     1.2,
+     10
+    ],
+    "finn": [
+     -2.4,
+     0.4,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "grin"
+    },
+    {
+     "who": "mara",
+     "do": "say",
+     "at": "w0",
+     "until": "w4"
+    },
+    {
+     "who": "mara",
+     "do": "push_lamp",
+     "at": "w6",
+     "until": "w13"
+    },
+    {
+     "who": "mara",
+     "do": "gesture",
+     "at": "w0",
+     "kind": "call",
+     "until": "w4"
+    },
+    {
+     "who": "mara",
+     "do": "run",
+     "at": "w4",
+     "to": [
+      3.0,
+      -0.2
+     ]
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w5",
+     "face": "determined"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "nervous"
+    },
+    {
+     "who": "finn",
+     "do": "struggle",
+     "at": "w1",
+     "until": "w12"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w11",
+     "face": "shock"
+    },
+    {
+     "who": "mara",
+     "do": "pull",
+     "at": "w6",
+     "to": [
+      2.8,
+      0.6
+     ],
+     "dur": 1.0
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "medium",
+     "on": "mara",
+     "az": 6
+    },
+    {
+     "at": "w4",
+     "cam": [
+      2.0,
+      17.0,
+      5.5
+     ],
+     "to": [
+      2.8,
+      -1.0,
+      4.8
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w10",
+     "cam": [
+      0.0,
+      17.0,
+      7.0
+     ],
+     "to": [
+      -0.2,
+      -1.5,
+      5.0
+     ],
+     "fov": 46,
+     "move": "push",
+     "amount": 0.05
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mara scrambles up, runs to lamp eight, throws one arm over her head in the dance wiggle as she calls; Finn stops crying, sniffs, nods and lifts both sleeves",
+     "framing": "Mara running to the post in the foreground, Finn beyond her facing us",
+     "background": "a shutter creaks open, a neighbour watches with hands on cheeks",
+     "blocking": [
+      "mara: run from fall_spot to lamp_eight",
+      "finn: stays at drag_spot"
+     ],
+     "interactions": [
+      "mara + iron chain and latch: flips the latch up and takes the chain"
+     ]
+    },
+    {
+     "at": "w4",
+     "action": "Mara backs away from the post with both arms round the chain, body leaning far back, boots slipping, the lantern rising to the side",
+     "framing": "Mara in the foreground hauling, the chain stretched tight up to the lantern tilted high",
+     "background": "every shadow on the street stretching one way",
+     "blocking": [
+      "mara: backwards from lamp_eight to fall_spot"
+     ],
+     "interactions": [
+      "mara + iron chain and latch: hauls the chain hand over hand"
+     ]
+    },
+    {
+     "at": "w9",
+     "action": "Mara flings both arms open; the lantern whooshes down and across like a great pendulum and all the shadows whip round; Finn starts to wiggle and stamp",
+     "framing": "the lantern rushing from foreground across the whole frame, Finn in the middle distance",
+     "background": "house fronts washed with sweeping warm light, fog blown aside",
+     "blocking": [
+      "mara: stays at fall_spot",
+      "finn: stays at drag_spot"
+     ],
+     "interactions": [
+      "mara + lamp eight lantern: releases it into a full swing"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "music": "epic",
+   "hit": [
+    "w9"
+   ],
+   "sfx": [
+    [
+     "whoosh",
+     "w10",
+     0.8
+    ],
+    [
+     "rise",
+     "w6",
+     0.5
+    ],
+    [
+     "whoosh",
+     "w12",
+     0.9
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       8
+      ],
+      [
+       "w4",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       0
+      ],
+      [
+       "w6",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       25
+      ],
+      [
+       "w8",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       55
+      ],
+      [
+       "w10",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       60
+      ],
+      [
+       "w12",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -60
+      ]
+     ]
+    },
+    {
+     "prop": "shadow_hand",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 46,
+     "scale": 0.8
+    }
+   ],
+   "fx": [
+    {
+     "kind": "motes",
+     "at": "w10",
+     "on": "mara"
+    }
+   ]
+  },
+  {
+   "text": "His shadow leaps out of the claws,",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -2.0,
+     1.0,
+     -8
+    ],
+    "mara": [
+     2.8,
+     0.4,
+     10
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "shock"
+    },
+    {
+     "who": "finn",
+     "do": "jump",
+     "at": "w1",
+     "dx": 0.8,
+     "dy": 0.8,
+     "height": 3.0
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w3",
+     "face": "joy"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "shock"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.0,
+      18.0,
+      6.0
+     ],
+     "to": [
+      -1.6,
+      0.0,
+      3.4
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.08
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Finn stamps and twists; his shadow swings free; his boots peel off the stones and he hops away from the post, sleeves flying",
+     "framing": "from above: Finn's shadow whipping sideways clean out from between the crooked fingers",
+     "background": "claws raking empty cobbles",
+     "blocking": [
+      "finn: hop from drag_spot to under_ninth"
+     ],
+     "interactions": [
+      "finn + eight lamp posts: dances in the swinging light of lamp eight"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "whoosh",
+     "w0",
+     0.8
+    ],
+    [
+     "pop",
+     "w3",
+     0.7
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       50
+      ],
+      [
+       "w2",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -50
+      ],
+      [
+       "w4",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       50
+      ],
+      [
+       "w6",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -50
+      ]
+     ]
+    },
+    {
+     "prop": "shadow_hand",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": 46,
+     "scale": 0.8,
+     "path": [
+      [
+       "w0",
+       -4.4,
+       -2.0,
+       46,
+       0.0,
+       0.0,
+       0.8
+      ],
+      [
+       "w6",
+       -4.4,
+       -2.0,
+       -20,
+       0.0,
+       0.0,
+       0.7
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "and Finn leaps into her arms. The hand snaps around its own foot. Now it cannot move either.",
+   "set": "pine_street",
+   "place": {
+    "finn": [
+     -1.4,
+     1.8,
+     20
+    ],
+    "mara": [
+     2.6,
+     1.6,
+     -20
+    ]
+   },
+   "do": [
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "joy"
+    },
+    {
+     "who": "finn",
+     "do": "jump",
+     "at": "w1",
+     "dx": 0.9,
+     "dy": 0.0,
+     "height": 2.4
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "love"
+    },
+    {
+     "who": "mara",
+     "do": "pose",
+     "at": "w2",
+     "pose": "cheer"
+    },
+    {
+     "who": "finn",
+     "do": "pose",
+     "at": "w5",
+     "pose": "cheer"
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "type": "two_shot",
+     "on": [
+      "mara",
+      "finn"
+     ],
+     "az": 4
+    },
+    {
+     "at": "w6",
+     "cam": [
+      -1.6,
+      6.5,
+      5.5
+     ],
+     "to": [
+      -4.6,
+      -2.4,
+      1.0
+     ],
+     "fov": 44,
+     "move": "push",
+     "amount": 0.06
+    },
+    {
+     "at": "w13",
+     "cam": [
+      -1.5,
+      8.5,
+      3.4
+     ],
+     "to": [
+      -4.6,
+      -2.4,
+      1.0
+     ],
+     "fov": 38,
+     "move": "push",
+     "amount": 0.08
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Finn takes a flying jump; Mara catches him, spins half round, drops to her knees and squeezes him, his face buried in her scarf and then looking up",
+     "framing": "both faces close and warm, yellow coat against red jacket, moon behind",
+     "background": "a neighbour at a window clutches her heart",
+     "blocking": [
+      "mara: run from fall_spot to street_middle",
+      "finn: hop from under_ninth to street_middle"
+     ],
+     "interactions": [
+      "mara + finn: catches him and wraps both arms tight round him"
+     ]
+    },
+    {
+     "at": "w6",
+     "action": "the shadow hand sweeps with the light, finds nothing small, and clamps over the post's own foot; the whole post jolts and bends",
+     "framing": "the post's three iron feet and its shadow hand swinging round onto them",
+     "background": "warm light swinging past",
+     "blocking": [
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "guest + eight lamp posts: the swinging light of lamp eight throws its shadow hand onto its own foot, pinning it to the stones"
+     ]
+    },
+    {
+     "at": "w13",
+     "action": "the post heaves and twists, head wobbling, neck stretching upward, but its foot stays stuck; the eyes go very wide",
+     "framing": "the painted face with huge round eyes, straining",
+     "background": "moon steady behind it",
+     "blocking": [
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "guest + eight lamp posts: glares at the swinging lantern"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "music": "happy",
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.5
+    ],
+    [
+     "snap",
+     "w8",
+     0.9
+    ],
+    [
+     "metal",
+     "w13",
+     0.7
+    ],
+    [
+     "metal",
+     "w16",
+     0.6
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       22
+      ],
+      [
+       "w3",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -22
+      ],
+      [
+       "w6",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       22
+      ],
+      [
+       "w9",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -22
+      ],
+      [
+       "w12",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       22
+      ],
+      [
+       "w15",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -22
+      ],
+      [
+       "w18",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       22
+      ]
+     ]
+    },
+    {
+     "prop": "shadow_hand_grip",
+     "pos": [
+      -4.4,
+      -2.0,
+      0
+     ],
+     "yaw": -20,
+     "scale": 0.7,
+     "path": [
+      [
+       "w0",
+       -4.4,
+       -2.0,
+       -20,
+       0.0,
+       0.0,
+       0.7
+      ],
+      [
+       "w7",
+       -4.4,
+       -2.0,
+       -30,
+       0.0,
+       0.0,
+       0.8
+      ],
+      [
+       "w9",
+       -7.6,
+       -2.5,
+       0,
+       0.0,
+       0.0,
+       0.85
+      ],
+      [
+       "w17",
+       -7.6,
+       -2.5,
+       0,
+       0.0,
+       0.0,
+       0.9
+      ]
+     ]
+    }
+   ],
+   "contacts": [
+    [
+     "finn",
+     "mara",
+     0.3,
+     5.0
+    ]
+   ],
+   "fx": [
+    {
+     "kind": "appear_burst",
+     "at": "w2",
+     "on": "finn"
+    }
+   ]
+  },
+  {
+   "text": "They run home",
+   "set": "pine_street",
+   "place": {
+    "mara": [
+     -1.8,
+     -6.0,
+     0
+    ],
+    "finn": [
+     2.0,
+     -5.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "happy"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "grin"
+    },
+    {
+     "who": "mara",
+     "do": "run",
+     "at": "w0",
+     "to": [
+      -1.8,
+      3.0
+     ]
+    },
+    {
+     "who": "finn",
+     "do": "run",
+     "at": "w0",
+     "to": [
+      2.0,
+      3.6
+     ]
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.5,
+      18.0,
+      6.0
+     ],
+     "to": [
+      0.0,
+      -5.0,
+      4.0
+     ],
+     "fov": 46,
+     "move": "push",
+     "amount": 0.06
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mara takes Finn's hand and they pelt to the blue door; Finn looks back once over his shoulder; they dive through and the door bangs",
+     "framing": "the children running toward the blue door, the stuck post small in the background",
+     "background": "lantern eight visibly settling, its swing shrinking",
+     "blocking": [
+      "mara: run from street_middle to house_door",
+      "finn: run from street_middle to house_door",
+      "guest: stays at ninth_base"
+     ],
+     "interactions": [
+      "mara + finn: holds his hand and pulls him along"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "door_open",
+     "w0",
+     0.5
+    ]
+   ],
+   "props": [
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -9.0,
+      0
+     ]
+    },
+    {
+     "prop": "shadow_hand",
+     "pos": [
+      -4.4,
+      -8.5,
+      0
+     ],
+     "yaw": 190,
+     "scale": 0.35
+    }
+   ]
+  },
+  {
+   "text": "and bar the shutters. \"Eight,\" Finn whispers.",
+   "set": "keeper_room",
+   "place": {
+    "mara": [
+     2.8,
+     0.2,
+     12
+    ],
+    "finn": [
+     -1.8,
+     1.2,
+     -10
+    ]
+   },
+   "do": [
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w0",
+     "face": "determined"
+    },
+    {
+     "who": "mara",
+     "do": "face",
+     "at": "w4",
+     "face": "happy"
+    },
+    {
+     "who": "finn",
+     "do": "face",
+     "at": "w0",
+     "face": "happy"
+    },
+    {
+     "who": "finn",
+     "do": "say",
+     "at": "w4",
+     "until": "w5"
+    },
+    {
+     "who": "finn",
+     "do": "gesture",
+     "at": "w4",
+     "kind": "talk",
+     "until": "w7"
+    },
+    {
+     "who": "mara",
+     "do": "turn",
+     "at": "w4",
+     "yaw": 8
+    }
+   ],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      0.5,
+      12.0,
+      5.0
+     ],
+     "to": [
+      0.3,
+      -1.0,
+      4.0
+     ],
+     "fov": 40,
+     "move": "push",
+     "amount": 0.05
+    },
+    {
+     "at": "w4",
+     "cam": [
+      -2.4,
+      7.0,
+      3.6
+     ],
+     "to": [
+      -1.8,
+      1.2,
+      3.4
+     ],
+     "fov": 34,
+     "move": "push",
+     "amount": 0.05
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "Mara pulls both shutters in, heaves the oak bar up and drops it into the iron brackets; Finn clambers onto the stool beside her",
+     "framing": "the two shutters and iron brackets facing us three quarters, Mara with the oak bar, Finn scrambling onto the stool",
+     "background": "fire flickering, kettle steaming",
+     "blocking": [
+      "mara: run from door to window",
+      "finn: hop from door to window"
+     ],
+     "interactions": [
+      "mara + shutter bar: lifts it in both arms and drops it into the brackets",
+      "finn + stool: climbs up onto it"
+     ]
+    },
+    {
+     "at": "w4",
+     "action": "Finn on the stool counts with his finger on the gap, turns and whispers with a small smile; Mara sags against the wall, closes her eyes and puts an arm round him",
+     "framing": "both faces at the barred window, facing us three quarters, moonlit street in the shutter gap",
+     "background": "fire flickering, kettle steam",
+     "blocking": [
+      "finn: stays at window",
+      "mara: stays at window"
+     ],
+     "interactions": [
+      "finn + shutter bar: leans his elbows on it to peek through the gap",
+      "mara + finn: arm round his shoulders"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "sfx": [
+    [
+     "wood_knock",
+     "w2",
+     0.9
+    ],
+    [
+     "click",
+     "w3",
+     0.6
+    ]
+   ],
+   "props": [
+    {
+     "prop": "shutter_bar",
+     "pos": [
+      0.0,
+      -5.4,
+      4.6
+     ],
+     "path": [
+      [
+       "w0",
+       0.0,
+       -5.4,
+       0,
+       8.2
+      ],
+      [
+       "w2",
+       0.0,
+       -5.4,
+       0,
+       4.6
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "text": "But a swinging lamp always slows down.",
+   "set": "pine_street",
+   "place": {},
+   "do": [],
+   "shots": [
+    {
+     "at": "w0",
+     "cam": [
+      1.0,
+      14.0,
+      5.0
+     ],
+     "to": [
+      4.2,
+      -2.0,
+      5.6
+     ],
+     "fov": 34,
+     "move": "push",
+     "amount": 0.06
+    },
+    {
+     "at": "w4",
+     "cam": [
+      0.0,
+      24.0,
+      6.0
+     ],
+     "to": [
+      -3.6,
+      -2.0,
+      8.0
+     ],
+     "fov": 44,
+     "move": "push",
+     "amount": 0.1
+    }
+   ],
+   "story": [
+    {
+     "at": "w0",
+     "action": "the lantern's swing gets smaller, smaller, and nearly stops",
+     "framing": "lantern eight in the frame centre against the moon",
+     "background": "fog settling back",
+     "blocking": []
+    },
+    {
+     "at": "w4",
+     "action": "the shadow fingers creep off the iron foot; the painted face swivels to the window; the Tall Guest lifts its foot and takes one long step toward the house",
+     "framing": "the same picture as the first shot: the whole street, eight warm lamps, moon; the tall unlit post on the right, the Keeper's window with two tiny heads on the left",
+     "background": "lantern eight hanging still, fog at ankle height",
+     "blocking": [
+      "guest: walk from ninth_base to street_middle"
+     ],
+     "interactions": [
+      "guest + painted shutters: stares across at the Keeper's window"
+     ]
+    }
+   ],
+   "life": [
+    0,
+    0
+   ],
+   "lighting": "warm_afternoon",
+   "music": "suspense",
+   "sfx": [
+    [
+     "metal",
+     "w1",
+     0.4
+    ],
+    [
+     "thud",
+     "w5",
+     1.0
+    ],
+    [
+     "rise",
+     "w4",
+     0.6
+    ]
+   ],
+   "props": [
+    {
+     "prop": "lamp_eight_post",
+     "pos": [
+      6.6,
+      -2.0,
+      0
+     ]
+    },
+    {
+     "prop": "lamp_eight",
+     "pos": [
+      4.2,
+      -2.0,
+      9.0
+     ],
+     "yaw": 90,
+     "path": [
+      [
+       "w0",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       30
+      ],
+      [
+       "w1",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -20
+      ],
+      [
+       "w2",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       12
+      ],
+      [
+       "w3",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       -6
+      ],
+      [
+       "w4",
+       4.2,
+       -2.0,
+       90,
+       9.0,
+       0
+      ]
+     ]
+    },
+    {
+     "prop": "tall_post_awake",
+     "pos": [
+      -4.6,
+      -2.5,
+      0
+     ],
+     "path": [
+      [
+       "w4",
+       -4.6,
+       -2.5,
+       0,
+       0.0
+      ],
+      [
+       "w5",
+       -3.6,
+       0.0,
+       6,
+       1.2
+      ],
+      [
+       "w6",
+       -2.6,
+       2.0,
+       10,
+       0.0
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "music": "suspense",
+ "scale": {
+  "mara": 0.85,
+  "finn": 0.7
+ }
+}

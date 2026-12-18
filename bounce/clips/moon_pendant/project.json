@@ -1,0 +1,55 @@
+{
+ "schema": 1,
+ "id": "moon_pendant",
+ "title": "Moon Pendant",
+ "request": "A man alone on the moon cleaning it with his 2-foot ladybug. He can only go home when the job is done. A passerby gives him a pendant with power, and he returns to Earth to find it changed. Cliffhanger ending.",
+ "workflow": "video",
+ "state": "requested",
+ "created": "2026-12-17T14:14:55",
+ "updated": "2026-12-17T14:18:24",
+ "history": [
+  {
+   "ts": "2026-12-17T14:14:55",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_03",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": [
+   {
+    "n": 0,
+    "ts": "2026-12-17T14:18:24",
+    "note": "original",
+    "sha256": "b33331039e98152370ff8a94eab6c5c0c084ca860be794282795043ec75c462d"
+   }
+  ],
+  "original_sha256": "b33331039e98152370ff8a94eab6c5c0c084ca860be794282795043ec75c462d",
+  "locked": true
+ },
+ "cast": [],
+ "environments": [],
+ "assets": {},
+ "audio": {},
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "id": "mars_debt",
+ "title": "Mars Debt",
+ "request": "A man on Mars who owes Earth and enjoys his life on Mars, or that's what he believes. When he goes back to Earth he finds out Earth is infested by a deadly virus making everyone zombies. Now finally back on Earth, he, whose name is Eli, has no choice but to fight and look for survivors.",
+ "workflow": "video",
+ "state": "requested",
+ "created": "2026-12-17T14:24:02",
+ "updated": "2026-12-17T14:24:03",
+ "history": [
+  {
+   "ts": "2026-12-17T14:24:02",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_05",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": []
+ },
+ "cast": [],
+ "environments": [],
+ "assets": {},
+ "audio": {},
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

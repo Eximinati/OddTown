@@ -1,0 +1,35 @@
+{
+ "use": "Sky Gap: dark moon ground under a night sky, with a tall column of white light from a tear in the sky. Moon Duty.",
+ "look": "night",
+ "surface": "concrete",
+ "ambience": [
+  "amb_night",
+  30
+ ],
+ "stage": {
+  "x": [
+   -4.5,
+   4.5
+  ],
+  "y": [
+   -6,
+   7
+  ]
+ },
+ "lanes": [],
+ "spots": [
+  [
+   -5,
+   -11,
+   15
+  ],
+  [
+   5,
+   -11,
+   -15
+  ]
+ ],
+ "style": "style_03",
+ "obstacles": [],
+ "open_air": true
+}

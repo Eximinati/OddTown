@@ -1,0 +1,5 @@
+{"use": "cobbled street of timber houses with painted shutters, lantern posts, a fountain and a big moon, early evening",
+ "look": "day", "surface": "concrete", "ambience": ["amb_suburb", 30], "open_air": true, "style": "style_02",
+ "stage": {"x": [-7, 7], "y": [-6, 6]}, "lanes": [], "spots": [[-9, -12, 15], [9, -12, -15]],
+ "obstacles": [{"id": "fountain", "x": [-0.3, 5.3], "y": [-18.8, -13.2], "h": 4.0},
+               {"id": "garden_wall", "x": [8.9, 9.9], "y": [0.0, 6.0], "h": 2.6}]}

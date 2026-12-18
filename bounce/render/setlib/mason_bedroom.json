@@ -1,0 +1,21 @@
+{
+  "use": "Mason's bedroom with oak gaming desk, monitor, mechanical keyboard, smartphone, bed, window, bookshelf, and rug.",
+  "look": "interior",
+  "surface": "wood",
+  "ambience": ["amb_house", 26],
+  "stage": [-6, -6, 6, 6],
+  "lanes": [],
+  "spots": [],
+  "lighting_variants": [
+    "warm_interior",
+    "dramatic_confrontation"
+  ],
+  "obstacles": [
+    {
+      "id": "wooden_desk",
+      "x": [-2.2, 2.2],
+      "y": [-3.6, -2.2],
+      "h": 2.2
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "rex",
+  "version": "1.0.0",
+  "series": "kick-grandpa",
+  "style": "style_02_roblox_like",
+  "status": "production-candidate-unapproved",
+  "body": {"rig": "R6-6joint", "type": "compact-broad", "units": "studs"},
+  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
+  "face": {"asset_id": "face-s02-f1", "family": "F1", "traits": {"brow_weight": 1.35, "lashes": false, "eye_w": 0.95, "eye_h": 0.88, "freckles": false}},
+  "skin": {"material": "skin", "color": "#C88B68"},
+  "hair": {"asset_id": "hair-s02-side-part", "color": "#1E1B18"},
+  "signature": "#B83232",
+  "outfit": {"asset_id": "outfit-s02-marcus-varsity", "tint": "#B83232", "continuity": "red varsity jacket"},
+  "accessories": [],
+  "personality": "Loud, territorial lobby bully.",
+  "emotional_baseline": {"emotion": "annoyed", "intensity": 0.5},
+  "voice": "Non-speaking.",
+  "performance": {
+    "profile": "swagger",
+    "blink_seed": 23,
+    "blink_every_s": [2.8, 4.5],
+    "reaction_delay_s": 0.05,
+    "lag": {"head": 0.02, "larm": 0.03, "rarm": 0.03},
+    "stance": {"torso.pitch": -3, "head.nod": -3},
+    "idle": {"bob_deg": 1.4, "period_s": 1.6, "glance_deg": 6},
+    "gestures": ["shove", "point", "laugh"]
+  },
+  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent"],
+  "evidence": [],
+  "dependencies": ["head-s02-h1", "face-s02-f1", "hair-s02-side-part", "outfit-s02-marcus-varsity"],
+  "provenance": "Original Oddtown Studio procedural geometry and textures; no upstream or Roblox art."
+}

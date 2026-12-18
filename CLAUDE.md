@@ -50,6 +50,8 @@ python tools/oddtown.py route|assets|project|script|...   the /oddtown helper (a
 Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The main ones:
 
 - **Hook:** the rule is visible and something big moves in the first second.
+- **Look:** clear bright daytime sky (blue, white clouds), smooth Roblox houses and streets (pitched roofs, framed windows), never pixel or voxel blocks; every video is made for a phone. Recipes for every genre: `production/workflows/staging_playbook.md`.
+- **Never neon:** no neon colours, glowing outlines, glowing screens or lamp heads, or cyan and magenta light. Every picture is easy to see on a phone: a night scene is brightly moonlit, never near black.
 - **Places:** every line plays in the place it names; backgrounds have extras (`life`); no shot over 3 s.
 - **The picture shows what the line says:** every object, place and action a line names is on screen. `check`
   enforces it.

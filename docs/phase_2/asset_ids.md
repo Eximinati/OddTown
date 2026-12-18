@@ -7,6 +7,7 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | id | style | outfit | accessories (default / optional) | status |
 |---|---|---|---|---|
 | `s01:bram` | style_01 | outfit-s01-jacket | - | production-candidate-unapproved |
+| `s01:ilan` | style_01 | outfit-s01-jacket | - | production-candidate-unapproved |
 | `s02:captain` | style_02 | outfit-s02-captain-armor | - | production-candidate-unapproved |
 | `s02:kai` | style_02 | outfit-s02-kai-hoodie | acc-s02-backpack (optional) | production-candidate-unapproved |
 | `s02:marcus` | style_02 | outfit-s02-marcus-varsity | - | production-candidate-unapproved |
@@ -42,11 +43,13 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `classroom` | **cleared** |
 | `dining_room` | blocked (not cleared) |
 | `doctor_office` | blocked (not cleared) |
+| `earth_clouds` | blocked (not cleared) |
 | `fantasy_market` | blocked (not cleared) |
 | `gothic_library` | blocked (not cleared) |
 | `great_dustpan` | **cleared** |
 | `guild_rooftop` | **cleared** |
 | `heavens_lip` | **cleared** |
+| `ilan_street` | blocked (not cleared) |
 | `kite_loft` | **cleared** |
 | `lantern_terrace` | **cleared** |
 | `lantern_terrace_dark` | **cleared** |
@@ -63,6 +66,8 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `school_courtyard` | blocked (not cleared) |
 | `school_hallway` | **cleared** |
 | `school_library` | **cleared** |
+| `silent_basin` | blocked (not cleared) |
+| `sky_gap` | blocked (not cleared) |
 | `voxel_market` | blocked (not cleared) |
 
 ## Lighting presets (`lighting` per beat)
@@ -171,6 +176,7 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `face-s07-anime` | face | cleared-original | style_07_spirit_kin |
 | `hair-s07-locks` | hair | cleared-original | style_07_spirit_kin |
 | `outfit-s07-spirit` | clothing | cleared-original | style_07_spirit_kin |
+| `set-moon-plaza` | environment | cleared-original | style_06_faceless |
 | `set-calling-street` | environment | cleared-original | style_05_voxel |
 | `set-kite-loft` | environment | cleared-original | style_05_voxel |
 | `head-s01-facet` | character-head | candidate-pending-review | style_01_blocky |
@@ -228,5 +234,14 @@ Commercial discovery starts here and in `assets/style02/cast/`. **`make_video.py
 | `music-sad_piano10` | music | cleared-cc0 |  |
 | `music-happy_hopeful` | music | cleared-cc0 |  |
 | `music-epic_titans` | music | cleared-cc0 |  |
+| `prop-moon-long-brush` | prop | candidate-pending-review | style_03 |
+| `prop-moon-blue-pendant` | prop | candidate-pending-review | style_03 |
+| `prop-moon-calendar` | prop | candidate-pending-review | style_03 |
+| `prop-moon-small-ship` | prop | candidate-pending-review | style_03 |
+| `prop-moon-pip` | prop | candidate-pending-review | style_03 |
+| `set-moon-silent-basin` | environment | candidate-pending-review | style_03 |
+| `set-moon-sky-gap` | environment | candidate-pending-review | style_03 |
+| `set-moon-earth-clouds` | environment | candidate-pending-review | style_03 |
+| `set-moon-ilan-street` | environment | candidate-pending-review | style_03 |
 
 364 files are pinned in `assets/provenance_lock.json`.

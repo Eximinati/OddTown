@@ -1,0 +1,96 @@
+{
+  "id": "ilan",
+  "version": "1.0.0",
+  "series": "oddtown",
+  "style": "style_01_blocky",
+  "status": "production-candidate-unapproved",
+  "body": {
+    "rig": "jointed-10",
+    "type": "blocky-adventurer",
+    "units": "studs"
+  },
+  "head": {
+    "asset_id": "head-s01-facet"
+  },
+  "face": {
+    "asset_id": "face-s01-facet",
+    "family": "A1",
+    "traits": {
+      "anime": {
+        "iris": "#4A2A18",
+        "blush": false
+      },
+      "brow_weight": 2.4,
+      "eye_w": 0.9,
+      "eye_h": 0.85
+    }
+  },
+  "skin": {
+    "material": "soft",
+    "color": "#EDB388"
+  },
+  "hair": {
+    "asset_id": "hair-s01-tilted",
+    "color": "#8E8E90",
+    "light": "#A3A3A6"
+  },
+  "outfit": {
+    "asset_id": "outfit-s01-jacket",
+    "jacket": "#E5E7EB",
+    "jacket_dark": "#CBD5E1",
+    "shirt": "#F8FAFC",
+    "shirt_light": "#FFFFFF",
+    "pants": "#CBD5E1",
+    "pants_dark": "#B4BFCC",
+    "pocket": "#F97316",
+    "cuff": "#F97316",
+    "shoes": "#9CA3AF",
+    "pack": "#374151"
+  },
+  "signature": "#F97316",
+  "accessories": [],
+  "personality": "Patient, stubborn, quietly kind moon cleaner who keeps his promises when nobody checks.",
+  "emotional_baseline": {
+    "emotion": "tired",
+    "intensity": 0.4
+  },
+  "voice": "Narrated: warm, middle-aged, slow and steady.",
+  "performance": {
+    "profile": "steady",
+    "blink_seed": 30,
+    "blink_every_s": [
+      2.4,
+      4.6
+    ],
+    "reaction_delay_s": 0.0,
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 2,
+      "head.nod": -3
+    },
+    "idle": {
+      "bob_deg": 1.2,
+      "period_s": 1.7,
+      "glance_deg": 8
+    },
+    "gestures": []
+  },
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech"
+  ],
+  "evidence": [],
+  "dependencies": [
+    "head-s01-facet",
+    "face-s01-facet",
+    "hair-s01-tilted",
+    "outfit-s01-jacket"
+  ],
+  "provenance": "Original Oddtown Studio procedural geometry and drawn faces, built to the look of the owner's design reference; not copied from any existing character."
+}

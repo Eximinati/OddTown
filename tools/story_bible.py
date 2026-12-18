@@ -25,6 +25,17 @@ LIST_FIELDS = ("characters", "props", "vfx", "sfx")
 MAX_SHOT_SECONDS = 3.0
 STATUSES = ("unresolved", "have", "build", "substitute", "drop")
 HOWS = ("still", "walk", "run", "sneak", "hop", "backwards")
+# the director's acting words (version 3): plain English, what a body does. bible_plan.py turns each into movement.
+ACTS = ("sit", "jump", "trim", "push", "count", "struggle", "dragged", "pull", "point", "hold", "look", "cheer", "cower", "recoil",
+        "fall", "cry", "laugh", "shout", "talk", "nod", "shake_head", "wave", "dance")
+BESIDE = ("trim", "push", "pull")                       # done standing right beside the thing they use (with = a layout spot or object)
+OBJECT_HOWS = ("rolls", "slides", "falls", "flies", "swings", "appears", "vanishes", "snaps", "moves")
+# a verb in the narration needs a picture of a body doing it: word -> what must be staged in that shot
+VERB_NEEDS = [(r"\b(?:trims?|trimming|tends?|snuffs?)\b", ("trim",)), (r"\bcount(?:s|ing)?\b", ("count",)),
+              (r"\bdrag(?:s|ging|ged)?\b", ("dragged", "pull")), (r"\bpull(?:s|ing|ed)?\b", ("pull", "dragged")),
+              (r"\b(?:swings?|swinging|pushes|pushing)\b", ("push", "swings")), (r"\bdanc(?:e|es|ing|ed)\b", ("dance", "jump", "cheer")),
+              (r"\b(?:snaps?|snapped|breaks?)\b", ("snaps",)), (r"\b(?:tries|trying|stuck|cannot|can't|will not|won't)\b", ("struggle",)),
+              (r"\bsits?\b|\bsat\b", ("sit",)), (r"\broll(?:s|ed|ing)?\b", ("rolls",))]
 MARK = re.compile(r"^(left|centre|right) (front|middle|back)$")
 _WRITER = r"(?:the )?(?:story ?writer|novelist|story bible|bible)"
 QUICK_WORDS = re.compile(r"\b(?:quick (?:one|video|version|test)|make it quick|just (?:a )?quick|(?:skip|without|no) %s|jaldi)\b" % _WRITER, re.I)
@@ -145,6 +156,8 @@ def _staging_detail(data, chars, problems):
         ex = p.get("extras")
         if not (isinstance(ex, list) and len(ex) == 2 and all(type(n) is int and 0 <= n <= 12 for n in ex)):
             problems.append(tag + "needs 'extras': [people walking past, groups standing around], whole numbers, [0, 0] if the place is empty")
+        if data.get("version") == 3:
+            problems += _town(p, tag, ex, len(ok))
     shots = data.get("shots")
     before = None
     for n, s in enumerate(shots if isinstance(shots, list) else []):
@@ -196,6 +209,98 @@ def _staging_detail(data, chars, problems):
         before = (loc, now)
 
 
+HEIGHTS = {"tiny": 0.55, "small": 0.7, "child": 0.85, "teen": 0.95, "average": 1.0, "tall": 1.12, "giant": 1.4}
+BUILDS = ("slim", "average", "sturdy", "heavy", "lanky", "compact")
+NEON = re.compile(r"\b(neon|glow(?:s|ing)? (?:outline|screen|eyes)|cyan|magenta|fluorescent)\b", re.I)
+
+
+def _people(data, problems):
+    """Version 3: who each person is (age, height, build) and the colour of each place, for a phone screen."""
+    for c in data.get("characters") or []:
+        if not isinstance(c, dict):
+            continue
+        tag = "production.json: characters %r " % c.get("id")
+        if not (type(c.get("age")) is int and 1 <= c["age"] <= 120):
+            problems.append(tag + "needs 'age': a whole number of years")
+        if c.get("height") not in HEIGHTS:
+            problems.append(tag + "needs 'height': one of %s (it sets the body size on screen)" % ", ".join(HEIGHTS))
+        if c.get("build") not in BUILDS:
+            problems.append(tag + "needs 'build': one of %s" % ", ".join(BUILDS))
+    for p in data.get("locations") or []:
+        if not isinstance(p, dict):
+            continue
+        pal = p.get("palette")
+        if not (isinstance(pal, dict) and all(isinstance(pal.get(k), str) and pal[k].strip() for k in ("sky", "light", "colours"))):
+            problems.append("production.json: locations %r needs 'palette': {sky, light, colours}: the colours of the sky, the light and "
+                            "the main surfaces, bright and easy to read on a phone" % p.get("id"))
+        elif NEON.search(" ".join(pal.values())):
+            problems.append("production.json: locations %r palette uses neon, cyan or magenta: never neon" % p.get("id"))
+
+
+def _performance(data, chars, problems):
+    """Version 3: what each body does (performance), what each object does (object_moves), and that every verb the words name is staged."""
+    objects = {o["id"] for o in data.get("objects") or [] if isinstance(o, dict) and isinstance(o.get("id"), str)}
+    layouts = {p["id"]: set(p.get("layout") or {}) for p in data.get("locations") or [] if isinstance(p, dict) and isinstance(p.get("id"), str)}
+    first_seen = {}
+    for n, s in enumerate(data.get("shots") if isinstance(data.get("shots"), list) else []):
+        if not isinstance(s, dict):
+            continue
+        tag = "shot %s: " % (s.get("id") or "#%d" % (n + 1))
+        loc, on = s.get("location"), [c for c in s.get("characters") or [] if isinstance(c, str)]
+        marks = layouts.get(loc, set())
+        props = [x for x in s.get("props") or [] if isinstance(x, str)]
+        perf, moves = s.get("performance"), s.get("object_moves")
+        if not isinstance(perf, list) or not all(isinstance(r, dict) for r in perf):
+            problems.append(tag + "needs 'performance': one {who, act, with?, to?, at?, gesture?} for everything a body DOES in this shot (acts: %s)" % ", ".join(ACTS))
+            perf = []
+        if not isinstance(moves, list) or not all(isinstance(r, dict) for r in moves):
+            problems.append(tag + "needs 'object_moves': what each prop does ({object, how, from, to, at}); [] if nothing moves")
+            moves = []
+        staged = set()
+        for r in perf:
+            act = r.get("act")
+            if r.get("who") not in on:
+                problems.append(tag + "performance by %r, who is not on screen" % r.get("who"))
+            if act not in ACTS:
+                problems.append(tag + "performance act %r is not one of: %s (walking, running and hopping are 'blocking')" % (act, ", ".join(ACTS)))
+                continue
+            staged.add(act)
+            w = r.get("with")
+            if act in BESIDE and not (isinstance(w, str) and (w in marks or w in objects)):
+                problems.append(tag + "%s by %r needs 'with': the spot (a layout name) or object they stand beside and use" % (act, r.get("who")))
+            if act == "count" and not (isinstance(r.get("points"), list) and r["points"] and all(p in marks for p in r["points"])):
+                problems.append(tag + "count by %r needs 'points': the layout spots of the things counted, in order" % r.get("who"))
+            if act in ("dragged", "pull") and r.get("to") not in marks:
+                problems.append(tag + "%s by %r needs 'to': the layout spot they end at" % (act, r.get("who")))
+            if act == "hold" and w not in objects:
+                problems.append(tag + "hold by %r needs 'with': an id from 'objects'" % r.get("who"))
+            if act == "dance" and r.get("who") not in on:
+                problems.append(tag + "dance: 'who' is the character whose SHADOW dances; they stand still")
+            if "at" in r and type(r["at"]) is not int:
+                problems.append(tag + "'at' is the word number inside this shot's words (0 = the first word)")
+        for r in moves:
+            o, how = r.get("object"), r.get("how")
+            if o not in objects:
+                problems.append(tag + "object_moves: %r is not an id in 'objects'" % o)
+                continue
+            if how not in OBJECT_HOWS:
+                problems.append(tag + "object_moves: how %r is not one of: %s" % (how, ", ".join(OBJECT_HOWS)))
+            staged.add(how)
+            for k in ("from", "to"):
+                v = r.get(k)
+                if v is not None and not (isinstance(v, str) and (v in marks or v.startswith("hand:"))):
+                    problems.append(tag + "object_moves %s %r must be a layout spot or hand:<character>" % (k, v))
+            if o not in first_seen or first_seen[o] == n:
+                problems.append(tag + "%r moves here but was not on screen in an EARLIER shot: show it (props) before it pays off" % o)
+        for o in props:
+            first_seen.setdefault(o, n)
+        for rx, need in VERB_NEEDS:
+            if re.search(rx, str(s.get("words") or ""), re.I) and not staged & set(need) and not (
+                    "run" in need and any(b.get("how") == "run" for b in s.get("blocking") or [])):
+                problems.append(tag + "the words say %r but no performance or object_moves shows it (add one of: %s)" % (
+                    re.search(rx, s["words"], re.I).group(0), ", ".join(need)))
+
+
 def check(clip, strict=None):
     """-> list of problems; empty means the bible is complete and consistent (not that it is good: a person judges that).
     strict: the bible must be version 2 (objects, background, blocking, interactions). Default: when the video requires a bible."""
@@ -244,10 +349,13 @@ def check(clip, strict=None):
             if isinstance(row.get("name"), str) and row["name"].lower() not in written:
                 problems.append("%r is in production.json but not described in %s" % (row["name"], doc))
 
-    if data.get("version") == 2:
+    if data.get("version") in (2, 3):
         _staging_detail(data, chars, problems)
+        if data.get("version") == 3:
+            _performance(data, chars, problems)
+            _people(data, problems)
     elif strict:
-        problems.append('production.json needs "version": 2, with objects, each place\'s layout, set_dressing and extras, and each shot\'s '
+        problems.append('production.json needs "version": 3, with objects, each place\'s layout, set_dressing and extras, and each shot\'s '
                         "blocking and interactions (.claude/agents/oddtown-novelist.md, \"production.json\")")
 
     shots = data.get("shots")
@@ -314,6 +422,29 @@ def check(clip, strict=None):
     return problems
 
 
+def _town(p, tag, ex, dressing):
+    """Version 3: a place is a living town, not a stage with two actors. Unless the novelist says why it is empty
+    ("empty_because"), it needs 5+ background objects and 3+ named background people with a look and something to do."""
+    why = p.get("empty_because")
+    if isinstance(why, str) and why.strip():
+        return [] if ex in ([0, 0], None) or not isinstance(ex, list) else [tag + "has 'empty_because' but 'extras' is not [0, 0]"]
+    out = []
+    if dressing < 5:
+        out.append(tag + "needs at least 5 'set_dressing' objects: houses, cars or carts, fences, signs, trees, benches. "
+                   "(An empty place needs \"empty_because\": why.)")
+    people = p.get("background_people")
+    rows = people if isinstance(people, list) else []
+    ok = [r for r in rows if isinstance(r, dict) and all(isinstance(r.get(k), str) and r[k].strip() for k in ("role", "look", "doing"))]
+    if len(ok) < 3 or len(ok) != len(rows):
+        out.append(tag + "needs 'background_people': at least 3 named people of the town (baker, dog walker, kid on a scooter...), "
+                   "each with 'role', 'look' (age, height, clothes) and 'doing' (what they do while the story happens)")
+    elif len({r["role"].strip().lower() for r in ok}) < len(ok):
+        out.append(tag + "'background_people' roles must all be different")
+    elif isinstance(ex, list) and len(ex) == 2 and all(type(n) is int for n in ex) and sum(ex) < len(ok):
+        out.append(tag + "'extras' %s is fewer people than 'background_people' (%d): raise it" % (ex, len(ok)))
+    return out
+
+
 def requirements(data):
     """Everything the shots ask for -> {(kind, item): [shot ids]}. Call only on a bible that passed check()."""
     need = {}
@@ -328,6 +459,8 @@ def requirements(data):
     for p in data["locations"]:
         for r in p.get("set_dressing") or []:
             add("background object", "%s: %s (%s, %s)" % (r["name"], r["look"], p["name"], r["where"]), "-")
+        for r in p.get("background_people") or []:
+            add("background person", "%s: %s, %s (%s)" % (r["role"], r["look"], r["doing"], p["name"]), "-")
     for s in data["shots"]:
         sid, place = s["id"], places[s["location"]]
         add("location", "%s: %s" % (place["name"], place["description"]), sid)

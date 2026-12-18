@@ -1,0 +1,1162 @@
+{
+ "cast": {
+  "ilan": "s01:ilan",
+  "sera": "s03:liora"
+ },
+ "beats": [
+  {
+   "text": "Nobody has talked to Ilan for nine hundred days.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "tired",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w3",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip_hook",
+     "style": "ladybug",
+     "at": [
+      -7.0,
+      4.8,
+      0
+     ],
+     "show": "w0",
+     "walk": [
+      [
+       "w0",
+       6.0,
+       4.8
+      ]
+     ],
+     "scale": 1.0
+    }
+   ],
+   "music": "sad"
+  },
+  {
+   "text": "Only Pip, his ladybug, keeps him company, and Pip is two feet tall.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "at": [
+      2.6,
+      2.6,
+      0
+     ],
+     "scale": 1.0
+    }
+   ],
+   "music": "sad"
+  },
+  {
+   "text": "The job is simple: clean every crater on the Moon, one grain at a time.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "not_shown": {
+    "moon": "the ground is the Moon; the set is the Silent Basin, shown in every beat"
+   },
+   "music": "sad"
+  },
+  {
+   "text": "When the last crater shines, the ship comes home.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "not_shown": {
+    "home": "the ship is leaving for home; home itself is off screen"
+   },
+   "music": "sad",
+   "sfx": [
+    [
+     "ding",
+     "w4",
+     0.6
+    ]
+   ],
+   "props": [
+    {
+     "prop": "small_ship",
+     "pos": [
+      7.5,
+      -9.0,
+      0.0
+     ],
+     "yaw": -20
+    }
+   ]
+  },
+  {
+   "text": "Until then, Ilan cannot leave.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "music": "sad"
+  },
+  {
+   "text": "He keeps his promise, every single day.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "at": [
+      2.6,
+      2.6,
+      0
+     ],
+     "scale": 1.0
+    }
+   ],
+   "music": "sad"
+  },
+  {
+   "text": "One day, the sky tears open",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "at": [
+      2.6,
+      2.6,
+      0
+     ],
+     "scale": 1.0
+    }
+   ],
+   "not_shown": {
+    "tears": "the sky tearing is the sky-gap light, shown in the next beats"
+   },
+   "music": "sad",
+   "sfx": [
+    [
+     "whoosh",
+     "w4",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "above the basin.",
+   "set": "sky_gap",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "at": [
+      2.6,
+      2.6,
+      0
+     ],
+     "scale": 1.0
+    }
+   ],
+   "music": "sad",
+   "fx": [
+    {
+     "kind": "motes",
+     "at": "w0",
+     "pos": [
+      0.0,
+      -10.0,
+      14.0
+     ],
+     "n": 28,
+     "dur": 4.0,
+     "color": "#e0f2fe",
+     "id": "stars7"
+    }
+   ]
+  },
+  {
+   "text": "A traveller steps out of the light, her braid floating and her cloak full of stars.",
+   "set": "sky_gap",
+   "place": {
+    "sera": [
+     4.0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "sera",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    }
+   ],
+   "not_shown": {
+    "steps": "Sera steps out of the light: the sky gap is the picture for this line"
+   },
+   "music": "sad",
+   "sfx": [
+    [
+     "sparkle",
+     "w2",
+     0.6
+    ]
+   ],
+   "fx": [
+    {
+     "kind": "motes",
+     "at": "w0",
+     "pos": [
+      0.0,
+      -10.0,
+      14.0
+     ],
+     "n": 28,
+     "dur": 4.0,
+     "color": "#e0f2fe",
+     "id": "stars8"
+    }
+   ]
+  },
+  {
+   "text": "She presses a blue pendant into his glove.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ],
+    "sera": [
+     4.0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "sera",
+     "do": "face",
+     "face": "smug",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "music": "epic",
+   "sfx": [
+    [
+     "pop",
+     "w1",
+     0.6
+    ]
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": "w4",
+     "pos": [
+      0.0,
+      0.5,
+      3.0
+     ],
+     "color": "#38bdf8",
+     "dur": 1.6,
+     "id": "pglow9"
+    }
+   ]
+  },
+  {
+   "text": "\"Use this,\" she says, \"and finish fast.\"",
+   "set": "silent_basin",
+   "place": {
+    "sera": [
+     4.0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "sera",
+     "do": "face",
+     "face": "smug",
+     "at": 0
+    }
+   ],
+   "music": "epic"
+  },
+  {
+   "text": "The pendant hums.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "music": "epic",
+   "sfx": [
+    [
+     "ting",
+     "w2",
+     0.7
+    ]
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": "w1",
+     "pos": [
+      0.0,
+      0.5,
+      3.0
+     ],
+     "color": "#38bdf8",
+     "dur": 1.6,
+     "id": "pglow11"
+    }
+   ]
+  },
+  {
+   "text": "Pip lands on his shoulder, wings buzzing.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "neutral",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "scale": 1.0,
+     "z": 4.0,
+     "hover": 0.12,
+     "at": [
+      3.2,
+      0.5,
+      0
+     ]
+    }
+   ],
+   "bugs": {
+    "pip": 3
+   },
+   "music": "epic",
+   "sfx": [
+    [
+     "drop",
+     "w1",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Dust lifts off the Moon and circles him like a ring.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "props": [
+    {
+     "prop": "dust_ring",
+     "pos": [
+      4.0,
+      -3.0,
+      0.0
+     ]
+    }
+   ],
+   "music": "epic",
+   "sfx": [
+    [
+     "whoosh",
+     "w0",
+     0.6
+    ],
+    [
+     "rise",
+     "w6",
+     0.5
+    ]
+   ]
+  },
+  {
+   "text": "Every crater shines like new glass.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "nod",
+     "at": "w0"
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "music": "epic",
+   "sfx": [
+    [
+     "ding",
+     "w2",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "He sweeps a thousand craters in one breath.",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "surprised",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "scale": 1.0,
+     "z": 4.0,
+     "hover": 0.12,
+     "at": [
+      3.2,
+      0.5,
+      0
+     ]
+    }
+   ],
+   "music": "epic",
+   "sfx": [
+    [
+     "whoosh",
+     "w1",
+     0.7
+    ]
+   ]
+  },
+  {
+   "text": "The ship comes at last,",
+   "set": "silent_basin",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "happy",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "hold",
+     "item": "long_brush",
+     "at": "w0",
+     "until": "w999",
+     "arm": "down"
+    }
+   ],
+   "music": "epic",
+   "props": [
+    {
+     "prop": "small_ship",
+     "pos": [
+      7.5,
+      -9.0,
+      0.0
+     ],
+     "yaw": -20
+    }
+   ]
+  },
+  {
+   "text": "and Ilan falls toward Earth, Pip curled beside him.",
+   "set": "earth_clouds",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "tired",
+     "at": 0
+    },
+    {
+     "who": "ilan",
+     "do": "fall",
+     "at": "w1"
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "scale": 1.0,
+     "z": 4.0,
+     "hover": 0.12,
+     "at": [
+      -3.2,
+      0.5,
+      0
+     ]
+    }
+   ],
+   "music": "epic",
+   "sfx": [
+    [
+     "fall",
+     "w2",
+     0.8
+    ]
+   ]
+  },
+  {
+   "text": "But the oceans are glass, the cities hang in the clouds, and nobody looks up.",
+   "set": "earth_clouds",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    }
+   ],
+   "music": "suspense"
+  },
+  {
+   "text": "Trees wear metal leaves.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "nod",
+     "at": "w0"
+    }
+   ],
+   "music": "suspense"
+  },
+  {
+   "text": "Children never play outside.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "music": "suspense"
+  },
+  {
+   "text": "He finds his old street.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     -8.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "scale": 1.0,
+     "z": 4.0,
+     "hover": 0.12,
+     "at": [
+      3.2,
+      -8.0,
+      0
+     ]
+    }
+   ],
+   "not_shown": {
+    "street": "the set is Ilan Street; the name is not in the picture vocabulary"
+   },
+   "music": "suspense"
+  },
+  {
+   "text": "His door is still there, painted a colour he never chose.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     -8.0,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "not_shown": {
+    "door": "Ilan's grey-green door is built into the set"
+   },
+   "music": "suspense"
+  },
+  {
+   "text": "Ilan knocks, but nobody answers.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "music": "suspense",
+   "sfx": [
+    [
+     "wood_knock",
+     "w1",
+     0.9
+    ]
+   ]
+  },
+  {
+   "text": "A calendar in the window reads forty years later.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "worried",
+     "at": 0
+    }
+   ],
+   "not_shown": {
+    "window": "the calendar is behind the window glass of the set"
+   },
+   "music": "suspense",
+   "sfx": [
+    [
+     "sad",
+     "w5",
+     0.6
+    ]
+   ]
+  },
+  {
+   "text": "Ilan's breath catches.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    }
+   ],
+   "music": "suspense"
+  },
+  {
+   "text": "The calendar is not wrong.",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    }
+   ],
+   "music": "suspense"
+  },
+  {
+   "text": "Then the pendant flares,",
+   "set": "ilan_street",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "scale": 1.0,
+     "z": 4.0,
+     "hover": 0.12,
+     "at": [
+      3.2,
+      0.5,
+      0
+     ]
+    }
+   ],
+   "music": "suspense",
+   "sfx": [
+    [
+     "sparkle",
+     "w3",
+     0.9
+    ]
+   ],
+   "fx": [
+    {
+     "kind": "glow",
+     "at": "w2",
+     "pos": [
+      0.0,
+      0.5,
+      3.0
+     ],
+     "color": "#38bdf8",
+     "dur": 1.6,
+     "id": "pglow27"
+    },
+    {
+     "kind": "light_pulse",
+     "at": "w3",
+     "pos": [
+      0.0,
+      0.5,
+      3.0
+     ],
+     "peak": 700,
+     "dur": 0.8,
+     "color": "#bae6fd",
+     "id": "flare27"
+    }
+   ]
+  },
+  {
+   "text": "the sky tears open again, and the traveller's voice says, \"Ilan, you came back too soon.\"",
+   "set": "sky_gap",
+   "place": {
+    "ilan": [
+     0,
+     0.5,
+     0
+    ],
+    "sera": [
+     4.0,
+     0.5,
+     0
+    ]
+   },
+   "do": [
+    {
+     "who": "ilan",
+     "do": "face",
+     "face": "shock",
+     "at": 0
+    },
+    {
+     "who": "sera",
+     "do": "face",
+     "face": "sad",
+     "at": 0
+    }
+   ],
+   "turkeys": [
+    {
+     "id": "pip",
+     "style": "ladybug",
+     "scale": 1.0,
+     "z": 4.0,
+     "hover": 0.12,
+     "at": [
+      -3.2,
+      0.5,
+      0
+     ]
+    }
+   ],
+   "not_shown": {
+    "tears": "the sky tearing is the sky-gap light again"
+   },
+   "music": "suspense",
+   "sfx": [
+    [
+     "whoosh",
+     "w2",
+     0.8
+    ],
+    [
+     "hit",
+     "w15",
+     0.9
+    ],
+    [
+     "hit",
+     "w15",
+     0.9
+    ]
+   ],
+   "hit": [
+    "w15",
+    "w15"
+   ],
+   "fx": [
+    {
+     "kind": "motes",
+     "at": "w0",
+     "pos": [
+      0.0,
+      -10.0,
+      14.0
+     ],
+     "n": 28,
+     "dur": 4.0,
+     "color": "#e0f2fe",
+     "id": "stars28"
+    }
+   ]
+  }
+ ],
+ "music": "suspense"
+}

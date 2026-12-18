@@ -1,0 +1,49 @@
+{
+ "schema": 1,
+ "id": "kick_grandpa",
+ "title": "Kick Grandpa",
+ "request": "They Wanted to Kick Grandpa",
+ "workflow": "video",
+ "state": "requested",
+ "created": "2026-12-18T12:03:10",
+ "updated": "2026-12-18T12:25:21",
+ "bible_required": true,
+ "history": [
+  {
+   "ts": "2026-12-18T12:03:10",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": [],
+  "original_sha256": "72ace0a9b1138a3ddd5513815a9163066f147715f1db84359166e5f56a368dca",
+  "locked": true
+ },
+ "cast": [],
+ "environments": [],
+ "assets": {},
+ "audio": {},
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}

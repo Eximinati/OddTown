@@ -110,7 +110,10 @@
    ],
    "need": [
     "prop:lamp",
-    "set:school_library"
+    "set:school_library",
+    "prop:lamp_eight",
+    "prop:tall_post",
+    "prop:tall_post_awake"
    ]
   },
   {
@@ -308,7 +311,7 @@
    ],
    "need": [
     "prop:swing",
-    "verb:swing"
+    "verb:swing", "verb:push_lamp"
    ]
   },
   {
@@ -484,7 +487,8 @@
    ],
    "need": [
     "set:school_front",
-    "set:driveway"
+    "set:driveway",
+    "set:pine_street"
    ]
   },
   {
@@ -496,7 +500,9 @@
    "need": [
     "set:driveway",
     "set:bedroom",
-    "set:dining_room"
+    "set:dining_room",
+    "set:keeper_room",
+    "set:pine_street"
    ]
   },
   {
@@ -862,6 +868,7 @@
     "verb:land",
     "creature:firefly",
     "creature:iron_dragon",
+    "verb:push_lamp",
     "prop:walking_mountain_clean",
     "prop:walking_mountain_dirty",
     "prop:sky_carp"
@@ -945,7 +952,8 @@
     "ball"
    ],
    "need": [
-    "prop:soccer_ball"
+    "prop:soccer_ball",
+    "prop:red_ball"
    ]
   },
   {
@@ -1207,8 +1215,15 @@
    ],
    "need": [
     "prop:life_lantern",
-    "prop:life_lantern_dead"
+    "prop:life_lantern_dead",
+    "prop:lamp_eight"
    ]
-  }
+  },
+  {"words": ["trim", "trims"], "need": ["verb:trim"]},
+  {"words": ["counts", "counting"], "need": ["verb:count"]},
+  {"words": ["drag", "drags", "dragged", "dragging"], "need": ["verb:dragged", "verb:pull", "verb:carry"]},
+  {"words": ["pull", "pulls", "pulling"], "need": ["verb:pull", "verb:dragged"]},
+  {"words": ["dances", "dancing"], "need": ["prop:shadow_kid_a", "verb:dance", "verb:jump", "verb:hop"]},
+  {"words": ["shoes"], "need": ["verb:struggle", "verb:jump", "verb:walk", "verb:run"]}
  ]
 }

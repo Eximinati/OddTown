@@ -1,0 +1,47 @@
+{
+ "schema": 1,
+ "id": "ninth_lamp_rbx",
+ "title": "Ninth Lamp Rbx",
+ "request": "You didn't used novelist for this video? Never use neon and make the preview video agian in roblox style. And the video is not good at all.",
+ "workflow": "video",
+ "state": "requested",
+ "created": "2026-12-17T23:22:10",
+ "updated": "2026-12-17T23:22:10",
+ "bible_required": true,
+ "history": [
+  {
+   "ts": "2026-12-17T23:22:10",
+   "state": "requested",
+   "note": "project created"
+  }
+ ],
+ "style": "style_02",
+ "aspect": "9:16",
+ "aspect_requested": "9:16",
+ "series": null,
+ "genre": {},
+ "idea": {},
+ "research": [],
+ "script": {
+  "versions": []
+ },
+ "cast": [],
+ "environments": [],
+ "assets": {},
+ "audio": {},
+ "render": {},
+ "approvals": {},
+ "feedback": [],
+ "revisions": [],
+ "exports": [],
+ "blockers": [],
+ "usage": {
+  "models": [],
+  "new_assets": 0,
+  "reused_assets": 0,
+  "render_seconds": 0.0,
+  "cache_hits": 0,
+  "refinements": 0,
+  "regenerated_segments": 0
+ }
+}
