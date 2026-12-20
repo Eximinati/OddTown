@@ -16,6 +16,11 @@
   `export_glb.py --for-bake` and several `--lighting` presets in one session. This changes every export key once.
 - Romantic close-up benchmark (template, `tools/phase3a_benchmark.py`, budget) waiting for the owner's choice of two adult
   characters; capture records page heap, free-memory drop, per-frame sha256; GPU use sampled on Windows.
+- Measured on the owner's PC at e257661 (one PC, one scene: blackboard_1b, 114 frames, 540x960): `balanced` and `high`
+  drew 114/114 with no blank frame or stop; draw median 19.6 ms (`balanced`) and 17.7 ms (`high`), 134 ms and 208 ms with
+  saving; GPU 5.5% mean, 12.7% peak (`high`). `bright_everyday` post-path calibration 0.7062 (median Blender/three.js
+  ratio 1.033 at 0.6838) is stored under `by_pipeline.post`; `calibration_for` reports that path's own measurement.
+- CI draws 60 frames per profile and fails if three.js GPU objects, the page heap or the browser's memory keep growing.
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 

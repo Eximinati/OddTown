@@ -97,7 +97,7 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False,
     out = []
     for i in range(frames):
         f = dict(frame=i + 1, t=i / 24, cut=0, actors={}, hide=[],
-                 camera=dict(position=[0.35, 0.35, 1.4 - 0.05 * i], quaternion=[0, 0, 0, 1], fov=60, shift=[0, 0],
+                 camera=dict(position=[0.35, 0.35, 1.4 - 0.4 * i / max(1, frames)], quaternion=[0, 0, 0, 1], fov=60, shift=[0, 0],
                              view_offset=[0, 0]),
                  shadow=dict(center=[0.3, 0.3, 0], half=5.0, radius=2.0))
         if profile["dof"]:
@@ -214,7 +214,7 @@ class PostLightBudget(PlayerInABrowser):
 class MemoryAcrossFrames(PlayerInABrowser):
     """Drawing frame after frame must not keep taking memory: three.js's own GPU object counts stay flat, the page's JS
     heap stays flat, and (Linux) the browser's process tree, which holds software-WebGL "GPU" memory, stops growing once
-    warm. The owner's PC lost about 25 MB per frame at 540x960 on 2026-12-20 (balanced profile)."""
+    warm. The owner's PC first saw free memory fall about 25 MB per frame at 540x960 (balanced, 2026-12-20); the full rerun at e257661 fell 1.4 GB over 111 frames (high) and never went below 5.7 GB free."""
 
     COUNT = 60
 

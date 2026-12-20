@@ -145,10 +145,22 @@ class SceneV5(unittest.TestCase):
         self.assertIn("motion blur (asked for: 0.50) is not drawn", blurred)
 
     def test_a_calibration_from_another_picture_path_is_flagged(self):
-        s = self.build("balanced")
-        cal = s["set"]["calibration"]
-        if cal is not None:                                    # the tracked bright_everyday file: measured on Phase 2's path
-            self.assertEqual((cal["pipeline"], cal["pipeline_match"]), ("plain", False))
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            cal = Path(d) / threejs_scene.CALIBRATION_DIR
+            cal.mkdir(parents=True)
+            (cal / "x.json").write_text(json.dumps(dict(exposure_scale=0.7, measured={"frames": 54})), encoding="utf-8")
+            scale, src = threejs_scene.calibration_for("x", d, "post")
+            self.assertEqual((scale, src["pipeline"], src["pipeline_match"]), (0.7, "plain", False))
+            (cal / "x.json").write_text(json.dumps(dict(exposure_scale=0.7, measured={"frames": 54}, by_pipeline={"post": 0.75},
+                                                        measured_by_pipeline={"post": {"frames": 50}})), encoding="utf-8")
+            scale, src = threejs_scene.calibration_for("x", d, "post")
+            self.assertEqual((scale, src["pipeline_match"], src["measured"]), (0.75, True, {"frames": 50}))
+            scale, src = threejs_scene.calibration_for("x", d, "plain")
+            self.assertEqual((scale, src["pipeline_match"], src["measured"]), (0.7, True, {"frames": 54}))
+        s = self.build("balanced")["set"]["calibration"]
+        if s is not None:                                      # the tracked bright_everyday file: post measured on the PC
+            self.assertTrue(s["pipeline_match"])
         plain = self.build("preview")["set"]["calibration"]
         if plain is not None:
             self.assertTrue(plain["pipeline_match"])

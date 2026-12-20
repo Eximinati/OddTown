@@ -350,7 +350,8 @@ def calibration_for(lighting, root=ROOT, pipe="plain"):
     if not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2.0:
         raise SceneError("%s: exposure_scale %r is outside 0.5-2.0; measure it again" % (p.name, scale))
     measured_on = pipe if pipe in by else data.get("pipeline", "plain")
-    return float(scale), dict(file=Path(CALIBRATION_DIR, p.name).as_posix(), measured=data.get("measured"),
+    measured = (data.get("measured_by_pipeline") or {}).get(pipe) if pipe in by else data.get("measured")
+    return float(scale), dict(file=Path(CALIBRATION_DIR, p.name).as_posix(), measured=measured,
                               pipeline=measured_on, pipeline_match=measured_on == pipe)
 
 
