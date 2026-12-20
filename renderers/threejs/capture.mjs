@@ -134,7 +134,8 @@ async function main() {
       rssPeak = Math.max(rssPeak, process.memoryUsage().rss);
       const wall = performance.now() - w0;
       report.frames.push({ n, render_ms: +st.ms.toFixed(2), wall_ms: +wall.toFixed(2), calls: st.calls, triangles: st.triangles,
-                           heap_mb: st.heapMB && +st.heapMB.toFixed(1), bytes: (await stat(file)).size });
+                           heap_mb: st.heapMB && +st.heapMB.toFixed(1), bytes: (await stat(file)).size,
+                           shadow: st.shadow });
       if (n === first) report.first_frame_s = +((performance.now() - t0) / 1000).toFixed(3);
       if ((n - first) % 12 === 0 || n === last) console.log(`frame ${n}/${last}  ${st.ms.toFixed(1)} ms render, ${wall.toFixed(0)} ms with saving`);
     }

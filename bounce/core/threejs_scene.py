@@ -181,35 +181,79 @@ def _cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def shadow_boxes(frames, sun_dir, width, height, map_size=SHADOW_MAP):
-    """Per frame, the sun's shadow box in three.js axes: a centre on the camera's target and a half-size that covers what the
-    shot sees. The half-size is fixed for a whole shot and the centre snapped to whole shadow texels in the light's own
-    axes (the axes three.js gives the shadow camera when it looks along the sun), so shadow edges do not crawl or change
-    size inside a shot. One 2048 map over a fixed 36x36-stud room gave jagged floor shadows in close shots (PC run, frame 80)."""
-    if sun_dir is None:
+def view_corners(cam, width, height, far_scale=1.5):
+    """The camera's view volume as 8 points in three.js axes: near plane and a far plane past the target (Blender axes in,
+    lens shift and roll included with a margin), so the shadow box covers the floor between the camera and the subject."""
+    pos, tgt = cam["pos"], cam["target"]
+    fwd = _norm([t - p for p, t in zip(pos, tgt)])
+    upw = [0.0, 0.0, 1.0] if abs(fwd[2]) < 0.99 else [0.0, 1.0, 0.0]
+    right = _norm(_cross(fwd, upw))
+    up = _cross(right, fwd)
+    d = math.sqrt(sum((t - p) ** 2 for p, t in zip(pos, tgt)))
+    th = math.tan(math.radians(cam["fov"]) / 2) * 1.15                       # 15 % margin for roll and lens shift
+    tw = th * width / height
+    out = []
+    for dist in (0.1, d * far_scale + 2.0):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                p = [pos[i] + fwd[i] * dist + right[i] * sx * tw * dist + up[i] * (sy * th + 2 * cam.get("sy", 0.0)) * dist
+                     for i in range(3)]
+                p[2] = max(p[2], -0.5)                                       # nothing to shadow below the floor
+                out.append(bake_v2.to_threejs_vec(p))
+    return out
+
+
+def shadow_boxes(frames, sun, width, height, map_size=SHADOW_MAP):
+    """Per frame, the sun's shadow box in three.js axes and its soft-edge radius in shadow texels.
+
+    The box covers the camera's whole view volume (camera to a little past the subject), measured in the light's own axes
+    (the axes three.js gives the shadow camera when it looks along the sun). Its half-size is fixed for a whole shot (the
+    largest any frame of the shot needs, 5-18 studs) and its centre is snapped to whole texels, so edges neither crawl nor
+    change size inside a shot. Fix1 centred the box on the subject only, so the floor near the camera fell outside it and
+    showed no shadow there (the ragged bottom-right edge of frame 80 on the PC). The radius turns Blender's sun disc
+    (angle, default 0.06 rad) times a typical occluder height of 3 studs into texels of this box."""
+    if sun is None:
         return [None] * len(frames)
-    f = _norm(sun_dir)
+    f = _norm(sun["direction"])
     up_hint = [0.0, 1.0, 0.0] if abs(f[1]) < 0.99 else [1.0, 0.0, 0.0]
     right = _norm(_cross(f, up_hint))
     up = _cross(right, f)
-    aspect = width / height
-    reach = {}
+    spans, need = [], {}
     for fr in frames:
-        c = fr["cam"]
-        d = math.sqrt(sum((t - p) ** 2 for p, t in zip(c["pos"], c["target"])))
-        half_h = d * math.tan(math.radians(c["fov"]) / 2)
-        need = 1.25 * max(half_h, half_h * aspect) + 2.0       # the framed area plus feet and the shadows they throw
-        reach[fr["cut"]] = max(reach.get(fr["cut"], 0.0), need)
+        pts = view_corners(fr["cam"], width, height)
+        xs = [sum(a * b for a, b in zip(p, right)) for p in pts]
+        ys = [sum(a * b for a, b in zip(p, up)) for p in pts]
+        span = (min(xs), max(xs), min(ys), max(ys))
+        spans.append(span)
+        half = max(span[1] - span[0], span[3] - span[2]) / 2 + 1.0
+        need[fr["cut"]] = max(need.get(fr["cut"], 0.0), half)
+    penumbra = max(0.12, float(sun.get("angle") or 0.06) * 3.0)
     out = []
-    for fr in frames:
-        half = min(18.0, max(5.0, math.ceil(reach[fr["cut"]] * 2) / 2))
+    for fr, (x0, x1, y0, y1) in zip(frames, spans):
+        half = min(18.0, max(5.0, math.ceil(need[fr["cut"]] * 2) / 2))
         texel = 2 * half / map_size
+        x, y = round((x0 + x1) / 2 / texel) * texel, round((y0 + y1) / 2 / texel) * texel
         t = bake_v2.to_threejs_vec(fr["cam"]["target"])
-        x, y, z = (sum(a * b for a, b in zip(t, axis)) for axis in (right, up, f))
-        x, y = round(x / texel) * texel, round(y / texel) * texel
+        z = sum(a * b for a, b in zip(t, f))
         center = [round(right[i] * x + up[i] * y + f[i] * z, 6) for i in range(3)]
-        out.append(dict(center=center, half=half))
+        out.append(dict(center=center, half=half, radius=round(min(24.0, max(1.0, penumbra / texel)), 2)))
     return out
+
+
+CALIBRATION_DIR = "renderers/threejs/calibration"
+
+
+def calibration_for(lighting, root=ROOT):
+    """-> (exposure scale, source) for a lighting preset: a measured match of overall brightness to Blender's frames
+    (tools/phase2_benchmark.py calibrate), or (1.0, None) when the preset has never been measured. Never guessed."""
+    p = Path(root) / CALIBRATION_DIR / ("%s.json" % lighting)
+    if not p.is_file():
+        return 1.0, None
+    data = json.loads(p.read_text(encoding="utf-8"))
+    scale = data.get("exposure_scale")
+    if not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2.0:
+        raise SceneError("%s: exposure_scale %r is outside 0.5-2.0; measure it again" % (p.name, scale))
+    return float(scale), dict(file=Path(CALIBRATION_DIR, p.name).as_posix(), measured=data.get("measured"))
 
 
 # ------------------------------------------------------------------ the scene
@@ -298,7 +342,8 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
     sun = next((L for L in set_side.get("lights", []) if L.get("type") == "sun"), None)
     if sun is not None and len(sun.get("direction") or []) != 3:
         raise SceneError("the set's sun light has no direction in its sidecar: export the set again")
-    boxes = shadow_boxes(v2["frames"], sun["direction"] if sun else None, w, h)
+    boxes = shadow_boxes(v2["frames"], sun, w, h)
+    exposure_scale, calibration = calibration_for(v2["scene"]["lighting"], root)
     frames = []
     for i in range(count):
         f = bake_v2.threejs_frame(v2, i)
@@ -306,10 +351,11 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
         f["hide"] = hides[i]
         f["shadow"] = boxes[i]
         frames.append(f)
-    return dict(schema=SCHEMA, version=2, width=w, height=h, fps=fps, frame_count=count, shadow_map=SHADOW_MAP,
+    return dict(schema=SCHEMA, version=3, width=w, height=h, fps=fps, frame_count=count, shadow_map=SHADOW_MAP,
                 source=v2.get("source", {}), characters=chars, textures=[t["ref"] for t in v2["textures"]],
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
-                         lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups),
+                         lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups,
+                         exposure_scale=exposure_scale, calibration=calibration),
                 props=props, chalk=chalk, missing=missing, frames=frames)
 
 

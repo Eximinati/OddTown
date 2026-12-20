@@ -34,6 +34,8 @@ def build_id():
     for rel in CODE:
         p = ROOT / rel
         h.update(rel.encode() + b"\0" + (glb_assets.sha256_bytes(p).encode() if p.is_file() else b"missing"))
+    for cal in sorted((ROOT / "renderers" / "threejs" / "calibration").glob("*.json")):
+        h.update(cal.name.encode() + b"\0" + glb_assets.sha256_bytes(cal).encode())
     for asset_id in sorted(glb_assets.ASSETS):
         found = glb_assets.latest(asset_id, ROOT)
         h.update(asset_id.encode() + b"\0" + (found[1].get("glb_sha256", "").encode() if found else b"none"))

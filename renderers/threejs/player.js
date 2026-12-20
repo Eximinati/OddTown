@@ -29,7 +29,7 @@ async function main() {
   const sceneUrl = params.get('scene');
   if (!sceneUrl || sceneUrl.includes('..')) fail('missing or unsafe ?scene=');
   const data = await (await fetch(ROOT + sceneUrl)).json();
-  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 2) fail('unsupported scene file ' + data.schema + ' v' + data.version);
+  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 3) fail('unsupported scene file ' + data.schema + ' v' + data.version);
   const W = data.width, H = data.height;
 
   const canvas = document.createElement('canvas');
@@ -45,9 +45,11 @@ async function main() {
   const world = data.set.world || {};
   // Blender 3.6 "Standard" view transform (AgX does not exist there): a clipped linear curve after the exposure.
   renderer.toneMapping = THREE.LinearToneMapping;
-  renderer.toneMappingExposure = Math.pow(2, world.exposure || 0);
+  // exposure_scale: a measured brightness match to Blender for this lighting preset (renderers/threejs/calibration), else 1
+  renderer.toneMappingExposure = Math.pow(2, world.exposure || 0) * (data.set.exposure_scale ?? 1);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;            // PCFSoftShadowMap was removed in three r182; softness = shadow.radius
+  // VSM: smooth edges blurred by shadow.radius texels (5-sample PCF left hard, stepped floor shadows on the PC, fix1)
+  renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.shadowMap.autoUpdate = true;
   RectAreaLightUniformsLib.init();
 
@@ -154,7 +156,9 @@ async function main() {
       const s = sun.shadow.camera, h = f.shadow.half;
       s.left = -h; s.right = h; s.top = h; s.bottom = -h;
       s.updateProjectionMatrix();
+      sun.shadow.radius = f.shadow.radius;
       sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+      api.lastShadow = { half: h, radius: f.shadow.radius };
     }
     const cam = f.camera;
     camera.position.fromArray(cam.position);
@@ -186,7 +190,7 @@ async function main() {
     const ms = performance.now() - t0;
     if (api.error) throw new Error(api.error);
     if (blank()) throw new Error('frame ' + n + ' came out blank (one flat colour)');
-    return { ms, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
+    return { ms, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shadow: api.lastShadow || null,
              heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1e6 : null };
   };
   api.frameData = (n) => canvas.toDataURL('image/png');
@@ -213,7 +217,8 @@ function addLight(scene, L) {
     const s = d.shadow.camera;
     s.left = -18; s.right = 18; s.top = 18; s.bottom = -18; s.near = 1; s.far = 90;
     d.shadow.bias = -0.0002; d.shadow.normalBias = 0.02;
-    d.shadow.radius = 2.5;                                   // PCF kernel in texels: a soft edge like Blender's 0.06 rad sun
+    d.shadow.radius = 4;                                     // replaced per frame by the scene's radius
+    d.shadow.blurSamples = 16;
     d.userData.dir = dir.clone();
     scene.add(d, d.target);
     return d;

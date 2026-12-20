@@ -147,3 +147,40 @@ Send back `out\phase2\results_fix1.json`, `render_threejs_fix1.json`, `compare_f
 `phase2_threejs_fix1_preview.mp4`. Say whether the left-edge rectangle in frame 80 is gone and whether the floor shadows are
 smooth, and compare `results_fix1.json` with `results.json` (lower difference and higher edge overlap are better). The same
 budget and stops apply: 30 minutes, one job at a time, free RAM above 1.5 GB, and no 1080p.
+
+## 8. Three.js rerun `fix2`: shadow coverage, soft shadows, measured brightness (authorized 2026-12-20)
+
+Fix1 removed the black metal. Its floor shadows stayed hard and stepped, and ragged at the bottom right, and the frames got
+brighter than Blender's. The commit `PHASE2_FIX2_COMMIT` (in the report and PR #4):
+- sizes the sun's shadow box to the camera's whole view, so the floor near the camera is inside it. Fix1 centred the box on the
+  subject, so the foreground fell outside it, which is the ragged edge.
+- softens shadows with variance shadow maps, blurred by a radius taken from Blender's sun angle.
+- adds a per-frame brightness check (`compare` prints the Blender/three.js ratio for all 114 frames) and a `calibrate` step that
+  measures one exposure scale for this lighting preset from frames both renderers already drew. Calibration draws nothing.
+
+Don't rerun `machine`, `bake`, `install`, `export` or any Blender step.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase2-threejs-renderer
+git rev-parse eximinati/phase2-threejs-renderer           # must print PHASE2_FIX2_COMMIT; stop if not
+git checkout --detach PHASE2_FIX2_COMMIT
+git rev-parse HEAD                                        # must print PHASE2_FIX2_COMMIT
+python tools\phase2_benchmark.py compare --threejs-run fix1   # records the fix1 brightness ratios (no rendering)
+python tools\phase2_benchmark.py calibrate --threejs-run fix1 # writes renderers\threejs\calibration\bright_everyday.json
+python tools\phase2_benchmark.py render threejs --run fix2 --frames 1-3
+```
+
+Look at `out\phase2\threejs_fix2\frames\0001.png` to `0003.png`. If they are good:
+
+```powershell
+python tools\phase2_benchmark.py render threejs --run fix2 --frames 4-114
+python tools\phase2_benchmark.py compare --threejs-run fix2
+```
+
+`calibrate` stops if the measured scale is outside 0.5-2.0, which would be a lighting bug, not a calibration. Send back
+`renderers\threejs\calibration\bright_everyday.json` (the file to commit), `out\phase2\calibration_threejs_fix1.json`,
+`results_fix1.json`, `results_fix2.json`, `render_threejs_fix2.json` and `compare_fix2\frame_*.png`. Each frame's record in
+`render_threejs_fix2.json` has a `shadow` entry with the box half-size and blur radius actually used. Report whether the
+floor shadows are smooth and cover the foreground, and give the brightness median ratio before (fix1) and after (fix2), where
+1.0 means equal. Budget and stops are unchanged.

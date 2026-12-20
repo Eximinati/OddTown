@@ -199,19 +199,21 @@ class SceneData(unittest.TestCase):
         self.assertEqual(s["frames"][0]["camera"]["view_offset"],
                          [round(v, 4) for v in bake_v2.threejs_view_offset(s["frames"][0]["camera"]["shift"], 540, 960)])
         self.assertEqual(s["set"]["groups"], [["wall_a"], ["desk"]])
-        self.assertEqual((s["version"], s["shadow_map"]), (2, threejs_scene.SHADOW_MAP))
-        self.assertEqual(set(s["frames"][0]["shadow"]), {"center", "half"})
+        self.assertEqual((s["version"], s["shadow_map"]), (3, threejs_scene.SHADOW_MAP))
+        self.assertEqual(set(s["frames"][0]["shadow"]), {"center", "half", "radius"})
+        self.assertIn(s["set"]["exposure_scale"], (1.0,) + tuple(
+            [threejs_scene.calibration_for("bright_everyday")[0]]))
         self.assertEqual(len(s["chalk"]), 1)
         self.assertEqual(len(s["props"]), 1)
         again = threejs_scene.build(json.loads(GOLDEN.read_text(encoding="utf-8")), "540x960", allow_missing=True,
                                     assets=assets)
         self.assertEqual(json.dumps(s, sort_keys=True), json.dumps(again, sort_keys=True))
 
-    def test_the_sun_shadow_box_follows_each_shot_on_whole_texels(self):
-        sun = [0.68, -0.70, -0.22]                                          # a sun shining down and across, three.js axes
+    def test_the_sun_shadow_box_covers_each_view_on_whole_texels(self):
+        sun = dict(type="sun", direction=[0.68, -0.70, -0.22], angle=0.06)    # three.js axes
         boxes = threejs_scene.shadow_boxes(self.v2["frames"], sun, 540, 960)
         self.assertEqual(len(boxes), 114)
-        f = threejs_scene._norm(sun)
+        f = threejs_scene._norm(sun["direction"])
         right = threejs_scene._norm(threejs_scene._cross(f, [0.0, 1.0, 0.0]))
         up = threejs_scene._cross(right, f)
         by_cut = {}
@@ -222,20 +224,48 @@ class SceneData(unittest.TestCase):
             for axis in (right, up):                                       # on the light's texel grid
                 k = sum(a * c for a, c in zip(b["center"], axis)) / texel
                 self.assertAlmostEqual(k, round(k), places=3)
-            t = bake_v2.to_threejs_vec(fr["cam"]["target"])
-            off = [a - c for a, c in zip(b["center"], t)]                   # within one texel of the camera's target
-            self.assertLess(math.sqrt(sum((sum(o * a for o, a in zip(off, axis))) ** 2 for axis in (right, up))), texel)
+            if b["half"] < 18.0:                                           # an unclamped box holds the whole view
+                for p in threejs_scene.view_corners(fr["cam"], 540, 960) + [bake_v2.to_threejs_vec(fr["cam"]["target"])]:
+                    for axis in (right, up):
+                        off = sum((pi - ci) * a for pi, ci, a in zip(p, b["center"], axis))
+                        self.assertLessEqual(abs(off), b["half"] + 1e-6)
+            self.assertAlmostEqual(b["radius"], min(24.0, max(1.0, 0.18 / texel)), places=2)
         self.assertTrue(all(len(h) == 1 for h in by_cut.values()))          # one size per shot: no edge pumping
-        self.assertLess(min(b["half"] for b in boxes), 18.0)                 # close shots get a denser map than the room
+        f80 = boxes[79]                                                     # the PC's frame 80: camera floor in the box
+        cam = bake_v2.to_threejs_vec(self.v2["frames"][79]["cam"]["pos"])
+        floor = [cam[0], 0.0, cam[2]]
+        for axis in (right, up):
+            self.assertLessEqual(abs(sum((p - c) * a for p, c, a in zip(floor, f80["center"], axis))), f80["half"])
         self.assertEqual(threejs_scene.shadow_boxes(self.v2["frames"], None, 540, 960), [None] * 114)
+
+    def test_brightness_calibration_is_measured_never_guessed(self):
+        root = self.tmp / "repo"
+        self.assertEqual(threejs_scene.calibration_for("bright_everyday", root), (1.0, None))
+        d = root / threejs_scene.CALIBRATION_DIR
+        d.mkdir(parents=True)
+        (d / "bright_everyday.json").write_text(json.dumps(dict(exposure_scale=0.8, measured={"frames": 114})))
+        scale, src = threejs_scene.calibration_for("bright_everyday", root)
+        self.assertEqual((scale, src["measured"]["frames"]), (0.8, 114))
+        (d / "bright_everyday.json").write_text(json.dumps(dict(exposure_scale=3.0)))
+        with self.assertRaisesRegex(threejs_scene.SceneError, "outside 0.5-2.0"):
+            threejs_scene.calibration_for("bright_everyday", root)
+
+    def test_the_brightness_check_uses_linear_light(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase2_benchmark
+        from PIL import Image
+        a, b = self.tmp / "a.png", self.tmp / "b.png"
+        Image.new("RGB", (4, 4), (188, 188, 188)).save(a)                  # sRGB 188 ~ linear 0.5
+        Image.new("RGB", (4, 4), (137, 137, 137)).save(b)                  # sRGB 137 ~ linear 0.25
+        self.assertAlmostEqual(phase2_benchmark.linear_luminance(a) / phase2_benchmark.linear_luminance(b), 2.0, delta=0.03)
 
     def test_the_player_lights_metal_with_the_world_and_uses_the_shadow_boxes(self):
         js = (ROOT / "renderers" / "threejs" / "player.js").read_text(encoding="utf-8")
         self.assertIn("scene.environment = pmrem.fromScene(envScene).texture", js)
         self.assertNotIn("new THREE.AmbientLight", js)                     # the environment replaces it (no double light)
-        self.assertIn("THREE.PCFShadowMap", js)
-        self.assertIn("f.shadow.half", js)
-        self.assertIn("data.version !== 2", js)
+        self.assertIn("THREE.VSMShadowMap", js)
+        for words in ("f.shadow.half", "sun.shadow.radius = f.shadow.radius", "data.set.exposure_scale", "data.version !== 3"):
+            self.assertIn(words, js)
 
     def test_hidden_walls_follow_the_camera(self):
         frames = [dict(cut=0, cam=dict(pos=[0, y, 5], target=[0, 0, 3])) for y in (5.0, -12.0)]
