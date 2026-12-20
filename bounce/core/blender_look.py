@@ -132,7 +132,9 @@ def grade(lk, legacy=True):
     return out
 
 
-LIGHTING_MODEL = 2      # 1: preset world as ambient + preset exposure (Phase 2 - section 10); 2: what Blender 3.6 really uses
+LIGHTING_MODEL = 3      # 1: preset world as ambient + preset exposure (Phase 2 - section 10); 2: the look's ambient and
+                        # exposure, as Blender 3.6 uses them (section 11); 3: the calibration scales the lights and ambient
+                        # only, so emission (chalk, glows, sparks, the sky) stays in Blender's units and blooms the same
 
 
 def _linear(hexcolor):

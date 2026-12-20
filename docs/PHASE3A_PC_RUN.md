@@ -298,3 +298,73 @@ moonlight part if `high_v2` frame 43 is still almost black and send it back.
 Send back: every `compare` brightness line and run timing, the four calibration files under
 `renderers\threejs\calibration\`, every new `montage_*.png`, and your own look at each montage (warmth, faces, magic,
 anything wrong). Do not commit on the PC.
+
+## 12. Re-check with lighting model 3 (2026-12-20): three.js only, about 6-9 minutes
+
+Section 11 confirmed the ambient fix (moonlight faces lit) and measured every preset under lighting model 2; those values
+are now committed. Two things changed since, so they are measured once more, with no Blender rendering:
+
+- The brightness calibration now scales the lights and the ambient only. Emission (chalk, the board glow, sparks, the sky
+  the camera sees) stays in Blender's units, as Blender draws it, and blooms the same (section 11: three.js's board glow was
+  thinner than Blender's soft halo, with or without Blender's focus blur, because the calibration also dimmed the glow).
+- Chalk is written in the font Blender uses on this machine (`sets_school.text`: Arial Rounded Bold on Windows in
+  diagnostic mode, Montserrat in commercial mode; section 11: three.js letters looked bigger and bolder). A system font is
+  copied under `renderers\threejs\out\fonts\` for local renders only.
+
+A calibration is accepted when its confirm run's median without effects is within 0.99-1.01. If not (moonlight was 0.971
+in section 11), calibrate again on the confirm run and redraw once more.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git checkout -- renderers\threejs\calibration\bright_everyday.json renderers\threejs\calibration\emotional_closeup.json
+Remove-Item renderers\threejs\calibration\warm_afternoon.json, renderers\threejs\calibration\night_interior.json   # now committed with the same values
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log --oneline -3                                       # includes "Phase 3A: calibration scales the lights, not emission ..."
+python bounce\core\glb_select.py                           # the 7 exports: current
+python tools\phase3a_benchmark.py budget
+```
+
+**12.1 Baseline.**
+
+```powershell
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality preview --run preview_v5 --frames 1-114
+python tools\phase3a_benchmark.py calibrate --scene baseline --threejs-run preview_v5
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v6 --frames 1-114
+python tools\phase3a_benchmark.py calibrate --scene baseline --threejs-run balanced_v6
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v7 --frames 1-114
+python tools\phase3a_benchmark.py compare --scene baseline --threejs-run balanced_v7
+python tools\phase3a_benchmark.py montage --scene baseline --blender-runs blender,blender_dofoff --threejs-runs balanced_v4,balanced_v7 --frames 10-37 --every 2 --name glow_v3
+```
+
+In `montage_glow_v3_*.png`: the board glow's halo and the letters of `balanced_v7` against `blender_dofoff`, with the
+section 11 run `balanced_v4` beside them; the glyph burst's sparks.
+
+**12.2 Romance, warm evening.**
+
+```powershell
+python tools\phase3a_benchmark.py render threejs --scene romance --quality balanced --run balanced_v4 --frames 1-131
+python tools\phase3a_benchmark.py calibrate --scene romance --threejs-run balanced_v4
+python tools\phase3a_benchmark.py render threejs --scene romance --quality balanced --run balanced_v5 --frames 1-131
+python tools\phase3a_benchmark.py compare --scene romance --threejs-run balanced_v5
+python tools\phase3a_benchmark.py render threejs --scene romance --quality high --run high_v3 --frames 1-131
+python tools\phase3a_benchmark.py montage --scene romance --threejs-runs balanced_v5,high_v3 --frames 48-112 --every 4 --name motes
+```
+
+In `montage_motes_*.png`: rising motes around Nora (from about frame 50) and the glow on Kai (from about frame 80).
+
+**12.3 Golden hour and moonlight.**
+
+```powershell
+foreach ($p in "warm_afternoon", "night_interior") {
+  python tools\phase3a_benchmark.py render threejs --scene romance --lighting $p --quality high --run high_v4 --frames 1-131
+  python tools\phase3a_benchmark.py calibrate --scene romance --lighting $p --threejs-run high_v4 --sampled
+  python tools\phase3a_benchmark.py render threejs --scene romance --lighting $p --quality high --run high_v5 --frames 1-131
+  python tools\phase3a_benchmark.py compare --scene romance --lighting $p --threejs-run high_v5
+  python tools\phase3a_benchmark.py montage --scene romance --lighting $p --threejs-runs high_v3,high_v5 --frames 1,24,43,87 --name closeups_v2
+}
+```
+
+Send back: every `compare` brightness line (all, without effects, with effects) and run timing, the four calibration
+files, every new `montage_*.png`, and your own look at each montage (glow halo and letters, warmth, faces, motes, anything
+wrong). Do not commit on the PC.

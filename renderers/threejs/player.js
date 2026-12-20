@@ -52,8 +52,11 @@ async function main() {
   const world = data.set.world || {};
   // Blender 3.6 "Standard" view transform (AgX does not exist there): a clipped linear curve after the exposure.
   renderer.toneMapping = THREE.LinearToneMapping;
-  // exposure_scale: a measured brightness match to Blender for this lighting preset (renderers/threejs/calibration), else 1
-  renderer.toneMappingExposure = Math.pow(2, world.exposure || 0) * (data.set.exposure_scale ?? 1);
+  // exposure_scale: a measured brightness match to Blender for this lighting preset (renderers/threejs/calibration), else 1.
+  // It scales the lights and the ambient only (lighting model 3): emission (chalk, glows, sparks, the sky the camera sees)
+  // is already in Blender's units, so it stays as Blender draws it and blooms the same.
+  const CAL = data.set.exposure_scale ?? 1;
+  renderer.toneMappingExposure = Math.pow(2, world.exposure || 0);
   renderer.shadowMap.enabled = true;
   // VSM: smooth edges blurred by shadow.radius texels (5-sample PCF left hard, stepped floor shadows on the PC, fix1)
   renderer.shadowMap.type = THREE.VSMShadowMap;
@@ -78,11 +81,11 @@ async function main() {
   const amb = world.ambient || [wc[0] * ws, wc[1] * ws, wc[2] * ws];
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(amb[0], amb[1], amb[2]);
+  envScene.background = new THREE.Color(amb[0] * CAL, amb[1] * CAL, amb[2] * CAL);
   scene.environment = pmrem.fromScene(envScene).texture;
   pmrem.dispose();
   let sun = null;
-  for (const L of data.set.lights) { const made = addLight(scene, L); if (L.type === 'sun') sun = made; }
+  for (const L of data.set.lights) { const made = addLight(scene, L, CAL); if (L.type === 'sun') sun = made; }
 
   const loader = new GLTFLoader();
   const load = (url) => new Promise((res, rej) => loader.load(ROOT + url, res, undefined,
@@ -128,7 +131,7 @@ async function main() {
 
   // chalk writing on the board: one texture per letter count, drawn once
   if (data.chalk.length) {
-    const font = new FontFace('OddTownChalk', `url(${ROOT}assets/fonts/Montserrat-800.ttf)`);
+    const font = new FontFace('OddTownChalk', `url(${ROOT}${data.chalk_font || 'assets/fonts/Montserrat-800.ttf'})`);
     document.fonts.add(await font.load());
   }
   const chalk = data.chalk.map((c) => makeChalk(scene, c));
@@ -141,7 +144,7 @@ async function main() {
       l.position.fromArray(e.position);
       l.castShadow = false;
       scene.add(l);
-      return { show(i) { l.intensity = e.energy[i] / (4 * Math.PI); } };
+      return { show(i) { l.intensity = CAL * e.energy[i] / (4 * Math.PI); } };
     }
     if (e.kind === 'shockwave') {                            // emission strength x colour, unlit, casts no shadow
       const base = new THREE.Color(e.color);
@@ -254,8 +257,8 @@ async function main() {
   api.ready = true;
 }
 
-function addLight(scene, L) {
-  const color = new THREE.Color(L.color[0], L.color[1], L.color[2]);
+function addLight(scene, L, cal) {
+  const color = new THREE.Color(L.color[0], L.color[1], L.color[2]).multiplyScalar(cal);
   const pos = new THREE.Vector3().fromArray(L.position);
   const dir = new THREE.Vector3().fromArray(L.direction).normalize();
   if (L.type === 'sun') {                                    // Blender sun strength (W/m2) = three.js directional irradiance
@@ -335,7 +338,7 @@ function makeChalk(scene, c) {
   const scale = fullW / PX > maxW ? maxW * PX / fullW : 1;
   const wPx = Math.ceil(Math.min(fullW, maxW * PX) + 8), hPx = Math.ceil(sizePx * 1.4 * lines.length * scale + 8);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(wPx / PX, hPx / PX),
-                               new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
+                               new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));   // exposed, like Blender's emission
   plane.position.fromArray(c.position);
   plane.rotation.y = Math.PI;                                // face -Z (Blender +Y), readable from inside the room
   plane.position.z -= 0.01;
@@ -459,8 +462,8 @@ function makeMagic(scene, m, camera) {
 
 // EEVEE (Blender 3.6) bloom, effect_bloom_frag.glsl: a soft-knee bright pass that keeps only the light ABOVE the
 // threshold (max channel), 4-tap box downsamples, 9-tap tent upsamples that add each level, and the result added to the
-// image times the intensity. It runs on Blender-equivalent scene-linear values (x the brightness calibration), so the
-// threshold means what it means in Blender. Phase 3A's first try used UnrealBloomPass, whose bright pass keeps the whole
+// image times the intensity. It runs on Blender-equivalent scene-linear values (the calibration scales the lights, not the
+// picture: lighting model 3), so the threshold means what it means in Blender. Phase 3A's first try used UnrealBloomPass, whose bright pass keeps the whole
 // colour of anything over the threshold, on uncalibrated values: the whole whiteboard wall bloomed (PC run 2026-12-20).
 const BOX4 = `vec3 box4(sampler2D t, vec2 uv, vec2 texel) { vec4 d = texel.xyxy * vec4(-1.0, -1.0, 1.0, 1.0);
   return 0.25 * (texture2D(t, uv + d.xy).rgb + texture2D(t, uv + d.zy).rgb + texture2D(t, uv + d.xw).rgb + texture2D(t, uv + d.zw).rgb); }`;
@@ -469,10 +472,10 @@ const TENT9 = `vec3 tent9(sampler2D t, vec2 uv, vec2 texel, float scale) { vec4 
          + 2.0 * texture2D(t, uv + d.zw).rgb + 4.0 * texture2D(t, uv).rgb + 2.0 * texture2D(t, uv + d.xw).rgb
          + texture2D(t, uv + d.zy).rgb + 2.0 * texture2D(t, uv + d.wy).rgb + texture2D(t, uv + d.xy).rgb;
   return s / 16.0; }`;
-const BLOOM_PRE = `uniform sampler2D tSrc; uniform vec2 texel; uniform vec4 curve; uniform float cal; varying vec2 vUv;
+const BLOOM_PRE = `uniform sampler2D tSrc; uniform vec2 texel; uniform vec4 curve; varying vec2 vUv;
 ${BOX4}
 void main() {
-  vec3 m = max(box4(tSrc, vUv, texel), 0.0) * cal;                 // Blender-equivalent scene-linear light
+  vec3 m = max(box4(tSrc, vUv, texel), 0.0);                       // Blender-equivalent scene-linear light
   float br = max(m.r, max(m.g, m.b));
   float rq = clamp(br - curve.x, 0.0, curve.y); rq = curve.z * rq * rq;
   gl_FragColor = vec4(m * max(rq, br - curve.w) / max(1e-5, br), 1.0);
@@ -496,7 +499,7 @@ vec3 hsv2rgb(vec3 c) { vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0); vec3 p = a
 float srgb(float c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * pow(c, 1.0 / 2.4) - 0.055; }
 void main() {
   vec3 c = max(texture2D(tDiffuse, vUv).rgb, 0.0);
-  if (bloomOn > 0.5) c += tent9(tBloom, vUv, bloomTexel, bloomScale) * bloomGain;   // EEVEE resolve (intensity / cal)
+  if (bloomOn > 0.5) c += tent9(tBloom, vUv, bloomTexel, bloomScale) * bloomGain;   // EEVEE resolve
   if (gradeOn > 0.5) {
     if (abs(sat - 1.0) > 1e-3) { vec3 h = rgb2hsv(c); h.y = clamp(h.y * sat, 0.0, 1.0); c = hsv2rgb(h); }   // HueSat node
     if (abs(contrast) > 1e-5) {                                                  // BrightContrast node, contrast = 100 x c
@@ -553,7 +556,6 @@ function makePost(renderer, W, H, data, Q) {
                 cocScale: { value: 0 }, near: { value: 0.1 }, far: { value: 5000 }, on: { value: 0 },
                 px: { value: new THREE.Vector2(1 / W, 1 / H) }, taps: { value: Q.dofTaps } } }) : null;
   const copy = dofMat ? new FullScreenQuad(dofMat) : null;
-  const cal = data.set.exposure_scale ?? 1;
   const quad = new FullScreenQuad(null);
   // Bloom levels exactly as EEVEE counts them: a half-resolution first level, then (radius - 8) + log2(its larger side)
   // halvings, and the fraction left over widens the upsample tent (bloom_sample_scale).
@@ -570,7 +572,7 @@ function makePost(renderer, W, H, data, Q) {
     }
     const t = g.bloom.threshold, knee = t * 0.5 + 1e-5;                         // EEVEE bloom_knee default 0.5
     pre = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOOM_PRE, depthTest: false, depthWrite: false,
-      uniforms: { tSrc: { value: color }, texel: { value: new THREE.Vector2(1 / W, 1 / H) }, cal: { value: cal },
+      uniforms: { tSrc: { value: color }, texel: { value: new THREE.Vector2(1 / W, 1 / H) },
                   curve: { value: new THREE.Vector4(t - knee, knee * 2, 0.25 / knee, t) } } });
     down = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOOM_DOWN, depthTest: false, depthWrite: false,
       uniforms: { tSrc: { value: null }, texel: { value: new THREE.Vector2() } } });
@@ -582,7 +584,7 @@ function makePost(renderer, W, H, data, Q) {
                 sat: { value: g.sat ?? 1 }, contrast: { value: g.contrast ?? 0 }, gradeOn: { value: Q.grade ? 1 : 0 },
                 lift: { value: new THREE.Vector3().fromArray(g.lift || [0, 0, 0]) },
                 tBloom: { value: null }, bloomTexel: { value: new THREE.Vector2(1, 1) }, bloomScale: { value: sampleScale },
-                bloomGain: { value: levels.length ? g.bloom.intensity / cal : 0 }, bloomOn: { value: levels.length ? 1 : 0 } } });
+                bloomGain: { value: levels.length ? g.bloom.intensity : 0 }, bloomOn: { value: levels.length ? 1 : 0 } } });
   const out = new FullScreenQuad(gradeMat);
   const toneMapping = renderer.toneMapping;
   const pass = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); quad.render(renderer); };

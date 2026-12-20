@@ -141,9 +141,13 @@ def scene_problems(scene, allow_missing=False, man=None, root=ROOT):
         if why:
             out.append("face picture: %s" % why)
     if scene.get("chalk"):
-        why = provenance.check_path(man, Path(root) / "assets" / "fonts" / "Montserrat-800.ttf")
-        if why:
-            out.append("chalk font: %s" % why)
+        font = scene.get("chalk_font") or "assets/fonts/Montserrat-800.ttf"
+        if not font.startswith("assets/fonts/"):
+            out.append("chalk font: %s is not a cleared font in assets/fonts" % font)
+        else:
+            why = provenance.check_path(man, Path(root) / font)
+            if why:
+                out.append("chalk font: %s" % why)
     return out
 
 

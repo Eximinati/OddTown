@@ -62,36 +62,31 @@ P2_BLENDER_START_S = 25.0                        # Blender start-up per call, me
 
 
 def budget(romance_frames_count=None):
-    """PC re-check after the ambient/exposure fix (section 11), estimated from the PC's own section 10 measurements.
-    Blender's existing frames are reused; Blender draws only the golden-hour and moonlight samples and the board glow
-    without focus blur. Nothing is exported."""
+    """PC run section 12 (lighting model 3): three.js only, every Blender frame is reused. Per preset: draw, calibrate,
+    redraw to confirm, and a second calibration pass only when the confirm run is more than 1% off (moonlight was 2.9% off
+    in section 11). Estimated from the PC's own section 10 and 11 measurements."""
     rf = romance_frames_count or romance_frames()
     three = lambda q, n: n * PC_S_PER_FRAME[q] + PC_STARTUP_S    # noqa: E731
-    blender = lambda n, calls: n * 4.52 + calls * P2_BLENDER_START_S    # noqa: E731   (4.52 s/frame: section 10)
-    sample_n = sum(int(r.split("-")[1]) - int(r.split("-")[0]) + 1 for r in VARIANT_SAMPLE_RANGES)
-    variant = blender(sample_n, len(VARIANT_SAMPLE_RANGES)) + 2 * three("high", rf)
     rows = [
-        ("baseline three.js preview, balanced and high", "114 frames each, recalibrate plain and post, redraw balanced to "
-         "confirm", "%.0f s" % (three("balanced", 114) * 3 + three("high", 114)), "stop at 10 minutes each"),
-        ("baseline Blender without focus blur", "frames 10-37 (the board glow), to tell the glow from Blender's focus blur",
-         "about %.0f minutes" % (blender(28, 1) / 60), "stop at 30 minutes"),
-        ("romance three.js balanced and high", "%d frames each, recalibrate emotional_closeup, redraw balanced" % rf,
-         "%.0f s" % (2 * three("balanced", rf) + three("high", rf)), "stop at 10 minutes each"),
-        ("golden hour and moonlight", "per preset: Blender frames %s (%d), three.js high twice (calibrate, then confirm)"
-         % (" and ".join(VARIANT_SAMPLE_RANGES), sample_n), "about %.1f minutes each" % (variant / 60),
+        ("baseline three.js preview and balanced", "114 frames per run: calibrate each path, confirm (4-6 runs)",
+         "%.0f-%.0f s" % (4 * three("balanced", 114), 6 * three("balanced", 114)), "stop at 10 minutes each"),
+        ("romance three.js balanced and high", "%d frames per run: calibrate, confirm, and high for the motes (3-4 runs)" % rf,
+         "%.0f-%.0f s" % (2 * three("balanced", rf) + three("high", rf), 3 * three("balanced", rf) + three("high", rf)),
          "stop at 10 minutes each"),
+        ("golden hour and moonlight", "three.js high, %d frames per run: calibrate on the sampled frames, confirm "
+         "(2-3 runs each)" % rf, "%.0f-%.0f s" % (4 * three("high", rf), 6 * three("high", rf)), "stop at 10 minutes each"),
+        ("pictures", "montages of frames already drawn (no rendering)", "a few seconds", "-"),
     ]
-    total = three("balanced", 114) * 3 + three("high", 114) + blender(28, 1) + 2 * three("balanced", rf) + \
-        three("high", rf) + 2 * variant
+    total = 6 * three("balanced", 114) + 3 * three("balanced", rf) + three("high", rf) + 6 * three("high", rf)
     return rows, total
 
 
 def cmd_budget(a):
     rows, total = budget()
-    print("Phase 3A re-check after the lighting fix (owner's PC; estimates from the PC's own section 10 runs):")
+    print("Phase 3A re-check, lighting model 3 (owner's PC, three.js only; estimates from the PC's own runs):")
     for name, what, est, stop in rows:
         print("  - %s: %s. Estimate %s (%s)." % (name, what, est, stop))
-    print("Total about %.0f minutes, most of it Blender drawing the lighting samples. One job at a time; free "
+    print("At most about %.0f minutes, all of it three.js; Blender draws nothing. One job at a time; free "
           "memory floor 1.5 GB." % (total / 60))
 
 
@@ -386,9 +381,9 @@ def cmd_calibrate(a):
         merged.setdefault("by_pipeline", {})["post"] = new["exposure_scale"]
         merged.setdefault("measured_by_pipeline", {})["post"] = new["measured"]
         merged.setdefault("lighting_model_by_pipeline", {})["post"] = blender_look.LIGHTING_MODEL
-        if before is None:
-            merged["exposure_scale"], merged["pipeline"] = new["exposure_scale"], "post"
-            merged["lighting_model"] = blender_look.LIGHTING_MODEL
+        if before is None or merged.get("pipeline") == "post":      # the top level is the post path too: keep it in step
+            merged.update(exposure_scale=new["exposure_scale"], pipeline="post", measured=new["measured"],
+                          lighting_model=blender_look.LIGHTING_MODEL)
         path_of(preset).write_text(json.dumps(merged, indent=1) + "\n", encoding="utf-8")
         print("stored as the post-effects scale; the plain (Phase 2) scale is kept")
 

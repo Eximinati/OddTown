@@ -1,41 +1,33 @@
 {
  "schema": "oddtown.threejs_calibration/1",
  "lighting": "emotional_closeup",
- "exposure_scale": 0.6987,
+ "exposure_scale": 0.8012,
  "pipeline": "post",
- "lighting_model": 1,
- "by_pipeline": {
-  "post": 0.6987
- },
- "lighting_model_by_pipeline": {
-  "post": 1
- },
+ "lighting_model": 2,
  "measured": {
   "when": "2026-12-20",
-  "commit": "d32b79ba525546e8f1c25f814a176396df9d5c48",
+  "commit": "ec47363e2511e38fffd66662e38e96047a0fbcca",
   "against": "Blender 3.6 preview, bench_romance_closeup seg 0 (Kai and Nora, benchmark only)",
-  "threejs_run": "threejs_balanced",
+  "threejs_run": "threejs_balanced_v2",
   "frames": 53,
-  "excluded_effect_frames": 78,
-  "median_ratio": 0.6987,
-  "p10_ratio": 0.6977,
-  "p90_ratio": 0.7387,
-  "scale_in_that_run": 1.0,
-  "note": "Measured on the owner's PC (phase3a_benchmark calibrate --scene romance), values as the PC reported them. Lighting model 1: before three.js used Blender's room ambient and look exposure; measure again."
+  "confirm_median": 1.001,
+  "note": "Measured on the owner's PC in PC run section 11 (lighting model 2); values as the PC reported them, its full record stays on the PC."
+ },
+ "by_pipeline": {
+  "post": 0.8012
+ },
+ "lighting_model_by_pipeline": {
+  "post": 2
  },
  "measured_by_pipeline": {
   "post": {
    "when": "2026-12-20",
-   "commit": "d32b79ba525546e8f1c25f814a176396df9d5c48",
+   "commit": "ec47363e2511e38fffd66662e38e96047a0fbcca",
    "against": "Blender 3.6 preview, bench_romance_closeup seg 0 (Kai and Nora, benchmark only)",
-   "threejs_run": "threejs_balanced",
+   "threejs_run": "threejs_balanced_v2",
    "frames": 53,
-   "excluded_effect_frames": 78,
-   "median_ratio": 0.6987,
-   "p10_ratio": 0.6977,
-   "p90_ratio": 0.7387,
-   "scale_in_that_run": 1.0,
-   "note": "Measured on the owner's PC (phase3a_benchmark calibrate --scene romance), values as the PC reported them. Lighting model 1: before three.js used Blender's room ambient and look exposure; measure again."
+   "confirm_median": 1.001,
+   "note": "Measured on the owner's PC in PC run section 11 (lighting model 2); values as the PC reported them, its full record stays on the PC."
   }
  }
 }

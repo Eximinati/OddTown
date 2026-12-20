@@ -72,8 +72,10 @@ def build_id(bake=None, quality="preview", browser="auto", root=ROOT, effects=No
     for cal in sorted((Path(root) / "renderers" / "threejs" / "calibration").glob("*.json")):
         h.update(cal.name.encode() + b"\0" + glb_assets.sha256_bytes(cal).encode())
     profile = threejs_profiles.resolve(quality, effects)
-    h.update(json.dumps(dict(profile=profile, browser=browser, scene=[threejs_scene.SCHEMA, SCENE_VERSION]),
-                        sort_keys=True).encode())
+    import provenance
+    font = threejs_scene.chalk_font(root)                     # the chalk font Blender would use on this machine and mode
+    h.update(json.dumps(dict(profile=profile, browser=browser, scene=[threejs_scene.SCHEMA, SCENE_VERSION],
+                             chalk_font=font, mode=provenance.mode_from_env()), sort_keys=True).encode())
     if bake is not None:
         data = json.loads(bake) if isinstance(bake, (bytes, str)) else bake
         h.update(json.dumps(bake_assets(data, root), sort_keys=True).encode())

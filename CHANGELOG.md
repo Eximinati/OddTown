@@ -29,6 +29,11 @@
   the backdrop. Calibrations record their lighting model; older ones are flagged and block finals. `emotional_closeup`
   0.6987 committed (model 1). `calibrate --sampled` for presets Blender draws only in part; Blender references can be
   drawn without focus blur. PC re-check: section 11, about 15 minutes.
+- Section 11 on the PC (lighting model 2): moonlight faces lit; calibrations committed (classroom plain 0.7752, post
+  0.8045; warm evening 0.8012; golden hour 0.7661; moonlight 0.9004, its confirm 0.971). Lighting model 3: the calibration
+  scales lights and ambient only, so emission (chalk, glows, sparks, sky) matches Blender's units and bloom; chalk uses the
+  font Blender uses on the machine (Arial Rounded Bold on Windows in diagnostic mode, Montserrat in commercial mode). A
+  calibration file whose top level is the post path stays in step with it. PC re-check: section 12, three.js only.
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 

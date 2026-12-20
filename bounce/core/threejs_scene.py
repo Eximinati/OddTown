@@ -411,6 +411,48 @@ def missing_features(v2, profile=None, look=None, blur=0.0):
     return m
 
 
+CHALK_FONT_DEFAULT = "assets/fonts/Montserrat-800.ttf"
+CHALK_FONT_DIR = "renderers/threejs/out/fonts"          # a copy of a system font Blender would use (never committed)
+
+
+def text_font_candidates(root=ROOT):
+    """The fonts bounce/render/sets_school.text tries, in order (read from its source: it imports bpy)."""
+    import ast
+    src = (Path(root) / "bounce" / "render" / "sets_school.py").read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "font_paths" and node.args:
+            out = []
+            for el in node.args[0].elts:
+                if isinstance(el, ast.Constant):
+                    out.append(el.value)
+                elif isinstance(el, ast.Call) and getattr(el.func, "attr", None) == "join":
+                    out.append(str(Path(root, *[a.value for a in el.args if isinstance(a, ast.Constant)])))
+            return out
+    raise SceneError("bounce/render/sets_school.py: the text font list was not found")
+
+
+def chalk_font(root=ROOT, mode=None):
+    """The font Blender writes chalk with on this machine (sets_school.text: the first that exists of its list, which in
+    commercial mode is only assets/fonts), as a path the player can load. A system font is copied under the player's
+    out/ folder for this machine's renders only; it is never committed or published."""
+    import provenance
+    import shutil
+    mode = mode or provenance.mode_from_env()
+    for c in provenance.font_paths(text_font_candidates(root), mode):
+        path = Path(c)
+        if not path.is_file():
+            continue
+        try:
+            return path.resolve().relative_to(Path(root).resolve()).as_posix()
+        except ValueError:
+            dest = Path(root) / CHALK_FONT_DIR / path.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.is_file() or dest.stat().st_size != path.stat().st_size:
+                shutil.copyfile(path, dest)
+            return dest.relative_to(Path(root)).as_posix()
+    return CHALK_FONT_DEFAULT
+
+
 def scene_look(v2, root=ROOT, look_override=None):
     try:
         return blender_look.look(v2["scene"]["set"], look_override or v2["scene"].get("look"), v2["scene"].get("lighting"), root)
@@ -548,7 +590,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
                          lights=set_side.get("lights", []), world=world, groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
-                props=props, chalk=chalk, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
+                props=props, chalk=chalk, chalk_font=chalk_font(root) if chalk else None, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
                 assets=dict(sorted(digests.items())), asset_files=dict(sorted(files.items())), frames=frames)
 
 

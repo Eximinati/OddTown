@@ -334,7 +334,7 @@ class BlenderWorldLight(unittest.TestCase):
             (cal / "x.json").write_text(json.dumps(dict(exposure_scale=0.7, measured={})), encoding="utf-8")
             self.assertFalse(threejs_scene.calibration_for("x", d, "plain")[1]["model_match"])
             (cal / "x.json").write_text(json.dumps(dict(exposure_scale=0.7, measured={}, lighting_model=1,
-                                                        by_pipeline={"post": 0.8}, lighting_model_by_pipeline={"post": 2})),
+                                                        by_pipeline={"post": 0.8}, lighting_model_by_pipeline={"post": blender_look.LIGHTING_MODEL})),
                                         encoding="utf-8")
             self.assertFalse(threejs_scene.calibration_for("x", d, "plain")[1]["model_match"])
             self.assertTrue(threejs_scene.calibration_for("x", d, "post")[1]["model_match"])
@@ -381,3 +381,38 @@ class SampledCalibration(unittest.TestCase):
                                quality="balanced", frames="1-3", browser="auto")
         with self.assertRaisesRegex(SystemExit, "only --effects dof=off"):
             self.b.cmd_render(a)
+
+
+class ChalkFontAndCalibrationFiles(unittest.TestCase):
+    def test_chalk_uses_the_font_blender_uses_here_and_only_cleared_fonts_in_commercial_mode(self):
+        cands = threejs_scene.text_font_candidates(ROOT)
+        self.assertTrue(cands[0].upper().endswith("ARLRDBD.TTF"))         # Blender's first choice on Windows
+        self.assertTrue(cands[-1].endswith("Montserrat-800.ttf"))
+        self.assertTrue(threejs_scene.chalk_font(ROOT, "commercial").startswith("assets/fonts/"))
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as other:   # a font elsewhere is copied
+            root = Path(d)
+            (root / "bounce" / "render").mkdir(parents=True)
+            sysfont = Path(other) / "Rounded.ttf"
+            sysfont.write_bytes(b"font")
+            (root / "bounce" / "render" / "sets_school.py").write_text(
+                "def text():\n    provenance.font_paths((%r, S.os.path.join(S.ROOT, 'assets', 'fonts', 'M.ttf')), m)\n"
+                % str(sysfont), encoding="utf-8")
+            got = threejs_scene.chalk_font(root, "diagnostic")
+            self.assertEqual(got, threejs_scene.CHALK_FONT_DIR + "/Rounded.ttf")
+            self.assertEqual((root / got).read_bytes(), b"font")
+
+    def test_a_final_refuses_a_chalk_font_outside_assets_fonts(self):
+        import threejs_final
+        scene = dict(chalk=[{}], chalk_font=threejs_scene.CHALK_FONT_DIR + "/ARLRDBD.TTF", textures=[], missing=[],
+                     render=dict(name="balanced"), set=dict(calibration=dict(pipeline_match=True, model_match=True)))
+        self.assertTrue(any("not a cleared font" in p for p in threejs_final.scene_problems(scene)))
+
+    def test_the_tracked_calibrations_name_their_model_and_post_path(self):
+        for preset in ("bright_everyday", "emotional_closeup", "warm_afternoon", "night_interior"):
+            data = json.loads((ROOT / threejs_scene.CALIBRATION_DIR / ("%s.json" % preset)).read_text(encoding="utf-8"))
+            self.assertIn("post", data["by_pipeline"], preset)
+            self.assertIn("post", data["lighting_model_by_pipeline"], preset)
+            if data.get("pipeline") == "post":                           # top level and post path agree
+                self.assertEqual((data["exposure_scale"], data["lighting_model"]),
+                                 (data["by_pipeline"]["post"], data["lighting_model_by_pipeline"]["post"]), preset)
+            self.assertFalse(threejs_scene.calibration_for(preset, ROOT, "post")[1]["model_match"])   # model 2 < 3
