@@ -76,7 +76,8 @@ def write_bloom_glb(path):
     Path(path).write_bytes(b"glTF" + struct.pack("<II", 2, 12 + len(body)) + body)
 
 
-def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False, neutral_grade=False):
+def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False, neutral_grade=False, size=(90, 160),
+               busy=False):
     """A set made of one lit triangle, a glow and motes, three frames; the scene format threejs_scene.build writes.
     bloom_test: the grey card and emissive patch under a uniform world, no effects, calibration 0.6."""
     glb = folder / ("bloom.glb" if bloom_test else "tri.glb")
@@ -90,6 +91,8 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False,
         grade.update(sat=1.0, contrast=0.0, lift=[0.0, 0.0, 0.0])
     fx = [dict(kind="glow", t=0.0, dur=0.2, pos=[0.4, 0.0, 0.4], scale=0.5, id="g"),
           dict(kind="motes", t=0.0, dur=0.2, pos=[0.4, 0.0, 0.4], n=6, mode="burst", id="m")]
+    if busy:                              # the benchmark's per-frame work: a glyph burst over many frames, chalk letters
+        fx.append(dict(kind="glyph_burst", t=0.2, dur=1.6, region=[0.4, -0.1, 0.0, 0.6, 0.3], id="gb"))
     magic = [] if bloom_test else [p for e in fx for p in threejs_fx.tracks(e, 24, frames)]
     out = []
     for i in range(frames):
@@ -105,16 +108,18 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False,
                                          color=[1.0, 0.9, 0.8], energy=3.0, size=0, size_y=0, angle=0.06, shadow=True)]
     world = (dict(color=[1.0, 1.0, 1.0], strength=1.1, exposure=0.0) if bloom_test
              else dict(color=[0.9, 0.8, 0.7], strength=0.6, exposure=0.2))
-    scene = dict(schema=threejs_scene.SCHEMA, version=5, width=90, height=160, fps=24, frame_count=frames,
+    chalk = [dict(text="PIZZA", position=[0.4, 0.5, -0.2], size=0.3, max_width=1.0, color="#fde68a",
+                  letters=[min(5, i // 6) for i in range(frames)])] if busy else []
+    scene = dict(schema=threejs_scene.SCHEMA, version=5, width=size[0], height=size[1], fps=24, frame_count=frames,
                  shadow_map=profile["shadow"], render=render,
                  grade=dict(grade, bloom=grade["bloom"] if profile["bloom"] else None, enabled=bool(profile["grade"])),
-                 magic=magic, source={}, characters={}, textures=[], props=[], chalk=[], effects=[], effect_frames=[],
+                 magic=magic, source={}, characters={}, textures=[], props=[], chalk=chalk, effects=[], effect_frames=[],
                  missing=[], assets={}, asset_files={},
                  set=dict(name="test", glb=glb.relative_to(ROOT).as_posix(), key="test", lighting="emotional_closeup",
                           lights=lights, world=world, groups=[], exposure_scale=0.6 if bloom_test else 1.0,
                           calibration=None),
                  frames=out)
-    tag = profile_name + "".join("_%s%s" % (k, "on" if v else "off") for k, v in sorted((overrides or {}).items()))
+    tag = ("busy_" if busy else "") + profile_name + "".join("_%s%s" % (k, "on" if v else "off") for k, v in sorted((overrides or {}).items()))
     path = folder / ("scene_%s%s%s.json" % (tag, "_bloomtest" if bloom_test else "", "_neutral" if neutral_grade else ""))
     path.write_text(json.dumps(scene), encoding="utf-8")
     return path
@@ -131,18 +136,19 @@ class PlayerInABrowser(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp(prefix="_browser_test_", dir=base))
         self.addCleanup(shutil.rmtree, self.dir, True)
 
-    def capture(self, profile, overrides=None, bloom_test=False, neutral_grade=False):
-        scene = tiny_scene(self.dir, profile, overrides=overrides, bloom_test=bloom_test, neutral_grade=neutral_grade)
+    def capture(self, profile, overrides=None, bloom_test=False, neutral_grade=False, count=3, size=(90, 160), busy=False):
+        scene = tiny_scene(self.dir, profile, frames=count, overrides=overrides, bloom_test=bloom_test,
+                           neutral_grade=neutral_grade, size=size, busy=busy)
         frames, report = self.dir / ("frames_" + scene.stem), self.dir / ("report_%s.json" % scene.stem)
         r = subprocess.run([node(), str(RENDERER / "capture.mjs"), "--scene", str(scene), "--out", str(frames),
-                            "--first", "1", "--last", "3", "--quality", profile, "--report", str(report),
+                            "--first", "1", "--last", str(count), "--quality", profile, "--report", str(report),
                             "--browser", browser(), "--max-minutes", "3", "--min-free-gb", "0.2"],
                            cwd=str(ROOT), capture_output=True, text=True, timeout=240)
         rep = json.loads(report.read_text(encoding="utf-8")) if report.is_file() else {}
         self.assertEqual(r.returncode, 0, "%s profile failed: %s\n%s\nerrors: %s" % (
             profile, r.stdout[-1500:], r.stderr[-1500:], rep.get("errors")))
         self.assertTrue(rep.get("ok"), rep.get("errors"))
-        self.assertEqual(sorted(p.name for p in frames.glob("*.png")), ["0001.png", "0002.png", "0003.png"])
+        self.assertEqual(sorted(p.name for p in frames.glob("*.png")), ["%04d.png" % n for n in range(1, count + 1)])
         self.assertTrue(all(f.get("sha256") for f in rep["frames"]))
         rep["_frames"] = frames
         return rep
@@ -198,6 +204,45 @@ class PostLightBudget(PlayerInABrowser):
         self.assertLessEqual(l_on / l_off, 1.08, "bloom washes the frame out: " + msg)
         self.assertLessEqual(c_on - c_off, 0.02, "bloom clips highlights: " + msg)
         self.assertTrue(0.85 <= l_off / l_bare <= 1.15, "the grade changes exposure: " + msg)
+
+
+
+@unittest.skipUnless((RENDERER / "node_modules" / "three").is_dir() and (RENDERER / "node_modules" / "playwright-core").is_dir(),
+                     "renderers/threejs packages are not installed (npm ci)")
+@unittest.skipUnless(node(), "node is not installed")
+@unittest.skipUnless(browser(), "no installed Chrome or Edge")
+class MemoryAcrossFrames(PlayerInABrowser):
+    """Drawing frame after frame must not keep taking memory: three.js's own GPU object counts stay flat, the page's JS
+    heap stays flat, and (Linux) the browser's process tree, which holds software-WebGL "GPU" memory, stops growing once
+    warm. The owner's PC lost about 25 MB per frame at 540x960 on 2026-12-20 (balanced profile)."""
+
+    COUNT = 60
+
+    def test_every_profile_draws_its_frames(self):
+        self.skipTest("covered by PlayerInABrowser")
+
+    def growth(self, rep):
+        fr = rep["frames"]
+        gpu = [(f["gpu"]["geometries"], f["gpu"]["textures"], f["gpu"]["programs"]) for f in fr if f.get("gpu")]
+        rss = [(f["n"], f["tree_rss_mb"]) for f in fr if f.get("tree_rss_mb")]
+        heap = [f["heap_mb"] for f in fr if f.get("heap_mb")]
+        late = [r for r in rss if r[0] >= 20]
+        slope = (late[-1][1] - late[0][1]) / max(1, late[-1][0] - late[0][0]) if len(late) >= 2 else None
+        return gpu, rss, heap, slope
+
+    def test_memory_stays_flat(self):
+        for profile in ("preview", "balanced"):
+            with self.subTest(profile=profile):
+                rep = self.capture(profile, count=self.COUNT, size=(540, 960), busy=True)
+                gpu, rss, heap, slope = self.growth(rep)
+                msg = "%s: gpu objects first %s last %s; tree RSS MB %s; heap MB %s..%s; RSS slope %s MB/frame" % (
+                    profile, gpu[0], gpu[-1], rss, heap[0] if heap else None, heap[-1] if heap else None, slope)
+                print(msg)
+                self.assertEqual(gpu[30], gpu[-1], "three.js keeps creating GPU objects: " + msg)
+                if heap:
+                    self.assertLess(heap[-1] - heap[10], 40, "the page heap keeps growing: " + msg)
+                if slope is not None:
+                    self.assertLess(slope, 3.0, "the browser keeps taking memory: " + msg)
 
 
 if __name__ == "__main__":

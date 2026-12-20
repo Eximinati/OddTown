@@ -11,7 +11,7 @@
 // Stops also when free memory falls below --min-free-gb or the run passes --max-minutes (the owner's budget).
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +62,28 @@ async function launch(chromium, choice) {
   }
   throw new Error('no usable browser (' + errors.join('; ') + '). Install one inside renderers/threejs: ' +
                   'npx playwright install chromium-headless-shell, or use --browser msedge on Windows.');
+}
+
+// RSS of this process and every process it started (the browser, its GPU and renderer processes), in MB. Linux only
+// (/proc); elsewhere null. Under software WebGL the GPU process holds the "GPU" memory too, so a GPU-side leak shows here.
+function treeRssMb() {
+  if (process.platform !== 'linux') return null;
+  const parent = new Map(), rss = new Map();
+  for (const d of readdirSync('/proc')) {
+    if (!/^\d+$/.test(d)) continue;
+    try {
+      const st = readFileSync(`/proc/${d}/status`, 'utf8');
+      parent.set(+d, +(/PPid:\s+(\d+)/.exec(st)?.[1] || 0));
+      rss.set(+d, +(/VmRSS:\s+(\d+)/.exec(st)?.[1] || 0));
+    } catch { /* gone */ }
+  }
+  let total = 0;
+  for (const pid of rss.keys()) {
+    for (let p = pid, hops = 0; p && hops < 64; p = parent.get(p), hops++) {
+      if (p === process.pid) { total += rss.get(pid); break; }
+    }
+  }
+  return Math.round(total / 1024);
 }
 
 const median = (v) => { const s = [...v].sort((a, b) => a - b); return s.length ? s[Math.floor((s.length - 1) / 2)] : null; };
@@ -143,7 +165,8 @@ async function main() {
       const wall = performance.now() - w0;
       report.frames.push({ n, render_ms: +st.ms.toFixed(2), wall_ms: +wall.toFixed(2), calls: st.calls, triangles: st.triangles,
                            heap_mb: st.heapMB && +st.heapMB.toFixed(1), bytes: (await stat(file)).size,
-                           shadow: st.shadow, sha256: createHash('sha256').update(png).digest('hex') });
+                           shadow: st.shadow, sha256: createHash('sha256').update(png).digest('hex'), gpu: st.gpu,
+                           free_mb: Math.round(free / 2 ** 20), tree_rss_mb: (n - first) % 5 === 0 || n === last ? treeRssMb() : undefined });
       if (n === first) report.first_frame_s = +((performance.now() - t0) / 1000).toFixed(3);
       if ((n - first) % 12 === 0 || n === last) console.log(`frame ${n}/${last}  ${st.ms.toFixed(1)} ms render, ${wall.toFixed(0)} ms with saving`);
     }

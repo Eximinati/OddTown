@@ -231,7 +231,9 @@ async function main() {
     const ms = performance.now() - t0;
     if (api.error) throw new Error(api.error);
     if (blank()) throw new Error('frame ' + n + ' came out blank (one flat colour)');
+    const mem = renderer.info.memory;
     return { ms, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, shadow: api.lastShadow || null,
+             gpu: { geometries: mem.geometries, textures: mem.textures, programs: (renderer.info.programs || []).length },
              heapMB: performance.memory ? performance.memory.usedJSHeapSize / 1e6 : null };
   };
   api.frameData = (n) => canvas.toDataURL('image/png');
