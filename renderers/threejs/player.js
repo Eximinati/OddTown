@@ -338,7 +338,7 @@ function makeChalk(scene, c) {
   const scale = fullW / PX > maxW ? maxW * PX / fullW : 1;
   const wPx = Math.ceil(Math.min(fullW, maxW * PX) + 8), hPx = Math.ceil(sizePx * 1.4 * lines.length * scale + 8);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(wPx / PX, hPx / PX),
-                               new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));   // exposed, like Blender's emission
+                               new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
   plane.position.fromArray(c.position);
   plane.rotation.y = Math.PI;                                // face -Z (Blender +Y), readable from inside the room
   plane.position.z -= 0.01;
