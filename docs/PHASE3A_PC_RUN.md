@@ -5,7 +5,7 @@ Edge), in `D:\3d_animation_videoo\oddtown-phase2`, which pulls from the remote `
 time and send back what each one asks for. Sections 3 onward render or export: run them only once the owner has approved
 the budget in section 2 (the coordinator says which sections are approved). One job at a time; stop on any error.
 
-Code commit for every section: `PHASE3A_CODE_COMMIT` = `e70a774d1544716fcd0a0f9610f0670579058e12` or a later commit of
+Code commit for every section: `PHASE3A_CODE_COMMIT` = `f6b60aee88ec7941771195108d90111bf6669d50` or a later commit of
 `phase3a-production-readiness` named by the coordinator.
 
 ## 1. Get the code and check it (no render, no export)
@@ -13,8 +13,8 @@ Code commit for every section: `PHASE3A_CODE_COMMIT` = `e70a774d1544716fcd0a0f96
 ```powershell
 cd D:\3d_animation_videoo\oddtown-phase2
 git fetch eximinati phase3a-production-readiness
-git checkout --detach e70a774d1544716fcd0a0f9610f0670579058e12
-git rev-parse HEAD                                         # must print e70a774d1544716fcd0a0f9610f0670579058e12
+git checkout --detach f6b60aee88ec7941771195108d90111bf6669d50
+git rev-parse HEAD                                         # must print f6b60aee88ec7941771195108d90111bf6669d50
 python -m unittest discover tests                          # expect OK (3 or 4 skipped)
 python bounce\core\glb_select.py                           # expect every export "stale": glb_assets.py changed in Phase 3A
 python tools\phase3a_benchmark.py budget
