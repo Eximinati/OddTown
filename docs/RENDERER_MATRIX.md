@@ -4,27 +4,27 @@ Blender and Three.js are independent renderer choices (R9). This table says what
 silent downgrade: a video needing a feature its renderer lacks is reported (R6) and the user decides. Update a row only with evidence.
 
 Statuses: **Full** = fully supported, **Partial** = partially supported, **None** = not implemented, **Unverified** = data or code exists
-but nobody has looked at rendered frames. Updated 2026-12-20 (Phase 2 code; **no Three.js frame has been drawn or looked at yet**:
-the owner's PC run in `docs/PHASE2_PC_RUN.md` will move rows from Unverified to what is seen).
+but nobody has looked at rendered frames. Updated 2026-12-20 after the owner's PC run (Intel HD 4600; frames 1-3, 40, 80, 114 inspected by the PC session,
+`docs/PHASE2_BENCHMARK_RESULTS.md`). "Seen" = matched Blender in those frames.
 
 | feature | Blender | Three.js | notes |
 |---|---|---|---|
 | Bake v1 input | Full | Unverified | what every existing clip uses |
 | Bake v2 input | Full (data), Unverified (pixels) | Unverified | Blender reads v2 through `bake_v2.load` -> identical v1 data (tested); no Blender frame drawn from v2 yet |
-| Actor position, yaw, body scale | Full | Unverified | `threejs_frame` values applied to the GLB `root` node |
-| R6-6joint rigs (Style 02 Kai, Nora; 23 records) | Full | Unverified (Kai, Nora exported) | `tools/export_glb.py`; other records need their own export |
+| Actor position, yaw, body scale | Full | Seen | `threejs_frame` values applied to the GLB `root` node |
+| R6-6joint rigs (Style 02 Kai, Nora; 23 records) | Full | Seen (Kai, Nora exported) | `tools/export_glb.py`; other records need their own export |
 | jointed-10 rigs (elbows, knees, foot lift; 12 records) | Full | None (refused) | the elbow/knee/foot solve lives in `blender/jointed_rig.py`; not in v2 yet |
 | Legacy Roblox-origin avatars | Partial (diagnostic only) | None | blocked commercially (R7); not planned for Three.js |
 | Style 02 face pictures, blink, gaze, mouth, accent | Full | Unverified | v2 texture table with structured state; three.js swaps the `face` material texture |
-| Camera position, aim, roll, vertical fov | Full | Unverified | camera quaternion `C q` (Phase 1B fix), tested on all 114 frames |
-| Lens shift (framing offset) | Full | Unverified | `threejs_view_offset`, equal to Blender's view window in a test |
+| Camera position, aim, roll, vertical fov | Full | Seen | camera quaternion `C q` (Phase 1B fix), tested on all 114 frames |
+| Lens shift (framing offset) | Full | Seen | `threejs_view_offset`, equal to Blender's view window in a test |
 | Depth of field (auto f-stop table) | Full | None (listed missing) | Blender-only computation from the look's `dof` table |
 | Motion blur | Full | None (listed missing) | |
-| Sets (classroom and setlib/procedural sets) | Full | Unverified (classroom only) | procedural materials flattened to one colour each in the GLB |
+| Sets (classroom and setlib/procedural sets) | Full | Partial (classroom: geometry matches; flat walls, a dark metal area in frame 80) | procedural materials flattened to one colour each in the GLB |
 | Per-shot wall cutaways and extras hiding | Full | Unverified | same rules in Python (`threejs_scene`, compared with `sets.py` in tests) |
-| Lighting presets (12, plus 3 aliases) | Full | Partial, Unverified | v2 carries the preset id; three.js needs its own light rig per preset |
+| Lighting presets (12, plus 3 aliases) | Full | Partial (brighter, flatter; jagged floor shadows in close shots) | v2 carries the preset id; three.js needs its own light rig per preset |
 | Look grade (bloom, saturation, contrast, lift) | Full | None (listed missing) | Blender compositor |
-| Props: library (`lib`), frame, bus, model | Full | Unverified (pizza box only) | v2 validates lib ids against `propinfo` |
+| Props: library (`lib`), frame, bus, model | Full | Seen (pizza box only) | v2 validates lib ids against `propinfo` |
 | Props: signs, chalk writing on the board | Full | Partial, Unverified (chalk writing; floating signs refused) | animated chalk text is Blender-built |
 | Held items (hand props) | Full | None (listed missing) | |
 | Belly (girth), cooties (bug), floor holes | Full | None | v2 carries the values; geometry is Blender-built |
