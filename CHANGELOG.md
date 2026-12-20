@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase 1B — shared render foundation (unreleased, draft PR)
+
+- Bake v2 (`bounce/core/bake_v2.py`, spec `docs/BAKE_V2.md`): a versioned, portable per-frame contract for Blender and Three.js,
+  exported from the unchanged v1 bake and converted back to it exactly (all 258 segment bakes of the 23 clips round-trip
+  byte-identical). Repo-relative file refs, a de-duplicated face texture table with structured expression state, characters with
+  rig type, an asset table with manifest provenance ids, strict validation, and a tested Blender Z-up to three.js Y-up conversion.
+- `bounce/render/blender_render.py` reads bakes through `bake_v2.load` (v1 untouched, v2 converted).
+- Renderer metadata is read strictly by every entry point (`bounce/core/renderer_choice.py`): malformed or conflicting
+  project.json / plan.json renderer values stop the run; `story_render.py` and `bounce/run.py` now refuse to draw a Three.js
+  video with Blender unless the user asked for `--blender-reference` (finals never).
+- `docs/RENDERER_MATRIX.md`: what each renderer supports. Three.js rendering itself is not implemented.
+
 ## Phase 1A — lean skill architecture (unreleased, draft PR)
 
 ### Instructions an agent reads

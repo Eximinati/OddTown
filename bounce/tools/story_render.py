@@ -303,6 +303,8 @@ def main(argv=None, command=None):
     ap.add_argument("--cap-placement", choices=["auto", "fixed"],
                     help="auto: each caption goes where no face is (default); fixed: the old mid-frame position")
     ap.add_argument("--music-db")
+    ap.add_argument("--blender-reference", action="store_true",
+                    help="a Blender reference preview of a Three.js video, only when the user asked for one")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
                     help="commercial blocks every asset not cleared in assets/manifest.json (default for final); "
                          "diagnostic only reports and stamps the output not publishable (default for previews)")
@@ -315,6 +317,15 @@ def main(argv=None, command=None):
     clip = Path(args.clip).resolve()
     if not (clip / "story.py").is_file():
         ap.error(f"No story.py in {clip}.")
+    from bounce.core import renderer_choice                       # a Three.js video is never drawn by Blender by itself
+    try:
+        if args.list_changes:
+            renderer_choice.project_renderer(clip)
+        else:
+            renderer_choice.require_blender(clip, clip.name, reference=args.blender_reference,
+                                            final=args.quality == "final" or args.mode == "commercial")
+    except renderer_choice.RendererError as e:
+        ap.error(str(e))
     if not (args.list_changes or args.only_post):                # the same gate as make_video.py: no way round it from here
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
         import story_bible

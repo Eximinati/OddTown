@@ -68,7 +68,9 @@ if GENTLE >= 0:
     SAMPLES = min(SAMPLES, 24)                          # medium: final quality allowed, with fewer shadow rays
 FACES = os.path.join(ROOT, "assets", "generated", "faces")
 
-data = json.load(open(bake_path))
+import bake_v2  # noqa: E402  (bounce/core/bake_v2.py: a v1 bake is used as is, a v2 bake is converted back to v1)
+with open(bake_path, "rb") as _bake_file:
+    data = bake_v2.load(_bake_file.read(), ROOT)
 frames = data["frames"]
 # per-joint euler order (limbs "XZY" = Roblox CFrame.Angles(raise, twist, swing)); old bakes: all "XYZ"
 JOINT_ORDER = data.get("joint_order", {})
