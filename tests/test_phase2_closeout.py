@@ -67,8 +67,9 @@ class AssetSelection(unittest.TestCase):
         self.c.sources["tools/export_glb.py"] = "bbb"
         _, foreign = self.c.export("character:s02:nora", age=0)              # newest file of all, another character
         shutil.copy(self.c.root / foreign, self.c.root / glb_assets.CACHE_DIR / "character-s02-kai-0000000000ffffffffff.asset.json")
-        newest = glb_assets.latest("character:s02:kai", self.c.root)          # the Phase 2 rule picked by file date
-        self.assertNotEqual(newest[0], good)
+        newest = max((self.c.root / glb_assets.CACHE_DIR).glob("character-s02-kai-*.asset.json"),
+                     key=lambda p: p.stat().st_mtime)                         # the Phase 2 rule picked by file date
+        self.assertNotEqual(newest.name[:-len(".asset.json")] + ".glb", Path(good).name)
         glb, side = glb_select.select("character:s02:kai", {}, self.c.root)
         self.assertEqual(glb, good)
         self.assertEqual(side["id"], "character:s02:kai")
@@ -113,16 +114,17 @@ class AssetSelection(unittest.TestCase):
 
     def test_the_selector_asks_for_what_the_exporter_writes(self):
         src = (ROOT / "tools" / "export_glb.py").read_text(encoding="utf-8")
-        self.assertIn('params = {"lighting": a.lighting} if spec["kind"] == "set" else {}', src)
+        self.assertIn('params = {"lighting": lighting} if spec["kind"] == "set" else {}', src)
         self.assertEqual(glb_select.expected_params("set", "comedy"), {"lighting": "comedy"})
         self.assertEqual(glb_select.expected_params("character", "comedy"), {})
         with self.assertRaisesRegex(glb_assets.AssetError, "no lighting preset"):
             glb_select.expected_params("set", None)
 
-    def test_the_export_contract_files_are_unchanged_so_existing_exports_stay_valid(self):
-        # glb_assets.py and export_glb.py are in every export's key: Phase 2 closeout must not edit them (PC cache kept).
-        self.assertEqual(glb_assets.sha256_bytes(ROOT / "bounce" / "core" / "glb_assets.py"),
-                         "7b0be6017d33b89382c836cf0b9e279c823380c2abf1d4ea5d534766ffc02a88")
+    def test_adding_an_asset_to_the_registry_leaves_other_export_keys_unchanged(self):
+        # Phase 3A moved the registry to renderers/threejs/assets/registry.json: one asset's entry is not part of another's key
+        before = glb_assets.key("prop:pizza_box", "3.6.23", root=ROOT)
+        with mock.patch.dict(glb_assets.ASSETS, {"prop:lamp": dict(kind="prop", prop="lamp", sources=["bounce/render/proplib.py"])}):
+            self.assertEqual(glb_assets.key("prop:pizza_box", "3.6.23", root=ROOT), before)
 
 
 class SceneChoices(unittest.TestCase):

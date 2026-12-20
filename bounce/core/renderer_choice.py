@@ -64,9 +64,8 @@ def require_blender(clip_dir, name=None, *, reference=False, final=False):
     return "blender-reference"
 
 
-THREEJS_FINAL_BLOCKED = ("%s is a Three.js video. Three.js previews can be drawn, but Three.js finals stay blocked until its "
-                         "commercial safeguards exist (provenance of the exported GLB assets, approval and output checks: "
-                         "docs/RENDERER_MATRIX.md). Nothing was drawn.")
+THREEJS_FINAL_BLOCKED = ("%s is a Three.js video. Three.js finals stay blocked until all its commercial safeguards pass "
+                         "(bounce/core/threejs_final.py, docs/RENDERER_MATRIX.md). Nothing was drawn. Not yet:\n  - %s")
 
 
 def backend(clip_dir, name=None, *, reference=False, final=False):
@@ -85,5 +84,10 @@ def backend(clip_dir, name=None, *, reference=False, final=False):
     if renderer == "blender":
         return "blender"
     if final:
-        raise RendererError(THREEJS_FINAL_BLOCKED % name)
+        import sys
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import threejs_final                              # Phase 3A: finals open only when every safeguard passes
+        problems = threejs_final.static_problems(clip_dir)
+        if problems:
+            raise RendererError(THREEJS_FINAL_BLOCKED % (name, "\n  - ".join(problems[:12])))
     return "threejs"

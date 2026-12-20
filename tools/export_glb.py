@@ -2,10 +2,13 @@
 
 Run inside Blender (one session exports every asset asked for; no frames are rendered):
 
-    blender -b --factory-startup --python tools/export_glb.py -- [--assets ID ...] [--lighting bright_everyday]
-                                                                [--force] [--report out.json]
+    blender -b --factory-startup --python tools/export_glb.py -- [--assets ID ...] [--lighting bright_everyday ...]
+                                                                [--for-bake bake.json] [--force] [--report out.json]
 
-IDs (bounce/core/glb_assets.ASSETS): character:s02:kai character:s02:nora set:classroom prop:pizza_box (default: all four).
+IDs (bounce/core/glb_assets.ASSETS): every Style 02 R6 record (character:s02:<id>) and the sets and props of
+renderers/threejs/assets/registry.json. Default: the registry's default_export (Kai, Nora, the classroom, the pizza box).
+--for-bake exports exactly what one bake draws, with its lighting preset. Several --lighting values export the set once per
+preset (each preset's lights live in its own export).
 Each asset is built in an empty scene with the same builder the Blender renderer uses (style02_cast.import_cast,
 sets.build, proplib.build), so geometry, proportions, UVs, hair, clothing and accessories are the renderer's own.
 Output: renderers/threejs/assets/cache/<id>-<key>.glb and .asset.json; an unchanged key is reused, not rebuilt.
@@ -392,19 +395,34 @@ def default_face(cast_id):
 
 def main(argv):
     ap = argparse.ArgumentParser(description="export OddTown GLB assets (run inside Blender)")
-    ap.add_argument("--assets", nargs="*", default=list(G.ASSETS))
-    ap.add_argument("--lighting", default="bright_everyday")
+    ap.add_argument("--assets", nargs="*")
+    ap.add_argument("--lighting", nargs="*", default=["bright_everyday"])
+    ap.add_argument("--for-bake", help="export exactly the assets this Bake v2 (or v1) file draws, for its lighting preset")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--report")
     a = ap.parse_args(argv)
     report = dict(blender=BLENDER, exporter=G.EXPORTER_VERSION, assets=[])
     t_all = time.perf_counter()
-    for asset_id in a.assets:
+    wanted = list(a.assets or [])
+    if a.for_bake:
+        import bake_v2
+        data = json.loads(Path(a.for_bake).read_text(encoding="utf-8"))
+        v2 = data if "schema" in data else bake_v2.from_v1(data)
+        wanted += [c["asset_ref"] for c in v2["characters"].values()] + ["set:%s" % v2["scene"]["set"]]
+        wanted += ["prop:%s" % p["prop"] for p in v2["props"] if p.get("kind") == "lib"]
+        if v2["scene"].get("lighting"):
+            a.lighting = [v2["scene"]["lighting"]]
+    wanted = list(dict.fromkeys(wanted or G.DEFAULT_EXPORT))
+    jobs = []
+    for asset_id in wanted:
         spec = G.ASSETS.get(asset_id)
         if spec is None:
             raise SystemExit("%r is not exportable (have %s); legacy Roblox-origin assets are never exported"
                              % (asset_id, ", ".join(G.ASSETS)))
-        params = {"lighting": a.lighting} if spec["kind"] == "set" else {}
+        for lighting in (a.lighting if spec["kind"] == "set" else [None]):
+            jobs.append((asset_id, spec, lighting))
+    for asset_id, spec, lighting in jobs:
+        params = {"lighting": lighting} if spec["kind"] == "set" else {}
         k = G.key(asset_id, BLENDER, params)
         glb_rel, side_rel = G.paths(asset_id, k)
         glb, side = ROOT / glb_rel, ROOT / side_rel
@@ -419,7 +437,7 @@ def main(argv):
         if spec["kind"] == "character":
             objs, extra = build_character(spec, default_face(spec["cast_id"]))
         elif spec["kind"] == "set":
-            objs, extra = build_set(spec, a.lighting)
+            objs, extra = build_set(spec, lighting)
         else:
             objs, extra = build_prop(spec)
         files = loaded_files()

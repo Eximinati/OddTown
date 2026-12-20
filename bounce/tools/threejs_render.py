@@ -120,7 +120,34 @@ def draw(bake, folder, res, first=1, last=None, allow_missing=False, report=None
     result = subprocess.run(cmd, cwd=str(ROOT))
     if result.returncode:
         raise RuntimeError("three.js render failed (report: %s). Partial frames kept; rerun to resume." % (report or work / "capture_report.json"))
+    write_record(folder.parent / "render_record.json", scene, Path(report or work / "capture_report.json"), allow_missing,
+                 res)
     return scene
+
+
+def write_record(path, scene, report_file, allow_missing, res):
+    """The segment's evidence (bounce/run.py moves it next to the frames): which renderer, profile, exports, browser and
+    GPU drew it, in which mode, and the sha256 of every PNG as the capture wrote it. Draws of several frame ranges add
+    their frames to one record; a draw with other settings starts a new one."""
+    rep = json.loads(report_file.read_text(encoding="utf-8")) if report_file.is_file() else {}
+    gl = rep.get("gl") or {}
+    head = dict(renderer="threejs", profile=scene.get("render"), assets=scene.get("assets"), missing=scene.get("missing"),
+                allow_missing=bool(allow_missing), calibration=(scene.get("set") or {}).get("calibration"),
+                production_mode=os.environ.get("ODDTOWN_MODE", "diagnostic"),
+                resolution=[int(v) for v in str(res).lower().split("x")], fps=scene.get("fps"))
+    old = {}
+    if path.is_file():
+        try:
+            old = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            old = {}
+    frames = dict(old.get("frame_sha256") or {}) if all(old.get(k) == v for k, v in head.items()) else {}
+    for f in rep.get("frames") or []:
+        frames["%04d.png" % f["n"]] = f.get("sha256")
+    rec = dict(head, frame_sha256=dict(sorted(frames.items())), browser=rep.get("browser"), gpu=gl.get("renderer"),
+               software=bool(gl.get("software")), errors=list(rep.get("errors") or []) + list(old.get("errors") or []))
+    path.write_text(json.dumps(rec, indent=1), encoding="utf-8")
+    return rec
 
 
 def main(argv=None):

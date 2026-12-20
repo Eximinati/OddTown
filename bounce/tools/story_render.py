@@ -75,6 +75,70 @@ def post_reuse_refusal(previous, opts):
     return None
 
 
+def _threejs_final():
+    sys.path.insert(0, str(ROOT / "bounce" / "core"))
+    import threejs_final
+    return threejs_final
+
+
+def threejs_before_drawing(segments, args):
+    """Phase 3A commercial safeguards 1-6 for every segment: characters, export provenance and freshness, profile,
+    missing features, calibration, face pictures and fonts (bounce/core/threejs_final.py)."""
+    tf = _threejs_final()
+    sys.path.insert(0, str(ROOT / "bounce" / "core"))
+    import threejs_profiles
+    import threejs_scene
+    problems = []
+    avatars = set()
+    for segment in segments:
+        data = json.loads(segment.baked)
+        avatars.update(data.get("actors", {}).values())
+        opts = segment.opts
+        try:
+            scene = threejs_scene.build(data, opts["res"], ROOT, allow_missing=True,
+                                        profile=threejs_profiles.resolve(opts.get("threejs_quality"),
+                                                                         opts.get("threejs_effects")),
+                                        look_override=opts.get("look"), blur=float(opts.get("blur") or 0.0))
+        except (threejs_scene.SceneError, ValueError) as e:
+            problems.append("segment %d: %s" % (segment.index, e))
+            continue
+        assets = {}
+        for asset_id, glb in scene["asset_files"].items():
+            side = Path(ROOT / glb).with_name(Path(glb).name[:-len(".glb")] + ".asset.json")
+            assets[asset_id] = (glb, json.loads(side.read_text(encoding="utf-8")))
+        problems += ["segment %d: %s" % (segment.index, p) for p in
+                     tf.scene_problems(scene, opts.get("allow_missing")) + tf.asset_problems(assets)]
+    problems += tf.character_problems(avatars)
+    return list(dict.fromkeys(problems))
+
+
+def threejs_frame_checks(clip, story, segments):
+    tf = _threejs_final()
+    problems = []
+    for segment in segments:
+        first, last = segment.opts["frames"]
+        size = tuple(map(int, segment.opts["res"].split("x")))
+        problems += tf.frame_problems(clip / "segs" / str(segment.index), first, last, size)
+    return problems
+
+
+def threejs_certify(clip, story, segments, args):
+    tf = _threejs_final()
+    checks = dict(frames=threejs_frame_checks(clip, story, segments))
+    try:
+        duration = json.loads((clip / "timings.json").read_text(encoding="utf-8"))["duration"]
+        size = tuple(map(int, segments[0].opts["res"].split("x")))
+        checks["output"] = tf.output_problems(clip, size, story.FPS, duration)
+    except (OSError, ValueError, KeyError) as e:
+        checks["output"] = ["cannot check the output: %s" % e]
+    if args.mode == "commercial":
+        checks["before_drawing"] = threejs_before_drawing(segments, args)
+    rec = tf.certify(clip, args.mode, checks)
+    print("three.js certificate:", "issued" if rec.get("certified") else "not issued (%s)" % ", ".join(sorted(rec["problems"])),
+          flush=True)
+    return rec
+
+
 def prepare(clip, story, args, forced):
     source = segcache.SegmentInputs()
     for index, (_, t0, t1, _, _) in enumerate(story.SEGMENTS):
@@ -399,6 +463,11 @@ def main(argv=None, command=None):
             report = provenance.preflight(clip, [segment.baked for segment in segments], args.mode)
             print(report.text(), flush=True)
             report.enforce()                        # commercial: stops here, before any Blender job or encode
+            threejs_commercial = args.renderer == "threejs" and args.mode == "commercial" and not args.list_changes
+            if threejs_commercial:                  # Phase 3A safeguards: before anything is drawn
+                problems = threejs_before_drawing(segments, args)
+                if problems:
+                    raise RuntimeError("Three.js final blocked before drawing:\n  - " + "\n  - ".join(problems[:20]))
             pending = [segment for segment in segments if segment.reason]
             selected = [segment for segment in pending if segment.index in chosen | forced]
             from bounce.core import videos
@@ -421,11 +490,20 @@ def main(argv=None, command=None):
                 if segcache.segment_reason(out, segment.inputs, segment.opts):
                     raise RuntimeError(f"Segment {segment.index} did not produce verified current frames.")
                 segment.reason = None
+            if threejs_commercial:                  # every frame of every segment is the one the capture wrote
+                problems = threejs_frame_checks(clip, story, segments)
+                if problems:
+                    raise RuntimeError("Three.js final blocked, frames not verified:\n  - " + "\n  - ".join(problems[:20]))
             post_process(clip, story, segments, args)
             config = dict(grade=args.grade, music_db=args.music_db, ambience=args.ambience, captions=args.captions,
                           cap_placement=args.cap_placement)
             if segcache.read_record(post_settings) != config:
                 segcache.write_record(post_settings, config)
+            if args.renderer == "threejs":         # no certificate (diagnostic, or a failed check) = not publishable
+                cert = threejs_certify(clip, story, segments, args)
+                if not cert.get("certified"):
+                    report.problems += ["three.js certification: %s: %s" % (k, "; ".join(v[:3]))
+                                        for k, v in sorted(cert["problems"].items())]
             stamp = provenance.stamp(clip, args.mode, report)
             videos.mark(clip, kind)
             print("done ->", clip / "out.mp4", "| asset clearance:", "cleared" if stamp["publishable_assets"] else

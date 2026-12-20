@@ -33,8 +33,8 @@ import threejs_profiles  # noqa: E402
 
 SCHEMA = "oddtown.threejs_scene"
 SUPPORTED_RIGS = {"R6-6joint"}
-SUPPORTED_SETS = {"classroom"}
-SUPPORTED_PROPS = {"pizza_box"}
+SUPPORTED_SETS = {a["set"] for a in glb_assets.ASSETS.values() if a["kind"] == "set"}       # registry.json
+SUPPORTED_PROPS = {a["prop"] for a in glb_assets.ASSETS.values() if a["kind"] == "prop"}
 SUPPORTED_EFFECTS = {"sfx", "light_pulse", "shockwave"} | set(threejs_fx.KINDS)   # sfx is sound only (post step)
 DYNAMIC_ACTOR_FEATURES = ("bug", "girth")    # per-frame actor values the player has no drawing for (bake_v2.V1_ACTOR)
 # Default durations (s) of the picture effects in bounce/render/fx.py, for the frames each one touches.
@@ -364,6 +364,8 @@ def missing_features(v2, profile=None, look=None, blur=0.0):
             m.append("character %s: rig %s (elbows, knees, foot lift) is drawn only by Blender" % (n, c["rig"]))
         if c.get("style") != "style_02":
             m.append("character %s: style %s has no GLB export yet" % (n, c.get("style")))
+        elif c.get("asset_ref") not in glb_assets.ASSETS:
+            m.append("character %s: %s is not in the three.js asset registry" % (n, c.get("asset_ref")))
     if v2["scene"]["set"] not in SUPPORTED_SETS:
         m.append("set %s has no GLB export yet" % v2["scene"]["set"])
     for e in v2["effects"]:
@@ -462,7 +464,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
         raise SceneError("the bake names no lighting preset: the three.js renderer draws only a named preset whose lights "
                          "were exported with the set (plan.json \"lighting\")")
     lighting_canon = glb_select.canonical_lighting(lighting, root)
-    digests = {}
+    digests, files = {}, {}
 
     def need(asset_id):
         kind = glb_assets.ASSETS.get(asset_id, {}).get("kind")
@@ -481,6 +483,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
         if why:
             raise SceneError("%s is not usable: %s" % (asset_id, "; ".join(why)))
         digests[asset_id] = glb_select.sidecar_digest(glb, side)
+        files[asset_id] = glb
         try:
             return Path(g).resolve().relative_to(Path(root).resolve()).as_posix(), side
         except ValueError:
@@ -535,7 +538,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
                          lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
                 props=props, chalk=chalk, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
-                assets=dict(sorted(digests.items())), frames=frames)
+                assets=dict(sorted(digests.items())), asset_files=dict(sorted(files.items())), frames=frames)
 
 
 def main(argv=None):
