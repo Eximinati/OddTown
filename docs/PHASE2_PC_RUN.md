@@ -117,3 +117,33 @@ python tools\phase2_benchmark.py compare
 
 The failed first attempt stays recorded in `render_threejs.json` and counts toward the 30 minutes. If the capture stops again,
 it now prints up to five errors, each with its address. Send `out\phase2\threejs\capture_1-3.json` and stop.
+
+## 7. Three.js rerun after the lighting fixes (`fix1`, authorized 2026-12-20)
+
+This run is for the two frame-80 defects. The black metal comes from an ambient light that doesn't light metal, now replaced by a
+world environment map. The jagged floor shadows come from one shadow box over the whole room, now fitted to each shot and
+snapped to texels. The commit (`PHASE2_FIX1_COMMIT` in the report and PR #4) changes the player and the scene data only, so
+**don't rerun `machine`, `bake`, `install`, `export` or any Blender step**. It also reuses the existing GLBs and the 114 Blender
+frames. The new frames go in their own folder, `out\phase2\threejs_fix1\`. The first Three.js run stays as it was for comparison.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git status --short                                        # only untracked out\ and settings.json
+git fetch eximinati phase2-threejs-renderer
+git rev-parse eximinati/phase2-threejs-renderer           # must print PHASE2_FIX1_COMMIT; stop if not
+git checkout --detach PHASE2_FIX1_COMMIT
+git rev-parse HEAD                                        # must print PHASE2_FIX1_COMMIT
+python tools\phase2_benchmark.py render threejs --run fix1 --frames 1-3
+```
+
+Look at `out\phase2\threejs_fix1\frames\0001.png` to `0003.png`. If they are good:
+
+```powershell
+python tools\phase2_benchmark.py render threejs --run fix1 --frames 4-114
+python tools\phase2_benchmark.py compare --threejs-run fix1
+```
+
+Send back `out\phase2\results_fix1.json`, `render_threejs_fix1.json`, `compare_fix1\frame_*.png` and
+`phase2_threejs_fix1_preview.mp4`. Say whether the left-edge rectangle in frame 80 is gone and whether the floor shadows are
+smooth, and compare `results_fix1.json` with `results.json` (lower difference and higher edge overlap are better). The same
+budget and stops apply: 30 minutes, one job at a time, free RAM above 1.5 GB, and no 1080p.

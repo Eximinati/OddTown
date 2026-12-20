@@ -29,7 +29,7 @@ async function main() {
   const sceneUrl = params.get('scene');
   if (!sceneUrl || sceneUrl.includes('..')) fail('missing or unsafe ?scene=');
   const data = await (await fetch(ROOT + sceneUrl)).json();
-  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 1) fail('unsupported scene file ' + data.schema);
+  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 2) fail('unsupported scene file ' + data.schema + ' v' + data.version);
   const W = data.width, H = data.height;
 
   const canvas = document.createElement('canvas');
@@ -47,7 +47,7 @@ async function main() {
   renderer.toneMapping = THREE.LinearToneMapping;
   renderer.toneMappingExposure = Math.pow(2, world.exposure || 0);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;            // PCFSoftShadowMap was removed in three r182; softness = shadow.radius
   renderer.shadowMap.autoUpdate = true;
   RectAreaLightUniformsLib.init();
 
@@ -61,9 +61,16 @@ async function main() {
   const scene = new THREE.Scene();
   const wc = world.color || [0.74, 0.84, 0.96], ws = world.strength ?? 0.65;
   scene.background = new THREE.Color(wc[0] * ws, wc[1] * ws, wc[2] * ws);
-  // A uniform world of radiance L lights a Lambert surface to albedo * L; three.js ambient needs pi * L for that.
-  scene.add(new THREE.AmbientLight(new THREE.Color(wc[0], wc[1], wc[2]), Math.PI * ws));
-  for (const L of data.set.lights) addLight(scene, L);
+  // Blender's world lights everything as a uniform environment of radiance L. As a three.js environment map it gives
+  // diffuse = albedo * L (getIBLIrradiance returns pi * L) and lets metals reflect it; an ambient light left fully
+  // metallic surfaces (the door's brushed-metal kickplate) almost black (PC run, frame 80).
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(wc[0] * ws, wc[1] * ws, wc[2] * ws);
+  scene.environment = pmrem.fromScene(envScene).texture;
+  pmrem.dispose();
+  let sun = null;
+  for (const L of data.set.lights) { const made = addLight(scene, L); if (L.type === 'sun') sun = made; }
 
   const loader = new GLTFLoader();
   const load = (url) => new Promise((res, rej) => loader.load(ROOT + url, res, undefined,
@@ -140,6 +147,15 @@ async function main() {
       p.holder.visible = s.visible;
     }
     for (const c of chalk) c.show(c.letters[i]);
+    if (sun && f.shadow) {                                   // shadow box decided in Python: fixed per shot, texel-snapped
+      const c = new THREE.Vector3().fromArray(f.shadow.center);
+      sun.target.position.copy(c);
+      sun.position.copy(c).addScaledVector(sun.userData.dir, -40);
+      const s = sun.shadow.camera, h = f.shadow.half;
+      s.left = -h; s.right = h; s.top = h; s.bottom = -h;
+      s.updateProjectionMatrix();
+      sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+    }
     const cam = f.camera;
     camera.position.fromArray(cam.position);
     camera.quaternion.fromArray(cam.quaternion);
@@ -197,17 +213,22 @@ function addLight(scene, L) {
     const s = d.shadow.camera;
     s.left = -18; s.right = 18; s.top = 18; s.bottom = -18; s.near = 1; s.far = 90;
     d.shadow.bias = -0.0002; d.shadow.normalBias = 0.02;
+    d.shadow.radius = 2.5;                                   // PCF kernel in texels: a soft edge like Blender's 0.06 rad sun
+    d.userData.dir = dir.clone();
     scene.add(d, d.target);
+    return d;
   } else if (L.type === 'area') {                            // radiance of a Blender area light: P / (pi * area)
     const w = L.size || 1, h = L.size_y || L.size || 1;
     const r = new THREE.RectAreaLight(color, L.energy / (Math.PI * w * h), w, h);
     r.position.copy(pos);
     r.lookAt(pos.clone().add(dir));
     scene.add(r);
+    return r;
   } else if (L.type === 'point' || L.type === 'spot') {      // radiant intensity of a Blender point light: P / (4 pi)
     const p = new THREE.PointLight(color, L.energy / (4 * Math.PI), 0, 2);
     p.position.copy(pos);
     scene.add(p);
+    return p;
   } else {
     throw new Error('light type ' + L.type + ' is not supported');
   }

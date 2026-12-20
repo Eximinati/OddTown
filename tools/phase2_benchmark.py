@@ -220,9 +220,10 @@ def _frames_range(text):
 def cmd_render(a):
     first, last = _frames_range(a.frames)
     from bounce.core import joblock
-    folder = OUT / a.renderer / "frames"
+    tag = a.renderer + ("_" + a.run if a.run else "")
+    folder = OUT / tag / "frames"
     folder.mkdir(parents=True, exist_ok=True)
-    rec = load("render_%s.json" % a.renderer, dict(runs=[]))
+    rec = load("render_%s.json" % tag, dict(runs=[]))
     spent = sum(r["wall_s"] for r in rec["runs"])
     if spent >= BUDGET_S:
         sys.exit("the %s budget of 30 minutes is already used (%.0f s)" % (a.renderer, spent))
@@ -237,7 +238,7 @@ def cmd_render(a):
             run_info = _render_threejs(folder, first, last, BUDGET_S - spent, a.browser)
         run_info.update(frames=[first, last], wall_s=round(time.perf_counter() - t0, 2))
     rec["runs"].append(run_info)
-    save("render_%s.json" % a.renderer, rec)
+    save("render_%s.json" % tag, rec)
     print(json.dumps(run_info, indent=1))
     if not run_info.get("ok"):
         sys.exit("render stopped: %s" % run_info.get("stopped"))
@@ -313,15 +314,17 @@ def _render_threejs(folder, first, last, budget, browser):
 
 
 def cmd_compare(a):
+    three = "threejs" + ("_" + a.threejs_run if a.threejs_run else "")
     from PIL import Image, ImageChops, ImageDraw, ImageStat
     sys.path.insert(0, str(ROOT / "bounce" / "tools"))
     import post
     res = dict(machine=load("machine.json"), bake=load("bake.json"), install=load("install.json"), export=load("export.json"),
-               blender=load("render_blender.json"), threejs=load("render_threejs.json"), frames={}, videos={})
-    comp = OUT / "compare"
+               blender=load("render_blender.json"), threejs=load("render_%s.json" % three), threejs_run=three,
+               frames={}, videos={})
+    comp = OUT / ("compare" + ("_" + a.threejs_run if a.threejs_run else ""))
     comp.mkdir(parents=True, exist_ok=True)
     for n in COMPARE_FRAMES:
-        b, t = OUT / "blender" / "frames" / ("%04d.png" % n), OUT / "threejs" / "frames" / ("%04d.png" % n)
+        b, t = OUT / "blender" / "frames" / ("%04d.png" % n), OUT / three / "frames" / ("%04d.png" % n)
         if not (b.is_file() and t.is_file()):
             res["frames"][n] = "missing: %s" % ", ".join(str(p.relative_to(ROOT)) for p in (b, t) if not p.is_file())
             continue
@@ -343,7 +346,7 @@ def cmd_compare(a):
                                 edge_iou=round(inter / union, 3) if union else None,
                                 blender_mean=[round(v, 1) for v in ImageStat.Stat(ib).mean],
                                 threejs_mean=[round(v, 1) for v in ImageStat.Stat(it).mean])
-    for r in ("blender", "threejs"):
+    for r in ("blender", three):
         folder = OUT / r / "frames"
         if len(list(folder.glob("*.png"))) == COUNT:
             mp4 = OUT / ("phase2_%s_preview.mp4" % r)
@@ -352,7 +355,7 @@ def cmd_compare(a):
                                     frames_bytes=sum(f.stat().st_size for f in folder.glob("*.png")))
         else:
             res["videos"][r] = "not encoded: %d of %d frames" % (len(list(folder.glob("*.png"))), COUNT)
-    save("results.json", res)
+    save("results%s.json" % ("_" + a.threejs_run if a.threejs_run else ""), res)
     print(json.dumps(dict(frames=res["frames"], videos=res["videos"]), indent=1))
 
 
@@ -369,7 +372,9 @@ def main(argv=None):
     r.add_argument("renderer", choices=["blender", "threejs"])
     r.add_argument("--frames", required=True)
     r.add_argument("--browser", default="auto", choices=["auto", "msedge", "chrome", "bundled"])
-    sub.add_parser("compare")
+    r.add_argument("--run", help="a named later run (its own folder, e.g. fix1); every frame of a run is drawn once")
+    c = sub.add_parser("compare")
+    c.add_argument("--threejs-run", help="compare Blender with this named Three.js run")
     a = ap.parse_args(argv)
     {"machine": cmd_machine, "bake": cmd_bake, "install": cmd_install, "export": cmd_export, "render": cmd_render,
      "compare": cmd_compare}[a.cmd](a)

@@ -62,7 +62,7 @@ def fake_assets(tmp, cutaways=None, occluders=None):
         out["character:s02:" + cid] = (str(g), sidecar(g, "character:s02:" + cid, skin="#C98C66"))
     g = tmp / "classroom.glb"
     write_glb(g, ["root", "wall_a", "wall_b", "desk"])
-    out["set:classroom"] = (str(g), sidecar(g, "set:classroom", lights=[dict(type="sun")], world=dict(exposure=0.45),
+    out["set:classroom"] = (str(g), sidecar(g, "set:classroom", lights=[dict(type="sun", direction=[0.68, -0.70, -0.22])], world=dict(exposure=0.45),
                                             cutaways=cutaways if cutaways is not None else
                                             [dict(nodes=["wall_a"], p=[0, -9.74, 5], n=[0, 1, 0], margin=0.25)],
                                             occluders=occluders if occluders is not None else
@@ -199,11 +199,43 @@ class SceneData(unittest.TestCase):
         self.assertEqual(s["frames"][0]["camera"]["view_offset"],
                          [round(v, 4) for v in bake_v2.threejs_view_offset(s["frames"][0]["camera"]["shift"], 540, 960)])
         self.assertEqual(s["set"]["groups"], [["wall_a"], ["desk"]])
+        self.assertEqual((s["version"], s["shadow_map"]), (2, threejs_scene.SHADOW_MAP))
+        self.assertEqual(set(s["frames"][0]["shadow"]), {"center", "half"})
         self.assertEqual(len(s["chalk"]), 1)
         self.assertEqual(len(s["props"]), 1)
         again = threejs_scene.build(json.loads(GOLDEN.read_text(encoding="utf-8")), "540x960", allow_missing=True,
                                     assets=assets)
         self.assertEqual(json.dumps(s, sort_keys=True), json.dumps(again, sort_keys=True))
+
+    def test_the_sun_shadow_box_follows_each_shot_on_whole_texels(self):
+        sun = [0.68, -0.70, -0.22]                                          # a sun shining down and across, three.js axes
+        boxes = threejs_scene.shadow_boxes(self.v2["frames"], sun, 540, 960)
+        self.assertEqual(len(boxes), 114)
+        f = threejs_scene._norm(sun)
+        right = threejs_scene._norm(threejs_scene._cross(f, [0.0, 1.0, 0.0]))
+        up = threejs_scene._cross(right, f)
+        by_cut = {}
+        for fr, b in zip(self.v2["frames"], boxes):
+            by_cut.setdefault(fr["cut"], set()).add(b["half"])
+            self.assertTrue(5.0 <= b["half"] <= 18.0)
+            texel = 2 * b["half"] / threejs_scene.SHADOW_MAP
+            for axis in (right, up):                                       # on the light's texel grid
+                k = sum(a * c for a, c in zip(b["center"], axis)) / texel
+                self.assertAlmostEqual(k, round(k), places=3)
+            t = bake_v2.to_threejs_vec(fr["cam"]["target"])
+            off = [a - c for a, c in zip(b["center"], t)]                   # within one texel of the camera's target
+            self.assertLess(math.sqrt(sum((sum(o * a for o, a in zip(off, axis))) ** 2 for axis in (right, up))), texel)
+        self.assertTrue(all(len(h) == 1 for h in by_cut.values()))          # one size per shot: no edge pumping
+        self.assertLess(min(b["half"] for b in boxes), 18.0)                 # close shots get a denser map than the room
+        self.assertEqual(threejs_scene.shadow_boxes(self.v2["frames"], None, 540, 960), [None] * 114)
+
+    def test_the_player_lights_metal_with_the_world_and_uses_the_shadow_boxes(self):
+        js = (ROOT / "renderers" / "threejs" / "player.js").read_text(encoding="utf-8")
+        self.assertIn("scene.environment = pmrem.fromScene(envScene).texture", js)
+        self.assertNotIn("new THREE.AmbientLight", js)                     # the environment replaces it (no double light)
+        self.assertIn("THREE.PCFShadowMap", js)
+        self.assertIn("f.shadow.half", js)
+        self.assertIn("data.version !== 2", js)
 
     def test_hidden_walls_follow_the_camera(self):
         frames = [dict(cut=0, cam=dict(pos=[0, y, 5], target=[0, 0, 3])) for y in (5.0, -12.0)]

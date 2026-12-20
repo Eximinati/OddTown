@@ -167,6 +167,51 @@ def chalk_letters(p, fps, count):
     return out
 
 
+# ------------------------------------------------------------------ sun shadow box per frame
+
+SHADOW_MAP = 2048                  # texels; the player's "preview" quality (fast uses 1024 on the same grid, half-texel snap)
+
+
+def _norm(v):
+    n = math.sqrt(sum(x * x for x in v)) or 1.0
+    return [x / n for x in v]
+
+
+def _cross(a, b):
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+
+def shadow_boxes(frames, sun_dir, width, height, map_size=SHADOW_MAP):
+    """Per frame, the sun's shadow box in three.js axes: a centre on the camera's target and a half-size that covers what the
+    shot sees. The half-size is fixed for a whole shot and the centre snapped to whole shadow texels in the light's own
+    axes (the axes three.js gives the shadow camera when it looks along the sun), so shadow edges do not crawl or change
+    size inside a shot. One 2048 map over a fixed 36x36-stud room gave jagged floor shadows in close shots (PC run, frame 80)."""
+    if sun_dir is None:
+        return [None] * len(frames)
+    f = _norm(sun_dir)
+    up_hint = [0.0, 1.0, 0.0] if abs(f[1]) < 0.99 else [1.0, 0.0, 0.0]
+    right = _norm(_cross(f, up_hint))
+    up = _cross(right, f)
+    aspect = width / height
+    reach = {}
+    for fr in frames:
+        c = fr["cam"]
+        d = math.sqrt(sum((t - p) ** 2 for p, t in zip(c["pos"], c["target"])))
+        half_h = d * math.tan(math.radians(c["fov"]) / 2)
+        need = 1.25 * max(half_h, half_h * aspect) + 2.0       # the framed area plus feet and the shadows they throw
+        reach[fr["cut"]] = max(reach.get(fr["cut"], 0.0), need)
+    out = []
+    for fr in frames:
+        half = min(18.0, max(5.0, math.ceil(reach[fr["cut"]] * 2) / 2))
+        texel = 2 * half / map_size
+        t = bake_v2.to_threejs_vec(fr["cam"]["target"])
+        x, y, z = (sum(a * b for a, b in zip(t, axis)) for axis in (right, up, f))
+        x, y = round(x / texel) * texel, round(y / texel) * texel
+        center = [round(right[i] * x + up[i] * y + f[i] * z, 6) for i in range(3)]
+        out.append(dict(center=center, half=half))
+    return out
+
+
 # ------------------------------------------------------------------ the scene
 
 def missing_features(v2):
@@ -250,13 +295,18 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
             chalk.append(dict(text=str(p["text"]), position=list(bake_v2.to_threejs_vec((x, y, z))),
                               size=1.15 * p.get("size", 1.0), max_width=p.get("max_width", 7.6),
                               color=p.get("color", "#facc15"), letters=chalk_letters(p, fps, count)))
+    sun = next((L for L in set_side.get("lights", []) if L.get("type") == "sun"), None)
+    if sun is not None and len(sun.get("direction") or []) != 3:
+        raise SceneError("the set's sun light has no direction in its sidecar: export the set again")
+    boxes = shadow_boxes(v2["frames"], sun["direction"] if sun else None, w, h)
     frames = []
     for i in range(count):
         f = bake_v2.threejs_frame(v2, i)
         f["camera"]["view_offset"] = [round(v, 4) for v in bake_v2.threejs_view_offset(f["camera"]["shift"], w, h)]
         f["hide"] = hides[i]
+        f["shadow"] = boxes[i]
         frames.append(f)
-    return dict(schema=SCHEMA, version=1, width=w, height=h, fps=fps, frame_count=count,
+    return dict(schema=SCHEMA, version=2, width=w, height=h, fps=fps, frame_count=count, shadow_map=SHADOW_MAP,
                 source=v2.get("source", {}), characters=chars, textures=[t["ref"] for t in v2["textures"]],
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
                          lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups),
