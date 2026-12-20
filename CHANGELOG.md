@@ -1,5 +1,22 @@
 # Changelog
 
+## Phase 3A — Three.js production readiness (unreleased, draft PR)
+
+- Render profiles `fast`, `balanced` (default), `high`, plus `preview` = Phase 2's exact picture (the regression baseline);
+  fixed per render, part of the cache key; `--threejs-effects bloom=off,grade=off,dof=on` per render.
+- The Blender look without Blender (`blender_look.py`): bloom and the saturation/contrast/lift grade in Blender 3.6's order;
+  depth of field from Blender's automatic f-stop (`high`).
+- Magic effects drawn: `glow`, `motes`, `glyph_burst` (`threejs_fx.py`, fx.py's timing, curves and random sequence).
+- Romantic lighting through the existing presets (`emotional_closeup`, `warm_afternoon`, `night_interior`); calibration is
+  per picture path.
+- Commercial safeguards for Three.js finals (`threejs_final.py`): approved characters, GLB provenance, current exports,
+  final profile, nothing missing, calibration, frame sha256 record, ffprobe output check, certificate; diagnostic output is
+  never certified. Today finals stay blocked (no owner-approved character).
+- Asset registry as data (`renderers/threejs/assets/registry.json`); every Style 02 R6 record is exportable;
+  `export_glb.py --for-bake` and several `--lighting` presets in one session. This changes every export key once.
+- Romantic close-up benchmark (template, `tools/phase3a_benchmark.py`, budget) waiting for the owner's choice of two adult
+  characters; capture records page heap, free-memory drop, per-frame sha256; GPU use sampled on Windows.
+
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
 - Closeout (independent review): `bounce/core/glb_select.py` chooses each GLB export by asset id, kind, current source

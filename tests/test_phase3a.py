@@ -162,3 +162,46 @@ class SceneV5(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RomanceBenchmark(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase3a_benchmark
+        self.b = phase3a_benchmark
+        self.clip = Path(tempfile.mkdtemp(prefix="_romance_"))
+        self.addCleanup(shutil.rmtree, self.clip, True)
+
+    def test_the_template_asks_for_what_the_brief_lists(self):
+        plan = json.loads((self.b.BENCH / "plan.template.json").read_text(encoding="utf-8"))
+        beat = plan["beats"][0]
+        self.assertEqual(set(plan["cast"]), set(self.b.SLOTS))
+        self.assertTrue(all(v.startswith("OWNER_CONFIRMED_ADULT") for v in plan["cast"].values()))   # nobody is assumed
+        self.assertEqual(beat["lighting"], "emotional_closeup")                                    # warm romantic light
+        self.assertGreaterEqual(sum(s["type"] == "close" for s in beat["shots"]), 2)               # emotional close-ups
+        self.assertTrue(any(s.get("move") in ("push", "orbit", "pull") for s in beat["shots"]))    # camera movement
+        self.assertTrue(any(d["do"] == "face" for d in beat["do"]))                                # expressions
+        self.assertEqual({f["kind"] for f in beat["fx"]}, {"motes", "glow"})                        # drawn magic
+        self.assertIn(beat["set"], threejs_scene.SUPPORTED_SETS)
+
+    def test_the_cast_is_filled_only_with_the_owners_confirmation(self):
+        cast = {"lead_a": "s02:vance", "lead_b": "s02:grandpa"}
+        with self.assertRaisesRegex(SystemExit, "confirmed are adults"):
+            self.b.prepare(cast, False, clip=self.clip)
+        self.assertFalse((self.clip / "plan.json").exists())
+        with self.assertRaisesRegex(SystemExit, "not an exportable"):
+            self.b.prepare({"lead_a": "kai_classic", "lead_b": "s02:vance"}, True, clip=self.clip)
+        with self.assertRaisesRegex(SystemExit, "two different"):
+            self.b.prepare({"lead_a": "s02:vance", "lead_b": "s02:vance"}, True, clip=self.clip)
+        self.b.prepare(cast, True, clip=self.clip)
+        plan = json.loads((self.clip / "plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(plan["cast"], cast)
+        t = json.loads((self.clip / "timings.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(t["words"]), len(t["times"]))
+        self.assertEqual(json.loads((self.clip / "project.json").read_text(encoding="utf-8"))["publishable"], False)
+
+    def test_the_budget_is_printed_before_anything_runs(self):
+        rows, total = self.b.budget()
+        self.assertTrue(any("romance Blender reference" in r[0] for r in rows))
+        self.assertLess(total, 30 * 60)
+        self.assertEqual(self.b.THREEJS_STOP_S, 600)

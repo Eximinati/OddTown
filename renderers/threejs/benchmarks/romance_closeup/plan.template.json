@@ -1,0 +1,33 @@
+{
+ "_benchmark": "Phase 3A romantic close-up benchmark (rendering test only, never published). The two cast slots must be original Style 02 characters the owner has confirmed are adults; tools/phase3a_benchmark.py prepare refuses to fill them without that confirmation. Nothing here approves or designs a character.",
+ "cast": {"lead_a": "OWNER_CONFIRMED_ADULT_A", "lead_b": "OWNER_CONFIRMED_ADULT_B"},
+ "renderer": "threejs",
+ "beats": [
+  {
+   "text": "After everyone left, the evening sun turned the empty room gold, and for once we both stopped talking and just smiled.",
+   "set": "classroom",
+   "lighting": "emotional_closeup",
+   "place": {"lead_a": [-1.6, -3.0, 70], "lead_b": [1.6, -3.0, -70]},
+   "do": [
+    {"who": "lead_a", "do": "face", "at": 0, "face": "happy", "intensity": 0.5},
+    {"who": "lead_b", "do": "face", "at": 0, "face": "curious", "intensity": 0.5},
+    {"who": "lead_b", "do": "gaze", "at": 0, "dir": "left"},
+    {"who": "lead_a", "do": "gaze", "at": "w4", "dir": "right"},
+    {"who": "lead_b", "do": "turn", "at": "w6", "yaw": -85},
+    {"who": "lead_b", "do": "face", "at": "w9", "face": "happy", "intensity": 0.8},
+    {"who": "lead_a", "do": "face", "at": "w14", "face": "happy", "intensity": 0.9},
+    {"who": "lead_a", "do": "nod", "at": "w16"}
+   ],
+   "shots": [
+    {"at": 0, "type": "two_shot", "on": ["lead_a", "lead_b"], "az": -20, "world_az": true, "el": 0, "fov": 46, "move": "push"},
+    {"at": "w7", "type": "close", "on": "lead_b", "az": -35, "world_az": true, "move": "push"},
+    {"at": "w12", "type": "close", "on": "lead_a", "az": 35, "world_az": true, "move": "orbit"},
+    {"at": "w17", "type": "two_shot", "on": ["lead_a", "lead_b"], "az": 0, "world_az": true, "fov": 40, "move": "pull"}
+   ],
+   "fx": [
+    {"kind": "motes", "at": "w9", "on": "lead_b", "mode": "rise", "n": 16, "color": "#ffd9a8", "dur": 2.4, "intensity": 0.6},
+    {"kind": "glow", "at": "w14", "on": "lead_a", "color": "#ffcf9a", "scale": 1.2, "intensity": 0.5, "dur": 1.8}
+   ]
+  }
+ ]
+}

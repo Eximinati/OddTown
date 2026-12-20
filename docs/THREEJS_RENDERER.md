@@ -1,4 +1,4 @@
-# Three.js renderer (Phase 2)
+# Three.js renderer (Phase 2, Phase 3A)
 
 On-demand manual. Status of each feature: `docs/RENDERER_MATRIX.md`. The owner's measured run: `docs/PHASE2_PC_RUN.md`.
 
@@ -41,6 +41,57 @@ Blender version are refused as ambiguous until `ODDTOWN_GLB_BLENDER` names one. 
 Stale-export report (reads only, deletes nothing): `python bounce/core/glb_select.py`. Each lighting preset needs its own set
 export: `blender -b --factory-startup --python tools/export_glb.py -- --assets set:classroom --lighting <preset>`.
 
+## Profiles and look (Phase 3A)
+`bounce/core/threejs_profiles.py`, chosen with `--threejs-quality` and decided once per render (written into the scene file,
+part of the cache key; the player never changes quality while recording):
+
+| profile | antialiasing | shadow map | bloom | grade | depth of field | use |
+|---|---|---|---|---|---|---|
+| `preview` | yes | 2048 | no | no | no | Phase 2's exact picture: the regression baseline |
+| `fast` | no | 1024 | no | yes | no | drafts, timing checks |
+| `balanced` | 4x MSAA | 2048 | half-resolution | yes | no | default preview |
+| `high` | 4x MSAA | 4096 | full resolution | yes | yes (48 taps) | finals |
+
+`--threejs-effects bloom=off,grade=off,dof=on` switches one effect for one render, so each cost can be measured alone. A
+switched-off effect that the look asks for is listed as missing (never dropped silently).
+
+**The look** (`bounce/core/blender_look.py`) is read from `bounce/render/sets.py` (LOOKS, SET_LOOK) and
+`bounce/render/lighting_presets.py` (look_mix) without Blender, with Blender's merge rules. The post chain follows Blender
+3.6 (the owner's PC): scene-linear render -> depth of field -> bloom (EEVEE: intensity `min(1, 0.6 bloom)`, radius
+`6.5 size`, threshold) -> saturation (HSV), contrast (Bright/Contrast node formula), lift x 0.5 in linear light -> exposure,
+clip, sRGB. UnrealBloomPass is not EEVEE's filter: strength = intensity and radius = radius / 6.5 are a starting match to be
+measured on the PC. Depth of field uses Blender's automatic f-stop (`blender_render.auto_fstop`) per frame as a thin-lens
+circle of confusion, `coc = scale x |1 - focus / depth|`, gathered on a golden-angle disc.
+
+**Romantic lighting** uses the existing Blender presets, so both renderers keep one look: warm romantic =
+`emotional_closeup`, golden hour = `warm_afternoon`, soft moonlight = `night_interior`. Each needs its own set export
+(`--lighting <preset>`) and, for finals, a brightness calibration measured on the same picture path (`by_pipeline` in
+`renderers/threejs/calibration/<preset>.json`). Area lights do not cast shadows in three.js (the sun does).
+
+**Magic effects** (`bounce/core/threejs_fx.py`): `glow` (a soft camera-facing disc), `motes` (four-point stars rising,
+bursting or gathering, with Blender's random sequence) and `glyph_burst` (the board glow lying flat, four frame bars and a
+mote burst), evaluated per frame with fx.py's timing, curves and emission strengths and spread by bloom. The floor
+`shockwave` ring and `light_pulse` are unchanged; with bloom they read wider and brighter, as in Blender.
+
+## Assets registry (Phase 3A)
+`renderers/threejs/assets/registry.json`: every original Style 02 record with an R6 rig is exportable (sources: the
+registry's `character_sources` plus its record); sets and props are listed with the files their builder reads. Adding one
+needs no code change and leaves every other export's key unchanged. Exporting is not approving. Phase 3A changed
+`glb_assets.py`, so every Phase 2 export is stale once: `tools/phase3a_benchmark.py export` makes them again (no frames).
+`tools/export_glb.py --for-bake <bake.json>` exports exactly what one bake draws.
+
+## Commercial finals (Phase 3A)
+`bounce/core/threejs_final.py`, wired into `renderer_choice.backend` (plan-level checks) and `story_render.py` (per bake
+before drawing, per frame after drawing, the encoded file after post). All must pass: owner-approved original characters
+(status `production-approved`, written only on the owner's words) cleared by `provenance.check_actor`; each export's
+provenance ids and the files Blender loaded while exporting cleared in `assets/manifest.json`; exports current
+(`glb_select`); a final profile; an empty missing list without `--allow-missing`; a calibration measured on the same picture
+path; face pictures and the chalk font cleared; every frame present, complete and equal to the sha256 the capture wrote on a
+real GPU in commercial mode (`render_record.json`); `ffprobe` finds H.264 at the right size, frame rate and length, one audio
+stream and the caption step. The existing final path still adds the owner's look/audio/final approvals, voice and music
+clearance, 1080p authorisation and the story bible gate. A diagnostic render is never certified; without
+`out.threejs_certificate.json` matching `out.mp4`, `out.provenance.json` says not publishable.
+
 ## Setup (isolated, nothing global)
 `npm ci` in `renderers/threejs` (pinned `three` 0.187.0, `playwright-core` 1.66.1; lockfile committed). Browser: an installed
 Edge or Chrome (`--browser msedge|chrome`), or Playwright's headless shell downloaded into `renderers/threejs/.browsers`
@@ -52,9 +103,9 @@ Edge or Chrome (`--browser msedge|chrome`), or Playwright's headless shell downl
 - Finals: blocked (`renderer_choice.backend`). A Blender reference preview needs `--blender-reference`, on the user's ask only.
 
 ## Limits (read before promising anything)
-Drawn effects: `light_pulse` (a point light whose power per frame is fx.py's curve) and the floor `shockwave` ring (scale and
-glow per frame); the values are computed in `threejs_scene.effect_tracks`. Missing: the other fx kinds (`glyph_burst` ...),
-camera-facing rings, held items, depth of field, motion blur, the look grade/bloom/haze, floating signs, `girth`/`bug`, and
+Drawn effects: `light_pulse`, the floor `shockwave` ring, `glow`, `motes` and `glyph_burst`. Missing: the other fx kinds
+(`vanish_burst`, `appear_burst`, `clock`, `time_reset`, the cube effects), camera-facing rings, held items, motion blur (only
+when asked for), haze, depth of field and bloom/grade where the profile leaves them out, floating signs, `girth`/`bug`, and
 props other than the pizza box (library props without an export, `bus`, `model`, `turkey`): all listed missing, drawn only with
 `--allow-missing`. Refused outright: jointed-10 rigs, non-Style-02 characters and sets without an export. `frame` props are
 invisible framing boxes for the camera planner; neither renderer draws them. Brightness: `renderers/threejs/calibration/<preset>.json` holds an exposure scale measured against
