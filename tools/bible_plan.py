@@ -526,7 +526,41 @@ def todo(clip):
         "no %s track in the library: ask the user for one" % _mood_missing(m["description"]) if _mood_missing(m["description"])
         else "ask the user for a track")))
                       for m in data["music_cues"]])
+    out.extend(capability_report(data, cast, seen))
     return "\n".join(out)
+
+
+def capability_report(data, cast, props_seen):
+    """The 'Before production' block (production/RULES.md, R6): what is missing, split into reusable assets (build through the
+    existing extension points, register, tell the user) and engine capability (report and ask before writing engine code).
+    Nothing here changes the story."""
+    assets = ["character %s: a body (copy the nearest cast record; production/cards/character.md)" % c["name"]
+              for c in data["characters"] if c["id"] not in cast]
+    assets += ["place %s: a set (production/cards/environment.md)" % p["name"] for p in data["locations"] if not _set_exists(p["id"])]
+    assets += ["prop %s" % (how.split(":")[0]) for ok, how in props_seen.values() if not ok]
+    engine, supply = [], []
+    for s in data["shots"]:
+        for x in s["vfx"]:
+            if not _first(EFFECTS, x) and x.strip().lower() not in engine:
+                engine.append(x.strip().lower())
+        for x in s["sfx"]:
+            if not _first(SOUNDS, x) and x.strip().lower() not in supply:
+                supply.append(x.strip().lower())
+    supply += ["music: %s" % m["description"][:60] for m in data["music_cues"] if not _mood_for(m["description"])]
+    if not (assets or engine or supply):
+        return ["", "Before production: nothing is missing."]
+    rows = ["", "Before production (R6 in production/RULES.md: settle these before voice or any render)"]
+    if assets:
+        rows.append("  Reusable assets to build and register, then tell the user in one line:")
+        rows += ["    - " + a for a in assets]
+    if engine:
+        rows.append("  Engine capability (new code): report to the user and ask before building; offer an existing alternative only")
+        rows.append("  if it keeps the approved story:")
+        rows += ["    - effect: " + e for e in engine[:12]] + (["    - ... and %d more" % (len(engine) - 12)] if len(engine) > 12 else [])
+    if supply:
+        rows.append("  Ask the user to supply (never substitute a weaker one):")
+        rows += ["    - " + (x if x.startswith("music:") else "sound: " + x) for x in supply[:12]]
+    return rows
 
 
 def gaps(clip):

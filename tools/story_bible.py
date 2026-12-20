@@ -80,7 +80,7 @@ def _text(path):
 
 def brief_fields(text):
     """'key: value' lines at the top of brief.md that the checks rely on (written by the producer, not the novelist)."""
-    return {k: v.strip() for k, v in re.findall(r"^(script_mode|target_words|words_per_second):[ \t]*(\S+)", text, re.M)}
+    return {k: v.strip() for k, v in re.findall(r"^(script_mode|target_words|words_per_second|bible_mode):[ \t]*(\S+)", text, re.M)}
 
 
 def dialogue_flags(tokens):
@@ -301,6 +301,34 @@ def _performance(data, chars, problems):
                     re.search(rx, s["words"], re.I).group(0), ", ".join(need)))
 
 
+SHORT_MAX_SECONDS = 90
+SHORT_NOVEL_MIN = 120
+STORY_FIELDS = ("want", "stakes", "hook", "turns", "feelings", "choice", "ending")
+
+
+def short_story_problems(data):
+    """bible_mode: short (production/writing/short_form.md): the compact plan must still carry the story's working parts."""
+    out = []
+    story = data.get("story")
+    if not isinstance(story, dict):
+        return ["production.json needs a \"story\" block in short mode (%s, continuity)" % ", ".join(STORY_FIELDS)]
+    for k in STORY_FIELDS:
+        v = story.get(k)
+        empty = not v or (isinstance(v, str) and not v.strip()) or (isinstance(v, (list, dict)) and not any(
+            str(x).strip() for x in (v.values() if isinstance(v, dict) else v)))
+        if empty:
+            out.append("story.%s is missing or empty" % k)
+    for k in ("turns", "feelings"):
+        if isinstance(story.get(k), list) and 0 < len(story[k]) < 2:
+            out.append("story.%s needs two or more entries (a Short still changes)" % k)
+    if not isinstance(story.get("continuity", []), list):
+        out.append("story.continuity is a list of facts carried from earlier episodes ([] when none)")
+    for i, sh in enumerate(data.get("shots") or []):
+        if isinstance(sh, dict) and not str(sh.get("intent") or "").strip():
+            out.append("shot %s needs an 'intent': what this shot tells the viewer" % (sh.get("id") or i + 1))
+    return out
+
+
 def check(clip, strict=None):
     """-> list of problems; empty means the bible is complete and consistent (not that it is good: a person judges that).
     strict: the bible must be version 2 (objects, background, blocking, interactions). Default: when the video requires a bible."""
@@ -335,8 +363,18 @@ def check(clip, strict=None):
     if mode == "draft" and target and narration and abs(len(narration) - target) > 0.10 * target:
         problems.append("narration is %d words, the brief asks for %d (10%% is the limit)" % (len(narration), target))
     novel = len(_text(bible / "novel.md").split())
-    if narration and novel < max(300, 2 * len(narration)):
-        problems.append("novel.md has %d words: it must be the fuller story (at least %d)" % (novel, max(300, 2 * len(narration))))
+    short = brief.get("bible_mode") == "short"
+    if brief.get("bible_mode") not in (None, "short", "full"):
+        problems.append("brief.md 'bible_mode' is 'short' or 'full', not %r" % brief.get("bible_mode"))
+    if short and wps and target and target / wps > SHORT_MAX_SECONDS:
+        problems.append("bible_mode: short is for Shorts up to %d s; this brief asks for about %d s (use the full bible)"
+                        % (SHORT_MAX_SECONDS, round(target / wps)))
+    need = max(SHORT_NOVEL_MIN, len(narration)) if short else max(300, 2 * len(narration))
+    if narration and novel < need:
+        problems.append("novel.md has %d words: it must be the %s (at least %d)" % (
+            novel, "compact story plan" if short else "fuller story", need))
+    if short:
+        problems += short_story_problems(data)
 
     if not isinstance(data.get("title"), str) or not data["title"].strip():
         problems.append("production.json needs a title")

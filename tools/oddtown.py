@@ -26,6 +26,7 @@ scan the repository. Every command prints compact text (or JSON with --json). Pu
     python tools/oddtown.py bible check|needs|covered <name>                the novelist's story bible: consistent? what does it need? all matched?
     python tools/oddtown.py bible plan <name> --cast id=avatar --set loc=set   write plan.json from the bible's shot list
     python tools/oddtown.py bible todo <name>                               the short checklist: what is left to build
+    python tools/oddtown.py docs <file> --list | --section "words"           one section of a manual, not the whole file
 
 Files: memory/*.json (preferences, ideas, lessons, performance), series/<id>/, bounce/clips/<name>/project.json.
 """
@@ -152,10 +153,10 @@ ROUTES = [   # first match wins; (workflow, regex). `scope` tells the skill what
     ("own_audio", r"\b(from|use|with)\b.*\b(my|own|recorded)\b.*\b(audio|voice|recording)\b"),
     ("ideas", r"\b(ideas?|brainstorm|pitch|premises?|concepts?)\b"),
     ("script", r"\b(write|draft)\b.*\b(script|story|light novel)\b|\b(light novel|story bible|world bible|storyboard|production script)\b"),
-    ("video", r"\b(make|create|produce|start|let's start|lets start|generate)\b.*\b(video|short|story|episode|film)\b"),
+    ("video", r"\b(make|create|produce|start|let's start|lets start|generate|prepare)\b.*\b(video|short|story|episode|film)\b"),
     ("surprise", r"\bsurprise\b"),
-    ("video", r"\b(suspense|horror|comedy|romance|mystery|regression|isekai|time loop|thriller|drama|fantasy)\b"),
-]
+    ("video_genre", r"\b(suspense|horror|comedy|romance|romantic|mystery|regression|isekai|time loop|thriller|drama|fantasy)\b"),
+]   # a genre word alone means a video; next to another job ("write a romance script") it only describes that job
 # "make a video about ..." is new work, whatever words the story idea contains. Words between the article and "video" may
 # describe it (horror, funny, 60 second) but not turn it into another job (a thumbnail for the video, a shorter video).
 _NOT_A_DESCRIPTION = (r"(?:thumbnail|title|character|set|script|preview|test|draft|final|shorter|longer|darker|brighter|faster|slower|more|"
@@ -183,12 +184,19 @@ _CHOOSE = r"\byou (?:can )?(?:choose|pick|decide)\b|\b(?:choose|pick|decide) for
 AUTO_STYLE = (r"(?:" + _CHOOSE + r")(?=\s*(?:$|[.!?,;:]|(?:the |a |an |my )?(?:visual |art )?(?:look|style)\b"
               r"|everything\b|anything\b|it all\b|for me\s*(?:$|[.!?,;:])))"
               r"|\b(?:choose|pick|decide) (?:the |a )?(?:look|style) for me\b"
-              r"|\bany (?:look|style) (?:is fine|works|you (?:like|want))\b")
+              r"|\bany (?:look|style) (?:is fine|works|you (?:like|want))\b"
+              r"|\b(?:a |any |the )?(?:suitable|fitting|matching) (?:existing )?(?:look|style)\b")
 
 
 def route(text):
-    """-> dict(workflow=<primary>, also=[other intents found], scope=<what to do>, constraints=[rules that ride along]).
+    """-> dict(workflow=<primary>, also=[other intents found], scope=<what to do>, constraints=[rules that ride along]) plus the
+    task routing of tools/task_router.py (task, genres, format, aspect, renderer, read, on_demand, gates, missing).
     Every matching intent is reported: 'use my script exactly and I will record my own audio' is own_script AND own_audio."""
+    import task_router
+    return task_router.enrich(_route(text), text)
+
+
+def _route(text):
     t = text.strip().lower()
     named = style_named(t)
     if not t or t in ("start", "begin", "hello", "hi", "help"):
@@ -202,6 +210,8 @@ def route(text):
             continue
         if re.search(rx, asked) and name not in found:
             found.append(name)
+    if "video_genre" in found:
+        found = [f for f in found if f != "video_genre"] or ["video"]
     if re.search(NEW_VIDEO, asked) and found[:1] != ["video"]:
         found = ["video"] + [f for f in found if f in ("own_script", "own_audio", "script", "ideas", "surprise")]
     if not found:
@@ -295,10 +305,21 @@ def menu(choice=None):
     rows.append("(The story is still written without looking at these: new people and places get built.)")
     if pick.get("direction"):
         rows += ["", "How to direct this look:"] + ["- " + d for d in pick["direction"]]
-    producer = ROOT / "production" / "workflows" / "producer.md"
     rows += ["", "Start the project with:  python tools/oddtown.py project new <name> --style %s --request \"...\"" % pick["id"],
-             "", "=" * 70, "", producer.read_text(encoding="utf-8")]
+             "", "=" * 70, "", PRODUCER_BRIEF]
     return "\n".join(rows)
+
+
+PRODUCER_BRIEF = """Producer instructions (progressive: read only what the task needs)
+
+1. `python tools/oddtown.py route "<their words>"`, then read its `read` files (production/RULES.md and the task's cards) and its
+   `story` files when there is a story to write. Do the union of `workflow` and `also`. Ask only what `missing` lists or the rules
+   reserve for the user (R1, R2, R6).
+2. The picked look is the story's home look, not a fence: plan.json's `cast` takes any sNN:id and every set can be used; mix on
+   purpose. Never fake a style by relabelling.
+3. Deterministic tools before reading files: `python tools/oddtown.py assets|project|script|bible|estimate|docs ...`.
+   The full producer reference (tools table, effort modes, storybook designs, resume, delivery message):
+   production/workflows/producer.md, opened when needed."""
 
 
 # ------------------------------------------------------------------ asset index (derived; manifest stays the authority)
@@ -1372,11 +1393,13 @@ def main(argv=None):
         s.add_argument("--" + f, type=t)
     s = sub.add_parser("series"); s.add_argument("action", choices=["show", "continuity", "check", "record"]); s.add_argument("series"); s.add_argument("clip", nargs="?"); s.add_argument("--note")
     s = sub.add_parser("estimate"); s.add_argument("name"); s.add_argument("--res")
+    s = sub.add_parser("docs"); s.add_argument("file"); s.add_argument("--section"); s.add_argument("--list", action="store_true")
     s = sub.add_parser("bible"); s.add_argument("action", choices=["check", "needs", "covered", "plan", "todo"]); s.add_argument("name")
     s.add_argument("--cast", action="append"); s.add_argument("--set", action="append"); s.add_argument("--replace", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "route":
-        return out(route(" ".join(a.text)), a.json)
+        r = route(" ".join(a.text))
+        return print(json.dumps(r, indent=1 if a.json else None, ensure_ascii=False))     # one line: it is read every request
     if a.cmd == "assets":
         res = search(build_index(), a.q, a.category, a.style, a.tag, a.id, a.commercial, a.limit)
         return out(res, True) if a.json else out("\n".join(fmt_asset(r) for r in res) or "nothing found: this may need to be built (production/workflows/missing_assets.md)")
@@ -1410,6 +1433,13 @@ def main(argv=None):
         return out(estimate(a.name, a.res), True)
     if a.cmd == "bible":
         return cmd_bible(a)
+    if a.cmd == "docs":
+        sys.path.insert(0, str(ROOT / "tools"))
+        import doc_sections
+        try:
+            return out(doc_sections.section(a.file, a.section) if a.section else doc_sections.listing(a.file))
+        except ValueError as e:
+            sys.exit(str(e))
 
 
 if __name__ == "__main__":
