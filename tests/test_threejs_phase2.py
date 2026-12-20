@@ -192,13 +192,13 @@ class SceneData(unittest.TestCase):
 
     def test_missing_features_are_refused_unless_the_user_accepted_a_diagnostic_preview(self):
         assets = fake_assets(self.tmp)
-        with self.assertRaisesRegex(threejs_scene.SceneError, "glyph_burst.*--allow-missing"):
+        with self.assertRaisesRegex(threejs_scene.SceneError, "held item chalk.*--allow-missing"):
             threejs_scene.build(self.v2, "540x960", assets=assets)
         s = threejs_scene.build(self.v2, "540x960", allow_missing=True, assets=assets)
         text = "\n".join(s["missing"])
-        for words in ("glyph_burst", "held item chalk", "depth of field", "bloom"):
+        for words in ("held item chalk", "depth of field", "bloom"):           # the "preview" profile: Phase 2's picture
             self.assertIn(words, text)
-        for drawn in ("pizza", "light_pulse", "shockwave"):
+        for drawn in ("pizza", "light_pulse", "shockwave", "glyph_burst"):     # glyph_burst: drawn since Phase 3A
             self.assertNotIn(drawn, text)
         self.assertEqual([e["kind"] for e in s["effects"]], ["light_pulse", "shockwave"])
         self.assertEqual(s["effect_frames"], threejs_scene.effect_frames(self.v2))
@@ -206,7 +206,7 @@ class SceneData(unittest.TestCase):
         self.assertEqual(s["frames"][0]["camera"]["view_offset"],
                          [round(v, 4) for v in bake_v2.threejs_view_offset(s["frames"][0]["camera"]["shift"], 540, 960)])
         self.assertEqual(s["set"]["groups"], [["wall_a"], ["desk"]])
-        self.assertEqual((s["version"], s["shadow_map"]), (4, threejs_scene.SHADOW_MAP))
+        self.assertEqual((s["version"], s["shadow_map"]), (5, threejs_scene.SHADOW_MAP))
         self.assertEqual(set(s["frames"][0]["shadow"]), {"center", "half", "radius"})
         self.assertIn(s["set"]["exposure_scale"], (1.0,) + tuple(
             [threejs_scene.calibration_for("bright_everyday")[0]]))
@@ -336,7 +336,7 @@ class SceneData(unittest.TestCase):
         self.assertIn("scene.environment = pmrem.fromScene(envScene).texture", js)
         self.assertNotIn("new THREE.AmbientLight", js)                     # the environment replaces it (no double light)
         self.assertIn("THREE.VSMShadowMap", js)
-        for words in ("f.shadow.half", "sun.shadow.radius = f.shadow.radius", "data.set.exposure_scale", "data.version !== 4",
+        for words in ("f.shadow.half", "sun.shadow.radius = f.shadow.radius", "data.set.exposure_scale", "data.version !== 5",
                       "e.energy[i] / (4 * Math.PI)", "new THREE.RingGeometry(e.inner, 1, 48, 1)", "e.show(i)"):
             self.assertIn(words, js)
 

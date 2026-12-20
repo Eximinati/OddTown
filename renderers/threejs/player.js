@@ -4,16 +4,21 @@
 // lens shift, hidden walls, prop paths, chalk letters, effect light power and ring size) was decided in Python and is only applied. There is no animation
 // loop: a frame is drawn only when renderFrame(n) is called, so nothing can overwrite the frame being captured.
 //
-// URL: player.html?scene=<path from the repo root>&quality=preview|fast
+// URL: player.html?scene=<path from the repo root>
+// The render profile (antialiasing, shadow map size, bloom, grade, depth of field) comes from the scene file's "render"
+// block, decided once in Python (bounce/core/threejs_profiles.py). It is frozen before frame 1: nothing here changes
+// quality while recording (no adaptive resolution, no frame-time based switching).
 // API (window.oddtown): ready (bool), error (string), info (GPU and scene counts), renderFrame(n) -> stats.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const api = (window.oddtown = { ready: false, error: null, info: {} });
 const params = new URLSearchParams(location.search);
 const ROOT = '../../';                                     // player.html lives in renderers/threejs/
-const QUALITY = { preview: { aa: true, shadow: 2048 }, fast: { aa: false, shadow: 1024 } }[params.get('quality') || 'preview'];
+let QUALITY = null;                                        // set once from the scene file, then frozen
 
 function fail(message) {
   api.error = String(message);
@@ -25,17 +30,20 @@ window.addEventListener('unhandledrejection', (e) => { api.error = api.error || 
 const linear = (hex) => new THREE.Color(hex);              // THREE.Color parses sRGB hex into linear working space
 
 async function main() {
-  if (!QUALITY) fail('unknown quality ' + params.get('quality'));
   const sceneUrl = params.get('scene');
   if (!sceneUrl || sceneUrl.includes('..')) fail('missing or unsafe ?scene=');
   const data = await (await fetch(ROOT + sceneUrl)).json();
-  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 4) fail('unsupported scene file ' + data.schema + ' v' + data.version);
+  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 5) fail('unsupported scene file ' + data.schema + ' v' + data.version);
+  const R = data.render || fail('the scene file has no render profile');
+  QUALITY = Object.freeze({ aa: !!R.msaa, shadow: R.shadow_map, bloom: !!R.bloom, grade: !!(data.grade && data.grade.enabled),
+                            dof: !!R.dof, bloomRes: R.bloom_res || 0.5, dofTaps: R.dof_taps || 32, name: R.name });
   const W = data.width, H = data.height;
+  const POST = QUALITY.bloom || QUALITY.grade || QUALITY.dof;   // "preview" profile: Phase 2's direct drawing, unchanged
 
   const canvas = document.createElement('canvas');
   document.body.appendChild(canvas);
   canvas.addEventListener('webglcontextlost', () => { api.error = 'WebGL context lost (driver reset)'; });
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: QUALITY.aa, preserveDrawingBuffer: true,
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: QUALITY.aa && !POST, preserveDrawingBuffer: true,
                                              powerPreference: 'high-performance' });
   renderer.setPixelRatio(1);
   renderer.setSize(W, H, false);
@@ -153,6 +161,8 @@ async function main() {
 
   const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 5000);
   scene.add(camera);
+  const magic = (data.magic || []).map((m) => makeMagic(scene, m, camera));
+  const post = POST ? makePost(renderer, W, H, data, QUALITY) : null;
 
   function apply(i) {
     const f = data.frames[i];
@@ -195,6 +205,9 @@ async function main() {
     camera.fov = cam.fov;
     camera.setViewOffset(W, H, cam.view_offset[0], cam.view_offset[1], W, H);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+    for (const m of magic) m.show(i);                        // after the camera: billboards face its new position
+    if (post) post.frame(f);
   }
 
   const probe = document.createElement('canvas');
@@ -214,7 +227,7 @@ async function main() {
     const t0 = performance.now();
     apply(n - 1);
     renderer.info.reset();
-    renderer.render(scene, camera);
+    if (post) post.render(scene, camera); else renderer.render(scene, camera);
     gl.finish();
     const ms = performance.now() - t0;
     if (api.error) throw new Error(api.error);
@@ -226,10 +239,13 @@ async function main() {
 
   apply(0);
   renderer.compile(scene, camera);                           // shaders compiled before frame 1, so frame times are fair
+  if (post) post.warm(scene, camera);
   renderer.info.autoReset = false;
   api.info.scene = { frames: data.frame_count, width: W, height: H, missing: data.missing,
                      geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
-                     programs: (renderer.info.programs || []).length, quality: params.get('quality') || 'preview' };
+                     programs: (renderer.info.programs || []).length, quality: QUALITY.name,
+                     render: { msaa: QUALITY.aa, shadow: QUALITY.shadow, bloom: QUALITY.bloom, grade: QUALITY.grade,
+                               dof: QUALITY.dof, post: POST }, magic: magic.length };
   api.ready = true;
 }
 
@@ -339,6 +355,191 @@ function makeChalk(scene, c) {
     plane.visible = n > 0;
     if (n > 0) { plane.material.map = textureFor(n); plane.material.needsUpdate = true; }
   } };
+}
+
+// ------------------------------------------------------------------ magic effects (values from bounce/core/threejs_fx.py)
+
+let radialTex = null;
+function radialTexture() {                                   // fx._glow_mat: alpha = clamp(1 - 2|uv - 0.5|)^2.2
+  if (radialTex) return radialTex;
+  const n = 128, cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const x = cv.getContext('2d'), img = x.createImageData(n, n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n - 0.5, v = (j + 0.5) / n - 0.5;
+    const a = Math.pow(Math.min(1, Math.max(0, 1 - 2 * Math.hypot(u, v))), 2.2) * 255;
+    const k = (j * n + i) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = a; img.data[k + 3] = 255;
+  }
+  x.putImageData(img, 0, 0);
+  radialTex = new THREE.CanvasTexture(cv);
+  radialTex.colorSpace = THREE.NoColorSpace;
+  return radialTex;
+}
+
+function starGeometry() {                                    // sets._star_mesh(inner=0.35): four long points in XY
+  const v = [0, 0, 0];
+  for (let k = 0; k < 8; k++) { const r = k % 2 === 0 ? 1 : 0.35, a = Math.PI / 4 * k; v.push(r * Math.cos(a), r * Math.sin(a), 0); }
+  const idx = [];
+  for (let k = 0; k < 8; k++) idx.push(0, 1 + k, 1 + (k + 1) % 8);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  g.setIndex(idx);
+  return g;
+}
+
+function emissive(hex, strength) {                           // Blender emission: colour x strength, unlit
+  return new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(strength), side: THREE.DoubleSide });
+}
+
+function makeMagic(scene, m, camera) {
+  if (m.kind === 'glow') {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(m.color).multiplyScalar(m.strength), transparent: true,
+                                              alphaMap: radialTexture(), depthWrite: false, side: THREE.DoubleSide });
+    const disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    disc.castShadow = disc.receiveShadow = false;
+    disc.visible = false;
+    if (m.mode === 'matrix') disc.matrixAutoUpdate = false;
+    else disc.position.fromArray(m.position);
+    scene.add(disc);
+    return { show(i) {
+      const f = m.frames[i];
+      disc.visible = !!f;
+      if (!f) return;
+      mat.opacity = Math.min(1, f.fade);
+      if (m.mode === 'matrix') { disc.matrix.fromArray(f.matrix); disc.matrixWorldNeedsUpdate = true; }
+      else { disc.scale.setScalar(f.scale); disc.lookAt(camera.position); }      // Blender TRACK_TO the camera
+    } };
+  }
+  if (m.kind === 'bars') {
+    const base = new THREE.Color(m.color);
+    const mat = new THREE.MeshBasicMaterial({ color: base.clone() });
+    const bars = m.bars.map((b) => {
+      const box = new THREE.Mesh(new THREE.BoxGeometry(b.size[0], b.size[1], b.size[2]), mat);
+      box.position.fromArray(b.position);
+      box.castShadow = box.receiveShadow = false;
+      box.visible = false;
+      scene.add(box);
+      return box;
+    });
+    return { show(i) {
+      const s = m.strength[i];
+      for (const b of bars) b.visible = s !== null && s !== undefined;
+      if (s !== null && s !== undefined) mat.color.copy(base).multiplyScalar(s);
+    } };
+  }
+  if (m.kind === 'motes') {
+    const mesh = new THREE.InstancedMesh(starGeometry(), emissive(m.color, m.strength), m.motes.length);
+    mesh.castShadow = mesh.receiveShadow = false;
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    const o = new THREE.Object3D();
+    return { show(i) {
+      m.motes.forEach((track, k) => {
+        const v = track[i];
+        if (v) { o.position.set(v[0], v[1], v[2]); o.scale.setScalar(v[3]); o.lookAt(camera.position); }
+        else { o.position.set(0, -1000, 0); o.scale.setScalar(0); }
+        o.updateMatrix();
+        mesh.setMatrixAt(k, o.matrix);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    } };
+  }
+  throw new Error('magic part ' + m.kind + ' has no drawing code');
+}
+
+// ------------------------------------------------------------------ post effects (Blender 3.6 order: bloom, grade, view)
+// Scene-linear render -> depth of field (optional) -> bloom (optional) -> saturation, contrast, lift (the look grade, in
+// linear light like Blender 3.6's compositor) -> exposure, clip, sRGB (Blender's "Standard" view). Each stage is a fixed
+// part of the profile; nothing is switched while recording.
+
+const GRADE_FRAG = `
+uniform sampler2D tDiffuse; uniform float exposure, sat, contrast, gradeOn; uniform vec3 lift; varying vec2 vUv;
+vec3 rgb2hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
+  vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
+  float d = q.x - min(q.w, q.y); float e = 1.0e-10; return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x); }
+vec3 hsv2rgb(vec3 c) { vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0); vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+  return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y); }
+float srgb(float c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * pow(c, 1.0 / 2.4) - 0.055; }
+void main() {
+  vec3 c = max(texture2D(tDiffuse, vUv).rgb, 0.0);
+  if (gradeOn > 0.5) {
+    if (abs(sat - 1.0) > 1e-3) { vec3 h = rgb2hsv(c); h.y = clamp(h.y * sat, 0.0, 1.0); c = hsv2rgb(h); }   // HueSat node
+    if (abs(contrast) > 1e-5) {                                                  // BrightContrast node, contrast = 100 x c
+      float delta = contrast / 2.0; float m, o;
+      if (contrast > 0.0) { m = 1.0 / max(1.0 - delta * 2.0, 1e-6); o = m * (-delta); }
+      else { delta = -delta; m = max(1.0 - delta * 2.0, 0.0); o = delta; }
+      c = c * m + o;
+    }
+    c += lift;                                                                   // MixRGB add (lift x 0.5 on 3.6)
+  }
+  c = clamp(c * exposure, 0.0, 1.0);                                             // Standard view: exposure, clip
+  gl_FragColor = vec4(srgb(c.r), srgb(c.g), srgb(c.b), 1.0);
+}`;
+
+const DOF_FRAG = `
+#include <packing>
+uniform sampler2D tColor; uniform sampler2D tDepth; uniform float focus, cocScale, near, far, on; uniform vec2 px;
+uniform int taps; varying vec2 vUv;
+float viewZ(vec2 uv) { return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, near, far); }
+float coc(float z) { return min(24.0, cocScale * abs(1.0 - focus / max(z, 1e-3))); }          // diameter in pixels
+void main() {
+  vec4 base = texture2D(tColor, vUv);
+  if (on < 0.5) { gl_FragColor = base; return; }
+  float r0 = 0.5 * coc(viewZ(vUv));
+  vec3 acc = base.rgb; float wsum = 1.0;
+  for (int k = 1; k < 64; k++) {
+    if (k >= taps) break;
+    float t = float(k) / float(taps);
+    float a = float(k) * 2.39996323;                                           // golden angle spiral
+    vec2 off = vec2(cos(a), sin(a)) * sqrt(t) * 12.0;
+    vec2 uv = vUv + off * px;
+    float rs = 0.5 * coc(viewZ(uv));
+    float d = length(off);
+    float w = (d <= max(r0, rs) ? 1.0 : 0.0) * (rs >= d * 0.5 || r0 >= d ? 1.0 : 0.0);
+    acc += texture2D(tColor, uv).rgb * w; wsum += w;
+  }
+  gl_FragColor = vec4(acc / wsum, 1.0);
+}`;
+
+const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+function makePost(renderer, W, H, data, Q) {
+  const g = data.grade || {};
+  const rtScene = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: Q.aa ? 4 : 0,
+                                                      depthTexture: Q.dof ? new THREE.DepthTexture(W, H) : undefined });
+  const rtA = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false });
+  const dofMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DOF_FRAG, depthTest: false, depthWrite: false,
+    uniforms: { tColor: { value: rtScene.texture }, tDepth: { value: rtScene.depthTexture || null }, focus: { value: 1 },
+                cocScale: { value: 0 }, near: { value: 0.1 }, far: { value: 5000 }, on: { value: 0 },
+                px: { value: new THREE.Vector2(1 / W, 1 / H) }, taps: { value: Q.dofTaps } } });
+  const copy = new FullScreenQuad(dofMat);
+  // EEVEE bloom (Blender 3.6): intensity min(1, 0.6 bloom), radius 6.5 size, threshold. UnrealBloomPass is not the same
+  // filter: strength = intensity and radius = radius / 6.5 are a starting match, measured against Blender on the PC.
+  const bloom = Q.bloom && g.bloom ? new UnrealBloomPass(new THREE.Vector2(Math.round(W * Q.bloomRes), Math.round(H * Q.bloomRes)),
+                                                       g.bloom.intensity, Math.min(1, g.bloom.radius / 6.5), g.bloom.threshold) : null;
+  const gradeMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GRADE_FRAG, depthTest: false, depthWrite: false,
+    uniforms: { tDiffuse: { value: rtA.texture }, exposure: { value: renderer.toneMappingExposure },
+                sat: { value: g.sat ?? 1 }, contrast: { value: g.contrast ?? 0 }, gradeOn: { value: Q.grade ? 1 : 0 },
+                lift: { value: new THREE.Vector3().fromArray(g.lift || [0, 0, 0]) } } });
+  const out = new FullScreenQuad(gradeMat);
+  const toneMapping = renderer.toneMapping;
+  return {
+    frame(f) {
+      const d = Q.dof ? f.dof : null;
+      dofMat.uniforms.on.value = d ? 1 : 0;
+      if (d) { dofMat.uniforms.focus.value = d[0]; dofMat.uniforms.cocScale.value = d[1]; }
+    },
+    render(scene, camera) {
+      renderer.toneMapping = THREE.NoToneMapping;            // tone and exposure happen once, in the last pass
+      dofMat.uniforms.near.value = camera.near; dofMat.uniforms.far.value = camera.far;
+      renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
+      renderer.setRenderTarget(rtA); copy.render(renderer);
+      if (bloom) bloom.render(renderer, null, rtA, 0, false);
+      renderer.setRenderTarget(null); out.render(renderer);
+      renderer.toneMapping = toneMapping;
+    },
+    warm(scene, camera) { this.render(scene, camera); },
+  };
 }
 
 main().catch((e) => { api.error = api.error || String(e && e.message || e); console.error('oddtown: ' + api.error); });

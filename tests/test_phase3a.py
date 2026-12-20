@@ -1,0 +1,164 @@
+"""Phase 3A: render profiles, the Blender look (bloom, grade, focus blur) read without Blender, the magic effects
+(glow, motes, glyph_burst) evaluated like bounce/render/fx.py, and what the player may and may not do while recording.
+Pure Python: no Blender, no browser."""
+import json
+import math
+import random
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "bounce" / "core"))
+sys.path.insert(0, str(ROOT))
+import blender_look  # noqa: E402
+import glb_assets  # noqa: E402
+import threejs_fx  # noqa: E402
+import threejs_profiles  # noqa: E402
+import threejs_scene  # noqa: E402
+from tests.test_threejs_phase2 import GOLDEN, fake_assets  # noqa: E402
+
+PLAYER = (ROOT / "renderers" / "threejs" / "player.js").read_text(encoding="utf-8")
+FX = (ROOT / "bounce" / "render" / "fx.py").read_text(encoding="utf-8")
+
+
+class Profiles(unittest.TestCase):
+    def test_three_levels_plus_the_phase2_baseline(self):
+        self.assertEqual(set(threejs_profiles.PROFILES), {"fast", "balanced", "high", "preview"})
+        base = threejs_profiles.resolve("preview")
+        self.assertEqual((base["bloom"], base["grade"], base["dof"], base["shadow"], base["msaa"]),
+                         (False, False, False, 2048, True))                # exactly Phase 2's picture
+        self.assertEqual(threejs_profiles.DEFAULT, "balanced")
+        self.assertNotIn("fast", threejs_profiles.FINAL_PROFILES)
+        self.assertNotIn("preview", threejs_profiles.FINAL_PROFILES)
+
+    def test_each_expensive_effect_can_be_switched_alone(self):
+        p = threejs_profiles.resolve("high", threejs_profiles.parse_overrides("bloom=off, dof=off"))
+        self.assertEqual((p["bloom"], p["grade"], p["dof"]), (False, True, False))
+        self.assertEqual(p["overrides"], {"bloom": False, "dof": False})
+        for bad in ("bloom=maybe", "ssao=on", "bloom"):
+            with self.assertRaises(threejs_profiles.ProfileError):
+                threejs_profiles.parse_overrides(bad)
+        with self.assertRaises(threejs_profiles.ProfileError):
+            threejs_profiles.resolve("ultra")
+
+    def test_the_player_never_changes_quality_while_recording(self):
+        for banned in ("requestAnimationFrame", "setPixelRatio(window", "devicePixelRatio", "params.get('quality')"):
+            self.assertNotIn(banned, PLAYER)
+        self.assertIn("QUALITY = Object.freeze(", PLAYER)
+        self.assertEqual(PLAYER.count("QUALITY = "), 1 + PLAYER.count("let QUALITY = null"))   # assigned once
+
+
+class Look(unittest.TestCase):
+    def test_every_look_and_preset_is_readable_without_blender(self):
+        t = blender_look.tables()
+        self.assertGreaterEqual(len(t["looks"]), 20)
+        self.assertEqual(len(t["presets"]), 12)
+        for name in t["presets"]:
+            blender_look.grade(blender_look.look("classroom", None, name))
+
+    def test_the_classroom_look_matches_the_blender_tables(self):
+        g = blender_look.grade(blender_look.look("classroom", None, "bright_everyday"))
+        self.assertEqual((g["sat"], g["contrast"]), (1.03, 0.03))         # lighting_presets bright_everyday look_mix
+        self.assertEqual(g["lift"], [0.005, 0.0, 0.0])                     # sets LOOKS["room"] lift x 0.5 (Blender 3.6)
+        self.assertEqual(g["bloom"], dict(threshold=0.9, intensity=0.24, radius=3.25))
+        warm = blender_look.grade(blender_look.look("classroom", None, "emotional_closeup"))
+        self.assertEqual((warm["bloom"]["intensity"], warm["contrast"]), (0.3, -0.02))
+        self.assertEqual(blender_look.look("classroom", "night", None)["name"], "night")    # a bake look name replaces
+        with self.assertRaises(blender_look.LookError):
+            blender_look.look("classroom", None, "disco")
+
+    def test_focus_blur_is_blenders_automatic_fstop(self):
+        cam = dict(pos=[0, -6, 2], target=[0, 0, 2], fov=40.0)
+        D, scale = threejs_scene.focus_blur(cam, [[16.0, 0.0], [10.0, 3.0], [5.5, 5.5]], 540, 960)
+        self.assertAlmostEqual(D, 6.0, 4)
+        hgt = 2 * 6.0 * math.tan(math.radians(20))
+        px = threejs_scene._interp([[16.0, 0.0], [10.0, 3.0], [5.5, 5.5]], hgt)
+        self.assertAlmostEqual(scale * abs(1 - D / (D + 12.0)), px, 2)    # 12 studs behind: the table's blur
+        self.assertIsNone(threejs_scene.focus_blur(dict(cam, pos=[0, -40, 2]), [[16.0, 0.0], [10.0, 3.0]], 540, 960))
+
+
+class Magic(unittest.TestCase):
+    def test_glow_follows_the_blender_curve(self):
+        e = dict(kind="glow", t=0.5, dur=1.0, pos=[1, 2, 3], intensity=1.4, color="#38BDF8", id="g")
+        g = threejs_fx.glow(e, 24, 60)
+        on = [i + 1 for i, f in enumerate(g["frames"]) if f]
+        self.assertEqual((on[0], on[-1]), (13, 13 + 24))                   # _key_life: f0 .. f0 + n
+        peak = max(f["fade"] for f in g["frames"] if f)
+        self.assertTrue(0.9 * 1.4 * 0.98 <= peak <= 0.9 * 1.4)         # the peak falls between two frames
+        self.assertEqual(g["position"], [1, 3, -2])                        # three.js axes
+        self.assertIn("GLOW_STRENGTH = %s" % threejs_fx.GLOW_STRENGTH, FX)
+
+    def test_motes_use_blenders_random_sequence(self):
+        e = dict(kind="motes", t=0.0, id="m1", n=5, mode="burst", pos=[0, 0, 2])
+        m = threejs_fx.motes(e, 24, 40)
+        rng = random.Random("m1")
+        a = rng.uniform(0, math.tau)
+        self.assertEqual(len(m["motes"]), 5)
+        first = next(v for v in m["motes"][0] if v)
+        self.assertAlmostEqual(first[3] > 0, True)
+        again = threejs_fx.motes(e, 24, 40)
+        self.assertEqual(m, again)
+        self.assertTrue(a >= 0)
+        for words in ('rng.uniform(0, math.tau)', 'rng.uniform(0.2, 1.0) * spread', 'rng.uniform(-0.6, 0.9)',
+                      'int(rng.uniform(0, 0.35) * n)', 'rng.uniform(0.08, 0.2)', 'rng.uniform(0.2, 1.1)',
+                      'rng.uniform(1.2, 2.6)', 'rng.uniform(1.4, 2.8)'):
+            self.assertIn(words, FX)                                       # the Blender code still draws them in this order
+
+    def test_the_glyph_burst_is_drawn_and_no_longer_missing(self):
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        self.assertFalse(any("glyph_burst" in m for m in threejs_scene.missing_features(v2)))
+        parts = threejs_fx.tracks(next(e for e in v2["effects"] if e["kind"] == "glyph_burst"), 24, 114)
+        self.assertEqual([p["kind"] for p in parts], ["glow", "bars", "motes"])
+        self.assertEqual(parts[0]["mode"], "matrix")
+        self.assertEqual(len(parts[2]["motes"]), 20)
+
+
+class SceneV5(unittest.TestCase):
+    def setUp(self):
+        cache = ROOT / glb_assets.CACHE_DIR
+        cache.mkdir(parents=True, exist_ok=True)
+        self.tmp = Path(tempfile.mkdtemp(prefix="_test_", dir=cache))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+
+    def build(self, name, **kw):
+        return threejs_scene.build(self.v2, "540x960", allow_missing=True, assets=fake_assets(self.tmp),
+                                   profile=threejs_profiles.resolve(name, kw or None))
+
+    def test_the_profile_decides_what_is_missing(self):
+        high = self.build("high")
+        text = "\n".join(high["missing"])
+        for gone in ("bloom", "colour grade", "depth of field", "glyph_burst"):
+            self.assertNotIn(gone, text)
+        self.assertIn("held item chalk", text)
+        self.assertEqual(high["render"]["name"], "high")
+        self.assertTrue(all("dof" in f for f in high["frames"]))
+        self.assertEqual([m["kind"] for m in high["magic"]], ["glow", "bars", "motes"])
+        off = self.build("high", bloom=False)
+        self.assertIn("bloom", "\n".join(off["missing"]))
+        self.assertIsNone(off["grade"]["bloom"])
+        self.assertNotIn("motion blur", text)
+        blurred = threejs_scene.missing_features(self.v2, threejs_profiles.resolve("high"), {}, blur=0.5)
+        self.assertIn("motion blur (asked for: 0.50) is not drawn", blurred)
+
+    def test_a_calibration_from_another_picture_path_is_flagged(self):
+        s = self.build("balanced")
+        cal = s["set"]["calibration"]
+        if cal is not None:                                    # the tracked bright_everyday file: measured on Phase 2's path
+            self.assertEqual((cal["pipeline"], cal["pipeline_match"]), ("plain", False))
+        plain = self.build("preview")["set"]["calibration"]
+        if plain is not None:
+            self.assertTrue(plain["pipeline_match"])
+
+    def test_profiles_and_switches_are_part_of_the_cache_key(self):
+        from bounce.tools import threejs_render as tr
+        keys = {tr.build_id(self.v2, q) for q in ("fast", "balanced", "high", "preview")}
+        self.assertEqual(len(keys), 4)
+        self.assertNotEqual(tr.build_id(self.v2, "high"), tr.build_id(self.v2, "high", effects={"dof": False}))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -5,6 +5,7 @@ the same place and names as Blender's, so the cache, captions, sheet and FFmpeg 
 
     python bounce/tools/threejs_render.py <bake.json> <frames dir> [--res 540x960] [--frames a-b] [--allow-missing]
                                           [--report report.json] [--browser auto|chrome|msedge|bundled]
+                                          [--quality preview|fast|balanced|high] [--effects bloom=off,dof=on]
 
 Node and the browser come from renderers/threejs (npm ci there; nothing global). ODDTOWN_NODE may name node.exe.
 """
@@ -23,14 +24,17 @@ sys.path.insert(0, str(ROOT / "bounce" / "core"))
 import bake_v2  # noqa: E402
 import glb_assets  # noqa: E402
 import glb_select  # noqa: E402
+import threejs_profiles  # noqa: E402
 import threejs_scene  # noqa: E402
 
-SCENE_VERSION = 4                    # threejs_scene.build(...)["version"]; a test keeps the two equal
+SCENE_VERSION = 5                    # threejs_scene.build(...)["version"]; a test keeps the two equal
 
 CODE = ["renderers/threejs/player.html", "renderers/threejs/player.js", "renderers/threejs/capture.mjs",
         "renderers/threejs/package-lock.json", "bounce/core/threejs_scene.py", "bounce/core/bake_v2.py",
-        "bounce/core/glb_assets.py", "bounce/core/glb_select.py", "bounce/tools/threejs_render.py"]
-QUALITIES = ("preview", "fast")
+        "bounce/core/glb_assets.py", "bounce/core/glb_select.py", "bounce/core/blender_look.py",
+        "bounce/core/threejs_fx.py", "bounce/core/threejs_profiles.py", "bounce/tools/threejs_render.py",
+        "bounce/render/sets.py", "bounce/render/lighting_presets.py"]       # the last two: the look tables blender_look reads
+QUALITIES = tuple(sorted(threejs_profiles.PROFILES))
 BROWSERS = ("auto", "chrome", "msedge", "bundled")
 
 
@@ -55,7 +59,7 @@ def bake_assets(data, root=ROOT):
     return out
 
 
-def build_id(bake=None, quality="preview", browser="auto", root=ROOT):
+def build_id(bake=None, quality="preview", browser="auto", root=ROOT, effects=None):
     """Part of a three.js segment's cache key: the renderer code, the brightness calibrations, the renderer configuration
     (quality level, browser choice, scene format) and, for a bake, the whole sidecar and GLB hash of each export that bake
     is drawn with (so another lighting preset's lights, a re-export or an edited sidecar never reuse old frames)."""
@@ -67,7 +71,8 @@ def build_id(bake=None, quality="preview", browser="auto", root=ROOT):
         h.update(rel.encode() + b"\0" + (glb_assets.sha256_bytes(p).encode() if p.is_file() else b"missing"))
     for cal in sorted((Path(root) / "renderers" / "threejs" / "calibration").glob("*.json")):
         h.update(cal.name.encode() + b"\0" + glb_assets.sha256_bytes(cal).encode())
-    h.update(json.dumps(dict(quality=quality, browser=browser, scene=[threejs_scene.SCHEMA, SCENE_VERSION]),
+    profile = threejs_profiles.resolve(quality, effects)
+    h.update(json.dumps(dict(profile=profile, browser=browser, scene=[threejs_scene.SCHEMA, SCENE_VERSION]),
                         sort_keys=True).encode())
     if bake is not None:
         data = json.loads(bake) if isinstance(bake, (bytes, str)) else bake
@@ -84,18 +89,19 @@ def node_exe():
 
 
 def draw(bake, folder, res, first=1, last=None, allow_missing=False, report=None, browser="auto", quality="preview",
-         expect_build=None):
+         expect_build=None, effects=None, look=None, blur=0.0):
     """expect_build: the segment's cache-key build id (bounce/run.py); the draw stops if the code, the calibrations or the
     exports it would use changed after the key was made, so frames are never filed under a key they were not drawn with."""
     bake, folder = Path(bake), Path(folder)
     data = json.loads(bake.read_bytes())
-    if expect_build is not None and build_id(data, quality, browser) != expect_build:
+    if expect_build is not None and build_id(data, quality, browser, effects=effects) != expect_build:
         raise RuntimeError("three.js inputs changed since this segment's cache key was made (renderer code, calibration or "
                            "GLB exports). Rerun the story render.")
     if not (RENDERER / "node_modules" / "three").is_dir() or not (RENDERER / "node_modules" / "playwright-core").is_dir():
         raise RuntimeError("the three.js renderer's packages are not installed: run  npm ci  in renderers/threejs")
     try:
-        scene = threejs_scene.build(data, res, ROOT, allow_missing=allow_missing)
+        scene = threejs_scene.build(data, res, ROOT, allow_missing=allow_missing,
+                                    profile=threejs_profiles.resolve(quality, effects), look_override=look, blur=blur)
     except (threejs_scene.SceneError, glb_assets.AssetError) as e:
         raise RuntimeError("three.js: %s" % e) from None
     work = folder.parent / "threejs"
@@ -127,12 +133,14 @@ def main(argv=None):
     ap.add_argument("--allow-missing", action="store_true")
     ap.add_argument("--report")
     ap.add_argument("--browser", default="auto", choices=["auto", "chrome", "msedge", "bundled"])
-    ap.add_argument("--quality", default="preview", choices=["preview", "fast"])
+    ap.add_argument("--quality", default="preview", choices=list(QUALITIES))
+    ap.add_argument("--effects", help="switch effects on or off for this render: bloom=off,dof=on (grade, bloom, dof)")
     a = ap.parse_args(argv)
     first, last = (int(v) for v in a.range.split("-")) if a.range else (1, None)
     try:
-        draw(a.bake, a.frames, a.res, first, last, a.allow_missing, a.report, a.browser, a.quality)
-    except RuntimeError as e:
+        draw(a.bake, a.frames, a.res, first, last, a.allow_missing, a.report, a.browser, a.quality,
+             effects=threejs_profiles.parse_overrides(a.effects))
+    except (RuntimeError, threejs_profiles.ProfileError) as e:
         print(e, file=sys.stderr)
         return 1
     return 0

@@ -123,6 +123,10 @@ def render_segments(clip, segments, args, project, command):
                 cmd += ["--" + name, opts[name]]
         if opts.get("renderer") == "threejs":
             cmd += ["--renderer", "threejs"] + (["--allow-missing"] if opts.get("allow_missing") else [])
+            cmd += ["--threejs-quality", opts["threejs_quality"]]
+            if opts.get("threejs_effects"):
+                cmd += ["--threejs-effects", ",".join("%s=%s" % (k, "on" if v else "off")
+                                                      for k, v in sorted(opts["threejs_effects"].items()))]
         env = dict(os.environ, SEG=str(index), BOUNCE_GENTLE="0" if args.pause is None else "1")
         env.update({joblock.GPU_TOKEN: gpu.child_token(), joblock.PROJECT_TOKEN: project.child_token()})
         result = joblock.run_child(cmd, capture=True, stop=stop, env=env)
@@ -335,6 +339,10 @@ def main(argv=None, command=None):
     ap.add_argument("--allow-missing", action="store_true",
                     help="Three.js diagnostic preview: draw even though features the renderer lacks are listed as missing "
                          "(only when the user accepted that preview)")
+    ap.add_argument("--threejs-quality", choices=["fast", "balanced", "high", "preview"],
+                    help="Three.js videos: render profile (default balanced; preview = Phase 2's picture, the regression "
+                         "baseline). Fixed for the whole render.")
+    ap.add_argument("--threejs-effects", help="Three.js videos: switch effects for this render, e.g. bloom=off,dof=on")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
                     help="commercial blocks every asset not cleared in assets/manifest.json (default for final); "
                          "diagnostic only reports and stamps the output not publishable (default for previews)")

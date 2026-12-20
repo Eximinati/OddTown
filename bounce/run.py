@@ -74,10 +74,12 @@ def render_settings(args, count, pause, renderer="blender", bake=None):
                 blender_build=build_id(settings.blender_exe(required=False)))
     if renderer == "threejs":              # only Three.js segments carry these, so every Blender cache key stays as it was
         from bounce.tools import threejs_render
-        quality = getattr(args, "threejs_quality", None) or "preview"
+        from bounce.core import threejs_profiles
+        quality = getattr(args, "threejs_quality", None) or threejs_profiles.DEFAULT
         browser = getattr(args, "threejs_browser", None) or "auto"
-        opts.update(renderer="threejs", threejs_quality=quality, threejs_browser=browser,
-                    threejs_build=threejs_render.build_id(bake, quality, browser))
+        effects = threejs_profiles.parse_overrides(getattr(args, "threejs_effects", None))
+        opts.update(renderer="threejs", threejs_quality=quality, threejs_browser=browser, threejs_effects=effects,
+                    threejs_build=threejs_render.build_id(bake, quality, browser, effects=effects))
     return opts
 
 
@@ -123,7 +125,8 @@ def draw_frames(work, opts, *, legacy_resume=None):
         for begin, end in missing_ranges(folder, first, last, size):
             threejs_render.draw(bake, folder, opts["res"], begin, end, allow_missing=opts.get("allow_missing", False),
                                 quality=opts.get("threejs_quality", "preview"), browser=opts.get("threejs_browser", "auto"),
-                                expect_build=opts["threejs_build"])
+                                expect_build=opts["threejs_build"], effects=opts.get("threejs_effects"),
+                                look=opts.get("look"), blur=float(opts.get("blur") or 0.0))
         names = segcache.frame_names(first, last)
         if not segcache.frames_match(folder, names, size):
             raise RuntimeError("Three.js did not produce the expected PNGs. Partial frames kept; rerun to resume.")
@@ -220,6 +223,8 @@ def main():
     ap.add_argument("--prepared", help=argparse.SUPPRESS)
     ap.add_argument("--renderer", choices=["blender", "threejs"], default="blender", help=argparse.SUPPRESS)
     ap.add_argument("--allow-missing", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--threejs-quality", help=argparse.SUPPRESS)
+    ap.add_argument("--threejs-effects", help=argparse.SUPPRESS)
     ap.add_argument("--blender-reference", action="store_true",
                     help="a Blender reference preview of a Three.js video, only when the user asked for one")
     args = ap.parse_args()

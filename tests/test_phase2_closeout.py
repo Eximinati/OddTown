@@ -201,13 +201,15 @@ class CacheIdentity(unittest.TestCase):
         baked = json.dumps(self.v2).encode()
         with mock.patch.object(self.tr.glb_select, "select", side_effect=self.chosen):
             three = run.render_settings(args, 114, None, renderer="threejs", bake=baked)
-            self.assertEqual((three["threejs_quality"], three["threejs_browser"]), ("preview", "auto"))
-            self.assertEqual(three["threejs_build"], self.tr.build_id(self.v2))
+            self.assertEqual((three["threejs_quality"], three["threejs_browser"]), ("balanced", "auto"))   # Phase 3A default
+            self.assertEqual(three["threejs_build"], self.tr.build_id(self.v2, "balanced"))
         self.assertNotIn("threejs_build", run.render_settings(args, 114, None, bake=baked))     # Blender keys unchanged
 
     def test_the_scene_format_version_in_the_key_follows_the_scene(self):
-        self.assertIn("version=4,", (ROOT / "bounce" / "core" / "threejs_scene.py").read_text(encoding="utf-8"))
-        self.assertEqual(self.tr.SCENE_VERSION, 4)
+        self.assertIn("version=%d," % self.tr.SCENE_VERSION,
+                      (ROOT / "bounce" / "core" / "threejs_scene.py").read_text(encoding="utf-8"))
+        self.assertIn("data.version !== %d" % self.tr.SCENE_VERSION,
+                      (ROOT / "renderers" / "threejs" / "player.js").read_text(encoding="utf-8"))
 
 
 class OnlyPost(unittest.TestCase):
