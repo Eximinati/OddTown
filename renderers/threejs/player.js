@@ -12,7 +12,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 
 const api = (window.oddtown = { ready: false, error: null, info: {} });
@@ -36,7 +35,7 @@ async function main() {
   if (data.schema !== 'oddtown.threejs_scene' || data.version !== 5) fail('unsupported scene file ' + data.schema + ' v' + data.version);
   const R = data.render || fail('the scene file has no render profile');
   QUALITY = Object.freeze({ aa: !!R.msaa, shadow: R.shadow_map, bloom: !!R.bloom, grade: !!(data.grade && data.grade.enabled),
-                            dof: !!R.dof, bloomRes: R.bloom_res || 0.5, dofTaps: R.dof_taps || 32, name: R.name });
+                            dof: !!R.dof, dofTaps: R.dof_taps || 32, name: R.name });
   const W = data.width, H = data.height;
   const POST = QUALITY.bloom || QUALITY.grade || QUALITY.dof;   // "preview" profile: Phase 2's direct drawing, unchanged
 
@@ -245,7 +244,8 @@ async function main() {
                      geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
                      programs: (renderer.info.programs || []).length, quality: QUALITY.name,
                      render: { msaa: QUALITY.aa, shadow: QUALITY.shadow, bloom: QUALITY.bloom, grade: QUALITY.grade,
-                               dof: QUALITY.dof, post: POST }, magic: magic.length };
+                               dof: QUALITY.dof, post: POST, bloom_levels: post ? post.bloomLevels : 0 },
+                     magic: magic.length };
   api.ready = true;
 }
 
@@ -452,8 +452,37 @@ function makeMagic(scene, m, camera) {
 // linear light like Blender 3.6's compositor) -> exposure, clip, sRGB (Blender's "Standard" view). Each stage is a fixed
 // part of the profile; nothing is switched while recording.
 
+// EEVEE (Blender 3.6) bloom, effect_bloom_frag.glsl: a soft-knee bright pass that keeps only the light ABOVE the
+// threshold (max channel), 4-tap box downsamples, 9-tap tent upsamples that add each level, and the result added to the
+// image times the intensity. It runs on Blender-equivalent scene-linear values (x the brightness calibration), so the
+// threshold means what it means in Blender. Phase 3A's first try used UnrealBloomPass, whose bright pass keeps the whole
+// colour of anything over the threshold, on uncalibrated values: the whole whiteboard wall bloomed (PC run 2026-12-20).
+const BOX4 = `vec3 box4(sampler2D t, vec2 uv, vec2 texel) { vec4 d = texel.xyxy * vec4(-1.0, -1.0, 1.0, 1.0);
+  return 0.25 * (texture2D(t, uv + d.xy).rgb + texture2D(t, uv + d.zy).rgb + texture2D(t, uv + d.xw).rgb + texture2D(t, uv + d.zw).rgb); }`;
+const TENT9 = `vec3 tent9(sampler2D t, vec2 uv, vec2 texel, float scale) { vec4 d = texel.xyxy * vec4(1.0, 1.0, -1.0, 0.0) * scale;
+  vec3 s = texture2D(t, uv - d.xy).rgb + 2.0 * texture2D(t, uv - d.wy).rgb + texture2D(t, uv - d.zy).rgb
+         + 2.0 * texture2D(t, uv + d.zw).rgb + 4.0 * texture2D(t, uv).rgb + 2.0 * texture2D(t, uv + d.xw).rgb
+         + texture2D(t, uv + d.zy).rgb + 2.0 * texture2D(t, uv + d.wy).rgb + texture2D(t, uv + d.xy).rgb;
+  return s / 16.0; }`;
+const BLOOM_PRE = `uniform sampler2D tSrc; uniform vec2 texel; uniform vec4 curve; uniform float cal; varying vec2 vUv;
+${BOX4}
+void main() {
+  vec3 m = max(box4(tSrc, vUv, texel), 0.0) * cal;                 // Blender-equivalent scene-linear light
+  float br = max(m.r, max(m.g, m.b));
+  float rq = clamp(br - curve.x, 0.0, curve.y); rq = curve.z * rq * rq;
+  gl_FragColor = vec4(m * max(rq, br - curve.w) / max(1e-5, br), 1.0);
+}`;
+const BLOOM_DOWN = `uniform sampler2D tSrc; uniform vec2 texel; varying vec2 vUv;
+${BOX4}
+void main() { gl_FragColor = vec4(box4(tSrc, vUv, texel), 1.0); }`;
+const BLOOM_UP = `uniform sampler2D tSrc; uniform sampler2D tBase; uniform vec2 texel; uniform float scale; varying vec2 vUv;
+${TENT9}
+void main() { gl_FragColor = vec4(texture2D(tBase, vUv).rgb + tent9(tSrc, vUv, texel, scale), 1.0); }`;
+
 const GRADE_FRAG = `
 uniform sampler2D tDiffuse; uniform float exposure, sat, contrast, gradeOn; uniform vec3 lift; varying vec2 vUv;
+uniform sampler2D tBloom; uniform vec2 bloomTexel; uniform float bloomScale, bloomGain, bloomOn;
+${TENT9}
 vec3 rgb2hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
   vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
   float d = q.x - min(q.w, q.y); float e = 1.0e-10; return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x); }
@@ -462,6 +491,7 @@ vec3 hsv2rgb(vec3 c) { vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0); vec3 p = a
 float srgb(float c) { return c <= 0.0031308 ? 12.92 * c : 1.055 * pow(c, 1.0 / 2.4) - 0.055; }
 void main() {
   vec3 c = max(texture2D(tDiffuse, vUv).rgb, 0.0);
+  if (bloomOn > 0.5) c += tent9(tBloom, vUv, bloomTexel, bloomScale) * bloomGain;   // EEVEE resolve (intensity / cal)
   if (gradeOn > 0.5) {
     if (abs(sat - 1.0) > 1e-3) { vec3 h = rgb2hsv(c); h.y = clamp(h.y * sat, 0.0, 1.0); c = hsv2rgb(h); }   // HueSat node
     if (abs(contrast) > 1e-5) {                                                  // BrightContrast node, contrast = 100 x c
@@ -510,34 +540,83 @@ function makePost(renderer, W, H, data, Q) {
   const sceneOpts = { type: THREE.HalfFloatType, samples: Q.aa ? 4 : 0 };
   if (Q.dof) sceneOpts.depthTexture = new THREE.DepthTexture(W, H);
   const rtScene = new THREE.WebGLRenderTarget(W, H, sceneOpts);
-  const rtA = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false });
-  const dofMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DOF_FRAG, depthTest: false, depthWrite: false,
-    uniforms: { tColor: { value: rtScene.texture }, tDepth: { value: rtScene.depthTexture || null }, focus: { value: 1 },
+  const half = { type: THREE.HalfFloatType, depthBuffer: false };
+  const rtA = Q.dof ? new THREE.WebGLRenderTarget(W, H, half) : null;           // only depth of field needs a copy
+  const color = rtA ? rtA.texture : rtScene.texture;
+  const dofMat = Q.dof ? new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DOF_FRAG, depthTest: false, depthWrite: false,
+    uniforms: { tColor: { value: rtScene.texture }, tDepth: { value: rtScene.depthTexture }, focus: { value: 1 },
                 cocScale: { value: 0 }, near: { value: 0.1 }, far: { value: 5000 }, on: { value: 0 },
-                px: { value: new THREE.Vector2(1 / W, 1 / H) }, taps: { value: Q.dofTaps } } });
-  const copy = new FullScreenQuad(dofMat);
-  // EEVEE bloom (Blender 3.6): intensity min(1, 0.6 bloom), radius 6.5 size, threshold. UnrealBloomPass is not the same
-  // filter: strength = intensity and radius = radius / 6.5 are a starting match, measured against Blender on the PC.
-  const bloom = Q.bloom && g.bloom ? new UnrealBloomPass(new THREE.Vector2(Math.round(W * Q.bloomRes), Math.round(H * Q.bloomRes)),
-                                                       g.bloom.intensity, Math.min(1, g.bloom.radius / 6.5), g.bloom.threshold) : null;
+                px: { value: new THREE.Vector2(1 / W, 1 / H) }, taps: { value: Q.dofTaps } } }) : null;
+  const copy = dofMat ? new FullScreenQuad(dofMat) : null;
+  const cal = data.set.exposure_scale ?? 1;
+  const quad = new FullScreenQuad(null);
+  // Bloom levels exactly as EEVEE counts them: a half-resolution first level, then (radius - 8) + log2(its larger side)
+  // halvings, and the fraction left over widens the upsample tent (bloom_sample_scale).
+  let levels = [], sampleScale = 1, pre = null, down = null, up = null;
+  if (Q.bloom && g.bloom) {
+    const bw = Math.max(1, Math.floor(W / 2)), bh = Math.max(1, Math.floor(H / 2));
+    const maxIter = (g.bloom.radius - 8) + Math.log2(Math.max(bw, bh));
+    const n = Math.min(16, Math.max(1, Math.floor(maxIter)));
+    sampleScale = 0.5 + maxIter - Math.floor(maxIter);
+    let w = bw, h = bh;
+    for (let i = 0; i < n; i++) {
+      levels.push({ down: new THREE.WebGLRenderTarget(w, h, half), up: new THREE.WebGLRenderTarget(w, h, half), w, h });
+      w = Math.max(1, Math.floor(w / 2)); h = Math.max(1, Math.floor(h / 2));
+    }
+    const t = g.bloom.threshold, knee = t * 0.5 + 1e-5;                         // EEVEE bloom_knee default 0.5
+    pre = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOOM_PRE, depthTest: false, depthWrite: false,
+      uniforms: { tSrc: { value: color }, texel: { value: new THREE.Vector2(1 / W, 1 / H) }, cal: { value: cal },
+                  curve: { value: new THREE.Vector4(t - knee, knee * 2, 0.25 / knee, t) } } });
+    down = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOOM_DOWN, depthTest: false, depthWrite: false,
+      uniforms: { tSrc: { value: null }, texel: { value: new THREE.Vector2() } } });
+    up = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOOM_UP, depthTest: false, depthWrite: false,
+      uniforms: { tSrc: { value: null }, tBase: { value: null }, texel: { value: new THREE.Vector2() }, scale: { value: sampleScale } } });
+  }
   const gradeMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: GRADE_FRAG, depthTest: false, depthWrite: false,
-    uniforms: { tDiffuse: { value: rtA.texture }, exposure: { value: renderer.toneMappingExposure },
+    uniforms: { tDiffuse: { value: color }, exposure: { value: renderer.toneMappingExposure },
                 sat: { value: g.sat ?? 1 }, contrast: { value: g.contrast ?? 0 }, gradeOn: { value: Q.grade ? 1 : 0 },
-                lift: { value: new THREE.Vector3().fromArray(g.lift || [0, 0, 0]) } } });
+                lift: { value: new THREE.Vector3().fromArray(g.lift || [0, 0, 0]) },
+                tBloom: { value: null }, bloomTexel: { value: new THREE.Vector2(1, 1) }, bloomScale: { value: sampleScale },
+                bloomGain: { value: levels.length ? g.bloom.intensity / cal : 0 }, bloomOn: { value: levels.length ? 1 : 0 } } });
   const out = new FullScreenQuad(gradeMat);
   const toneMapping = renderer.toneMapping;
+  const pass = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); quad.render(renderer); };
+
+  function bloom() {
+    pass(pre, levels[0].down);
+    for (let i = 1; i < levels.length; i++) {
+      down.uniforms.tSrc.value = levels[i - 1].down.texture;
+      down.uniforms.texel.value.set(1 / levels[i - 1].w, 1 / levels[i - 1].h);
+      pass(down, levels[i].down);
+    }
+    let last = levels[levels.length - 1].down;
+    let lastSize = levels[levels.length - 1];
+    for (let i = levels.length - 2; i >= 0; i--) {
+      up.uniforms.tSrc.value = last.texture; up.uniforms.tBase.value = levels[i].down.texture;
+      up.uniforms.texel.value.set(1 / lastSize.w, 1 / lastSize.h);
+      pass(up, levels[i].up);
+      last = levels[i].up; lastSize = levels[i];
+    }
+    gradeMat.uniforms.tBloom.value = last.texture;
+    gradeMat.uniforms.bloomTexel.value.set(1 / lastSize.w, 1 / lastSize.h);
+  }
+
   return {
+    bloomLevels: levels.length,
     frame(f) {
-      const d = Q.dof ? f.dof : null;
+      if (!dofMat) return;
+      const d = f.dof;
       dofMat.uniforms.on.value = d ? 1 : 0;
       if (d) { dofMat.uniforms.focus.value = d[0]; dofMat.uniforms.cocScale.value = d[1]; }
     },
     render(scene, camera) {
       renderer.toneMapping = THREE.NoToneMapping;            // tone and exposure happen once, in the last pass
-      dofMat.uniforms.near.value = camera.near; dofMat.uniforms.far.value = camera.far;
       renderer.setRenderTarget(rtScene); renderer.clear(); renderer.render(scene, camera);
-      renderer.setRenderTarget(rtA); copy.render(renderer);
-      if (bloom) bloom.render(renderer, null, rtA, 0, false);
+      if (copy) {
+        dofMat.uniforms.near.value = camera.near; dofMat.uniforms.far.value = camera.far;
+        renderer.setRenderTarget(rtA); copy.render(renderer);
+      }
+      if (levels.length) bloom();
       renderer.setRenderTarget(null); out.render(renderer);
       renderer.toneMapping = toneMapping;
     },

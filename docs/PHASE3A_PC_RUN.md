@@ -121,3 +121,29 @@ python bounce\core\glb_select.py                           # the 7 exports from 
 ```
 
 Then sections 4 and 5 as written above, with the same budget and stops (free memory above about 3 GB before starting).
+
+## 9. Rerun after the bloom fix (2026-12-20)
+
+Section 8's `balanced` frames 1-3 drew, but bloom washed out the whiteboard wall: Phase 3A's first bloom kept the whole colour
+of everything above the threshold, measured on light that was not yet brightness-calibrated. The commit that holds this
+section replaces it with EEVEE 3.6's own bloom (only light above the threshold glows, on calibrated light, Blender's level
+count and knee), drops two full-screen passes when depth of field is off, and CI now fails if bloom raises a test frame's
+brightness or clipped highlights beyond a small margin. Sections 1-3 are not repeated (the exports are still current).
+
+Check out the commit the coordinator names; this section is in it. `git log -1 --format=%s` starts with
+`Phase 3A: EEVEE bloom`. New run names keep section 8's frames for comparison:
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log -1 --format=%s                                     # Phase 3A: EEVEE bloom ...
+python bounce\core\glb_select.py                           # the 7 exports from section 3: current
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v2 --frames 1-3
+```
+
+Look at frames 1-3: a soft halo only around the brightest spots (windows, chalk); the whiteboard, its text and the coloured
+squares stay readable; no white glow over Kai's hair. If good, run the rest of section 4 and section 5 with
+`--run balanced_v2` / `--threejs-run balanced_v2` and `--run high_v2` (`high_v2_bloomoff`, `high_v2_dofoff` for the two
+single-effect runs) / `--threejs-run high_v2`. Same budget and stops; free memory above about 3 GB before each run.
+Send back the same files as sections 4 and 5, with these run names, plus the start-up time (`ready_s`, `first_frame_s`).

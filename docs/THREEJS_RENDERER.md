@@ -49,18 +49,22 @@ part of the cache key; the player never changes quality while recording):
 |---|---|---|---|---|---|---|
 | `preview` | yes | 2048 | no | no | no | Phase 2's drawing path, the regression baseline (now with glow/motes/glyph burst) |
 | `fast` | no | 1024 | no | yes | no | drafts, timing checks |
-| `balanced` | 4x MSAA | 2048 | half-resolution | yes | no | default preview |
-| `high` | 4x MSAA | 4096 | full resolution | yes | yes (48 taps) | finals |
+| `balanced` | 4x MSAA | 2048 | yes | yes | no | default preview |
+| `high` | 4x MSAA | 4096 | yes | yes | yes (48 taps) | finals |
 
 `--threejs-effects bloom=off,grade=off,dof=on` switches one effect for one render, so each cost can be measured alone. A
 switched-off effect that the look asks for is listed as missing (never dropped silently).
 
 **The look** (`bounce/core/blender_look.py`) is read from `bounce/render/sets.py` (LOOKS, SET_LOOK) and
 `bounce/render/lighting_presets.py` (look_mix) without Blender, with Blender's merge rules. The post chain follows Blender
-3.6 (the owner's PC): scene-linear render -> depth of field -> bloom (EEVEE: intensity `min(1, 0.6 bloom)`, radius
-`6.5 size`, threshold) -> saturation (HSV), contrast (Bright/Contrast node formula), lift x 0.5 in linear light -> exposure,
-clip, sRGB. UnrealBloomPass is not EEVEE's filter: strength = intensity and radius = radius / 6.5 are a starting match to be
-measured on the PC. Depth of field uses Blender's automatic f-stop (`blender_render.auto_fstop`) per frame as a thin-lens
+3.6 (the owner's PC): scene-linear render -> depth of field -> bloom -> saturation (HSV), contrast (Bright/Contrast node
+formula), lift x 0.5 in linear light -> exposure, clip, sRGB. The bloom is EEVEE 3.6's own algorithm (effect_bloom_frag):
+on Blender-equivalent light (x the preset's brightness calibration), a soft-knee bright pass that keeps only the light above
+the threshold (knee 0.5), a half-resolution first level, `(radius - 8) + log2(size)` box downsamples, tent upsamples that add
+each level (the leftover fraction widens the tent), added to the image x intensity (`min(1, 0.6 bloom)`, radius `6.5 size`).
+Phase 3A's first try used UnrealBloomPass, which keeps the whole colour of anything above the threshold, on uncalibrated
+light: the whole whiteboard wall bloomed on the PC. A browser test now fails if bloom raises a frame's mean brightness or
+clipped highlights beyond a small margin on a scene whose only light above the threshold is a small emissive patch. Depth of field uses Blender's automatic f-stop (`blender_render.auto_fstop`) per frame as a thin-lens
 circle of confusion, `coc = scale x |1 - focus / depth|`, gathered on a golden-angle disc.
 
 **Romantic lighting** uses the existing Blender presets, so both renderers keep one look: warm romantic =

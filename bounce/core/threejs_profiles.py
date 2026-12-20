@@ -21,13 +21,13 @@ import json
 PROFILES = {
     # Phase 2's "preview" drawing path (no post effects): the regression baseline. Since Phase 3A it also draws the glow,
     # motes and glyph burst a bake asks for, so frames with those effects differ from Phase 2's.
-    "preview": dict(msaa=True, shadow=2048, bloom=False, grade=False, dof=False, bloom_res=0.5, dof_taps=0),
+    "preview": dict(msaa=True, shadow=2048, bloom=False, grade=False, dof=False, dof_taps=0),
     # Fast: drafts and timing checks. No antialiasing, small shadows, the cheap grade only.
-    "fast": dict(msaa=False, shadow=1024, bloom=False, grade=True, dof=False, bloom_res=0.5, dof_taps=0),
-    # Balanced: the default for Three.js previews. The Blender look (bloom + grade) at half-resolution bloom.
-    "balanced": dict(msaa=True, shadow=2048, bloom=True, grade=True, dof=False, bloom_res=0.5, dof_taps=0),
-    # High: finals. Full-resolution bloom, larger shadow map and depth of field.
-    "high": dict(msaa=True, shadow=4096, bloom=True, grade=True, dof=True, bloom_res=1.0, dof_taps=48),
+    "fast": dict(msaa=False, shadow=1024, bloom=False, grade=True, dof=False, dof_taps=0),
+    # Balanced: the default for Three.js previews. The Blender look: EEVEE bloom + grade.
+    "balanced": dict(msaa=True, shadow=2048, bloom=True, grade=True, dof=False, dof_taps=0),
+    # High: finals. Bloom + grade, a larger shadow map and depth of field.
+    "high": dict(msaa=True, shadow=4096, bloom=True, grade=True, dof=True, dof_taps=48),
 }
 DEFAULT = "balanced"
 FINAL_PROFILES = ("balanced", "high")

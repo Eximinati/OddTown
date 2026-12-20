@@ -46,15 +46,49 @@ def browser():
     return None
 
 
-def tiny_scene(folder, profile_name, frames=3):
-    """A set made of one lit triangle, a glow and motes, three frames; the scene format threejs_scene.build writes."""
-    glb = folder / "tri.glb"
-    write_glb(glb, ["root"])
-    profile = threejs_profiles.resolve(profile_name)
+def write_bloom_glb(path):
+    """A grey card (base colour 0.5) and, in front of it, a small emissive patch (strength 4): under a uniform world of
+    radiance 1.1 the card and the background stay below the bloom threshold once calibrated (x 0.6), the patch is far
+    above it."""
+    import struct
+
+    def quad(x0, y0, x1, y1, z):
+        return [x0, y0, z, x1, y0, z, x1, y1, z, x0, y0, z, x1, y1, z, x0, y1, z]
+
+    pos = struct.pack("<36f", *(quad(-0.6, -0.6, 0.6, 0.6, 0.0) + quad(0.18, 0.1, 0.33, 0.25, 0.02)))
+    acc = [dict(bufferView=0, byteOffset=0, componentType=5126, count=6, type="VEC3", min=[-0.6, -0.6, 0], max=[0.6, 0.6, 0]),
+           dict(bufferView=0, byteOffset=72, componentType=5126, count=6, type="VEC3", min=[0.18, 0.1, 0.02],
+                max=[0.33, 0.25, 0.02])]
+    gltf = dict(asset=dict(version="2.0"), scene=0, scenes=[dict(nodes=[0])],
+                nodes=[dict(name="root", children=[1, 2]), dict(name="card", mesh=0), dict(name="patch", mesh=1)],
+                meshes=[dict(primitives=[dict(attributes=dict(POSITION=0), material=0)]),
+                        dict(primitives=[dict(attributes=dict(POSITION=1), material=1)])],
+                accessors=acc, bufferViews=[dict(buffer=0, byteLength=len(pos))], buffers=[dict(byteLength=len(pos))],
+                materials=[dict(name="card", doubleSided=True, pbrMetallicRoughness=dict(
+                               baseColorFactor=[0.5, 0.5, 0.5, 1], metallicFactor=0.0, roughnessFactor=1.0)),
+                           dict(name="patch", doubleSided=True, emissiveFactor=[1, 1, 1],
+                                extensions=dict(KHR_materials_emissive_strength=dict(emissiveStrength=4.0)),
+                                pbrMetallicRoughness=dict(baseColorFactor=[0, 0, 0, 1], metallicFactor=0.0))],
+                extensionsUsed=["KHR_materials_emissive_strength"])
+    js = json.dumps(gltf).encode()
+    js += b" " * (-len(js) % 4)
+    body = struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", len(pos), 0x004E4942) + pos
+    Path(path).write_bytes(b"glTF" + struct.pack("<II", 2, 12 + len(body)) + body)
+
+
+def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False):
+    """A set made of one lit triangle, a glow and motes, three frames; the scene format threejs_scene.build writes.
+    bloom_test: the grey card and emissive patch under a uniform world, no effects, calibration 0.6."""
+    glb = folder / ("bloom.glb" if bloom_test else "tri.glb")
+    if bloom_test:
+        write_bloom_glb(glb)
+    else:
+        write_glb(glb, ["root"])
+    profile = threejs_profiles.resolve(profile_name, overrides)
     grade = blender_look.grade(blender_look.look("classroom", None, "emotional_closeup"))
     fx = [dict(kind="glow", t=0.0, dur=0.2, pos=[0.4, 0.0, 0.4], scale=0.5, id="g"),
           dict(kind="motes", t=0.0, dur=0.2, pos=[0.4, 0.0, 0.4], n=6, mode="burst", id="m")]
-    magic = [p for e in fx for p in threejs_fx.tracks(e, 24, frames)]
+    magic = [] if bloom_test else [p for e in fx for p in threejs_fx.tracks(e, 24, frames)]
     out = []
     for i in range(frames):
         f = dict(frame=i + 1, t=i / 24, cut=0, actors={}, hide=[],
@@ -65,18 +99,21 @@ def tiny_scene(folder, profile_name, frames=3):
             f["dof"] = [1.4, 6.0]
         out.append(f)
     render = dict(profile, shadow_map=profile["shadow"])
+    lights = [] if bloom_test else [dict(name="sun", type="sun", position=[0, 5, 2], direction=[-0.3, -1.0, -0.4],
+                                         color=[1.0, 0.9, 0.8], energy=3.0, size=0, size_y=0, angle=0.06, shadow=True)]
+    world = (dict(color=[1.0, 1.0, 1.0], strength=1.1, exposure=0.0) if bloom_test
+             else dict(color=[0.9, 0.8, 0.7], strength=0.6, exposure=0.2))
     scene = dict(schema=threejs_scene.SCHEMA, version=5, width=90, height=160, fps=24, frame_count=frames,
                  shadow_map=profile["shadow"], render=render,
                  grade=dict(grade, bloom=grade["bloom"] if profile["bloom"] else None, enabled=bool(profile["grade"])),
                  magic=magic, source={}, characters={}, textures=[], props=[], chalk=[], effects=[], effect_frames=[],
                  missing=[], assets={}, asset_files={},
                  set=dict(name="test", glb=glb.relative_to(ROOT).as_posix(), key="test", lighting="emotional_closeup",
-                          lights=[dict(name="sun", type="sun", position=[0, 5, 2], direction=[-0.3, -1.0, -0.4],
-                                       color=[1.0, 0.9, 0.8], energy=3.0, size=0, size_y=0, angle=0.06, shadow=True)],
-                          world=dict(color=[0.9, 0.8, 0.7], strength=0.6, exposure=0.2), groups=[], exposure_scale=1.0,
+                          lights=lights, world=world, groups=[], exposure_scale=0.6 if bloom_test else 1.0,
                           calibration=None),
                  frames=out)
-    path = folder / ("scene_%s.json" % profile_name)
+    tag = profile_name + "".join("_%s%s" % (k, "on" if v else "off") for k, v in sorted((overrides or {}).items()))
+    path = folder / ("scene_%s%s.json" % (tag, "_bloomtest" if bloom_test else ""))
     path.write_text(json.dumps(scene), encoding="utf-8")
     return path
 
@@ -92,9 +129,9 @@ class PlayerInABrowser(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp(prefix="_browser_test_", dir=base))
         self.addCleanup(shutil.rmtree, self.dir, True)
 
-    def capture(self, profile):
-        scene = tiny_scene(self.dir, profile)
-        frames, report = self.dir / ("frames_" + profile), self.dir / ("report_%s.json" % profile)
+    def capture(self, profile, overrides=None, bloom_test=False):
+        scene = tiny_scene(self.dir, profile, overrides=overrides, bloom_test=bloom_test)
+        frames, report = self.dir / ("frames_" + scene.stem), self.dir / ("report_%s.json" % scene.stem)
         r = subprocess.run([node(), str(RENDERER / "capture.mjs"), "--scene", str(scene), "--out", str(frames),
                             "--first", "1", "--last", "3", "--quality", profile, "--report", str(report),
                             "--browser", browser(), "--max-minutes", "3", "--min-free-gb", "0.2"],
@@ -105,6 +142,7 @@ class PlayerInABrowser(unittest.TestCase):
         self.assertTrue(rep.get("ok"), rep.get("errors"))
         self.assertEqual(sorted(p.name for p in frames.glob("*.png")), ["0001.png", "0002.png", "0003.png"])
         self.assertTrue(all(f.get("sha256") for f in rep["frames"]))
+        rep["_frames"] = frames
         return rep
 
     def test_every_profile_draws_its_frames(self):
@@ -116,6 +154,47 @@ class PlayerInABrowser(unittest.TestCase):
                 self.assertEqual((got["bloom"], got["grade"], got["dof"]), (want["bloom"], want["grade"], want["dof"]))
                 self.assertEqual(got["post"], profile != "preview")
                 self.assertEqual(rep["scene"]["magic"], 2)            # glow + motes: one drawn part each
+
+
+
+def light_stats(folder):
+    """Mean linear luminance (sRGB decoded) and the share of clipped pixels (a channel at 254 or more) over a run's PNGs."""
+    import numpy as np
+    from PIL import Image
+    lum, clip = [], []
+    for f in sorted(Path(folder).glob("*.png")):
+        c = np.asarray(Image.open(f).convert("RGB"), dtype=np.float64)
+        lin = np.where(c / 255 <= 0.04045, c / 255 / 12.92, ((c / 255 + 0.055) / 1.055) ** 2.4)
+        lum.append(float((lin @ np.array([0.2126, 0.7152, 0.0722])).mean()))
+        clip.append(float((c.max(axis=2) >= 254).mean()))
+    return sum(lum) / len(lum), sum(clip) / len(clip)
+
+
+@unittest.skipUnless((RENDERER / "node_modules" / "three").is_dir() and (RENDERER / "node_modules" / "playwright-core").is_dir(),
+                     "renderers/threejs packages are not installed (npm ci)")
+@unittest.skipUnless(node(), "node is not installed")
+@unittest.skipUnless(browser(), "no installed Chrome or Edge")
+class PostLightBudget(PlayerInABrowser):
+    """The post path must not wash a frame out: bloom adds a halo around light above the threshold only, and the grade
+    shifts colour, not exposure. Margins: bloom may raise mean linear luminance by 8 % and the clipped share by 2 points;
+    the grade may move mean luminance by 15 %."""
+
+    def test_every_profile_draws_its_frames(self):
+        self.skipTest("covered by PlayerInABrowser")
+
+    def test_bloom_and_grade_stay_within_the_light_budget(self):
+        on = self.capture("balanced", bloom_test=True)
+        off = self.capture("balanced", {"bloom": False}, bloom_test=True)
+        bare = self.capture("balanced", {"bloom": False, "grade": False}, bloom_test=True)
+        self.assertGreaterEqual(on["scene"]["render"]["bloom_levels"], 1)
+        (l_on, c_on), (l_off, c_off), (l_bare, c_bare) = (light_stats(r["_frames"]) for r in (on, off, bare))
+        msg = "bloom on %.4f/%.4f, off %.4f/%.4f, no grade %.4f/%.4f (mean linear luminance / clipped share)" % (
+            l_on, c_on, l_off, c_off, l_bare, c_bare)
+        print(msg)
+        self.assertGreater(l_on, l_off, "bloom added no light at all: " + msg)          # the patch must glow
+        self.assertLessEqual(l_on / l_off, 1.08, "bloom washes the frame out: " + msg)
+        self.assertLessEqual(c_on - c_off, 0.02, "bloom clips highlights: " + msg)
+        self.assertTrue(0.85 <= l_off / l_bare <= 1.15, "the grade changes exposure: " + msg)
 
 
 if __name__ == "__main__":
