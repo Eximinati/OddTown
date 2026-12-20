@@ -505,8 +505,11 @@ const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 
 function makePost(renderer, W, H, data, Q) {
   const g = data.grade || {};
-  const rtScene = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: Q.aa ? 4 : 0,
-                                                      depthTexture: Q.dof ? new THREE.DepthTexture(W, H) : undefined });
+  // depthTexture only when depth of field needs it: three's setter reads .renderTarget of whatever it is given, so an
+  // explicit undefined throws "Cannot read properties of undefined (reading 'renderTarget')" (PC run, 2026-12-20).
+  const sceneOpts = { type: THREE.HalfFloatType, samples: Q.aa ? 4 : 0 };
+  if (Q.dof) sceneOpts.depthTexture = new THREE.DepthTexture(W, H);
+  const rtScene = new THREE.WebGLRenderTarget(W, H, sceneOpts);
   const rtA = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, depthBuffer: false });
   const dofMat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: DOF_FRAG, depthTest: false, depthWrite: false,
     uniforms: { tColor: { value: rtScene.texture }, tDepth: { value: rtScene.depthTexture || null }, focus: { value: 1 },

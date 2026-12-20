@@ -15,7 +15,7 @@ cd D:\3d_animation_videoo\oddtown-phase2
 git fetch eximinati phase3a-production-readiness
 git checkout --detach f6b60aee88ec7941771195108d90111bf6669d50
 git rev-parse HEAD                                         # must print f6b60aee88ec7941771195108d90111bf6669d50
-python -m unittest discover tests                          # expect OK (3 or 4 skipped)
+python -m unittest discover tests                          # expect OK; 0-4 skipped depending on the machine
 python bounce\core\glb_select.py                           # expect every export "stale": glb_assets.py changed in Phase 3A
 python tools\phase3a_benchmark.py budget
 ```
@@ -33,7 +33,7 @@ minute) and its Blender reference (about 12 minutes, stop at 30). About 16 minut
 
 ```powershell
 python tools\phase3a_benchmark.py export
-python bounce\core\glb_select.py                           # expect "7 export(s), 0 stale"
+python bounce\core\glb_select.py                           # expect 7 new exports current; the 4 Phase 2 exports stay listed as stale (kept, not deleted)
 ```
 
 Kai, Nora, the pizza box and the classroom four times (`bright_everyday`, `emotional_closeup`, `warm_afternoon`,
