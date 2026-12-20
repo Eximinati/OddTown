@@ -9,7 +9,7 @@ This skill is only the door. The engine (Python, Blender scripts, characters, so
 
 It comes with seven looks (Blocky, Roblox-like, Fantasy, Robotic, Voxel, Faceless, Spirit-kin anime) and many built sets.
 Choose characters and places to fit the script, mix looks when the story needs it, and build a new character or set
-when none fits. The how is in the engine's `.claude/skills/oddtown/SKILL.md`, "Characters and places".
+when none fits. The how is in the engine's `production/cards/` (character and environment cards), reached through its CLAUDE.md.
 
 1. **Find the engine:** a folder that has `make_video.py` and `tools/oddtown.py`. Check the current folder, then
    `oddtown-studio` in the current folder and in the user's home folder.

@@ -1,5 +1,7 @@
 # Full production through a preview (the order that avoids wasted renders)
 
+The short version is `../cards/production.md`; this file adds the project states and details.
+
 State names are in `tools/oddtown.py` (`project state`). Move the state after each real step.
 
 1. `project new <name> --request "<their words>" --style style_02`; set `genre`, `idea` via a short edit of project.json is allowed (it is a record).
@@ -7,7 +9,7 @@ State names are in `tools/oddtown.py` (`project state`). Move the state after ea
    User script: `make_video.py new <name> --script file` then `script lock` first (exact words, untouched), then the bible around it
    (`script_mode: locked`). Not optional: `preview` refuses a new video until `bible check` passes.
    AI script: the user says yes to the bible's narration, then `make_video.py new` with it and `script lock`.
-3. `oddtown.py bible needs <name>`, match each element, `bible plan <name>` to write the first plan.json from the bible, `bible todo <name>` for what is left, then build what is missing without asking (`story_bible.md`, section 5).
+3. `oddtown.py bible needs <name>`, match each element, `bible plan <name>` to write the first plan.json from the bible, `bible todo <name>` for what is left; its "Before production" block says what to build and what to ask first (R6 in `../RULES.md`; `story_bible.md`, section 5).
    Then write `plan.json` from `bible/production.json`: beats, set, lighting preset (`../direction/acting_effects_lighting.md`),
    acting and shots (`../direction/performance.md`, then `../direction/staging_and_camera.md`), effects, signs, sfx. Run `make_video.py check <name>` until 0.
    Stories with a "system", levels or quests (manhwa, murim, regression, game worlds): put System windows above the

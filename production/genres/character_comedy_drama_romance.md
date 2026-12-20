@@ -4,7 +4,7 @@ Status: **verified** for Emotional drama + School life (Test A `present_roll`); 
 
 ## Core Rules & Story Structures
 - **Comedy:** Straightforward premise taken completely literally -> Rule of Three escalation (normal -> absurd -> impossible) -> deadpan `reaction` beat -> crisp button ending.
-- **Romance:** Establish two characters' want + awkward obstacle (rivalry, unspoken rule, misunderstanding) -> shared small moment -> near-miss or honest gesture -> shifted dynamic. (Always age-appropriate and non-sexual.)
+- **Romance:** Establish two characters' want + awkward obstacle (rivalry, unspoken rule, misunderstanding) -> shared small moment -> near-miss or honest gesture -> shifted dynamic. (Romance leads are adults, R11 in `production/RULES.md`; always gentle and non-sexual.)
 - **Emotional drama:** Everyday ritual hiding grief/guilt -> outside pressure forces a crack -> protagonist makes a costly, vulnerable choice -> quiet changed state.
 - **School life:** Familiar school ritual (roll call, bell, chalk test, seating chart) -> social or personal stakes beneath it -> choice in front of peers/teacher -> lasting shift.
 - **Slice of life:** Low-stakes goal -> small detour/human friction -> unexpected warmth or quiet realization -> gentle closing image.

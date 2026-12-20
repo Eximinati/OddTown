@@ -526,7 +526,102 @@ def todo(clip):
         "no %s track in the library: ask the user for one" % _mood_missing(m["description"]) if _mood_missing(m["description"])
         else "ask the user for a track")))
                       for m in data["music_cues"]])
+    proj = story_bible._json(Path(clip) / "project.json") or {}
+    out.extend(capability_report(data, cast, seen, proj.get("renderer") if isinstance(proj, dict) else None))
     return "\n".join(out)
+
+
+# Pair interactions the novelist may write in `interactions[].how`. (regex, existing plan verb or None, note)
+INTERACTIONS = [
+    (r"\bhug|embrac|wraps? (?:his|her|their|both) arms", "hug", "plan verb `hug`, staged by hand (partners can stand too far apart)"),
+    (r"\bhands? (?:over|.{0,12}\bgives?)|\bgives?\b|\bpasses?\b", "give", "plan verb `give`"),
+    (r"\bhelps? .{0,12}\bup\b|pulls? .{0,10} to (?:her|his|their) feet", "help_up", "plan verb `help_up`"),
+    (r"\bkiss", None, "a kiss"), (r"hold(?:s|ing)? hands|hand in hand|takes? (?:his|her|their) hand|laces? .{0,8}fingers", None,
+                                     "holding hands"),
+    (r"head on .{0,12}shoulder|leans? (?:on|against) (?:him|her|them)", None, "leaning on someone"),
+    (r"dances? (?:with|together)|slow dance|waltz", None, "a partner dance"),
+    (r"cups? (?:his|her|their) (?:face|cheek)|forehead|brushes? (?:his|her|their) (?:hair|cheek)", None, "a face or hair touch"),
+]
+HANDLED_ACTS = {"sit", "jump", "trim", "push", "count", "struggle", "dragged", "pull", "point", "hold", "look", "cheer", "cower",
+                "recoil", "fall", "cry", "laugh", "shout", "talk", "nod", "shake_head", "wave", "dance"}      # what _perform stages
+CAMERA_MOVES = {"static", "push_in", "pull_back", "tracking", "orbit"}                                         # what _shot converts
+CAMERA_APPROX = {"over_shoulder": "medium", "pov": "close", "insert": "close"}
+NOT_CHECKED = ("Not checked automatically: free-text action, gesture, framing and background descriptions; whether acting reads; "
+               "interactions worded in other ways than the ones listed in tools/bible_plan.py (INTERACTIONS). Look at stills.")
+
+
+def capability_report(data, cast, props_seen, renderer=None):
+    """The 'Before production' block (production/RULES.md, R6), from the existing registries: what exists (cast records, sets,
+    props, effects, faces, lighting presets, camera conversions, staged acts, plan verbs for pair interactions, renderers) and what
+    does not. Split into reusable assets (build through the extension points, register, tell the user), engine capability (report
+    and ask before writing engine code) and things to ask the user for. Automatic detection is partial: the report says what it
+    does not check instead of claiming that nothing is missing. Nothing here changes the story."""
+    names = {c["id"]: c.get("name", c["id"]) for c in data["characters"]}
+    assets = ["character %s: a body (copy the nearest cast record; production/cards/character.md)" % c["name"]
+              for c in data["characters"] if c["id"] not in cast]
+    assets += ["place %s: a set (production/cards/environment.md)" % p["name"] for p in data["locations"] if not _set_exists(p["id"])]
+    assets += ["prop %s" % (how.split(":")[0]) for ok, how in props_seen.values() if not ok]
+    engine, by_hand, supply = [], [], []
+
+    def add(rows, text):
+        if text not in rows:
+            rows.append(text)
+
+    if renderer == "threejs":
+        add(engine, "renderer: Three.js is not implemented yet (Phase 1B); only an authorized Blender reference preview can be drawn")
+    for s in data["shots"]:
+        for x in s["vfx"]:
+            if not _first(EFFECTS, x):
+                add(engine, "effect: " + x.strip().lower())
+        for x in s["sfx"]:
+            if not _first(SOUNDS, x):
+                add(supply, "sound: " + x.strip().lower())
+        for who, face in (s.get("expressions") or {}).items():
+            if isinstance(face, str) and not _first(FACES, face):
+                add(engine, "face: %s (no matching face in the library)" % face.strip().lower())
+        cam = s.get("camera") or {}
+        if cam.get("size") in CAMERA_APPROX:
+            add(engine, "camera: %s is drawn as a %s shot (no true %s yet)" % (cam["size"], CAMERA_APPROX[cam["size"]], cam["size"]))
+        if cam.get("move") and cam["move"] not in CAMERA_MOVES:
+            add(by_hand, "camera move %s: not converted by bible plan; set it in plan.json by hand or accept a cut" % cam["move"])
+        for r in s.get("performance") or []:
+            if r.get("act") not in HANDLED_ACTS:
+                add(engine, "act: %s (no staged movement)" % r.get("act"))
+        for r in s.get("interactions") or []:
+            if r.get("with") not in names:
+                continue                                   # objects and set dressing: staged by hand, covered by props above
+            how = str(r.get("how") or "")
+            pair = "%s with %s" % (names.get(r.get("who"), r.get("who")), names[r["with"]])
+            hit = next(((verb, note) for rx, verb, note in INTERACTIONS if re.search(rx, how, re.I)), None)
+            if hit is None:
+                add(by_hand, "interaction (%s): \"%s\" is not recognised automatically; stage and check it by hand" % (pair, how[:60]))
+            elif hit[0] is None:
+                add(engine, "interaction: %s (%s): no verb exists" % (hit[1], pair))
+            else:
+                add(by_hand, "interaction (%s): %s" % (pair, hit[1]))
+    for p in data["locations"]:
+        if not _first(LIGHTS, p.get("lighting") or "") and not re.search(r"bright|day|noon|morning|sun", p.get("lighting") or "", re.I):
+            add(by_hand, "lighting at %s: %r has no matching preset; bright_everyday is used unless you set one" % (
+                p["name"], (p.get("lighting") or "")[:40]))
+    supply += ["music: %s" % m["description"][:60] for m in data["music_cues"] if not _mood_for(m["description"])]
+    rows = ["", "Before production (R6 in production/RULES.md: settle these before voice or any render)"]
+    if assets:
+        rows.append("  Reusable assets to build and register, then tell the user in one line:")
+        rows += ["    - " + a for a in assets]
+    if engine:
+        rows.append("  Engine capability (new code): report to the user and ask before building; offer an existing alternative only")
+        rows.append("  if it keeps the approved story:")
+        rows += ["    - " + e for e in engine[:16]] + (["    - ... and %d more" % (len(engine) - 16)] if len(engine) > 16 else [])
+    if by_hand:
+        rows.append("  Staged by hand with what exists (check in a still):")
+        rows += ["    - " + x for x in by_hand[:12]] + (["    - ... and %d more" % (len(by_hand) - 12)] if len(by_hand) > 12 else [])
+    if supply:
+        rows.append("  Ask the user to supply (never substitute a weaker one):")
+        rows += ["    - " + x for x in supply[:12]]
+    if not (assets or engine or by_hand or supply):
+        rows.append("  The automatic checks found nothing missing.")
+    rows.append("  " + NOT_CHECKED)
+    return rows
 
 
 def gaps(clip):

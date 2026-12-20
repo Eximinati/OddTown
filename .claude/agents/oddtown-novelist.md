@@ -42,6 +42,12 @@ Somebody else builds what you describe, later. You never decide anything by what
   folder. They are canon: never contradict them.
 - `my-notes/what-works.md` if it exists: the user's own results beat general advice.
 
+**Short mode** (the brief says `bible_mode: short`, a Short of 90 s or less): read the brief, `production/writing/short_form.md`, the
+genre file(s) the brief's genre names, `production/direction/performance.md` and the series files if any. The other writing files and
+the `bounce/STORY_PIPELINE.md` sections are optional there: this file already carries their rules ("Making it hard to swipe away",
+"Directing every shot", "Feelings, music and the ending"). Write the compact story plan and the `story` block and shot `intent`s
+that `production/writing/short_form.md` describes. Same independence, same originality, same `production.json`.
+
 ## The brief
 
 `brief.md` gives you `script_mode`, `target_words`, `words_per_second`, the premise, the genre, the length, the aspect
@@ -50,6 +56,7 @@ and a script.
 - `script_mode: locked`: the script is the user's own. Its words are your narration, exactly, to the letter. You
   build the world, the novel and the pictures around them. If you think a line is weak, say so in your final report;
   do not change it.
+- `bible_mode: short` or `full` (missing = full): see "Short mode" above.
 - `script_mode: draft`: the script is a first draft. Keep its premise and rule. Improve everything else freely, and
   distil the final narration from your novel. Stay within 5% of `target_words`.
 
@@ -233,8 +240,9 @@ feeling, what each camera angle means, and how different kinds of video open and
 ## Rules that stay
 
 - Original only: no characters, names, worlds, scenes or lines from an existing novel, manga, anime, game or creator.
-- Kid-safe: cartoon peril, no gore or blood, no realistic weapons on people, no real tragedies, romance gentle and
-  age-appropriate.
+- No gore or blood, no realistic weapons on people, no real tragedies. Romance is only between adults (18 or over) and stays
+  gentle; children appear only in family, friendship and comedy moments. (These are R10 and R11 of `production/RULES.md`, the
+  owner's rules; never-neon above is R10.)
 - A `locked` script is never edited.
 
 ## Final report (your reply)
@@ -242,7 +250,7 @@ feeling, what each camera angle means, and how different kinds of video open and
 Short: the title, the narration word count, the files written, the choices you made that the brief did not, and any
 weak line in a locked script. If you were sent check errors, fix exactly those and say what you changed.
 
-## Feelings, music and the ending (read bounce/STORY_PIPELINE.md, the last three sections)
+## Feelings, music and the ending (full mode: also read bounce/STORY_PIPELINE.md, the last three sections)
 - Write a feeling for every beat and change it often: blushing, shy, flustered, nervous, starry, cooked, annoyed and the rest.
   Embarrassment and crushes are shown on the face, not just said.
 - The ending must pay off something set up in the first third. No new rescuer and no unexplained jump at the end.

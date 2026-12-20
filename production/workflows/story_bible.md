@@ -17,7 +17,8 @@ user's own script ----> NOVELIST (words locked) ----^
 
 ```
 script_mode: draft          (locked = the user's own words; then `make_video.py new <name> --script file` and `script lock` first)
-target_words: 270           (seconds x words_per_second)
+bible_mode: short           (short = the compact plan for Shorts up to 90 s, `production/writing/short_form.md`; full = the light novel)
+target_words: 150           (seconds x words_per_second)
 words_per_second: 3         (measured: a natural, not sped up, narration is about 3 words a second)
 title idea / premise / genre / length in seconds / aspect / series id (if any)
 what the user asked for, in their words
@@ -26,19 +27,15 @@ what the user asked for, in their words
 ```
 
 Put only story facts in the brief. No cast list, no sets, no "keep it simple". For a `draft`, do not write
-`script.txt` yet.
+`script.txt` yet. A recurring cast: add `## universe` with the pack from `python tools/universe.py context ...` (story facts only,
+`docs/UNIVERSE.md`). Use `bible_mode: short` for Shorts unless the user wants the full light novel; long-form always uses `full`.
 
 ## 2. Run the novelist
 
-No helper agents in your tool (Codex, OpenCode, Antigravity, Cursor)? Run `python tools/novelist.py <name> --with codex|opencode|agy` (the tool you are in). It starts a fresh copy of that AI for the story only, checks the result and sends problems back once. Without `--with` it prints what to paste into a new, empty chat. Never write the story in the chat that has been reading the engine.
-
-Use the Agent tool with `subagent_type: "oddtown-novelist"` and a prompt that names the clip: "Write the story bible
-for bounce/clips/<name>/. Read bible/brief.md first." If that agent type is not listed (it is loaded when the session
-starts), run a general-purpose agent told to read `.claude/agents/oddtown-novelist.md` and follow it exactly. Tools
-without subagents (Codex, Antigravity): read that file and do this step as its own pass, without opening engine files.
-
-It writes, in `bounce/clips/<name>/bible/`: `bible/world.md`, `bible/characters.md`, `bible/novel.md`,
-`bible/narration.txt`, `bible/production.json`.
+Claude Code: the Agent tool with `subagent_type: "oddtown-novelist"` and "Write the story bible for bounce/clips/<name>/. Read
+bible/brief.md first." (not listed? a general-purpose agent told to follow `.claude/agents/oddtown-novelist.md` exactly). Other tools:
+`python tools/novelist.py <name> --with codex|opencode|agy` (AGENTS.md). Never write the story in the chat that has read the engine.
+It writes world.md, characters.md, novel.md, narration.txt and production.json in `bounce/clips/<name>/bible/`.
 
 ## 3. Check it
 
@@ -63,31 +60,25 @@ the novel is. Ask if they want it made or changed. Changes go back to the noveli
 ## 5. What has to be built
 
 ```
-python tools/oddtown.py bible needs <name>       writes bible/coverage.json: everything the shots ask for
-python tools/oddtown.py bible covered <name>     lists what is still open, then what to build
-
-That long list (one row per sentence) is optional. The normal way is:
-
-python tools/oddtown.py bible plan <name> --cast <id>=<character> --set <place>=<set>   writes plan.json from the shot list
-python tools/oddtown.py bible todo <name>        the short checklist: characters, places, props, effects, sounds, music
-
-`bible plan` puts every shot on its word with its framing, faces, spoken lines, sound effects, effects, props, music and
-a lighting mood, places everyone on their spot, makes them walk, run or hop where the novelist said, adds the background
-people and puts held things in hands. Do not retype those by hand. Your work is what is left: build the places with their
-background objects and the props as described (`bible todo` prints each one's look), stage what the hands do with things
-(each beat's "story" list has action, blocking and interactions), and move anyone a set's furniture is in the way of.
-`make_video.py check` then compares the video with the bible and fails if music, sounds, effects, lighting, places,
-walking, interactions or background people went missing. If the user wants one of those left out, record it: "story_waived": {"music": "<their words>"}.
+python tools/oddtown.py bible plan <name> --cast <id>=<character> --set <place>=<set>   plan.json from the shot list
+python tools/oddtown.py bible todo <name>      the short checklist, ending with the "Before production" block
+python tools/oddtown.py bible needs|covered <name>   the long per-element list (optional; `covered` records sign-offs)
 ```
+`bible plan` places every shot on its word with framing, faces, spoken lines, sounds, effects, props, music, lighting, positions,
+walks and background people. Do not retype those. Your work: build the places and props as `bible todo` describes them, stage
+what the hands do (each beat's "story" list), and move anyone furniture blocks. `make_video.py check` fails if music, sounds,
+effects, lighting, places, walking, interactions or background people went missing; a user's choice to leave one out is recorded
+as `"story_waived": {"music": "<their words>"}`.
 
 For each entry set `status`: `have` (+ `asset_id` from `python tools/oddtown.py assets --q ...`; lip movement is
 `verb:say`, camera sizes are `shot:` ids), `build` (+ `note`), `substitute` (+ `note` + `user_said`) or `drop`
 (+ `user_said`). `have` means it truly matches the description, not that it is the nearest thing.
 
-The story is never edited to fit the assets. Whatever can be built is marked `build` and built without asking
-(`production/workflows/producer.md`, "Build without asking"), following `production/workflows/missing_assets.md`. Tell the user
-in a line or two what you are making and carry on. Ask only if something cannot be built and would need a stand-in or a cut:
-those two change their story, so they need their yes.
+The story is never edited to fit the assets. `bible todo` ends with a "Before production" block (R6 in `production/RULES.md`):
+reusable assets (bodies, sets, props) are built through the existing extension points (`production/workflows/missing_assets.md`)
+and the user is told in a line; new engine capability (a new effect kind, verb, camera behaviour, renderer feature) is reported
+and built only on the user's yes; sounds and music that do not exist are asked for. A stand-in or a cut changes their story:
+it needs their yes (`bible covered` records it).
 
 Say these plainly when they apply (check them again with `assets`, they change):
 
@@ -102,24 +93,5 @@ Say these plainly when they apply (check them again with `assets`, they change):
 
 ## 6. Turn the shot list into `plan.json`
 
-Format: the docstring of `bounce/tools/plan_story.py`. Keep the shot order, words and intent.
-
-| production.json | plan.json |
-|---|---|
-| consecutive shots in one location and sentence | one beat: `text` = their words joined; `set` = the location |
-| each shot | an entry in `shots` at the word it starts on (`"at": "wN"`), with size, angle, `move` |
-| `action` | `do` verbs, `place`: move the whole body (walk, run, backwards, jump, hop, fall), not only faces and arms |
-| `camera.move` | `push_in` = `"move": "push"`, `pull_back` = `pull`, `orbit`, `crane`, `tracking` = `"follow": true` |
-| something seen inside an eye | the `eye_window` prop between the camera and the person, with a `push` shot (STORY_PIPELINE) |
-| `expressions` | `{"do": "face"}` |
-| `mouth` | `{"do": "say", "who": ..., "until": ...}` |
-| `lighting`, `vfx`, `sfx`, `props` | `lighting`, `fx`, `sfx`, `props` / `hold` |
-| `background`, `background_life` | `life`, extras, set dressing |
-
-Shot times are provisional until the voice exists; the word timings then place them. When `make_video.py check`
-forces a change that alters what a shot shows, tell the user which shot and why. Then continue with
-`production/workflows/video.md`.
-
-## Acting in the shot list (version 3)
-
-Every shot says what each body does (`performance`: act, with, to, gesture) and what each prop does (`object_moves`), and a prop must be on screen before it pays off. `bible check` refuses a shot whose words name an action nobody performs. `bible plan` turns them into movement; see `production/workflows/staging_playbook.md`.
+`bible plan` does it (section 5). The mapping from production.json to plan.json, for checking or hand-fixing, is in
+`production/workflows/bible_to_plan.md`. Then continue with `production/cards/production.md`.

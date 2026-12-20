@@ -6,6 +6,7 @@
     formats.fit(58.0, f)                        # -> None, or "over by 3.0 s (about 8 words to cut)"
 """
 import json
+import math
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -21,18 +22,33 @@ def names():
     return sorted(load()["formats"]) + ["custom"]
 
 
+def _bad_target(target):
+    """Why an explicit duration is unusable (zero, negative, NaN, infinite, not a number), or None when it is fine."""
+    try:
+        t = float(target)
+    except (TypeError, ValueError):
+        return "--target must be a number of seconds, not %r" % (target,)
+    if not math.isfinite(t):
+        return "--target must be a finite number of seconds (got %r)" % (target,)
+    if t <= 0:
+        return "--target must be more than 0 seconds (got %g)" % t
+    return None
+
+
 def get(name=None, target=None):
+    if target is not None and _bad_target(target):
+        raise ValueError(_bad_target(target))      # never silently fall back to the format's own target
     data = load()
     name = name or data["default"]
     wps = float(data["words_per_second"])
     if name == "custom":
-        if not target:
+        if target is None:
             raise ValueError("--format custom needs --target <seconds>")
         f = {"label": "Custom", "min_s": round(target * 0.9, 1), "max_s": round(target * 1.1, 1), "target_s": float(target),
              "aspect": "9:16" if target <= 90 else "16:9"}
     elif name in data["formats"]:
         f = dict(data["formats"][name])
-        if target:                                    # an explicit target inside a named format
+        if target is not None:                        # an explicit target inside a named format
             f["target_s"] = float(target)
     else:
         raise ValueError("unknown format %r (known: %s)" % (name, ", ".join(names())))
@@ -73,14 +89,11 @@ def validate(name=None, target=None, allow_speed=None):
         errors.append("unknown format %r (known: %s)" % (name, ", ".join(names())))
         return errors, warnings
     if target is not None:
-        try:
-            target = float(target)
-        except (TypeError, ValueError):
-            errors.append("--target must be a number of seconds, not %r" % (target,))
-            target = None
-    if target is not None and target <= 0:
-        errors.append("--target must be more than 0 seconds (got %g)" % target)
-    if name == "custom" and not target:
+        why = _bad_target(target)
+        if why:
+            errors.append(why)
+        target = None if why else float(target)
+    if name == "custom" and target is None and not errors:
         errors.append("--format custom needs --target <seconds>")
     if allow_speed is not None:
         try:
@@ -119,7 +132,8 @@ def saved(clip):
                 continue
             if isinstance(data, dict) and isinstance(data.get("format"), str) and data["format"]:
                 t = data.get("target_s")
-                return data["format"], (float(t) if isinstance(t, (int, float)) and t > 0 else None)
+                ok = isinstance(t, (int, float)) and not isinstance(t, bool) and _bad_target(t) is None
+                return data["format"], (float(t) if ok else None)
     return None, None
 
 
@@ -132,7 +146,10 @@ def save(clip, name, target=None):
             with open(path, encoding="utf8") as fh:
                 data = json.load(fh)
             data["format"] = name
-            if target:
+            if target is not None:
+                why = _bad_target(target)
+                if why:
+                    raise ValueError(why)
                 data["target_s"] = float(target)
             else:
                 data.pop("target_s", None)

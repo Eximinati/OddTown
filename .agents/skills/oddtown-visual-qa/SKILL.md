@@ -1,7 +1,10 @@
 ---
 name: oddtown-visual-qa
-description: Review animation stills and contact sheets, compare visual regressions, audit asset clearance and prepare evidence for Oddtown approval.
+description: LEGACY (Phase 1.1B design reviews only; not for routine production, which follows CLAUDE.md and production/cards/). Review animation stills and contact sheets, compare visual regressions, audit asset clearance and prepare evidence for Oddtown approval.
 ---
+
+> Legacy skill kept for the Phase 1.1B art-direction records it names (`docs/subphase_1_1b/`). For any current task run
+> `python tools/oddtown.py route "<request>"` and follow `production/RULES.md` and the cards it lists; those win where this differs.
 
 # Oddtown visual QA
 

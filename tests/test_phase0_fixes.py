@@ -1,6 +1,7 @@
 """Phase 0 regression tests: each class names the audit issue (OddTown audit, 2026-12-19) it keeps closed."""
 import copy
 import importlib
+import importlib.util
 import io
 import json
 import os
@@ -622,3 +623,113 @@ class ProductionVoicePolicyReview(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Phase1AEdgeCases(unittest.TestCase):
+    """Phase 1A closeout: exact Blender pins are checked against the real executable, and explicit durations persist or
+    are refused (never silently replaced by a default)."""
+
+    def setUp(self):
+        self.clip = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(__import__("shutil").rmtree, self.clip, True)
+
+    # --- Blender exact pins -------------------------------------------------------------------------------------
+    FOLDER = r"C:\Program Files\Blender Foundation\Blender 3.6\blender.exe"
+
+    def test_a_major_minor_folder_is_enough_for_a_major_minor_pin(self):
+        with mock.patch("subprocess.run") as run:
+            self.assertEqual(settings.probe_version(self.FOLDER, "3.6"), ((3, 6), None))
+        run.assert_not_called()
+
+    def test_an_exact_pin_runs_the_executable_when_the_folder_only_says_major_minor(self):
+        fake = mock.Mock(stdout="Blender 3.6.5\n", stderr="", returncode=0)
+        with mock.patch("subprocess.run", return_value=fake) as run:
+            version, why = settings.probe_version(self.FOLDER, "3.6.23")
+        run.assert_called_once()
+        self.assertEqual(version, (3, 6, 5))
+        self.assertIn("pinned", settings.version_problem(version, "3.6.23"))
+        fake.stdout = "Blender 3.6.23\n"
+        with mock.patch("subprocess.run", return_value=fake):
+            version, why = settings.probe_version(self.FOLDER, "3.6.23")
+        self.assertIsNone(settings.version_problem(version, "3.6.23"))
+
+    def test_an_unconfirmable_exact_pin_is_refused_with_a_reason(self):
+        with mock.patch("subprocess.run", side_effect=OSError("access denied")):
+            version, why = settings.probe_version(self.FOLDER, "3.6.23")
+        self.assertEqual(version, (0,))
+        self.assertIn("could not start", why)
+        self.assertIn("cannot confirm the exact pin 3.6.23", why)
+
+    def test_blender_exe_refuses_a_wrong_patch_release_in_a_major_minor_folder(self):
+        exe_dir = self.clip / "Blender 3.6"
+        exe_dir.mkdir()
+        exe = exe_dir / "blender"
+        exe.write_text("")
+        cfg = dict(settings.DEFAULTS, blender=str(exe), blender_version="3.6.23")
+        fake = mock.Mock(stdout="Blender 3.6.5\n", stderr="", returncode=0)
+        with mock.patch.object(settings, "load", return_value=cfg), mock.patch("subprocess.run", return_value=fake), \
+                mock.patch("shutil.which", return_value=None), mock.patch("glob.glob", return_value=[]), \
+                mock.patch.dict(os.environ, {"BLENDER": ""}):
+            self.assertIsNone(settings.blender_exe(required=False))
+            fake.stdout = "Blender 3.6.23\n"
+            self.assertEqual(settings.blender_exe(required=False), str(exe))
+
+    # --- durations ----------------------------------------------------------------------------------------------
+    def choose(self, persist=True, **kw):
+        import make_video
+        base = dict(format=None, target=None, allow_speed=None)
+        base.update(kw)
+        with redirect_stdout(io.StringIO()) as out:
+            got = make_video._format_choice(mock.Mock(**base), str(self.clip), persist=persist)
+        return got, out.getvalue()
+
+    def test_a_target_only_change_persists_with_the_saved_format(self):
+        (self.clip / "project.json").write_text(json.dumps({"name": "x", "format": "extended_short"}))
+        self.assertEqual(self.choose(target=70)[0], ("extended_short", 70.0))
+        self.assertEqual(formats.saved(self.clip), ("extended_short", 70.0))
+        self.assertEqual(self.choose()[0], ("extended_short", 70.0))          # a later command reuses it
+
+    def test_a_target_only_change_with_no_saved_format_uses_the_default_format(self):
+        (self.clip / "plan.json").write_text(json.dumps({"beats": []}))
+        default = formats.load()["default"]
+        f = formats.get(default)
+        t = round((f["min_s"] + f["max_s"]) / 2)
+        self.assertEqual(self.choose(target=t)[0], (default, float(t)))
+        self.assertEqual(formats.saved(self.clip), (default, float(t)))
+
+    def test_a_look_only_command_saves_nothing(self):
+        (self.clip / "project.json").write_text(json.dumps({"format": "extended_short"}))
+        self.choose(persist=False, target=70)
+        self.assertEqual(formats.saved(self.clip), ("extended_short", None))
+
+    def test_zero_negative_and_non_finite_targets_are_refused_not_replaced(self):
+        (self.clip / "project.json").write_text(json.dumps({"format": "custom", "target_s": 75}))
+        for bad in (0, 0.0, -3, float("nan"), float("inf"), float("-inf"), "abc"):
+            with self.assertRaises(SystemExit, msg=repr(bad)):
+                self.choose(target=bad)
+            self.assertEqual(formats.saved(self.clip), ("custom", 75.0), repr(bad))   # saved choice untouched
+        for bad in (0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                formats.get("standard_short", bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                formats.get("custom", bad)
+            self.assertTrue(formats.validate("standard_short", bad)[0], repr(bad))
+
+    def test_a_corrupt_saved_target_is_ignored(self):
+        (self.clip / "project.json").write_text('{"format": "custom", "target_s": NaN}')
+        self.assertEqual(formats.saved(self.clip), ("custom", None))
+        with self.assertRaises(ValueError):
+            formats.save(self.clip, "custom", float("inf"))
+
+    @unittest.skipUnless(importlib.util.find_spec("scipy") and importlib.util.find_spec("numpy"),
+                         "vo_prep needs numpy and scipy (installed from requirements.lock in CI)")
+    def test_vo_prep_refuses_a_zero_target_instead_of_using_the_default(self):
+        (self.clip / "audio").mkdir()
+        (self.clip / "script.txt").write_text("Hello.")
+        tool = Path(__file__).resolve().parent.parent / "bounce" / "tools" / "vo_prep.py"
+        for bad in ("0", "-2", "nan", "inf"):
+            r = subprocess.run([sys.executable, str(tool), str(self.clip), str(self.clip / "script.txt"),
+                                "--format", "standard_short", "--target", bad], capture_output=True, text=True,
+                               timeout=120)
+            self.assertNotEqual(r.returncode, 0, bad)
+            self.assertIn("--target must be", r.stderr, bad)

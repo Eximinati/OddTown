@@ -87,7 +87,7 @@ def cmd_new(a):
         beats = [dict(text=s.strip(), set="baseplate", place={}, do=[]) for s in sents if s.strip()]
         with open(pp, "w", encoding="utf8") as f:
             json.dump(dict(cast={}, beats=beats), f, indent=2)
-    if getattr(a, "format", None) or getattr(a, "target", None):
+    if getattr(a, "format", None) or getattr(a, "target", None) is not None:
         _format_choice(a, d)                   # saved now, so voice / check / dub reuse it without repeating it
     print("ready:", d)
     if _story_bible().gate(d):
@@ -114,22 +114,38 @@ def _clip_format(d):
 
 def _format_choice(a, d, persist=True):
     """Resolve --format/--target against what the video saved, validate them, and save an explicit choice so later
-    commands (voice, check, dub) reuse it. Exits with the reason on an invalid or contradictory choice."""
+    commands (voice, check, dub) reuse it. Exits with the reason on an invalid or contradictory choice.
+
+    An explicit --target alone (no --format) is a deliberate duration change: it is validated and saved with the video's
+    saved format, or with the default format when none was saved. Zero, negative, NaN and infinite targets are refused,
+    never replaced by the format's default."""
     sys.path.insert(0, os.path.join(B, "core"))
     import formats
     saved_fmt, saved_target = formats.saved(d)
-    fmt = getattr(a, "format", None) or saved_fmt
-    target = getattr(a, "target", None) or (saved_target if fmt == saved_fmt else None)
+    asked_fmt = getattr(a, "format", None)
+    asked_target = getattr(a, "target", None)
+    fmt = asked_fmt or saved_fmt
+    if asked_target is not None:
+        target = asked_target
+    else:
+        target = saved_target if fmt == saved_fmt else None
     errors, warnings = formats.validate(fmt, target, getattr(a, "allow_speed", None))
     if errors:
         sys.exit("format: " + "; ".join(errors))
+    if target is not None:
+        target = float(target)
     for w in warnings + [formats.aspect_warning(d, fmt)]:
         if w:
             print("format warning: " + w)
-    if persist and getattr(a, "format", None) and (fmt, target) != (saved_fmt, saved_target):
-        where = formats.save(d, fmt, target if (fmt == "custom" or getattr(a, "target", None)) else None)
-        print("format: %s%s saved in %s" % (fmt, " (%g s)" % target if target else "",
-                                           os.path.basename(where) if where else "nowhere yet (no project.json or plan.json)"))
+    if persist and (asked_fmt or asked_target is not None):
+        save_fmt = fmt or formats.load()["default"]          # a target-only change is stored with the default format
+        save_target = target if (save_fmt == "custom" or asked_target is not None) else None
+        if (save_fmt, save_target) != (saved_fmt, saved_target):
+            where = formats.save(d, save_fmt, save_target)
+            print("format: %s%s saved in %s" % (save_fmt, " (%g s)" % save_target if save_target else "",
+                                               os.path.basename(where) if where else "nowhere yet (no project.json or plan.json)"))
+            if where:
+                fmt = save_fmt
     return fmt, target
 
 
@@ -457,6 +473,40 @@ def _story_bible():
     return story_bible
 
 
+def renderer_of(name):
+    """The renderer a video is for: project.json (or plan.json) "renderer"; Blender when neither says (production/RULES.md R9)."""
+    for fname in ("project.json", "plan.json"):
+        path = os.path.join(clip_dir(name), fname)
+        if os.path.isfile(path):
+            try:
+                with open(path, encoding="utf8") as f:
+                    value = json.load(f).get("renderer")
+            except (OSError, ValueError, AttributeError):
+                continue
+            if value:
+                return str(value).lower()
+    return "blender"
+
+
+def _require_blender_renderer(a, final=False):
+    """A video meant for Three.js never falls back to Blender by itself. Three.js is not implemented yet (Phase 1B); a Blender
+    reference preview needs --blender-reference, given only when the user asked for one. A Blender final needs the project's
+    renderer changed to blender by the user's decision."""
+    r = renderer_of(a.name)
+    if r == "blender" or getattr(a, "list_changes", False):
+        return
+    if r != "threejs":
+        sys.exit("project.json \"renderer\" is %r: it must be \"blender\" or \"threejs\"." % r)
+    if final:
+        sys.exit("%s is a Three.js video, and the Three.js renderer is not implemented yet (Phase 1B). A Blender final needs the "
+                 "user's decision to change the video's renderer to \"blender\" in project.json." % a.name)
+    if not getattr(a, "blender_reference", False):
+        sys.exit("%s is a Three.js video, and the Three.js renderer is not implemented yet (Phase 1B), so nothing was drawn. "
+                 "Only when the user asks for a Blender reference preview: python make_video.py preview %s --blender-reference"
+                 % (a.name, a.name))
+    print("Blender reference preview of a Three.js video (the Three.js renderer is not implemented yet).")
+
+
 def _require_story_bible(name, final=True):
     """No video is drawn before the novelist has said what is on screen (production/workflows/story_bible.md), unless the
     user asked for a quick one. Videos from before this rule keep their old, looser gate, at full size only."""
@@ -556,6 +606,8 @@ def main():
     ap.add_argument("--captions", choices=["word", "phrase", "hybrid"], help="preview/final/post: caption style (default word)")
     ap.add_argument("--cap-placement", choices=["auto", "fixed"], help="preview/final/post: caption placement")
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
+    ap.add_argument("--blender-reference", action="store_true",
+                    help="preview: draw a Blender reference preview of a Three.js video (only when the user asked for one)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640 (default), preview = 540x960")
     ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
@@ -588,6 +640,7 @@ def main():
         if cmd_check(a):
             sys.exit(1)
     elif a.cmd == "preview":
+        _require_blender_renderer(a)
         if not a.list_changes:
             _require_story_bible(a.name, final=False)
         res, samples = PROFILES[a.profile or "draft"]
@@ -596,6 +649,7 @@ def main():
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
+        _require_blender_renderer(a, final=True)
         if a.mode == "diagnostic" and os.path.isfile(os.path.join(clip_dir(a.name), "project.json")):
             sys.exit("final on a /oddtown project cannot run in diagnostic mode (use `preview` for diagnostic renders).")
         _require_1080p_authorization(a)
