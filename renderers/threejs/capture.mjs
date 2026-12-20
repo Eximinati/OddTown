@@ -35,6 +35,7 @@ function serve() {                                           // repo files only,
   const server = createServer(async (req, res) => {
     try {
       const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '');
+      if (rel === 'favicon.ico') { res.writeHead(204).end(); return; }   // the browser asks on its own; not a scene file
       const file = path.resolve(ROOT, rel);
       if (!file.startsWith(ROOT + path.sep) || rel.split('/').includes('..')) { res.writeHead(403).end(); return; }
       const body = await readFile(file);
@@ -102,7 +103,9 @@ async function main() {
   try {
     const page = await browser.newPage({ viewport: { width: sceneData.width, height: sceneData.height }, deviceScaleFactor: 1 });
     page.on('pageerror', (e) => errors.push('page error: ' + e.message));
-    page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+    // "Failed to load resource" is the browser's copy of an HTTP error without its address; the response handler below
+    // records the same failure with the address, so only that one is kept (both still stop the render).
+    page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text()); });
     page.on('requestfailed', (r) => errors.push('request failed: ' + r.url() + ' ' + (r.failure()?.errorText || '')));
     page.on('response', (r) => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ': ' + r.url()); });
     page.on('crash', () => errors.push('the browser page crashed'));
@@ -137,8 +140,10 @@ async function main() {
     }
     await finish(0);
   } catch (e) {
-    errors.push(String(e.message || e));
-    console.error('three.js capture stopped: ' + errors[errors.length - 1]);
+    const why = String(e.message || e);
+    if (!errors.includes(why)) errors.push(why);
+    console.error('three.js capture stopped:\n  - ' + errors.slice(0, 5).join('\n  - ') +
+                  (errors.length > 5 ? `\n  (${errors.length - 5} more in the report)` : ''));
     await finish(1);
   }
 }

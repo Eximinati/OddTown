@@ -41,3 +41,8 @@ Edge or Chrome (`--browser msedge|chrome`), or Playwright's headless shell downl
 No Three.js frame has been inspected yet. Missing: effects (`glyph_burst`, `light_pulse`, `shockwave` and the other fx kinds),
 held items, depth of field, motion blur, the look grade/bloom/haze, floating signs, jointed-10 rigs, other sets and props.
 Chalk writing uses Montserrat 800 on a canvas, where Blender uses a 3D text object. Material bump/noise detail is flattened.
+
+## Adopted from open-3d-skills (MIT, commit abb53d2)
+Exact frames without a clock or loop, fatal page/console/network errors with their addresses, the blank-frame check, the
+GPU-versus-software check, draw-call and triangle counts, shader pre-compilation and two quality levels. Notice:
+`renderers/threejs/THIRD_PARTY_NOTICES.md`. No upstream skill file is loaded by OddTown.

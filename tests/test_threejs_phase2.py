@@ -258,6 +258,14 @@ class RendererBackend(unittest.TestCase):
         self.assertEqual(three["renderer"], "threejs")
         self.assertTrue(three["threejs_build"])
 
+    def test_capture_failures_name_their_address(self):
+        html = (ROOT / "renderers" / "threejs" / "player.html").read_text(encoding="utf-8")
+        self.assertIn('rel="icon" href="data:,"', html)                     # no automatic favicon request
+        cap = (ROOT / "renderers" / "threejs" / "capture.mjs").read_text(encoding="utf-8")
+        self.assertIn("'HTTP ' + r.status() + ': ' + r.url()", cap)         # every HTTP error still stops, with its URL
+        self.assertIn("startsWith('Failed to load resource')", cap)
+        self.assertIn("errors.slice(0, 5)", cap)
+
     def test_the_player_files_parse(self):
         node = shutil.which("node") or "/opt/node22/bin/node"
         if not os.path.exists(node):

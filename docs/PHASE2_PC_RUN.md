@@ -90,3 +90,30 @@ driver resets, close the job, write down what happened and stop. A second attemp
 
 `git worktree remove ..\oddtown-phase2` deletes the separate folder, including its `node_modules` and `out\`. The original
 checkout is untouched either way.
+
+## 6. Three.js rerun after the capture fix (2026-12-20)
+
+The first Three.js attempt stopped before frame 1 on the browser's automatic `favicon.ico` request. No frame was drawn, so frames
+1-3 are still within the budget. The later commit (named in PR #4 and the report as `PHASE2_FIX_COMMIT`) only changes the capture
+and the player page. The GLB cache keys, the export, `node_modules` and the Blender frames all stay valid, so **don't rerun
+`machine`, `bake`, `install`, `export` or any Blender step.**
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git status --short                                        # out\ and settings.json are untracked; nothing else should show
+git fetch eximinati phase2-threejs-renderer
+git rev-parse eximinati/phase2-threejs-renderer           # must print PHASE2_FIX_COMMIT exactly; stop if not
+git checkout --detach PHASE2_FIX_COMMIT
+git rev-parse HEAD                                        # must print PHASE2_FIX_COMMIT
+python tools\phase2_benchmark.py render threejs --frames 1-3
+```
+
+Look at `out\phase2\threejs\frames\0001.png` to `0003.png` as in step 3. If they are good:
+
+```powershell
+python tools\phase2_benchmark.py render threejs --frames 4-114
+python tools\phase2_benchmark.py compare
+```
+
+The failed first attempt stays recorded in `render_threejs.json` and counts toward the 30 minutes. If the capture stops again,
+it now prints up to five errors, each with its address. Send `out\phase2\threejs\capture_1-3.json` and stop.
