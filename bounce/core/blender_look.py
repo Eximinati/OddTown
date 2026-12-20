@@ -132,6 +132,40 @@ def grade(lk, legacy=True):
     return out
 
 
+LIGHTING_MODEL = 2      # 1: preset world as ambient + preset exposure (Phase 2 - section 10); 2: what Blender 3.6 really uses
+
+
+def _linear(hexcolor):
+    h = hexcolor.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    return [((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c]
+
+
+def world_light(lk, world, legacy=True):
+    """What lights the scene in blender_render.py, beyond the set's lamps:
+    - ambient: sets.sky builds two world backgrounds, the camera's (first) and a flat ambient from the look's "ambient"
+      for every other ray. lighting_presets.apply_color_management recolours only the first BACKGROUND node, so the
+      preset's world colour is what the camera sees and the look's ambient is what lights the room (measured on the PC:
+      night_interior faces were near black in three.js, which used the preset's dark blue world as its environment).
+    - exposure: Blender 3.6's legacy compositor sets the view exposure to the look's exposure when it is not 0, after the
+      preset set its own (build_compositor_legacy); Blender 4's compositor adds an Exposure node on top of the preset's.
+    -> dict(ambient=[r, g, b] linear radiance, exposure=stops, sources)"""
+    world = dict(world or {})
+    amb = lk.get("ambient")
+    if isinstance(amb, dict) and amb.get("color"):
+        ambient = [round(v * float(amb.get("strength", 1.0)), 5) for v in _linear(amb["color"])]
+        a_src = "look %s ambient" % lk.get("name")
+    else:
+        wc, ws = world.get("color") or [0.74, 0.84, 0.96], float(world.get("strength", 0.65))
+        ambient, a_src = [round(c * ws, 5) for c in wc], "preset world"
+    preset_ev, look_ev = float(world.get("exposure") or 0.0), float(lk.get("exposure") or 0.0)
+    if legacy:
+        ev, e_src = (look_ev, "look") if look_ev else (preset_ev, "preset")
+    else:
+        ev, e_src = preset_ev + look_ev, "preset + look"
+    return dict(ambient=ambient, exposure=round(ev, 4), ambient_source=a_src, exposure_source=e_src, model=LIGHTING_MODEL)
+
+
 if __name__ == "__main__":
     import sys
     s, light = (sys.argv[1:] + ["classroom", "bright_everyday"])[:2]

@@ -77,7 +77,7 @@ def write_bloom_glb(path):
 
 
 def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False, neutral_grade=False, size=(90, 160),
-               busy=False):
+               busy=False, ambient=None):
     """A set made of one lit triangle, a glow and motes, three frames; the scene format threejs_scene.build writes.
     bloom_test: the grey card and emissive patch under a uniform world, no effects, calibration 0.6."""
     glb = folder / ("bloom.glb" if bloom_test else "tri.glb")
@@ -108,6 +108,8 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False,
                                          color=[1.0, 0.9, 0.8], energy=3.0, size=0, size_y=0, angle=0.06, shadow=True)]
     world = (dict(color=[1.0, 1.0, 1.0], strength=1.1, exposure=0.0) if bloom_test
              else dict(color=[0.9, 0.8, 0.7], strength=0.6, exposure=0.2))
+    if ambient is not None:               # blender_look.world_light: the look's ambient lights the room, the world is backdrop
+        world = dict(color=[0.03, 0.05, 0.1], strength=0.4, exposure=0.2, ambient=ambient)
     chalk = [dict(text="PIZZA", position=[0.4, 0.5, -0.2], size=0.3, max_width=1.0, color="#fde68a",
                   letters=[min(5, i // 6) for i in range(frames)])] if busy else []
     scene = dict(schema=threejs_scene.SCHEMA, version=5, width=size[0], height=size[1], fps=24, frame_count=frames,
@@ -119,7 +121,7 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False,
                           lights=lights, world=world, groups=[], exposure_scale=0.6 if bloom_test else 1.0,
                           calibration=None),
                  frames=out)
-    tag = ("busy_" if busy else "") + profile_name + "".join("_%s%s" % (k, "on" if v else "off") for k, v in sorted((overrides or {}).items()))
+    tag = ("busy_" if busy else "") + ("amb%s_" % len(str(ambient)) if ambient is not None else "") + profile_name + "".join("_%s%s" % (k, "on" if v else "off") for k, v in sorted((overrides or {}).items()))
     path = folder / ("scene_%s%s%s.json" % (tag, "_bloomtest" if bloom_test else "", "_neutral" if neutral_grade else ""))
     path.write_text(json.dumps(scene), encoding="utf-8")
     return path
@@ -136,9 +138,10 @@ class PlayerInABrowser(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp(prefix="_browser_test_", dir=base))
         self.addCleanup(shutil.rmtree, self.dir, True)
 
-    def capture(self, profile, overrides=None, bloom_test=False, neutral_grade=False, count=3, size=(90, 160), busy=False):
+    def capture(self, profile, overrides=None, bloom_test=False, neutral_grade=False, count=3, size=(90, 160), busy=False,
+                ambient=None):
         scene = tiny_scene(self.dir, profile, frames=count, overrides=overrides, bloom_test=bloom_test,
-                           neutral_grade=neutral_grade, size=size, busy=busy)
+                           neutral_grade=neutral_grade, size=size, busy=busy, ambient=ambient)
         frames, report = self.dir / ("frames_" + scene.stem), self.dir / ("report_%s.json" % scene.stem)
         r = subprocess.run([node(), str(RENDERER / "capture.mjs"), "--scene", str(scene), "--out", str(frames),
                             "--first", "1", "--last", str(count), "--quality", profile, "--report", str(report),
@@ -163,6 +166,12 @@ class PlayerInABrowser(unittest.TestCase):
                 self.assertEqual(got["post"], profile != "preview")
                 self.assertEqual(rep["scene"]["magic"], 2)            # glow + motes: one drawn part each
 
+    def test_the_ambient_not_the_backdrop_lights_the_room(self):
+        dim = self.capture("balanced", ambient=[0.02, 0.02, 0.02])
+        lit = self.capture("balanced", ambient=[0.5, 0.48, 0.5])
+        (l_dim, _), (l_lit, _) = light_stats(dim["_frames"]), light_stats(lit["_frames"])
+        print("ambient 0.02: mean linear luminance %.4f; ambient 0.5: %.4f" % (l_dim, l_lit))
+        self.assertGreater(l_lit, 1.3 * l_dim)
 
 
 def light_stats(folder):

@@ -225,3 +225,76 @@ foreach ($p in "warm_afternoon", "night_interior") {
 Send back: the `compare` brightness lines and timings of every run (`render_threejs_*.json`: wall, draw/save medians,
 GPU use, memory), `emotional_closeup.json`, every `montage_*.png`, `compare_*\frame_*.png`, and your own look at each
 montage (warmth, faces, magic, anything wrong). Do not commit on the PC.
+
+## 11. Re-check after the lighting fix (2026-12-20)
+
+Section 10 found moonlight near black in three.js. Cause: `sets.sky` gives the world two backgrounds, one the camera sees
+and a flat ambient (the set's look, "room" for the classroom) that lights everything else; the lighting preset recolours
+only the camera's. three.js used the preset's world colour as its ambient (dark blue at night) and the preset's exposure,
+while Blender 3.6 uses the look's ambient and the look's exposure. three.js now does the same (`blender_look.world_light`,
+lighting model 2). Every calibration measured before is marked model 1 and is measured again here; Blender's frames from
+sections 9 and 10 are reused. Budget (`python tools\phase3a_benchmark.py budget`): about 15 minutes. Free memory above
+about 3 GB before each run; one job at a time; stop on any error.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+Remove-Item renderers\threejs\calibration\emotional_closeup.json  # section 10's file, now committed (same 0.6987, marked model 1)
+git checkout -- renderers\threejs\calibration\bright_everyday.json
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log --oneline -3                                       # includes "Phase 3A: three.js lights the room like Blender ..."
+python bounce\core\glb_select.py                           # the 7 exports: current
+python tools\phase3a_benchmark.py budget
+```
+
+**11.1 Baseline (about 2 minutes of three.js, 3 of Blender).**
+
+```powershell
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality preview --run preview_v4 --frames 1-114
+python tools\phase3a_benchmark.py calibrate --scene baseline --threejs-run preview_v4
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v4 --frames 1-114
+python tools\phase3a_benchmark.py calibrate --scene baseline --threejs-run balanced_v4
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v5 --frames 1-114
+python tools\phase3a_benchmark.py compare --scene baseline --threejs-run balanced_v5
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality high --run high_v4 --frames 1-114
+python tools\phase3a_benchmark.py render blender --scene baseline --effects dof=off --frames 10-37
+python tools\phase3a_benchmark.py montage --scene baseline --blender-runs blender,blender_dofoff --threejs-runs balanced_v5,high_v4 --frames 10-37 --every 3 --name glow
+```
+
+Expected: `balanced_v5` brightness median about 1.00 without effects. In `montage_glow_*.png`, compare the board glow of
+`blender_dofoff` with `balanced_v5` (both without focus blur) and of `blender` with `high_v4` (both with it).
+
+**11.2 Romance, warm evening (about 2 minutes).**
+
+```powershell
+python tools\phase3a_benchmark.py render threejs --scene romance --quality balanced --run balanced_v2 --frames 1-131
+python tools\phase3a_benchmark.py calibrate --scene romance --threejs-run balanced_v2
+python tools\phase3a_benchmark.py render threejs --scene romance --quality balanced --run balanced_v3 --frames 1-131
+python tools\phase3a_benchmark.py compare --scene romance --threejs-run balanced_v3
+python tools\phase3a_benchmark.py render threejs --scene romance --quality high --run high_v2 --frames 1-131
+python tools\phase3a_benchmark.py montage --scene romance --threejs-runs balanced_v3,high_v2 --frames 40-120 --every 4 --name magic
+```
+
+Expected: brightness about 1.00 without effects. `montage_magic_*.png`: rising motes around Nora (about frames 50-110),
+the soft glow on Kai (about 80-125).
+
+**11.3 Golden hour and moonlight (about 4.5 minutes each).**
+
+```powershell
+foreach ($p in "warm_afternoon", "night_interior") {
+  python tools\phase3a_benchmark.py render blender --scene romance --lighting $p --frames 1-24
+  python tools\phase3a_benchmark.py render blender --scene romance --lighting $p --frames 44-49
+  python tools\phase3a_benchmark.py render threejs --scene romance --lighting $p --quality high --run high_v2 --frames 1-131
+  python tools\phase3a_benchmark.py calibrate --scene romance --lighting $p --threejs-run high_v2 --sampled
+  python tools\phase3a_benchmark.py render threejs --scene romance --lighting $p --quality high --run high_v3 --frames 1-131
+  python tools\phase3a_benchmark.py compare --scene romance --lighting $p --threejs-run high_v3
+  python tools\phase3a_benchmark.py montage --scene romance --lighting $p --threejs-runs high,high_v3 --frames 1,24,43,87 --name closeups
+}
+```
+
+Expected: moonlight faces clearly lit and cool, like Blender; brightness about 1.00 on the sampled frames. Stop the
+moonlight part if `high_v2` frame 43 is still almost black and send it back.
+
+Send back: every `compare` brightness line and run timing, the four calibration files under
+`renderers\threejs\calibration\`, every new `montage_*.png`, and your own look at each montage (warmth, faces, magic,
+anything wrong). Do not commit on the PC.

@@ -57,12 +57,18 @@ class Characters(Tmp):
 class SceneChecks(Tmp):
     def scene(self, **kw):
         s = dict(render=dict(name="high"), missing=[], textures=[], chalk=[],
-                 set=dict(lighting="emotional_closeup", calibration=dict(pipeline="post", pipeline_match=True)))
+                 set=dict(lighting="emotional_closeup", calibration=dict(pipeline="post", pipeline_match=True,
+                                                                         model_match=True)))
         s.update(kw)
         return s
 
     def test_a_clean_final_scene_passes(self):
         self.assertEqual(threejs_final.scene_problems(self.scene()), [])
+
+    def test_a_calibration_from_an_older_lighting_model_is_refused(self):
+        s = self.scene(set=dict(lighting="night_interior", calibration=dict(pipeline="post", pipeline_match=True,
+                                                                             model_match=False)))
+        self.assertRegex(threejs_final.scene_problems(s)[0], "older three.js lighting model")
 
     def test_each_diagnostic_shortcut_is_refused(self):
         tf = threejs_final

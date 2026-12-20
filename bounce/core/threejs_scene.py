@@ -350,9 +350,12 @@ def calibration_for(lighting, root=ROOT, pipe="plain"):
     if not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2.0:
         raise SceneError("%s: exposure_scale %r is outside 0.5-2.0; measure it again" % (p.name, scale))
     measured_on = pipe if pipe in by else data.get("pipeline", "plain")
+    models = data.get("lighting_model_by_pipeline") or {}
+    model = models.get(pipe) if pipe in by else data.get("lighting_model", 1)
     measured = (data.get("measured_by_pipeline") or {}).get(pipe) if pipe in by else data.get("measured")
     return float(scale), dict(file=Path(CALIBRATION_DIR, p.name).as_posix(), measured=measured,
-                              pipeline=measured_on, pipeline_match=measured_on == pipe)
+                              pipeline=measured_on, pipeline_match=measured_on == pipe, lighting_model=model or 1,
+                              model_match=(model or 1) == blender_look.LIGHTING_MODEL)
 
 
 # ------------------------------------------------------------------ the scene
@@ -408,13 +411,16 @@ def missing_features(v2, profile=None, look=None, blur=0.0):
     return m
 
 
-def look_grade(v2, root=ROOT, look_override=None):
-    """The Blender look this bake is drawn with (set + bake look + lighting preset): bloom, grade and focus-blur table."""
+def scene_look(v2, root=ROOT, look_override=None):
     try:
-        lk = blender_look.look(v2["scene"]["set"], look_override or v2["scene"].get("look"), v2["scene"].get("lighting"), root)
+        return blender_look.look(v2["scene"]["set"], look_override or v2["scene"].get("look"), v2["scene"].get("lighting"), root)
     except blender_look.LookError as e:
         raise SceneError(str(e)) from None
-    return blender_look.grade(lk)
+
+
+def look_grade(v2, root=ROOT, look_override=None):
+    """The Blender look this bake is drawn with (set + bake look + lighting preset): bloom, grade and focus-blur table."""
+    return blender_look.grade(scene_look(v2, root, look_override))
 
 
 def _interp(table, h):
@@ -513,6 +519,10 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
         raise SceneError("the set's sun light has no direction in its sidecar: export the set again")
     boxes = shadow_boxes(v2["frames"], sun, w, h, map_size=profile["shadow"])
     exposure_scale, calibration = calibration_for(lighting_canon, root, pipeline(profile))
+    world = dict(set_side.get("world", {}))
+    light = blender_look.world_light(scene_look(v2, root, look_override), world)
+    world.update(ambient=light["ambient"], exposure=light["exposure"], lighting_model=light["model"],
+                 sources=dict(ambient=light["ambient_source"], exposure=light["exposure_source"]))
     use_dof = profile["dof"] and any(px > 0 for _, px in grade["dof"])
     frames = []
     for i in range(count):
@@ -536,7 +546,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
                                           enabled=bool(profile["grade"])), magic=magic,
                 source=v2.get("source", {}), characters=chars, textures=[t["ref"] for t in v2["textures"]],
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
-                         lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups,
+                         lights=set_side.get("lights", []), world=world, groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
                 props=props, chalk=chalk, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
                 assets=dict(sorted(digests.items())), asset_files=dict(sorted(files.items())), frames=frames)

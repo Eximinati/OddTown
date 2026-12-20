@@ -73,9 +73,12 @@ async function main() {
   // Blender's world lights everything as a uniform environment of radiance L. As a three.js environment map it gives
   // diffuse = albedo * L (getIBLIrradiance returns pi * L) and lets metals reflect it; an ambient light left fully
   // metallic surfaces (the door's brushed-metal kickplate) almost black (PC run, frame 80).
+  // What lights the room is the look's flat ambient (sets.sky's second world background), not the preset's world colour,
+  // which only the camera sees (blender_look.world_light). Older scene files carry no ambient: the preset world then.
+  const amb = world.ambient || [wc[0] * ws, wc[1] * ws, wc[2] * ws];
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(wc[0] * ws, wc[1] * ws, wc[2] * ws);
+  envScene.background = new THREE.Color(amb[0], amb[1], amb[2]);
   scene.environment = pmrem.fromScene(envScene).texture;
   pmrem.dispose();
   let sun = null;

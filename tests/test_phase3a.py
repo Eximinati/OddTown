@@ -1,6 +1,7 @@
 """Phase 3A: render profiles, the Blender look (bloom, grade, focus blur) read without Blender, the magic effects
 (glow, motes, glyph_burst) evaluated like bounce/render/fx.py, and what the player may and may not do while recording.
 Pure Python: no Blender, no browser."""
+import argparse
 import json
 import math
 import random
@@ -214,7 +215,7 @@ class RomanceBenchmark(unittest.TestCase):
 
     def test_the_budget_is_printed_before_anything_runs(self):
         rows, total = self.b.budget()
-        self.assertTrue(any("romance Blender reference" in r[0] for r in rows))
+        self.assertTrue(any("golden hour and moonlight" in r[0] for r in rows))
         self.assertLess(total, 30 * 60)
         self.assertEqual(self.b.THREEJS_STOP_S, 600)
 
@@ -280,3 +281,103 @@ class RomanceBenchmarkCast(unittest.TestCase):
         self.assertFalse(any(r[0].startswith("export") for r in rows))
         self.assertTrue(any("golden hour and moonlight" in r[0] for r in rows))
         self.assertLess(total, 20 * 60)
+
+
+class BlenderWorldLight(unittest.TestCase):
+    """Section 10 on the PC: night_interior came out near black in three.js. sets.sky makes two world backgrounds and the
+    preset recolours only the camera's, so the room is lit by the look's ambient; Blender 3.6 also takes the look's
+    exposure over the preset's."""
+
+    def presets(self):
+        return blender_look.tables(ROOT)["presets"]
+
+    def world(self, preset):
+        P = self.presets()[preset]
+        return dict(color=list(P["world_color"]), strength=P["world_strength"], exposure=P["exposure"])
+
+    def test_the_classroom_is_lit_by_the_room_look_whatever_the_preset(self):
+        room = blender_look.tables(ROOT)["looks"]["room"]
+        want = [round(v * room["ambient"]["strength"], 5) for v in blender_look._linear(room["ambient"]["color"])]
+        for preset in ("bright_everyday", "emotional_closeup", "warm_afternoon", "night_interior"):
+            lt = blender_look.world_light(blender_look.look("classroom", None, preset), self.world(preset))
+            self.assertEqual(lt["ambient"], want, preset)
+            self.assertEqual((lt["exposure"], lt["exposure_source"]), (room["exposure"], "look"))
+        night = blender_look.world_light(blender_look.look("classroom", None, "night_interior"), self.world("night_interior"))
+        dark = [c * self.world("night_interior")["strength"] for c in self.world("night_interior")["color"]]
+        self.assertGreater(sum(night["ambient"]), 5 * sum(dark))         # what made Nora's close-up black
+
+    def test_blender_4_adds_the_exposures_and_a_look_without_ambient_keeps_the_world(self):
+        lk = dict(name="x", exposure=0.2)
+        lt = blender_look.world_light(lk, dict(color=[1.0, 0.5, 0.25], strength=0.4, exposure=0.1), legacy=False)
+        self.assertEqual(lt["ambient"], [0.4, 0.2, 0.1])
+        self.assertAlmostEqual(lt["exposure"], 0.3)
+        lt = blender_look.world_light(dict(name="x"), dict(exposure=0.1))
+        self.assertEqual((lt["exposure"], lt["exposure_source"]), (0.1, "preset"))
+
+    def test_the_scene_file_carries_the_ambient_and_the_lighting_model(self):
+        cache = ROOT / glb_assets.CACHE_DIR
+        cache.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix="_test_", dir=cache))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        s = threejs_scene.build(v2, "540x960", allow_missing=True, assets=fake_assets(tmp),
+                                profile=threejs_profiles.resolve("balanced"))
+        w = s["set"]["world"]
+        self.assertEqual(w["lighting_model"], blender_look.LIGHTING_MODEL)
+        self.assertEqual(len(w["ambient"]), 3)
+        self.assertEqual(w["sources"]["ambient"], "look room ambient")
+
+    def test_calibrations_from_the_old_lighting_model_are_flagged(self):
+        with tempfile.TemporaryDirectory() as d:
+            cal = Path(d) / threejs_scene.CALIBRATION_DIR
+            cal.mkdir(parents=True)
+            (cal / "x.json").write_text(json.dumps(dict(exposure_scale=0.7, measured={})), encoding="utf-8")
+            self.assertFalse(threejs_scene.calibration_for("x", d, "plain")[1]["model_match"])
+            (cal / "x.json").write_text(json.dumps(dict(exposure_scale=0.7, measured={}, lighting_model=1,
+                                                        by_pipeline={"post": 0.8}, lighting_model_by_pipeline={"post": 2})),
+                                        encoding="utf-8")
+            self.assertFalse(threejs_scene.calibration_for("x", d, "plain")[1]["model_match"])
+            self.assertTrue(threejs_scene.calibration_for("x", d, "post")[1]["model_match"])
+        for preset in ("bright_everyday", "emotional_closeup"):          # tracked files, measured before the fix
+            self.assertFalse(threejs_scene.calibration_for(preset, ROOT, "post")[1]["model_match"])
+
+
+class SampledCalibration(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase3a_benchmark
+        import phase2_benchmark
+        self.b, self.p2 = phase3a_benchmark, phase2_benchmark
+        self.tmp = Path(tempfile.mkdtemp(prefix="_sampled_"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.saved = (self.p2.OUT, self.p2.COUNT)
+        self.addCleanup(lambda: (setattr(self.p2, "OUT", self.saved[0]), setattr(self.p2, "COUNT", self.saved[1])))
+
+    def frames(self, run, numbers, grey):
+        from PIL import Image
+        d = self.tmp / run / "frames"
+        d.mkdir(parents=True, exist_ok=True)
+        for n in numbers:
+            Image.new("RGB", (8, 8), (grey, grey, grey)).save(d / ("%04d.png" % n))
+
+    def test_a_sampled_calibration_needs_enough_plain_frames_and_scales_by_the_run(self):
+        self.p2.OUT, self.p2.COUNT = self.tmp, 60
+        (self.tmp / "bake.v2.json").write_text(json.dumps(dict(scene=dict(lighting="night_interior"), frames=[{}] * 60, timing=dict(fps=24),
+                                                               effects=[])), encoding="utf-8")
+        self.p2.save("render_threejs_high.json", dict(runs=[dict(scene_exposure_scale=0.8)]))
+        self.frames("threejs_high", range(1, 61), 100)
+        self.frames("blender", range(1, 11), 100)
+        a = argparse.Namespace(threejs_run="high")
+        with self.assertRaisesRegex(SystemExit, "only 10 frames"):
+            self.b.calibrate_sampled(a)
+        self.frames("blender", range(11, 31), 100)
+        scale, m = self.b.calibrate_sampled(a)
+        self.assertAlmostEqual(scale, 0.8, places=3)                     # equal brightness: the run's own scale
+        self.assertTrue(m["sampled"])
+        self.assertEqual((m["frames"], m["lighting"]), (30, "night_interior"))
+
+    def test_a_blender_reference_takes_only_focus_blur_off(self):
+        a = argparse.Namespace(renderer="blender", scene="baseline", lighting=None, effects="bloom=off", run=None,
+                               quality="balanced", frames="1-3", browser="auto")
+        with self.assertRaisesRegex(SystemExit, "only --effects dof=off"):
+            self.b.cmd_render(a)

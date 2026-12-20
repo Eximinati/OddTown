@@ -132,6 +132,9 @@ def scene_problems(scene, allow_missing=False, man=None, root=ROOT):
     elif not cal.get("pipeline_match"):
         out.append("lighting preset %r was calibrated on the %r picture path, not this render's"
                    % ((scene.get("set") or {}).get("lighting"), cal.get("pipeline")))
+    elif not cal.get("model_match"):
+        out.append("lighting preset %r was calibrated under an older three.js lighting model; measure it again"
+                   % (scene.get("set") or {}).get("lighting"))
     for ref in scene.get("textures") or []:
         face = Path(root) / ref
         why = provenance.check_path(man, face) or provenance.check_generated_face(str(face))

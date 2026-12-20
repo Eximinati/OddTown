@@ -32,5 +32,9 @@
    "scale_in_that_run": 0.6838,
    "note": "Measured on the owner's PC (phase3a_benchmark calibrate on balanced_v2), values as the PC reported them. Not yet re-drawn with this scale."
   }
+ },
+ "lighting_model": 1,
+ "lighting_model_by_pipeline": {
+  "post": 1
  }
 }

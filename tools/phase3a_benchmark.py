@@ -56,38 +56,42 @@ THREEJS_STOP_S = 10 * 60                         # per three.js run (Phase 2 all
 # Measured on the owner's PC at e257661 (blackboard_1b, 540x960): per frame with saving, plus one browser start-up per run
 PC_S_PER_FRAME = dict(balanced=0.134, high=0.208)
 PC_STARTUP_S = 12.0
-VARIANT_BLENDER_FRAMES = (43, 87)                # the two close-ups (Nora, then Kai) of the lighting variants
+VARIANT_BLENDER_FRAMES = (43, 87)                # section 10: the two close-ups (Nora, then Kai) of the lighting variants
+VARIANT_SAMPLE_RANGES = ("1-24", "44-49")        # section 11: with 43, 31 frames without an effect, for a sampled calibration
+P2_BLENDER_START_S = 25.0                        # Blender start-up per call, measured in section 10
 
 
 def budget(romance_frames_count=None):
-    """What is left of Phase 3A's visual verification, estimated from the PC's own measurements. Nothing is exported:
-    Kai, Nora and the classroom for all four presets were exported at f6b60ae and their keys have not changed."""
+    """PC re-check after the ambient/exposure fix (section 11), estimated from the PC's own section 10 measurements.
+    Blender's existing frames are reused; Blender draws only the golden-hour and moonlight samples and the board glow
+    without focus blur. Nothing is exported."""
     rf = romance_frames_count or romance_frames()
     three = lambda q, n: n * PC_S_PER_FRAME[q] + PC_STARTUP_S    # noqa: E731
-    blender_ref = rf * P2_BLENDER_S_PER_FRAME
-    variant = len(VARIANT_BLENDER_FRAMES) * (P2_BLENDER_S_PER_FRAME + 15) + three("high", rf)
+    blender = lambda n, calls: n * 4.52 + calls * P2_BLENDER_START_S    # noqa: E731   (4.52 s/frame: section 10)
+    sample_n = sum(int(r.split("-")[1]) - int(r.split("-")[0]) + 1 for r in VARIANT_SAMPLE_RANGES)
+    variant = blender(sample_n, len(VARIANT_SAMPLE_RANGES)) + 2 * three("high", rf)
     rows = [
-        ("baseline three.js balanced with the post calibration", "114 frames of blackboard_1b, to confirm brightness ~1.00",
-         "%.0f s" % three("balanced", 114), "stop at 10 minutes"),
-        ("baseline effect frames", "a side-by-side picture of frames 10-37 and 74-90 already drawn (no rendering)",
-         "a few seconds", "-"),
-        ("romance Blender reference", "%d frames at 540x960, Kai and Nora, emotional_closeup (needed to compare looks and "
-         "calibrate the preset)" % rf, "about %.0f minutes" % (blender_ref / 60), "stop at 30 minutes"),
-        ("romance three.js balanced and high", "%d frames each" % rf,
-         "%.0f s" % (three("balanced", rf) + three("high", rf)), "stop at 10 minutes each"),
-        ("golden hour and moonlight variants", "per preset: Blender frames %s and three.js high %d frames"
-         % (" and ".join(map(str, VARIANT_BLENDER_FRAMES)), rf), "about %.0f s each" % variant, "stop at 10 minutes each"),
+        ("baseline three.js preview, balanced and high", "114 frames each, recalibrate plain and post, redraw balanced to "
+         "confirm", "%.0f s" % (three("balanced", 114) * 3 + three("high", 114)), "stop at 10 minutes each"),
+        ("baseline Blender without focus blur", "frames 10-37 (the board glow), to tell the glow from Blender's focus blur",
+         "about %.0f minutes" % (blender(28, 1) / 60), "stop at 30 minutes"),
+        ("romance three.js balanced and high", "%d frames each, recalibrate emotional_closeup, redraw balanced" % rf,
+         "%.0f s" % (2 * three("balanced", rf) + three("high", rf)), "stop at 10 minutes each"),
+        ("golden hour and moonlight", "per preset: Blender frames %s (%d), three.js high twice (calibrate, then confirm)"
+         % (" and ".join(VARIANT_SAMPLE_RANGES), sample_n), "about %.1f minutes each" % (variant / 60),
+         "stop at 10 minutes each"),
     ]
-    total = three("balanced", 114) + blender_ref + three("balanced", rf) + three("high", rf) + 2 * variant
+    total = three("balanced", 114) * 3 + three("high", 114) + blender(28, 1) + 2 * three("balanced", rf) + \
+        three("high", rf) + 2 * variant
     return rows, total
 
 
 def cmd_budget(a):
     rows, total = budget()
-    print("Remaining Phase 3A visual verification (owner's PC; estimates from the PC's own Phase 2 and Phase 3A runs):")
+    print("Phase 3A re-check after the lighting fix (owner's PC; estimates from the PC's own section 10 runs):")
     for name, what, est, stop in rows:
         print("  - %s: %s. Estimate %s (%s)." % (name, what, est, stop))
-    print("Total about %.0f minutes, most of it the Blender reference of the romance scene. One job at a time; free "
+    print("Total about %.0f minutes, most of it Blender drawing the lighting samples. One job at a time; free "
           "memory floor 1.5 GB." % (total / 60))
 
 
@@ -306,16 +310,49 @@ def cmd_render(a):
             return info
 
         P2._render_threejs = with_profile
-    tag = a.renderer + ("" if a.renderer == "blender" else "_" + run)
+    blender_run = None
+    if a.renderer == "blender" and a.effects:
+        if a.effects.replace(" ", "") != "dof=off":
+            raise SystemExit("a Blender reference takes only --effects dof=off (its automatic focus blur off)")
+        P2.BLENDER_DOF, blender_run = "-1", "dofoff"
+    tag = a.renderer + ("_" + blender_run if blender_run else "" if a.renderer == "blender" else "_" + run)
     with GpuSampler() as gpu:
         try:
             P2.cmd_render(argparse.Namespace(renderer=a.renderer, frames=a.frames, browser=a.browser,
-                                             run=None if a.renderer == "blender" else run))
+                                             run=blender_run if a.renderer == "blender" else run))
         finally:
             rec = P2.load("render_%s.json" % tag)
             if rec and rec.get("runs"):
                 rec["runs"][-1]["gpu_use"] = gpu.result()
                 P2.save("render_%s.json" % tag, rec)
+
+
+def calibrate_sampled(a, min_frames=None):
+    """A calibration from the frames both renderers drew when Blender drew only some of them (the golden-hour and
+    moonlight variants): the median Blender/three.js brightness over those without an effect on screen, at least
+    MIN_PLAIN_FRAMES of them, relative to the scale the three.js run used. Stored like a full calibration, marked sampled."""
+    import blender_look
+    three = "threejs_" + a.threejs_run
+    rec = P2.load("render_%s.json" % three)
+    if not rec:
+        raise SystemExit("no %s run recorded" % three)
+    b = P2.brightness(three)
+    plain = b["plain"]
+    need = min_frames or P2.MIN_PLAIN_FRAMES
+    if plain["count"] < need:
+        raise SystemExit("only %d frames without an effect have both renderers' pictures; a sampled calibration needs %d"
+                         % (plain["count"], need))
+    used = ((rec.get("runs") or [{}])[-1].get("scene_exposure_scale") or 1.0)
+    scale = round(plain["median_ratio"] * used, 4)
+    if not 0.5 <= scale <= 2.0:
+        raise SystemExit("measured exposure scale %.3f is outside 0.5-2.0: a lighting bug, not a calibration" % scale)
+    bake = json.loads((P2.OUT / "bake.v2.json").read_text(encoding="utf-8"))
+    return scale, dict(when=time.strftime("%Y-%m-%d"), commit=P2.git_head(),
+                       against="Blender 3.6 preview, %s seg 0, %d sampled frames" % (P2.CLIP.name, b["count"]),
+                       threejs_run=three, frames=plain["count"], sampled=True, frame_list=[r["n"] for r in b["frames"]],
+                       excluded_effect_frames=len([r for r in b["frames"] if r["effect"]]), median_ratio=plain["median_ratio"],
+                       p10_ratio=plain["p10_ratio"], p90_ratio=plain["p90_ratio"], scale_in_that_run=used,
+                       lighting=bake["scene"]["lighting"], lighting_model=blender_look.LIGHTING_MODEL)
 
 
 def cmd_calibrate(a):
@@ -328,15 +365,30 @@ def cmd_calibrate(a):
     scene = P2.OUT / ("threejs_" + a.threejs_run) / "threejs" / "scene.json"
     import threejs_scene
     pipe = threejs_scene.pipeline(json.loads(scene.read_text(encoding="utf-8"))["render"]) if scene.is_file() else "plain"
-    P2.cmd_calibrate(argparse.Namespace(threejs_run=a.threejs_run))
-    new = json.loads(path_of(preset).read_text(encoding="utf-8"))
+    import blender_look
+    if a.sampled:
+        scale, measured = calibrate_sampled(a)
+        new = dict(schema="oddtown.threejs_calibration/1", lighting=preset, exposure_scale=scale, measured=measured)
+        print("exposure scale %.4f for %s from %d sampled frames (median ratio %.4f)" % (scale, preset, measured["frames"],
+                                                                                       measured["median_ratio"]))
+    else:
+        P2.cmd_calibrate(argparse.Namespace(threejs_run=a.threejs_run))
+        new = json.loads(path_of(preset).read_text(encoding="utf-8"))
+    new["lighting_model"] = blender_look.LIGHTING_MODEL
+    if before is not None and before.get("lighting_model") is None and "lighting_model" not in (before.get("measured") or {}):
+        before["lighting_model"] = 1                  # measured before the ambient/exposure fix
+    if pipe != "post":
+        merged = dict(before or {}, **{k: new[k] for k in ("schema", "lighting", "exposure_scale", "measured", "lighting_model")})
+        path_of(preset).write_text(json.dumps(merged, indent=1) + "\n", encoding="utf-8")
     if pipe == "post":
         merged = dict(before or new)
         merged.setdefault("pipeline", "plain")
         merged.setdefault("by_pipeline", {})["post"] = new["exposure_scale"]
         merged.setdefault("measured_by_pipeline", {})["post"] = new["measured"]
+        merged.setdefault("lighting_model_by_pipeline", {})["post"] = blender_look.LIGHTING_MODEL
         if before is None:
             merged["exposure_scale"], merged["pipeline"] = new["exposure_scale"], "post"
+            merged["lighting_model"] = blender_look.LIGHTING_MODEL
         path_of(preset).write_text(json.dumps(merged, indent=1) + "\n", encoding="utf-8")
         print("stored as the post-effects scale; the plain (Phase 2) scale is kept")
 
@@ -388,7 +440,7 @@ def montage(out_dir, runs, frames, dest, every=1, width=180):
 
 def cmd_montage(a):
     _use_scene(a.scene, a.lighting)
-    runs = ["blender"] + ["threejs_" + r for r in a.threejs_runs.split(",")]
+    runs = a.blender_runs.split(",") + ["threejs_" + r for r in a.threejs_runs.split(",")]
     dest = P2.OUT / ("montage_%s_%s.png" % (a.name or a.frames.replace(",", "_"), "_".join(r.split("_", 1)[-1] for r in runs[1:])))
     print(json.dumps(montage(P2.OUT, runs, _frame_list(a.frames), dest, every=a.every), indent=1))
 
@@ -419,6 +471,7 @@ def main(argv=None):
     k.add_argument("--scene", choices=["baseline", "romance"], required=True)
     k.add_argument("--threejs-run", required=True)
     k.add_argument("--lighting")
+    k.add_argument("--sampled", action="store_true", help="Blender drew only some frames (lighting variants)")
     c = sub.add_parser("compare")
     c.add_argument("--scene", choices=["baseline", "romance"], required=True)
     c.add_argument("--threejs-run", required=True)
@@ -428,6 +481,7 @@ def main(argv=None):
     m.add_argument("--threejs-runs", required=True, help="comma-separated run names, e.g. balanced_v2,high_v2")
     m.add_argument("--frames", required=True, help="e.g. 10-37,74-90")
     m.add_argument("--every", type=int, default=1)
+    m.add_argument("--blender-runs", default="blender", help="e.g. blender,blender_dofoff")
     m.add_argument("--name")
     m.add_argument("--lighting")
     a = ap.parse_args(argv)

@@ -29,7 +29,9 @@ the existing builders. Node names follow `docs/BAKE_V2.md` section 5. The face p
 colour, and the player mixes the per-frame face picture over the skin by its alpha, like Blender's node setup. Procedural material
 inputs are flattened to one representative value each and listed per material in the sidecar (`flattened`). Lights are written
 to the set sidecar and rebuilt by the player: sun strength as directional irradiance, area power as `P / (pi * area)` radiance,
-world colour as ambient `pi * strength`, and the exposure as `2^exposure`. Blender 3.6 has no AgX, so the curve is linear.
+the set look's flat ambient as the environment (Blender's world has two backgrounds: the preset recolours only the one the
+camera sees, which three.js uses as the backdrop), and the look's exposure over the preset's, as Blender 3.6's compositor
+does (`blender_look.world_light`, lighting model 2). Blender 3.6 has no AgX, so the curve is linear.
 Cache: `renderers/threejs/assets/cache/<id>-<key>.glb` + `.asset.json`. The key hashes the sources, parameters, exporter and
 Blender version. Legacy Roblox-origin assets are never exportable.
 

@@ -24,6 +24,11 @@
 - Romance benchmark cast: Kai (23) and Nora (22), named by the owner as benchmark-only adult versions (recorded in the
   clip only; canon, character files and approvals unchanged). `bake --lighting` makes golden-hour and moonlight variants;
   `montage` lines up frames already drawn; PC run section 10 holds the remaining visual verification (about 16 minutes).
+- Lighting model 2 (after PC section 10 found moonlight near black): three.js lights the room with the set look's flat
+  ambient and uses the look's exposure, as Blender 3.6 does (`blender_look.world_light`); the preset's world colour is only
+  the backdrop. Calibrations record their lighting model; older ones are flagged and block finals. `emotional_closeup`
+  0.6987 committed (model 1). `calibrate --sampled` for presets Blender draws only in part; Blender references can be
+  drawn without focus blur. PC re-check: section 11, about 15 minutes.
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
