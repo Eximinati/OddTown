@@ -1,31 +1,33 @@
 {
  "schema": "oddtown.threejs_calibration/1",
  "lighting": "bright_everyday",
- "exposure_scale": 0.7752,
+ "exposure_scale": 0.7778,
  "measured": {
   "when": "2026-12-20",
-  "commit": "ec47363e2511e38fffd66662e38e96047a0fbcca",
+  "commit": "14f4de255fe4004d89e01a1b8de68ffdfd160150",
   "against": "Blender 3.6 preview, blackboard_1b seg 0",
-  "threejs_run": "threejs_preview_v4",
+  "threejs_run": "threejs_preview_v5",
   "frames": 54,
-  "note": "Measured on the owner's PC in PC run section 11 (lighting model 2); values as the PC reported them, its full record stays on the PC."
+  "note": "Measured on the owner's PC in PC run section 12 (lighting model 3); values as the PC reported them, its full record stays on the PC.",
+  "passes": 1
  },
  "by_pipeline": {
-  "post": 0.8045
+  "post": 0.8177
  },
  "measured_by_pipeline": {
   "post": {
    "when": "2026-12-20",
-   "commit": "ec47363e2511e38fffd66662e38e96047a0fbcca",
+   "commit": "14f4de255fe4004d89e01a1b8de68ffdfd160150",
    "against": "Blender 3.6 preview, blackboard_1b seg 0",
-   "threejs_run": "threejs_balanced_v4",
+   "threejs_run": "threejs_balanced_v6",
    "frames": 54,
-   "confirm_median": 1.002,
-   "note": "Measured on the owner's PC in PC run section 11 (lighting model 2); values as the PC reported them, its full record stays on the PC."
+   "note": "Measured on the owner's PC in PC run section 12 (lighting model 3); values as the PC reported them, its full record stays on the PC.",
+   "passes": 1,
+   "confirm_median": 1.0
   }
  },
- "lighting_model": 2,
+ "lighting_model": 3,
  "lighting_model_by_pipeline": {
-  "post": 2
+  "post": 3
  }
 }

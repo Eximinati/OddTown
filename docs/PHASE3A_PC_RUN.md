@@ -368,3 +368,30 @@ foreach ($p in "warm_afternoon", "night_interior") {
 Send back: every `compare` brightness line (all, without effects, with effects) and run timing, the four calibration
 files, every new `montage_*.png`, and your own look at each montage (glow halo and letters, warmth, faces, motes, anything
 wrong). Do not commit on the PC.
+
+## 13. Measure the remaining look gaps (2026-12-20): no rendering, about a minute
+
+Section 12 matched every preset's brightness to Blender's within 0.2%. Three things are still judged by eye from small
+montages: the chalk letters (bigger and wider in three.js), the board glow's halo (wider and softer in Blender), and the
+sparkles in the romance scene (Blender shows one at frame 80 that three.js does not; rising motes not seen). This section
+measures them on frames already drawn and makes full-size pictures. It renders nothing and changes no file in the repository.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git checkout -- renderers\threejs\calibration                # section 12's values, now committed
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log --oneline -3                                       # includes "Phase 3A: measure the look gaps ..."
+python -c "import json; print(json.load(open(r'out\phase2\threejs_balanced_v7\threejs\scene.json')).get('chalk_font'))"
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender_dofoff --threejs-run balanced_v7 --what gold --frames 12-36
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender --threejs-run balanced_v7 --what gold --frames 40-48
+python tools\phase3a_benchmark.py montage --scene baseline --blender-runs blender_dofoff --threejs-runs balanced_v7 --frames 16,24,32 --width 540 --name glow_full
+python tools\phase3a_benchmark.py measure --scene romance --threejs-run balanced_v5 --what sparkle --frames 50-125
+python tools\phase3a_benchmark.py montage --scene romance --threejs-runs balanced_v5 --frames 60,72,80,84,96,108 --width 540 --name sparkles_full
+```
+
+The first line prints the font three.js wrote the chalk with (expected `renderers/threejs/out/fonts/ARLRDBD.TTF` on Windows).
+`measure` prints, per frame, Blender against three.js: for `gold`, the size of the strong gold (letters, frame bars) and of
+the soft gold (the halo) with its spread in pixels; for `sparkle`, how many small bright spots. Send back all printed lines
+(or the `measure_*.json` files they write), your look at the two full-size montages, and your look at the golden-hour
+`montage_closeups_v2_*.png` from section 12.

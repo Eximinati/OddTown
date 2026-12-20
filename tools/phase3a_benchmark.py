@@ -401,7 +401,7 @@ def _frame_list(text):
     return sorted(set(out))
 
 
-def montage(out_dir, runs, frames, dest, every=1, width=180):
+def montage(out_dir, runs, frames, dest, every=1, width=180, crop=None):
     """A grid with one row per frame and one column per run (e.g. blender, threejs_balanced_v2), labelled, for looking at
     effect frames side by side. Reads frames already drawn; renders nothing. A missing frame is a dark cell."""
     from PIL import Image, ImageDraw
@@ -412,6 +412,10 @@ def montage(out_dir, runs, frames, dest, every=1, width=180):
         raise SystemExit("none of those frames exist under %s" % out_dir)
     with Image.open(sample) as im:
         w0, h0 = im.size
+    box = None
+    if crop:                                   # a part of the frame, as fractions x0,y0,x1,y1 of its width and height
+        box = tuple(int(round(v * (w0 if i % 2 == 0 else h0))) for i, v in enumerate(crop))
+        w0, h0 = box[2] - box[0], box[3] - box[1]
     h = int(round(width * h0 / w0))
     grid = Image.new("RGB", (60 + len(runs) * (width + 6), 24 + len(frames) * (h + 6)), "#111111")
     d = ImageDraw.Draw(grid)
@@ -425,7 +429,8 @@ def montage(out_dir, runs, frames, dest, every=1, width=180):
             f = out_dir / r / "frames" / ("%04d.png" % n)
             if f.is_file():
                 with Image.open(f) as im:
-                    grid.paste(im.convert("RGB").resize((width, h)), (60 + j * (width + 6), y))
+                    im = im.convert("RGB").crop(box) if box else im.convert("RGB")
+                    grid.paste(im.resize((width, h)), (60 + j * (width + 6), y))
             else:
                 missing.append("%s/%04d" % (r, n))
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -437,7 +442,97 @@ def cmd_montage(a):
     _use_scene(a.scene, a.lighting)
     runs = a.blender_runs.split(",") + ["threejs_" + r for r in a.threejs_runs.split(",")]
     dest = P2.OUT / ("montage_%s_%s.png" % (a.name or a.frames.replace(",", "_"), "_".join(r.split("_", 1)[-1] for r in runs[1:])))
-    print(json.dumps(montage(P2.OUT, runs, _frame_list(a.frames), dest, every=a.every), indent=1))
+    crop = [float(v) for v in a.crop.split(",")] if a.crop else None
+    print(json.dumps(montage(P2.OUT, runs, _frame_list(a.frames), dest, every=a.every, width=a.width, crop=crop), indent=1))
+
+
+def _hsv(path):
+    import numpy as np
+    from PIL import Image
+    with Image.open(path) as im:
+        c = np.asarray(im.convert("RGB"), dtype=np.float32) / 255.0
+    mx, mn = c.max(axis=2), c.min(axis=2)
+    d = np.where(mx - mn > 1e-6, mx - mn, 1.0)
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60.0
+    s = np.where(mx > 1e-6, (mx - mn) / np.maximum(mx, 1e-6), 0.0)
+    return h, s, mx
+
+
+def _blobs(mask):
+    """Connected groups of True pixels (4-neighbour), numpy only: -> list of pixel counts."""
+    import numpy as np
+    lab = np.zeros(mask.shape, dtype=np.int32)
+    sizes, n = [], 0
+    ys, xs = np.nonzero(mask)
+    for y0, x0 in zip(ys, xs):
+        if lab[y0, x0]:
+            continue
+        n += 1
+        stack, size = [(y0, x0)], 0
+        lab[y0, x0] = n
+        while stack:
+            y, x = stack.pop()
+            size += 1
+            for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if 0 <= yy < mask.shape[0] and 0 <= xx < mask.shape[1] and mask[yy, xx] and not lab[yy, xx]:
+                    lab[yy, xx] = n
+                    stack.append((yy, xx))
+        sizes.append(size)
+    return sizes
+
+
+def measure_frame(path, what, hue=(30.0, 60.0)):
+    """Numbers to compare a look between renderers, from one frame (no rendering).
+    gold: chalk letters and the board glow. 'strong' = saturated bright gold (the letters, the frame bars), 'soft' =
+    any visibly gold pixel (the halo); their bounding boxes, pixel counts, and the halo's spread (mean distance of soft
+    gold pixels from their centre, in pixels).
+    sparkle: motes and glints = small bright warm spots: how many, and their sizes."""
+    import numpy as np
+    h, s, v = _hsv(path)
+    warm = (h >= hue[0]) & (h <= hue[1])
+    out = {}
+    if what == "gold":
+        for name, m in (("strong", warm & (s > 0.45) & (v > 0.6)), ("soft", warm & (s > 0.2) & (v > 0.3))):
+            ys, xs = np.nonzero(m)
+            if len(xs):
+                cy, cx = ys.mean(), xs.mean()
+                out[name] = dict(pixels=int(len(xs)), bbox=[int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
+                                 width=int(xs.max() - xs.min() + 1), height=int(ys.max() - ys.min() + 1),
+                                 spread_px=round(float(np.sqrt(((xs - cx) ** 2 + (ys - cy) ** 2).mean())), 1))
+            else:
+                out[name] = dict(pixels=0)
+    else:
+        m = (v > 0.85) & (s < 0.6) & ((h <= 70) | (h >= 330) | (s < 0.15))      # bright, warm or white
+        sizes = [n for n in _blobs(m[::2, ::2]) if n <= 60]                        # half resolution; spots, not walls
+        out = dict(spots=len(sizes), spot_pixels=int(sum(sizes)), largest=max(sizes) if sizes else 0)
+    return out
+
+
+def cmd_measure(a):
+    _use_scene(a.scene, a.lighting)
+    hue = tuple(float(v) for v in a.hue.split("-"))
+    rows = []
+    for n in _frame_list(a.frames):
+        row = dict(frame=n)
+        for label, run in (("blender", a.blender_run), ("threejs", "threejs_" + a.threejs_run)):
+            f = P2.OUT / run / "frames" / ("%04d.png" % n)
+            row[label] = measure_frame(f, a.what, hue) if f.is_file() else "missing"
+        rows.append(row)
+    rec = dict(scene=a.scene, lighting=a.lighting, what=a.what, threejs_run=a.threejs_run, blender_run=a.blender_run, rows=rows)
+    P2.save("measure_%s_%s_%s.json" % (a.what, a.blender_run, a.threejs_run), rec)
+    for r in rows:
+        b, t = r["blender"], r["threejs"]
+        if a.what == "gold" and isinstance(b, dict) and isinstance(t, dict):
+            fmt = lambda d: "%(pixels)d px, %(width)dx%(height)d, spread %(spread_px).1f" % d if d.get("pixels") else "none"   # noqa: E731
+            print("frame %d strong: Blender %s | three.js %s" % (r["frame"], fmt(b["strong"]), fmt(t["strong"])))
+            print("frame %d soft:   Blender %s | three.js %s" % (r["frame"], fmt(b["soft"]), fmt(t["soft"])))
+        elif isinstance(b, dict) and isinstance(t, dict):
+            print("frame %d sparkles: Blender %d spots (%d px) | three.js %d spots (%d px)" % (
+                r["frame"], b["spots"], b["spot_pixels"], t["spots"], t["spot_pixels"]))
+        else:
+            print("frame %d: Blender %s, three.js %s" % (r["frame"], "ok" if isinstance(b, dict) else b,
+                                                       "ok" if isinstance(t, dict) else t))
 
 
 def main(argv=None):
@@ -477,11 +572,21 @@ def main(argv=None):
     m.add_argument("--frames", required=True, help="e.g. 10-37,74-90")
     m.add_argument("--every", type=int, default=1)
     m.add_argument("--blender-runs", default="blender", help="e.g. blender,blender_dofoff")
+    m.add_argument("--width", type=int, default=180)
+    m.add_argument("--crop", help="x0,y0,x1,y1 as fractions of the frame, e.g. 0.1,0.1,0.9,0.5")
+    q = sub.add_parser("measure")
+    q.add_argument("--scene", choices=["baseline", "romance"], required=True)
+    q.add_argument("--threejs-run", required=True)
+    q.add_argument("--blender-run", default="blender")
+    q.add_argument("--frames", required=True)
+    q.add_argument("--what", choices=["gold", "sparkle"], required=True)
+    q.add_argument("--hue", default="30-60", help="gold hue range in degrees")
+    q.add_argument("--lighting")
     m.add_argument("--name")
     m.add_argument("--lighting")
     a = ap.parse_args(argv)
     dict(budget=cmd_budget, prepare=cmd_prepare, bake=cmd_bake, export=cmd_export, render=cmd_render, calibrate=cmd_calibrate,
-         compare=cmd_compare, montage=cmd_montage)[a.cmd](a)
+         compare=cmd_compare, montage=cmd_montage, measure=cmd_measure)[a.cmd](a)
 
 
 if __name__ == "__main__":

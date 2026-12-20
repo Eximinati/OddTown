@@ -338,8 +338,7 @@ class BlenderWorldLight(unittest.TestCase):
                                         encoding="utf-8")
             self.assertFalse(threejs_scene.calibration_for("x", d, "plain")[1]["model_match"])
             self.assertTrue(threejs_scene.calibration_for("x", d, "post")[1]["model_match"])
-        for preset in ("bright_everyday", "emotional_closeup"):          # tracked files, measured before the fix
-            self.assertFalse(threejs_scene.calibration_for(preset, ROOT, "post")[1]["model_match"])
+
 
 
 class SampledCalibration(unittest.TestCase):
@@ -415,4 +414,52 @@ class ChalkFontAndCalibrationFiles(unittest.TestCase):
             if data.get("pipeline") == "post":                           # top level and post path agree
                 self.assertEqual((data["exposure_scale"], data["lighting_model"]),
                                  (data["by_pipeline"]["post"], data["lighting_model_by_pipeline"]["post"]), preset)
-            self.assertFalse(threejs_scene.calibration_for(preset, ROOT, "post")[1]["model_match"])   # model 2 < 3
+            self.assertTrue(threejs_scene.calibration_for(preset, ROOT, "post")[1]["model_match"])    # section 12
+
+
+class LookMeasurements(unittest.TestCase):
+    """phase3a_benchmark measure: numbers the PC can send back for what a montage only shows (letters, halo, sparkles)."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase3a_benchmark
+        self.b = phase3a_benchmark
+        self.tmp = Path(tempfile.mkdtemp(prefix="_measure_"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def picture(self, name, draw):
+        from PIL import Image, ImageDraw
+        im = Image.new("RGB", (200, 120), (30, 40, 35))
+        draw(ImageDraw.Draw(im))
+        im.save(self.tmp / name)
+        return self.tmp / name
+
+    def test_gold_letters_and_a_wider_halo_are_told_apart(self):
+        narrow = self.picture("a.png", lambda d: d.rectangle((80, 50, 120, 60), fill=(250, 200, 60)))
+
+        def wide(d):
+            d.ellipse((40, 20, 160, 100), fill=(140, 115, 60))           # soft gold halo
+            d.rectangle((80, 50, 120, 60), fill=(250, 200, 60))
+        halo = self.picture("b.png", wide)
+        a, b = self.b.measure_frame(narrow, "gold"), self.b.measure_frame(halo, "gold")
+        self.assertEqual((a["strong"]["width"], a["strong"]["height"]), (41, 11))
+        self.assertEqual(a["strong"]["width"], b["strong"]["width"])
+        self.assertGreater(b["soft"]["spread_px"], 2 * a["soft"]["spread_px"])
+
+    def test_sparkles_are_counted_as_small_bright_spots(self):
+        def spots(d):
+            for x in (20, 60, 100, 140):
+                d.rectangle((x, 30, x + 3, 33), fill=(255, 240, 210))
+            d.rectangle((0, 100, 199, 119), fill=(255, 255, 255))           # a bright wall is not a sparkle
+        r = self.b.measure_frame(self.picture("c.png", spots), "sparkle")
+        self.assertEqual(r["spots"], 4)
+
+    def test_a_montage_can_zoom_on_part_of_the_frame(self):
+        from PIL import Image
+        d = self.tmp / "blender" / "frames"
+        d.mkdir(parents=True)
+        Image.new("RGB", (100, 200), (200, 100, 50)).save(d / "0001.png")
+        res = self.b.montage(self.tmp, ["blender"], [1], self.tmp / "m.png", width=300, crop=[0.0, 0.0, 1.0, 0.25])
+        with Image.open(self.tmp / "m.png") as im:
+            self.assertEqual(im.size, (60 + 306, 24 + 150 + 6))               # 100x50 crop at 300 wide -> 150 high
+        self.assertEqual(res["missing"], [])

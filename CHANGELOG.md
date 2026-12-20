@@ -34,6 +34,10 @@
   scales lights and ambient only, so emission (chalk, glows, sparks, sky) matches Blender's units and bloom; chalk uses the
   font Blender uses on the machine (Arial Rounded Bold on Windows in diagnostic mode, Montserrat in commercial mode). A
   calibration file whose top level is the post path stays in step with it. PC re-check: section 12, three.js only.
+- Section 12 on the PC (lighting model 3): every preset within 0.2% of Blender (classroom plain 0.7778, post 0.8177; warm
+  evening 0.7943; golden hour 0.7750 and moonlight 0.8852 after a second pass), committed. `measure` gives numbers for the
+  chalk letters, the board glow's halo and the sparkles from frames already drawn; `montage --width/--crop` zooms. PC
+  section 13 measures them (no rendering).
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
