@@ -131,7 +131,7 @@ class ProgressiveDisclosure(unittest.TestCase):
                 p = ROOT / CARD / c
                 self.assertTrue(p.is_file(), c)
         for p in (ROOT / CARD).glob("*.md"):
-            self.assertLess(p.stat().st_size, 4000, "%s grew past a card's size: move detail into a manual" % p.name)
+            self.assertLess(context_budget._size(p), 4000, "%s grew past a card's size: move detail into a manual" % p.name)
         for c in task_router.RENDER_CARD.values():
             self.assertTrue((ROOT / CARD / c).is_file())
 
@@ -216,7 +216,7 @@ class EntryPointsStayCompatible(unittest.TestCase):
         self.assertIn("CLAUDE.md", agents)
         self.assertIn("ARCHEUS:MEMORY:START", claude)            # the auto-maintained memory block is left alone
         for f in ("CLAUDE.md", "AGENTS.md"):
-            self.assertLess((ROOT / f).stat().st_size, 6000, f)
+            self.assertLess(context_budget._size(ROOT / f), 6000, f)
 
     def test_every_pointer_skill_resolves(self):
         for f in list((ROOT / ".agents/skills").glob("*/SKILL.md")) + list((ROOT / ".agent/skills").glob("*/SKILL.md")):

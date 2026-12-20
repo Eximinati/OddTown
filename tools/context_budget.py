@@ -105,15 +105,20 @@ GENRE_FILES = {"A": ["character_comedy_drama_romance.md"], "B": ["character_come
 DYNAMIC_SAMPLES = ["bounce/clips/ai_after_the_war", "bounce/clips/moon_pendant"]   # existing clips used as dynamic-context samples
 
 
+def _size(p):
+    """Bytes with LF line ends, so a Windows checkout (CRLF) measures the same as Linux."""
+    return len(Path(p).read_bytes().replace(b"\r\n", b"\n"))
+
+
 def _bytes(root, path):
     p = Path(root) / path
-    return p.stat().st_size if p.is_file() else None
+    return _size(p) if p.is_file() else None
 
 
 def _tool_output(root, args):
     r = subprocess.run([sys.executable, "tools/oddtown.py"] + args, cwd=str(root), capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=120)
-    return len((r.stdout or "").encode("utf8"))
+    return len((r.stdout or "").replace("\r\n", "\n").encode("utf8"))
 
 
 def _docstring_bytes(root, path):
@@ -192,7 +197,7 @@ def inventory(root=ROOT):
             if rel in owner:
                 continue
             owner[rel] = cat
-            rows.append((rel, p.stat().st_size))
+            rows.append((rel, _size(p)))
         cats[cat] = rows
     # duplicated lines across instruction files (history docs excluded: they are records, not instructions)
     where = {}
