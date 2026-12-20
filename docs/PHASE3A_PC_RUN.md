@@ -104,3 +104,21 @@ Send back everything under `out\phase3a\romance\` except the frames, plus `compa
 ## 7. Clean up (optional, only on the owner's word)
 
 `out\` and `renderers\threejs\assets\cache\` are not committed and can be deleted to free space.
+
+## 8. Rerun of sections 4 and 5 after the post-processing fix (2026-12-20)
+
+The first run of section 4 stopped before frame 1 with "Cannot read properties of undefined (reading 'renderTarget')": the
+`balanced` and `high` profiles could not start their post effects. Commit `64d1af55ad0b14e728c86d7841d4fba2359d626a` fixes
+it, and CI now draws three frames of a test scene with every profile in a real headless browser. Sections 1 to 3 do not
+need to run again: the export from the first run is still current (the fix changed no asset source).
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase3a-production-readiness
+git checkout --detach 64d1af55ad0b14e728c86d7841d4fba2359d626a
+git rev-parse HEAD                                         # must print 64d1af55ad0b14e728c86d7841d4fba2359d626a
+python bounce\core\glb_select.py                           # the 7 exports from the first run: current
+Remove-Item -Recurse out\phase2\threejs_balanced           # the failed attempt drew no frames; the tool refuses to redraw a folder's frames
+```
+
+Then sections 4 and 5 as written above, with the same budget and stops (free memory above about 3 GB before starting).
