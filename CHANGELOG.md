@@ -2,6 +2,14 @@
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
+- Closeout (independent review): `bounce/core/glb_select.py` chooses each GLB export by asset id, kind, current source
+  fingerprints, exporter version and the bake's lighting preset (never by file date); a set whose recorded lights belong to
+  another preset is refused, as is a bake with no preset; `python bounce/core/glb_select.py` lists stale exports. The three.js
+  cache key now covers each chosen export's whole sidecar, the quality level, the browser choice and the scene format, and the
+  draw stops if they changed after the key was made. `--only-post` never reuses frames from the other renderer or a diagnostic
+  `--allow-missing` preview the run did not accept. `girth`/`bug` are checked on every frame. Docs match the prop behaviour.
+  `glb_assets.py` and `export_glb.py` are unchanged, so existing exports stay valid.
+
 - Phase 1B closeout: the three.js camera quaternion is `C q` (was `C q C^-1`); tests on all 114 benchmark cameras.
 - `tools/export_glb.py` + `bounce/core/glb_assets.py`: one Blender session exports Kai, Nora, the classroom and the pizza box as
   GLB with the existing builders, stable node names, content-keyed cache and sidecars (sources, provenance ids, lights, cutaways).

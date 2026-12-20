@@ -224,3 +224,23 @@ floor under the box and fade. `compare` prints three brightness lines: all frame
 1.0) and effect on screen. Send back `renderers\threejs\calibration\bright_everyday.json` (the file to commit),
 `out\phase2\calibration_threejs_fix2.json`, `results_fix3.json`, `render_threejs_fix3.json` (each frame now has a `shadow`
 entry) and `compare_fix3\frame_*.png`, plus frame 80 from both renderers. Budget and stops are unchanged.
+
+## 10. Phase 2 closeout check: which exports are current (read only, no render, no export)
+
+The closeout commit `PHASE2_CLOSEOUT_COMMIT` (in the report and PR #4) stops the renderer from choosing a GLB export by file
+date: `bounce/core/glb_select.py` picks the export by asset id, current source files, exporter version and the bake's lighting
+preset. `glb_assets.py` and `export_glb.py` are unchanged, so the exports made at `ead7158` should all still be current. This
+section only reads; it draws nothing and exports nothing. If any export is listed stale, stop and send the output back:
+re-exporting needs the owner's budget.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase2-threejs-renderer
+git checkout --detach PHASE2_CLOSEOUT_COMMIT
+git rev-parse HEAD                                        # must print PHASE2_CLOSEOUT_COMMIT
+python bounce\core\glb_select.py                          # every export: current or stale, with reasons
+python bounce\core\threejs_scene.py out\phase2\bake.v2.json out\phase2\closeout_scene.json --allow-missing
+```
+
+Expected: `4 export(s), 0 stale` (Kai, Nora, the classroom for `bright_everyday`, the pizza box), and the scene line
+`three.js scene: 114 frames, ...`. Send back both outputs. Nothing else to run.

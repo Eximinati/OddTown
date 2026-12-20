@@ -26,12 +26,14 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import bake_v2  # noqa: E402
 import glb_assets  # noqa: E402
+import glb_select  # noqa: E402
 
 SCHEMA = "oddtown.threejs_scene"
 SUPPORTED_RIGS = {"R6-6joint"}
 SUPPORTED_SETS = {"classroom"}
 SUPPORTED_PROPS = {"pizza_box"}
 SUPPORTED_EFFECTS = {"sfx", "light_pulse", "shockwave"}   # sfx is sound only (post step); the other two are drawn
+DYNAMIC_ACTOR_FEATURES = ("bug", "girth")    # per-frame actor values the player has no drawing for (bake_v2.V1_ACTOR)
 # Default durations (s) of the picture effects in bounce/render/fx.py, for the frames each one touches.
 FX_DEFAULT_DUR = {"glow": 1.0, "shockwave": 0.7, "motes": 1.2, "glyph_burst": 1.1, "light_pulse": 0.9, "clock": 0.6}
 RING_PEAK = 2.5                            # fx.RING_PEAK
@@ -366,11 +368,15 @@ def missing_features(v2):
     for name, items in v2["held"].items():
         for kind, t0, t1 in items:
             m.append("held item %s in %s's hand (%.2f-%.2f s) is not drawn" % (kind, name, t0, t1))
-    for fr in v2["frames"][:1]:
+    seen = {}                                     # every frame, not only the first: a belly can grow mid-shot
+    for i, fr in enumerate(v2["frames"]):
         for n, st in fr["actors"].items():
-            for k in ("bug", "girth", "hole"):
+            for k in DYNAMIC_ACTOR_FEATURES:
                 if st.get(k):
-                    m.append("actor %s: %s is not drawn" % (n, k))
+                    first, count = seen.get((n, k), (i + 1, 0))
+                    seen[(n, k)] = (first, count + 1)
+    for (n, k), (first, count) in sorted(seen.items(), key=lambda kv: (kv[1][0], kv[0])):
+        m.append("actor %s: %s is not drawn (frame %d first, %d frame(s))" % (n, k, first, count))
     m.append("depth of field and motion blur are not drawn (Blender preview uses blur 0 and auto depth of field)")
     m.append("bloom (the soft halo Blender adds around very bright pixels) and the colour grade are not drawn")
     return m
@@ -391,17 +397,30 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
         raise SceneError("the three.js renderer does not draw: " + "; ".join(missing) + ". A diagnostic preview with "
                          "these listed as missing needs --allow-missing (only when the user accepted it).")
     assets = assets or {}
+    lighting = v2["scene"].get("lighting")
+    if not lighting:
+        raise SceneError("the bake names no lighting preset: the three.js renderer draws only a named preset whose lights "
+                         "were exported with the set (plan.json \"lighting\")")
+    lighting_canon = glb_select.canonical_lighting(lighting, root)
+    digests = {}
 
     def need(asset_id):
-        found = assets.get(asset_id) or glb_assets.latest(asset_id, root)
-        if not found:
-            raise SceneError("no GLB export of %s in %s: run the Blender export first (tools/export_glb.py)"
-                             % (asset_id, glb_assets.CACHE_DIR))
+        kind = glb_assets.ASSETS.get(asset_id, {}).get("kind")
+        params = glb_select.expected_params(kind, lighting)
+        try:
+            found = assets.get(asset_id) or glb_select.select(asset_id, params, root)
+        except glb_assets.AssetError as e:
+            raise SceneError(str(e)) from None
         glb, side = found
         g = Path(root) / glb if not Path(glb).is_absolute() else Path(glb)
         why = glb_assets.check(g, side)
+        if side.get("id") != asset_id:
+            why.append("its sidecar is for %r" % side.get("id"))
+        if kind == "set" and side.get("lighting") != lighting_canon:      # never another preset's lights
+            why.append("its lights were exported for preset %r, this bake asks for %r" % (side.get("lighting"), lighting))
         if why:
             raise SceneError("%s is not usable: %s" % (asset_id, "; ".join(why)))
+        digests[asset_id] = glb_select.sidecar_digest(glb, side)
         try:
             return Path(g).resolve().relative_to(Path(root).resolve()).as_posix(), side
         except ValueError:
@@ -429,7 +448,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
     if sun is not None and len(sun.get("direction") or []) != 3:
         raise SceneError("the set's sun light has no direction in its sidecar: export the set again")
     boxes = shadow_boxes(v2["frames"], sun, w, h)
-    exposure_scale, calibration = calibration_for(v2["scene"]["lighting"], root)
+    exposure_scale, calibration = calibration_for(lighting_canon, root)
     frames = []
     for i in range(count):
         f = bake_v2.threejs_frame(v2, i)
@@ -443,7 +462,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
                          lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
                 props=props, chalk=chalk, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
-                frames=frames)
+                assets=dict(sorted(digests.items())), frames=frames)
 
 
 def main(argv=None):

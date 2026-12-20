@@ -65,7 +65,8 @@ def fake_assets(tmp, cutaways=None, occluders=None):
         out["character:s02:" + cid] = (str(g), sidecar(g, "character:s02:" + cid, skin="#C98C66"))
     g = tmp / "classroom.glb"
     write_glb(g, ["root", "wall_a", "wall_b", "desk"])
-    out["set:classroom"] = (str(g), sidecar(g, "set:classroom", lights=[dict(type="sun", direction=[0.68, -0.70, -0.22])], world=dict(exposure=0.45),
+    out["set:classroom"] = (str(g), sidecar(g, "set:classroom", params=dict(lighting="bright_everyday"),
+                                            lighting="bright_everyday", lights=[dict(type="sun", direction=[0.68, -0.70, -0.22])], world=dict(exposure=0.45),
                                             cutaways=cutaways if cutaways is not None else
                                             [dict(nodes=["wall_a"], p=[0, -9.74, 5], n=[0, 1, 0], margin=0.25)],
                                             occluders=occluders if occluders is not None else
@@ -355,7 +356,8 @@ class SceneData(unittest.TestCase):
             threejs_scene.build(bad, "540x960", allow_missing=True, assets=fake_assets(self.tmp))
 
     def test_no_export_yet_says_what_to_run(self):
-        with mock.patch.object(glb_assets, "latest", return_value=None):
+        import glb_select
+        with mock.patch.object(glb_select, "_sidecars", return_value=[]):        # whatever this machine has cached
             with self.assertRaisesRegex(threejs_scene.SceneError, "export_glb.py"):
                 threejs_scene.build(self.v2, "540x960", allow_missing=True)
 

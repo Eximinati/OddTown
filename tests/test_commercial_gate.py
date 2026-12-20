@@ -340,8 +340,11 @@ class CodexReviewRegressions(Base):
         self.assertTrue((clip / "audio" / "voice_provenance.json").exists())
 
     def test_post_only_never_certifies_frames_drawn_in_another_mode(self):
-        src = (ROOT / "bounce/tools/story_render.py").read_text(encoding="utf8")
-        self.assertIn('previous.get("mode") == opts["mode"]', src)
+        sys.path.insert(0, str(ROOT))                  # Phase 2 closeout: the check is now a function, tested by behaviour
+        from bounce.tools import story_render
+        drawn = dict(frames=[1, 114], mode="diagnostic")
+        self.assertIsNone(story_render.post_reuse_refusal(drawn, dict(drawn)))
+        self.assertRegex(story_render.post_reuse_refusal(drawn, dict(drawn, mode="commercial")), "diagnostic mode")
 
     def test_dry_run_does_not_write_subtitles_and_final_needs_authorization(self):
         src = (ROOT / "bounce/tools/story_render.py").read_text(encoding="utf8")

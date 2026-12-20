@@ -61,7 +61,7 @@ def build_id(exe):
         return "unknown"
 
 
-def render_settings(args, count, pause, renderer="blender"):
+def render_settings(args, count, pause, renderer="blender", bake=None):
     first, last = map(int, args.frames.split("-")) if args.frames else (1, count)
     if not 1 <= first <= last <= count:
         raise ValueError(f"Frame range must be within 1-{count}.")
@@ -74,7 +74,10 @@ def render_settings(args, count, pause, renderer="blender"):
                 blender_build=build_id(settings.blender_exe(required=False)))
     if renderer == "threejs":              # only Three.js segments carry these, so every Blender cache key stays as it was
         from bounce.tools import threejs_render
-        opts.update(renderer="threejs", threejs_build=threejs_render.build_id())
+        quality = getattr(args, "threejs_quality", None) or "preview"
+        browser = getattr(args, "threejs_browser", None) or "auto"
+        opts.update(renderer="threejs", threejs_quality=quality, threejs_browser=browser,
+                    threejs_build=threejs_render.build_id(bake, quality, browser))
     return opts
 
 
@@ -118,7 +121,9 @@ def draw_frames(work, opts, *, legacy_resume=None):
     if opts.get("renderer") == "threejs":
         from bounce.tools import threejs_render
         for begin, end in missing_ranges(folder, first, last, size):
-            threejs_render.draw(bake, folder, opts["res"], begin, end, allow_missing=opts.get("allow_missing", False))
+            threejs_render.draw(bake, folder, opts["res"], begin, end, allow_missing=opts.get("allow_missing", False),
+                                quality=opts.get("threejs_quality", "preview"), browser=opts.get("threejs_browser", "auto"),
+                                expect_build=opts["threejs_build"])
         names = segcache.frame_names(first, last)
         if not segcache.frames_match(folder, names, size):
             raise RuntimeError("Three.js did not produce the expected PNGs. Partial frames kept; rerun to resume.")
@@ -229,7 +234,8 @@ def main():
             raise RuntimeError("The parent render no longer holds the required job locks. Rerun the story render.")
         work = pending_dir(out, args.prepared)
         baked = (work / "bake.json").read_bytes()
-        opts = render_settings(args, len(json.loads(baked)["frames"]), settings.gpu_pause(), renderer=args.renderer)
+        opts = render_settings(args, len(json.loads(baked)["frames"]), settings.gpu_pause(), renderer=args.renderer,
+                               bake=baked)
         if args.renderer == "threejs":
             opts["allow_missing"] = bool(args.allow_missing)
         inputs = segcache.SegmentInputs().snapshot(baked, opts)

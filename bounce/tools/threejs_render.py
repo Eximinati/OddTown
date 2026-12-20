@@ -20,25 +20,58 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 RENDERER = ROOT / "renderers" / "threejs"
 sys.path.insert(0, str(ROOT / "bounce" / "core"))
+import bake_v2  # noqa: E402
 import glb_assets  # noqa: E402
+import glb_select  # noqa: E402
 import threejs_scene  # noqa: E402
+
+SCENE_VERSION = 4                    # threejs_scene.build(...)["version"]; a test keeps the two equal
 
 CODE = ["renderers/threejs/player.html", "renderers/threejs/player.js", "renderers/threejs/capture.mjs",
         "renderers/threejs/package-lock.json", "bounce/core/threejs_scene.py", "bounce/core/bake_v2.py",
-        "bounce/core/glb_assets.py", "bounce/tools/threejs_render.py"]
+        "bounce/core/glb_assets.py", "bounce/core/glb_select.py", "bounce/tools/threejs_render.py"]
+QUALITIES = ("preview", "fast")
+BROWSERS = ("auto", "chrome", "msedge", "bundled")
 
 
-def build_id():
-    """Part of a three.js segment's cache key: the renderer code and the GLB exports it would use."""
+def bake_assets(data, root=ROOT):
+    """-> {asset_id: sidecar digest} of the exact exports this bake would be drawn with (glb_select), or
+    {asset_id: "unresolved: <why>"} so the key still exists and the draw step stops with that reason."""
+    v2 = data if "schema" in data else bake_v2.from_v1(data, root)
+    lighting = v2["scene"].get("lighting")
+    wanted = sorted({c["asset_ref"] for c in v2["characters"].values()} | {"set:%s" % v2["scene"]["set"]} |
+                    {"prop:%s" % p["prop"] for p in v2["props"] if p.get("kind") == "lib"
+                     and "prop:%s" % p.get("prop") in glb_assets.ASSETS})
+    out = {}
+    for asset_id in wanted:
+        if asset_id not in glb_assets.ASSETS:
+            out[asset_id] = "unresolved: not an exportable asset"
+            continue
+        try:
+            params = glb_select.expected_params(glb_assets.ASSETS[asset_id]["kind"], lighting)
+            out[asset_id] = glb_select.sidecar_digest(*glb_select.select(asset_id, params, root))
+        except glb_assets.AssetError as e:
+            out[asset_id] = "unresolved: %s" % e
+    return out
+
+
+def build_id(bake=None, quality="preview", browser="auto", root=ROOT):
+    """Part of a three.js segment's cache key: the renderer code, the brightness calibrations, the renderer configuration
+    (quality level, browser choice, scene format) and, for a bake, the whole sidecar and GLB hash of each export that bake
+    is drawn with (so another lighting preset's lights, a re-export or an edited sidecar never reuse old frames)."""
+    if quality not in QUALITIES or browser not in BROWSERS:
+        raise ValueError("three.js quality must be %s and browser %s" % ("|".join(QUALITIES), "|".join(BROWSERS)))
     h = hashlib.sha256()
     for rel in CODE:
-        p = ROOT / rel
+        p = Path(root) / rel
         h.update(rel.encode() + b"\0" + (glb_assets.sha256_bytes(p).encode() if p.is_file() else b"missing"))
-    for cal in sorted((ROOT / "renderers" / "threejs" / "calibration").glob("*.json")):
+    for cal in sorted((Path(root) / "renderers" / "threejs" / "calibration").glob("*.json")):
         h.update(cal.name.encode() + b"\0" + glb_assets.sha256_bytes(cal).encode())
-    for asset_id in sorted(glb_assets.ASSETS):
-        found = glb_assets.latest(asset_id, ROOT)
-        h.update(asset_id.encode() + b"\0" + (found[1].get("glb_sha256", "").encode() if found else b"none"))
+    h.update(json.dumps(dict(quality=quality, browser=browser, scene=[threejs_scene.SCHEMA, SCENE_VERSION]),
+                        sort_keys=True).encode())
+    if bake is not None:
+        data = json.loads(bake) if isinstance(bake, (bytes, str)) else bake
+        h.update(json.dumps(bake_assets(data, root), sort_keys=True).encode())
     return h.hexdigest()[:20]
 
 
@@ -50,11 +83,17 @@ def node_exe():
     raise RuntimeError("Node is not installed for the three.js renderer: see docs/THREEJS_RENDERER.md (setup)")
 
 
-def draw(bake, folder, res, first=1, last=None, allow_missing=False, report=None, browser="auto", quality="preview"):
+def draw(bake, folder, res, first=1, last=None, allow_missing=False, report=None, browser="auto", quality="preview",
+         expect_build=None):
+    """expect_build: the segment's cache-key build id (bounce/run.py); the draw stops if the code, the calibrations or the
+    exports it would use changed after the key was made, so frames are never filed under a key they were not drawn with."""
     bake, folder = Path(bake), Path(folder)
+    data = json.loads(bake.read_bytes())
+    if expect_build is not None and build_id(data, quality, browser) != expect_build:
+        raise RuntimeError("three.js inputs changed since this segment's cache key was made (renderer code, calibration or "
+                           "GLB exports). Rerun the story render.")
     if not (RENDERER / "node_modules" / "three").is_dir() or not (RENDERER / "node_modules" / "playwright-core").is_dir():
         raise RuntimeError("the three.js renderer's packages are not installed: run  npm ci  in renderers/threejs")
-    data = json.loads(bake.read_bytes())
     try:
         scene = threejs_scene.build(data, res, ROOT, allow_missing=allow_missing)
     except (threejs_scene.SceneError, glb_assets.AssetError) as e:
