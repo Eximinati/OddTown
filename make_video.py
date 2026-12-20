@@ -87,6 +87,8 @@ def cmd_new(a):
         beats = [dict(text=s.strip(), set="baseplate", place={}, do=[]) for s in sents if s.strip()]
         with open(pp, "w", encoding="utf8") as f:
             json.dump(dict(cast={}, beats=beats), f, indent=2)
+    if getattr(a, "format", None) or getattr(a, "target", None):
+        _format_choice(a, d)                   # saved now, so voice / check / dub reuse it without repeating it
     print("ready:", d)
     if _story_bible().gate(d):
         print("next: the novelist (production/workflows/story_bible.md, also for the user's own script), then "
@@ -104,18 +106,31 @@ def make_voice(d, dest=None, provider=None, voice=None, speed=None):
 
 
 def _clip_format(d):
-    """The length format a video was made for: "format" in its project.json or plan.json, else None (the default)."""
-    for name in ("project.json", "plan.json"):
-        f = os.path.join(str(d), name)
-        if os.path.isfile(f):
-            try:
-                with open(f, encoding="utf8") as fh:
-                    v = json.load(fh).get("format")
-            except (OSError, ValueError, AttributeError):
-                v = None
-            if isinstance(v, str) and v:
-                return v
-    return None
+    """The length format a video was made for (production/formats/lengths.json), saved in project.json or plan.json."""
+    sys.path.insert(0, os.path.join(B, "core"))
+    import formats
+    return formats.saved(d)[0]
+
+
+def _format_choice(a, d, persist=True):
+    """Resolve --format/--target against what the video saved, validate them, and save an explicit choice so later
+    commands (voice, check, dub) reuse it. Exits with the reason on an invalid or contradictory choice."""
+    sys.path.insert(0, os.path.join(B, "core"))
+    import formats
+    saved_fmt, saved_target = formats.saved(d)
+    fmt = getattr(a, "format", None) or saved_fmt
+    target = getattr(a, "target", None) or (saved_target if fmt == saved_fmt else None)
+    errors, warnings = formats.validate(fmt, target, getattr(a, "allow_speed", None))
+    if errors:
+        sys.exit("format: " + "; ".join(errors))
+    for w in warnings + [formats.aspect_warning(d, fmt)]:
+        if w:
+            print("format warning: " + w)
+    if persist and getattr(a, "format", None) and (fmt, target) != (saved_fmt, saved_target):
+        where = formats.save(d, fmt, target if (fmt == "custom" or getattr(a, "target", None)) else None)
+        print("format: %s%s saved in %s" % (fmt, " (%g s)" % target if target else "",
+                                           os.path.basename(where) if where else "nowhere yet (no project.json or plan.json)"))
+    return fmt, target
 
 
 def cmd_voice(a):
@@ -146,14 +161,15 @@ def cmd_voice(a):
         else:
             make_raw = None
 
+        fmt, target = _format_choice(a, d)
+
         def prep(staging):
             cmd = [sys.executable, os.path.join(B, "tools", "vo_prep.py"), str(staging),
                    os.path.join(str(staging), "script.txt"), "--max-pause", str(a.max_pause)]
-            fmt = getattr(a, "format", None) or _clip_format(d)
             if fmt:
                 cmd += ["--format", fmt]
-            if a.target:
-                cmd += ["--target", str(a.target)]
+            if target:
+                cmd += ["--target", str(target)]
             if getattr(a, "allow_speed", None):
                 cmd += ["--allow-speed", str(a.allow_speed)]
             subprocess.run(cmd, check=True)
@@ -232,6 +248,7 @@ def cmd_check(a):
     """Build every beat without rendering. Problems: collisions, a hook with no motion in its first second,
     shots longer than 3 s, unknown sets."""
     d = clip_dir(a.name)
+    _format_choice(a, d, persist=False)        # warns when the plan's aspect differs from the saved format's
     sys.path[:0] = [os.path.join(B, "core"), os.path.join(B, "moves"), os.path.join(B, "camera")]
     import setinfo
     st = _story(d)

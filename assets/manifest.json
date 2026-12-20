@@ -626,7 +626,8 @@
       "file_hash": "n/a-service",
       "local_path": "audio_tools/make_voice.py#edge",
       "modification_history": "none",
-      "commercial_usage_status": "blocked-unverified-rights"
+      "commercial_usage_status": "blocked-unverified-rights",
+      "phase0_policy": "2026-12-20 owner direction: Edge TTS is for previews and testing only; never commercial."
     },
     {
       "creator": "hexgrad (Kokoro-82M); kokoro-onnx by thewh1teagle",
@@ -657,7 +658,8 @@
       "file_hash": "n/a-service",
       "local_path": "audio_tools/make_voice.py#elevenlabs",
       "modification_history": "none",
-      "commercial_usage_status": "blocked-plan-terms-unrecorded"
+      "commercial_usage_status": "conditional-on-usage-evidence",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0 review): production voice imports are allowed only with the provider and the applicable usage evidence recorded per narration (voice_provenance.json usage_evidence: plan + saved copy of the terms). No provider or generated voice is approved automatically."
     },
     {
       "asset_id": "voice-provider-google-ai-studio",
@@ -672,7 +674,8 @@
       "local_path": "audio_tools/make_voice.py#google-ai-studio",
       "modification_history": "none",
       "user_decision": "2026-12-16: asked which narrator to use for the production render (commercial rights), the user answered: \"Use Google Ai studio.\"",
-      "commercial_usage_status": "cleared-user-attested-credit"
+      "commercial_usage_status": "conditional-on-usage-evidence",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0 review): production voice imports are allowed only with the provider and the applicable usage evidence recorded per narration (voice_provenance.json usage_evidence: plan + saved copy of the terms). No provider or generated voice is approved automatically."
     },
     {
       "asset_id": "music-phonk-m3FdDWZ36DI",
@@ -2884,6 +2887,21 @@
       "commercial_usage_status": "owner-supplied-verification-pending",
       "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
       "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
+    },
+    {
+      "asset_id": "voice-provider-fish-audio",
+      "category": "voice-provider",
+      "creator": "Fish Audio",
+      "source_url": "https://fish.audio",
+      "license": "Provider terms; depend on the user's plan",
+      "license_evidence": "None recorded at the provider level. Each imported narration must carry its own usage evidence.",
+      "download_date": "",
+      "version": "1",
+      "file_hash": "n/a",
+      "local_path": "audio_tools/make_voice.py#register_import",
+      "modification_history": "none",
+      "commercial_usage_status": "conditional-on-usage-evidence",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0 review): production voice imports are allowed only with the provider and the applicable usage evidence recorded per narration (voice_provenance.json usage_evidence: plan + saved copy of the terms). No provider or generated voice is approved automatically."
     }
   ]
 }

@@ -17,7 +17,8 @@ DEFAULTS = {
     "voice": {"provider": "edge", "speed": 1.0,      # natural pace; 1.1 reads 10 % faster
               "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
     "blender": "",
-    "blender_version": "3.6",      # the Blender this machine renders with ("3.6", "5.3", "5" or "" for any supported one)
+    "blender_version": "3.6",      # set per machine in its own settings.json: "3.6" (Intel HD 4600 and other old integrated
+                                   # graphics), "5.3" or "5" (newer dedicated GPUs, cloud machines), "" = any supported version
     "render_jobs": 1,              # Blender processes inside one render command; raise only after checking free RAM
                                    # (each job holds about 1.3 GB). 1 is the safe default for 16 GB and a shared GPU.
     "gentle_gpu": False,           # true for old or unstable graphics cards: slower, much lighter on the card
@@ -65,19 +66,30 @@ def key(name):
 SUPPORTED_BLENDER = ((3, 6), (5,))   # what bounce/render/blender_render.py is written for; 4.x is refused
 
 
-def blender_version(path):
-    """(major, minor, ...) of a Blender executable: from its install folder name when it has one, else `--version`."""
+def probe_version(path):
+    """-> ((major, minor, ...), None) or ((0,), "why the version could not be read"). The install folder name is used when
+    it carries a version; otherwise `<blender> --version` is run (60 s limit)."""
     v = _ver(path)
     if v != (0,):
-        return v
+        return v, None
+    import re
+    import subprocess
     try:
-        import re
-        import subprocess
-        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=60).stdout
-        m = re.search(r"Blender\s+(\d+)\.(\d+)(?:\.(\d+))?", out)
-        return tuple(int(x) for x in m.groups() if x is not None) if m else (0,)
-    except (OSError, ValueError):
-        return (0,)
+        r = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=60)
+    except subprocess.TimeoutExpired:
+        return (0,), "`%s --version` did not answer within 60 s" % path
+    except OSError as e:
+        return (0,), "`%s --version` could not start (%s)" % (path, e)
+    m = re.search(r"Blender\s+(\d+)\.(\d+)(?:\.(\d+))?", r.stdout or "")
+    if not m:
+        tail = ((r.stderr or r.stdout or "").strip().splitlines() or ["no output"])[-1][:160]
+        return (0,), "`%s --version` printed no Blender version (exit %s: %s)" % (path, r.returncode, tail)
+    return tuple(int(x) for x in m.groups() if x is not None), None
+
+
+def blender_version(path):
+    """(major, minor, ...) of a Blender executable, or (0,) when it cannot be read (see probe_version for why)."""
+    return probe_version(path)[0]
 
 
 def version_problem(version, pin):
@@ -116,10 +128,11 @@ def blender_exe(required=True):
     refused = []
     for c in dict.fromkeys(cands):
         if c and os.path.isfile(c):
-            why = version_problem(blender_version(c), pin)
+            version, probe_error = probe_version(c)
+            why = version_problem(version, pin)
             if why is None:
                 return c
-            refused.append("%s: %s" % (c, why))
+            refused.append("%s: %s" % (c, probe_error or why))
     if required:
         if refused:
             sys.exit("No usable Blender found:\n  " + "\n  ".join(refused) +

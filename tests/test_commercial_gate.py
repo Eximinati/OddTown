@@ -130,7 +130,8 @@ class Voice(Base):
         self.assertIn("candidate-pending-review", P.check_voice(self.man, self.clip_with_voice("kokoro")))
 
     def test_elevenlabs_needs_a_recorded_plan(self):
-        self.assertIn("blocked-plan-terms-unrecorded", P.check_voice(self.man, self.clip_with_voice("elevenlabs")))
+        # Phase 0 review policy: ElevenLabs, Google AI Studio and Fish Audio imports need recorded usage evidence.
+        self.assertIn("needs usage evidence", P.check_voice(self.man, self.clip_with_voice("elevenlabs")))
 
     def test_a_cleared_provider_passes_and_a_tampered_file_does_not(self):
         man = copy.deepcopy(self.man)

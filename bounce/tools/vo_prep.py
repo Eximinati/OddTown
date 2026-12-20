@@ -41,6 +41,11 @@ args = ap.parse_args()
 clip, script = args.clip, args.script
 maxp = args.max_pause_opt if args.max_pause_opt is not None else args.max_pause
 want = args.target_opt or args.target
+errors, warnings = formats.validate(args.format, want, args.allow_speed)
+if errors:
+    sys.exit("format: " + "; ".join(errors))
+for w in warnings:
+    print("format warning: " + w)
 fmt = formats.get(args.format, want)
 target = fmt["target_s"]
 A = os.path.join(clip, "audio")

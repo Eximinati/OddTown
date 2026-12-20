@@ -120,15 +120,34 @@ def check_ffmpeg(fix):
     bad("FFmpeg (puts the video and sound together)", how)
 
 
+KNOWN_RELEASES = {"3.6": "3.6.23"}       # a pinned major.minor -> the exact release `--fix` may install (LTS builds only)
+
+
+def install_version(pin):
+    """The exact Blender release that `--fix` may install for this machine's "blender_version", or None when the pin does
+    not name one (then nothing is installed automatically: a different version must never be installed silently)."""
+    pin = str(pin or "").strip()
+    if pin.count(".") == 2 and all(x.isdigit() for x in pin.split(".")):
+        return pin
+    return KNOWN_RELEASES.get(pin)
+
+
 def check_blender(fix):
     import settings
     exe = settings.blender_exe(required=False)
+    pin = settings.load().get("blender_version", "3.6")
     if not exe and fix:
-        if have_winget():
-            run(["winget", "install", "-e", "--id", "BlenderFoundation.Blender", "--version", "3.6.23",
+        want = install_version(pin)
+        if want is None:
+            note("settings.json \"blender_version\" is %r, which names no exact release, so Blender is not installed "
+                 "automatically. Install the version this machine should use from https://www.blender.org/download/ "
+                 "(or set \"blender_version\" to an exact release such as \"3.6.23\")" % pin)
+        elif have_winget():
+            run(["winget", "install", "-e", "--id", "BlenderFoundation.Blender", "--version", want,
                  "--accept-source-agreements", "--accept-package-agreements"])
-        elif MAC and shutil.which("brew"):
-            run(["brew", "install", "--cask", "blender"])
+        else:
+            note("install Blender %s yourself from https://download.blender.org/release/ (automatic install is only "
+                 "available through winget on Windows, so the exact version can be guaranteed)" % want)
         exe = settings.blender_exe(required=False)
     if not exe:
         return bad("Blender (the free 3D program that draws the video)",
@@ -136,17 +155,22 @@ def check_blender(fix):
                    "settings. Already installed somewhere unusual? Put its full path in settings.json under "
                    "\"blender\".")
     try:
-        out = subprocess.run([exe, "-b", "--factory-startup", "--python-expr",
-                              "import bpy;print('BLV', bpy.app.version_string)"],
-                             capture_output=True, text=True, timeout=180).stdout
+        r = subprocess.run([exe, "-b", "--factory-startup", "--python-expr",
+                            "import bpy;print('BLV', bpy.app.version_string)"],
+                           capture_output=True, text=True, timeout=180)
+        out = r.stdout or ""
         ver = next((l.split("BLV", 1)[1].strip() for l in out.splitlines() if l.startswith("BLV")), "?")
     except Exception as e:  # noqa: BLE001
-        return bad("Blender is installed but would not start (%s)" % e, "Reinstall Blender from blender.org.")
-    parts = tuple(int(x) for x in ver.split(".") if x.isdigit()) or (0,)
-    why = settings.version_problem(parts, settings.load().get("blender_version", "3.6"))
+        return bad("Blender at %s is installed but would not start (%s)" % (exe, e), "Reinstall Blender from blender.org.")
+    parts = tuple(int(x) for x in ver.split(" ")[0].split(".") if x.isdigit()) or (0,)
+    if parts == (0,):
+        tail = ((r.stderr or out).strip().splitlines() or ["no output"])[-1][:160]
+        return bad("Blender at %s started but its version could not be read (exit %s: %s)" % (exe, r.returncode, tail),
+                   "Run it once by hand to see the error, or reinstall Blender %s." % pin)
+    why = settings.version_problem(parts, pin)
     if why:
-        return bad(why, "Install Blender 3.6 LTS from https://www.blender.org/download/lts/ , or set "
-                        "\"blender_version\" in settings.json to the version this machine should use.")
+        return bad(why, "Install Blender %s from https://www.blender.org/download/ , or set \"blender_version\" in this "
+                        "machine's settings.json to the version it should use." % (pin or "3.6 LTS or 5.x"))
     ok("Blender %s" % ver)
 
 

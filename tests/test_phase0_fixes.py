@@ -24,62 +24,161 @@ import setinfo  # noqa: E402
 import settings  # noqa: E402
 import styles  # noqa: E402
 
-UNLOCKED_S02 = ("cole", "finn", "grandpa", "mara", "mason", "rex", "tessa")
 KAI = {"set": "classroom", "actors": {"kai": "s02:kai"}}
-NORA = {"set": "classroom", "actors": {"nora": "s02:nora"}}
 
 
-class CommercialScopeQA01(unittest.TestCase):
-    """OT-QA-01: a clip is judged on what it uses; unrelated unreviewed assets warn, used ones block."""
+class ApprovalFixture(unittest.TestCase):
+    """A small fake project (its own manifest, lock and files) so approval rules are tested without depending on which
+    real characters or tracks happen to be approved today."""
 
     def setUp(self):
-        self.man = P.Manifest()
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(__import__("shutil").rmtree, self.root, True)
+        cast = self.root / "assets" / "style02" / "cast"
+        cast.mkdir(parents=True)
+        (self.root / "assets" / "sfx").mkdir(parents=True)
+        (self.root / "assets" / "style02" / "wardrobe").mkdir(parents=True)
+        for cid, outfit in (("ana", "outfit-ana"), ("ben", "outfit-ben"), ("cy", "outfit-ana")):
+            (cast / (cid + ".json")).write_text(json.dumps({"id": cid, "outfit": {"asset_id": outfit},
+                                                            "dependencies": [outfit]}))
+        (self.root / "assets" / "sfx" / "pop.wav").write_bytes(b"RIFFpop")
+        (self.root / "assets" / "style02" / "wardrobe" / "ana-torso.png").write_bytes(b"PNGana")
+        (self.root / "assets" / "style02" / "wardrobe" / "ben-torso.png").write_bytes(b"PNGben")
+        entries = [
+            {"asset_id": "cast-records", "category": "character", "commercial_usage_status": "cleared-original",
+             "file_hash": "procedural", "covers": ["assets/style02/cast/*.json"]},
+            {"asset_id": "outfit-ana", "category": "clothing", "commercial_usage_status": "cleared-original",
+             "file_hash": "procedural", "dependencies": ["tex-ana"]},
+            {"asset_id": "outfit-ben", "category": "clothing", "commercial_usage_status": "cleared-original",
+             "file_hash": "procedural", "dependencies": ["tex-ben"]},
+            {"asset_id": "tex-ana", "category": "texture", "commercial_usage_status": "cleared-original",
+             "file_hash": "procedural", "covers": ["assets/style02/wardrobe/ana-*.png"]},
+            {"asset_id": "tex-ben", "category": "texture", "commercial_usage_status": "cleared-original",
+             "file_hash": "procedural", "covers": ["assets/style02/wardrobe/ben-*.png"]},
+            {"asset_id": "sfx", "category": "audio", "commercial_usage_status": "cleared-cc0", "file_hash": "bundled",
+             "covers": ["assets/sfx/"]},
+            {"asset_id": "set-room", "category": "environment", "commercial_usage_status": "cleared-original",
+             "file_hash": "procedural", "local_path": "bounce/render/setlib/room.py", "dependencies": []},
+        ]
+        man = P.Manifest()
+        man.root, man.entries = self.root, entries
+        man.by_id = {e["asset_id"]: e for e in entries}
+        # "reviewed and locked": ana and ben and their textures; cy was never reviewed
+        man.lock = {r: P.sha256_file(self.root / r) for r in (
+            "assets/style02/cast/ana.json", "assets/style02/cast/ben.json", "assets/sfx/pop.wav",
+            "assets/style02/wardrobe/ana-torso.png", "assets/style02/wardrobe/ben-torso.png")}
+        self.man = man
 
-    def test_unrelated_unlocked_records_warn_and_do_not_block(self):
-        rep = P.preflight("unused", [KAI], P.COMMERCIAL, need_audio=False, man=self.man)
-        self.assertTrue(rep.ok, rep.text())
-        joined = "\n".join(rep.warnings)
-        for cid in UNLOCKED_S02:
-            self.assertIn("style02/cast/%s.json" % cid, joined)
+    def pre(self, *actors):
+        bake = {"set": "room", "actors": {a: "s02:" + a for a in actors}}
+        return P.preflight(str(self.root), [bake], P.COMMERCIAL, need_audio=False, man=self.man)
 
-    def test_an_unlocked_record_blocks_the_clip_that_casts_it(self):
-        bake = {"set": "classroom", "actors": {"mara": "s02:mara"}}
-        rep = P.preflight("unused", [bake], P.COMMERCIAL, need_audio=False, man=self.man)
+
+class CommercialScopeQA01(ApprovalFixture):
+    """OT-QA-01: a clip is judged on what it uses; unrelated unreviewed assets warn, used ones block."""
+
+    def test_an_unreviewed_character_is_blocked(self):
+        self.assertIn("provenance_lock.json", P.check_actor(self.man, "s02:cy"))
+        rep = self.pre("cy")
         self.assertFalse(rep.ok)
-        self.assertIn("actor s02:mara", rep.text())
         with self.assertRaises(RuntimeError):
             rep.enforce()
 
+    def test_a_reviewed_and_locked_character_passes(self):
+        self.assertIsNone(P.check_actor(self.man, "s02:ana"))
+        self.assertTrue(self.pre("ana").ok, self.pre("ana").text())
+
+    def test_an_unrelated_unresolved_character_only_warns(self):
+        rep = self.pre("ana")
+        self.assertTrue(rep.ok, rep.text())
+        self.assertTrue(any("cast/cy.json" in w for w in rep.warnings))
+
+    def test_reviewing_and_locking_a_character_lets_it_pass(self):
+        self.assertFalse(self.pre("cy").ok)
+        self.man.lock["assets/style02/cast/cy.json"] = P.sha256_file(self.root / "assets/style02/cast/cy.json")
+        self.assertTrue(self.pre("cy").ok, self.pre("cy").text())
+
+    def test_an_unauthorized_change_to_a_used_record_fails(self):
+        (self.root / "assets/style02/cast/ana.json").write_text('{"id": "ana", "outfit": {"asset_id": "outfit-ben"}}')
+        self.assertIn("changed since it was locked", P.check_actor(self.man, "s02:ana"))
+        self.assertFalse(self.pre("ana").ok)
+
     def test_a_changed_texture_blocks_only_the_character_that_wears_it(self):
-        man = copy.deepcopy(self.man)
-        del man.lock["assets/style02/wardrobe/nora-torso--basecolor--1024.png"]       # an indirect dependency of nora
-        kai = P.preflight("unused", [KAI], P.COMMERCIAL, need_audio=False, man=man)
-        self.assertTrue(kai.ok, kai.text())
-        self.assertTrue(any("nora-torso" in w for w in kai.warnings))
-        nora = P.preflight("unused", [NORA], P.COMMERCIAL, need_audio=False, man=man)
-        self.assertFalse(nora.ok)
-        self.assertIn("nora-torso", nora.text())
+        (self.root / "assets/style02/wardrobe/ben-torso.png").write_bytes(b"PNGswapped")
+        ana, ben = self.pre("ana"), self.pre("ben")
+        self.assertTrue(ana.ok, ana.text())
+        self.assertTrue(any("ben-torso" in w for w in ana.warnings))
+        self.assertFalse(ben.ok)
+        self.assertIn("ben-torso", ben.text())
 
     def test_shared_folders_always_block(self):
-        man = copy.deepcopy(self.man)
-        del man.lock["assets/sfx/amb_park.wav"]
-        rep = P.preflight("unused", [KAI], P.COMMERCIAL, need_audio=False, man=man)
+        (self.root / "assets/sfx/pop.wav").write_bytes(b"RIFFother")
+        rep = self.pre("ana")
         self.assertFalse(rep.ok)
-        self.assertIn("amb_park", rep.text())
+        self.assertIn("pop.wav", rep.text())
 
     def test_an_unclaimed_file_in_a_scoped_folder_fails_closed(self):
-        man = copy.deepcopy(self.man)
-        use = P.ClipUse(man, ["s02:kai"], ["classroom"])
-        self.assertTrue(use.depends_on(man, ROOT / "assets/style02/wardrobe/new_unknown.png", "assets/style02/wardrobe"))
+        (self.root / "assets/style02/wardrobe/mystery.png").write_bytes(b"?")
+        rep = self.pre("ana")
+        self.assertFalse(rep.ok)
+        self.assertIn("mystery.png", rep.text())
 
     def test_old_check_dirs_signature_still_lists_everything(self):
-        self.assertTrue(any("cole.json" in p for p in P.check_dirs(self.man)))
+        found = P.check_dirs(self.man, ("assets/style02/cast",))
+        self.assertTrue(any("cy.json" in p for p in found))
 
     def test_stamp_records_warnings(self):
+        rep = self.pre("ana")
+        rec = P.stamp(str(self.root), P.COMMERCIAL, rep)
+        self.assertTrue(rec["publishable_assets"])
+        self.assertTrue(rec["warnings"])
+
+    def test_the_real_repository_gate_still_passes_a_cleared_cast(self):
+        rep = P.preflight("unused", [KAI], P.COMMERCIAL, need_audio=False)
+        self.assertTrue(rep.ok, rep.text())
+
+
+class MusicApprovalFixture(unittest.TestCase):
+    """Commercial music: an unverified track is blocked, a properly cleared one passes, a changed file fails."""
+
+    def setUp(self):
+        self.clip = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(__import__("shutil").rmtree, self.clip, True)
+        (self.clip / "audio").mkdir()
+        self.track = self.clip / "audio" / "music.wav"
+        self.track.write_bytes(b"RIFFsong")
+
+    def man(self, status):
+        m = P.Manifest()
+        m.entries = [{"asset_id": "music-x", "category": "music", "commercial_usage_status": status,
+                      "file_hash": "sha256:" + P.sha256_file(self.track), "local_path": "assets/music/x.wav"}]
+        m.by_id = {e["asset_id"]: e for e in m.entries}
+        return m
+
+    def test_unverified_owner_track_is_blocked(self):
+        self.assertIsNotNone(P.check_music(self.man("owner-supplied-verification-pending"), self.clip))
+
+    def test_cleared_track_passes(self):
+        self.assertIsNone(P.check_music(self.man("cleared-cc0"), self.clip))
+
+    def test_a_changed_track_fails(self):
+        m = self.man("cleared-cc0")
+        self.track.write_bytes(b"RIFFedited")
+        self.assertIsNotNone(P.check_music(m, self.clip))
+
+    def test_adding_a_track_with_only_a_statement_is_not_cleared(self):
+        import sounds
         with tempfile.TemporaryDirectory() as d:
-            rep = P.preflight("unused", [KAI], P.COMMERCIAL, need_audio=False, man=self.man)
-            rec = P.stamp(d, P.COMMERCIAL, rep)
-            self.assertTrue(rec["warnings"])
+            root = Path(d)
+            (root / "assets").mkdir()
+            (root / "assets" / "manifest.json").write_text(json.dumps({"assets": []}))
+            src = root / "song.wav"
+            src.write_bytes(b"RIFFsong")
+            with mock.patch.object(sounds, "ROOT", root), mock.patch.object(sounds, "MANIFEST", root / "assets" / "manifest.json"), \
+                    redirect_stdout(io.StringIO()):
+                sounds.add(src, "happy", "the uploader said it is free")
+            rows = json.loads((root / "assets" / "manifest.json").read_text())["assets"]
+            self.assertEqual(rows[0]["commercial_usage_status"], "owner-supplied-verification-pending")
 
 
 class CharacterApprovalCHR05(unittest.TestCase):
@@ -90,12 +189,12 @@ class CharacterApprovalCHR05(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(character_status.main(["--check"]), 0)
 
-    def test_the_seven_style02_records_stay_unapproved(self):
-        lock = json.loads((ROOT / "assets" / "provenance_lock.json").read_text(encoding="utf-8"))
-        table = json.loads((ROOT / "assets" / "character_status.json").read_text(encoding="utf-8"))["characters"]
-        for cid in UNLOCKED_S02:
-            self.assertNotIn("assets/style02/cast/%s.json" % cid, lock, "%s was locked without review" % cid)
-            self.assertEqual(table["s02:" + cid]["status"], "awaiting-owner-review")
+    def test_table_rows_follow_the_gate_for_each_status(self):
+        import character_status
+        self.assertEqual(character_status.classify(None), "cleared")
+        self.assertEqual(character_status.classify("x is not in assets/provenance_lock.json (new file)"), "awaiting-owner-review")
+        self.assertEqual(character_status.classify("x is candidate-pending-review (y)"), "design-under-review")
+        self.assertEqual(character_status.classify("depends on uncleared assets"), "blocked")
 
     def test_style_files_do_not_claim_a_status_of_their_own(self):
         for f in sorted((ROOT / "production" / "styles").glob("style_0*.json")):
@@ -167,13 +266,6 @@ class OwnerSoundsPolicy(unittest.TestCase):
         names = sorted(p.name for p in (ROOT / "Sounds").iterdir())
         for f in ("background music", "break.wav", "whoosh-3.wav"):
             self.assertIn(f, names)
-
-    def test_owner_tracks_are_pending_not_cleared(self):
-        man = P.Manifest()
-        for e in man.entries:
-            if e["asset_id"].startswith("user-sound-"):
-                self.assertEqual(e["commercial_usage_status"], "owner-supplied-verification-pending")
-                self.assertFalse(man.usable(e))
 
 
 class SetsENV10SEC03(unittest.TestCase):
@@ -350,6 +442,182 @@ class SetupSEC01SEC02(unittest.TestCase):
         self.assertTrue(lines)
         for l in lines:
             self.assertRegex(l, r"^[A-Za-z0-9_.\-\[\]]+==[\w.]+$")
+
+
+class BlenderPerMachineReview(unittest.TestCase):
+    """Review item 2: each machine's configured Blender version is respected; nothing inconsistent is installed."""
+
+    def setUp(self):
+        import setup_check
+        self.sc = importlib.reload(setup_check)
+
+    def run_fix(self, pin, winget=True):
+        cfg = dict(settings.DEFAULTS, blender_version=pin)
+        with mock.patch.object(settings, "load", return_value=cfg), \
+                mock.patch.object(settings, "blender_exe", return_value=None), \
+                mock.patch.object(self.sc, "have_winget", return_value=winget), \
+                mock.patch.object(self.sc, "run") as run, redirect_stdout(io.StringIO()) as out:
+            self.sc.check_blender(True)
+        return run, out.getvalue()
+
+    def test_install_follows_the_machine_pin(self):
+        run, _ = self.run_fix("3.6")
+        self.assertIn("3.6.23", run.call_args[0][0])
+        run, _ = self.run_fix("5.3.1")
+        self.assertIn("5.3.1", run.call_args[0][0])
+        self.assertNotIn("3.6.23", run.call_args[0][0])
+
+    def test_a_pin_without_an_exact_release_installs_nothing(self):
+        for pin in ("5.3", "5", ""):
+            run, out = self.run_fix(pin)
+            run.assert_not_called()
+            self.assertIn("names no exact release", out)
+
+    def test_without_winget_nothing_is_installed_silently(self):
+        run, out = self.run_fix("3.6", winget=False)
+        run.assert_not_called()
+        self.assertIn("install Blender 3.6.23 yourself", out)
+
+    def test_look_only_never_installs(self):
+        with mock.patch.object(settings, "blender_exe", return_value=None), mock.patch.object(self.sc, "run") as run, \
+                redirect_stdout(io.StringIO()):
+            self.sc.check_blender(False)
+        run.assert_not_called()
+
+    def test_a_failed_probe_gives_a_clear_diagnostic(self):
+        with mock.patch.object(settings.subprocess if hasattr(settings, "subprocess") else __import__("subprocess"),
+                               "run", side_effect=OSError("permission denied")):
+            v, why = settings.probe_version("/opt/odd/blender")
+        self.assertEqual(v, (0,))
+        self.assertIn("could not start", why)
+        fake = mock.Mock(stdout="", stderr="libGL error: no driver\n", returncode=1)
+        with mock.patch("subprocess.run", return_value=fake):
+            v, why = settings.probe_version("/opt/odd/blender")
+        self.assertIn("libGL error", why)
+        timeout = __import__("subprocess").TimeoutExpired("blender", 60)
+        with mock.patch("subprocess.run", side_effect=timeout):
+            self.assertIn("did not answer", settings.probe_version("/opt/odd/blender")[1])
+
+    def test_setup_reports_an_unreadable_version(self):
+        fake = mock.Mock(stdout="garbage\n", stderr="Segmentation fault\n", returncode=139)
+        with mock.patch.object(settings, "blender_exe", return_value="/opt/odd/blender"), \
+                mock.patch.object(self.sc.subprocess, "run", return_value=fake), redirect_stdout(io.StringIO()) as out:
+            self.sc.check_blender(False)
+        self.assertIn("version could not be read", out.getvalue())
+        self.assertIn("Segmentation fault", out.getvalue())
+
+    def test_a_dedicated_gpu_machine_can_pin_5(self):
+        self.assertIsNone(settings.version_problem((5, 3, 1), "5"))
+        self.assertIsNone(settings.version_problem((5, 3, 1), "5.3"))
+        self.assertIsNotNone(settings.version_problem((3, 6, 23), "5"))
+
+
+class FormatPersistenceReview(unittest.TestCase):
+    """Review item 3: the chosen format and an explicit duration are saved and reused; bad values are refused."""
+
+    def setUp(self):
+        self.clip = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(__import__("shutil").rmtree, self.clip, True)
+
+    def args(self, **kw):
+        base = dict(format=None, target=None, allow_speed=None)
+        base.update(kw)
+        return mock.Mock(**base)
+
+    def choose(self, persist=True, **kw):
+        import make_video
+        with redirect_stdout(io.StringIO()) as out:
+            got = make_video._format_choice(self.args(**kw), str(self.clip), persist=persist)
+        return got, out.getvalue()
+
+    def test_choice_is_saved_and_reused(self):
+        (self.clip / "project.json").write_text(json.dumps({"name": "x"}))
+        self.assertEqual(self.choose(format="custom", target=75)[0], ("custom", 75))
+        self.assertEqual(formats.saved(self.clip), ("custom", 75.0))
+        self.assertEqual(self.choose()[0], ("custom", 75.0))                  # a later command, no flags
+        self.assertEqual(json.loads((self.clip / "project.json").read_text())["name"], "x")   # nothing else lost
+
+    def test_plan_json_is_used_when_there_is_no_project_record(self):
+        (self.clip / "plan.json").write_text(json.dumps({"beats": []}))
+        self.choose(format="extended_short")
+        self.assertEqual(formats.saved(self.clip), ("extended_short", None))
+        self.assertIn("beats", json.loads((self.clip / "plan.json").read_text()))
+
+    def test_old_videos_without_a_format_keep_working(self):
+        (self.clip / "plan.json").write_text(json.dumps({"beats": []}))
+        self.assertEqual(self.choose()[0], (None, None))
+        self.assertEqual(formats.get()["name"], "standard_short")
+
+    def test_invalid_and_contradictory_values_are_refused(self):
+        for kw in (dict(format="custom"), dict(format="nope"), dict(target=-5), dict(allow_speed=0.9),
+                   dict(allow_speed=1.6), dict(target="abc")):
+            with self.assertRaises(SystemExit, msg=str(kw)):
+                self.choose(**kw)
+
+    def test_a_target_outside_the_named_format_warns(self):
+        _, out = self.choose(persist=False, format="standard_short", target=80)
+        self.assertIn("outside Standard Short", out)
+
+    def test_aspect_mismatch_warns_and_explicit_aspect_is_kept(self):
+        (self.clip / "plan.json").write_text(json.dumps({"beats": []}))
+        _, out = self.choose(persist=False, format="long_form")
+        self.assertIn('add "aspect": "16:9"', out)
+        (self.clip / "plan.json").write_text(json.dumps({"beats": [], "aspect": "9:16"}))
+        _, out = self.choose(persist=False, format="long_form")
+        self.assertIn("which is kept", out)
+        self.assertEqual(json.loads((self.clip / "plan.json").read_text())["aspect"], "9:16")
+        (self.clip / "plan.json").write_text(json.dumps({"beats": [], "aspect": "16:9"}))
+        self.assertIsNone(formats.aspect_warning(self.clip, "long_form"))
+
+
+class ProductionVoicePolicyReview(unittest.TestCase):
+    """Review item 4: Edge stays preview-only; Google AI Studio, Fish Audio and ElevenLabs need recorded evidence."""
+
+    def setUp(self):
+        self.man = P.Manifest()
+        self.clip = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(__import__("shutil").rmtree, self.clip, True)
+        (self.clip / "audio").mkdir()
+
+    def imported(self, provider):
+        import make_voice
+        src = self.clip / "download.wav"
+        src.write_bytes(b"RIFFvoice")
+        make_voice.register_import(provider, str(src), str(self.clip / "audio"), "v1")
+        return make_voice
+
+    def test_providers_follow_one_policy(self):
+        for pid in ("voice-provider-google-ai-studio", "voice-provider-fish-audio", "voice-provider-elevenlabs"):
+            self.assertEqual(self.man.by_id[pid]["commercial_usage_status"], P.CONDITIONAL, pid)
+            self.assertFalse(self.man.usable(self.man.by_id[pid]))
+        self.assertFalse(self.man.usable(self.man.by_id["voice-provider-edge"]))
+
+    def test_an_import_without_evidence_is_blocked(self):
+        for provider in ("google-ai-studio", "fish-audio", "elevenlabs"):
+            self.imported(provider)
+            self.assertIn("needs usage evidence", P.check_voice(self.man, self.clip), provider)
+
+    def test_recorded_evidence_lets_an_import_pass_and_tampering_fails(self):
+        mv = self.imported("fish-audio")
+        proof = self.clip / "plan.pdf"
+        proof.write_bytes(b"%PDF plan page")
+        mv.attach_usage_evidence(str(self.clip / "audio"), "Plus, monthly", str(proof), "provider terms page")
+        self.assertIsNone(P.check_voice(self.man, self.clip))
+        (self.clip / "audio" / "usage_evidence" / "plan.pdf").write_bytes(b"%PDF edited")
+        self.assertIn("changed after it was recorded", P.check_voice(self.man, self.clip))
+
+    def test_evidence_needs_a_plan_and_a_file(self):
+        mv = self.imported("google-ai-studio")
+        with self.assertRaises(ValueError):
+            mv.attach_usage_evidence(str(self.clip / "audio"), "", str(self.clip / "download.wav"))
+        with self.assertRaises(ValueError):
+            mv.attach_usage_evidence(str(self.clip / "audio"), "Pro", str(self.clip / "missing.pdf"))
+
+    def test_edge_preview_voice_is_never_commercial(self):
+        raw = self.clip / "audio" / "vo_raw.mp3"
+        raw.write_bytes(b"ID3edge")
+        (self.clip / "audio" / "voice_provenance.json").write_text(json.dumps({"provider": "edge", "sha256": P.sha256_file(raw)}))
+        self.assertIn("edge", P.check_voice(self.man, self.clip))
 
 
 if __name__ == "__main__":

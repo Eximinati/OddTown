@@ -322,7 +322,29 @@ def check_set(man, set_name):
 
 
 VOICE_PROVIDERS = {"edge": "voice-provider-edge", "kokoro": "voice-provider-kokoro",
-                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied", "google-ai-studio": "voice-provider-google-ai-studio"}
+                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied",
+                   "google-ai-studio": "voice-provider-google-ai-studio", "fish-audio": "voice-provider-fish-audio"}
+CONDITIONAL = "conditional-on-usage-evidence"     # production imports: usable only with a recorded plan + saved evidence
+
+
+def usage_evidence_problem(audio_dir, rec):
+    """None when an imported production voice carries the user's record of the plan it was made under and a saved,
+    unchanged copy of the evidence (audio_tools/make_voice.py attach_usage_evidence), else why not. Code checks that the
+    record exists and is intact; whether the terms allow commercial use is the user's judgement, written in that record."""
+    ev = rec.get("usage_evidence")
+    fix = ("record the plan and a saved copy of its terms: python audio_tools/make_voice.py <clip> --attach-evidence "
+           "<file> --plan \"<plan>\" --terms \"<where the terms are>\"")
+    if not isinstance(ev, dict):
+        return "voice provider %r needs usage evidence before commercial use; %s" % (rec.get("provider"), fix)
+    if ev.get("recorded_by") != "user" or not isinstance(ev.get("plan"), str) or len(ev["plan"].strip()) < 3:
+        return "the usage evidence record names no provider plan; " + fix
+    rel = str(ev.get("evidence_file", ""))
+    path = (Path(audio_dir) / rel).resolve()
+    if not rel or Path(audio_dir).resolve() not in path.parents or not path.is_file():
+        return "the usage evidence file %r is missing from the clip's audio folder; %s" % (rel, fix)
+    if sha256_file(path) != ev.get("evidence_sha256"):
+        return "the usage evidence file changed after it was recorded; " + fix
+    return None
 
 
 def check_voice(man, clip):
@@ -362,6 +384,10 @@ def check_voice(man, clip):
                 return bad_stmt
         except ImportError:
             pass
+    elif entry.get("commercial_usage_status") == CONDITIONAL:
+        why = usage_evidence_problem(audio, rec)
+        if why:
+            return why
     elif not man.usable(entry):
         return "voice provider %r is %s: %s" % (rec.get("provider"), entry.get("commercial_usage_status"),
                                                entry.get("license_evidence"))
