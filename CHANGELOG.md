@@ -12,7 +12,9 @@
 - Renderer selection (`renderer_choice.backend`): Three.js projects preview with Three.js, Blender with Blender; Three.js finals
   are blocked; Blender segment cache keys are unchanged.
 - `tools/phase2_benchmark.py` and `docs/PHASE2_PC_RUN.md`: the owner-budgeted export and the 114-frame comparison, run on the owner's PC.
-  No Three.js frame has been inspected yet.
+  Fixes from the owner's PC runs: favicon 404 (capture), metal lit by a world environment (fix1), a shadow box covering the
+  whole view with soft VSM shadows and a measured brightness match (fix2), and the pizza-box light flash and floor ring drawn
+  from the bake with calibration leaving out effect frames (fix3).
 
 ## Phase 1B — shared render foundation (unreleased, draft PR)
 

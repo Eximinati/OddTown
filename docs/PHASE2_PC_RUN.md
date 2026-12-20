@@ -184,3 +184,43 @@ python tools\phase2_benchmark.py compare --threejs-run fix2
 `render_threejs_fix2.json` has a `shadow` entry with the box half-size and blur radius actually used. Report whether the
 floor shadows are smooth and cover the foreground, and give the brightness median ratio before (fix1) and after (fix2), where
 1.0 means equal. Budget and stops are unchanged.
+
+## 9. Three.js rerun `fix3`: pizza-box flash and ring, brightness without effect frames (authorized 2026-12-20)
+
+Fix2's floor shadows were smooth and reached the foreground. Three.js came out about 9% darker than Blender (median ratio
+1.100), because the exposure was measured on fix1's lighting and over every frame, and frames 74-90 were up to 2.6x darker
+because the pizza box's light flash was not drawn. The commit `PHASE2_FIX3_COMMIT` (in the report and PR #4):
+- draws the `light_pulse` as a real point light and the `shockwave` as a glowing floor ring, with the power, size and glow
+  of every frame computed in Python with the curves of `bounce/render/fx.py`;
+- has `calibrate` and `compare` leave out frames with any picture effect on screen (`threejs_scene.effect_frames`), so an
+  effect's light never moves the room's exposure, and report those frames separately;
+- keeps each frame's shadow box and blur radius in `render_threejs_<run>.json` (fix2's record dropped them);
+- tracks `renderers/threejs/calibration/bright_everyday.json` in git (0.7037, from fix2's all-frame median); step 2 below
+  measures it again without the effect frames and replaces it.
+
+Don't rerun `machine`, `bake`, `install`, `export` or any Blender step.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase2-threejs-renderer
+git rev-parse eximinati/phase2-threejs-renderer           # must print PHASE2_FIX3_COMMIT; stop if not
+# the untracked file from fix2's calibrate is now tracked: keep a copy, then let git check the commit out
+Move-Item renderers\threejs\calibration\bright_everyday.json out\phase2\bright_everyday_from_fix1.json
+git checkout --detach PHASE2_FIX3_COMMIT
+git rev-parse HEAD                                        # must print PHASE2_FIX3_COMMIT
+python tools\phase2_benchmark.py calibrate --threejs-run fix2 # step 2: re-measures from fix2's frames, effect frames left out
+python tools\phase2_benchmark.py render threejs --run fix3 --frames 1-3
+```
+
+Look at `out\phase2\threejs_fix3\frames\0001.png` to `0003.png`. If they are good:
+
+```powershell
+python tools\phase2_benchmark.py render threejs --run fix3 --frames 4-114
+python tools\phase2_benchmark.py compare --threejs-run fix3
+```
+
+Look at frames 74 to 90: a warm flash should light the box and the wall behind it, and a pale ring should spread over the
+floor under the box and fade. `compare` prints three brightness lines: all frames, no effect on screen (should be close to
+1.0) and effect on screen. Send back `renderers\threejs\calibration\bright_everyday.json` (the file to commit),
+`out\phase2\calibration_threejs_fix2.json`, `results_fix3.json`, `render_threejs_fix3.json` (each frame now has a `shadow`
+entry) and `compare_fix3\frame_*.png`, plus frame 80 from both renderers. Budget and stops are unchanged.

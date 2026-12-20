@@ -1,4 +1,6 @@
 """Phase 2: GLB asset contract, the three.js scene data, renderer selection. Pure Python: no Blender, no browser."""
+import argparse
+import io
 import json
 import math
 import os
@@ -10,6 +12,7 @@ import sys
 import tempfile
 import types
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -192,14 +195,17 @@ class SceneData(unittest.TestCase):
             threejs_scene.build(self.v2, "540x960", assets=assets)
         s = threejs_scene.build(self.v2, "540x960", allow_missing=True, assets=assets)
         text = "\n".join(s["missing"])
-        for words in ("glyph_burst", "light_pulse", "shockwave", "held item chalk", "depth of field"):
+        for words in ("glyph_burst", "held item chalk", "depth of field", "bloom"):
             self.assertIn(words, text)
-        self.assertNotIn("pizza", text)
+        for drawn in ("pizza", "light_pulse", "shockwave"):
+            self.assertNotIn(drawn, text)
+        self.assertEqual([e["kind"] for e in s["effects"]], ["light_pulse", "shockwave"])
+        self.assertEqual(s["effect_frames"], threejs_scene.effect_frames(self.v2))
         self.assertEqual((s["frame_count"], len(s["frames"]), s["width"], s["height"]), (114, 114, 540, 960))
         self.assertEqual(s["frames"][0]["camera"]["view_offset"],
                          [round(v, 4) for v in bake_v2.threejs_view_offset(s["frames"][0]["camera"]["shift"], 540, 960)])
         self.assertEqual(s["set"]["groups"], [["wall_a"], ["desk"]])
-        self.assertEqual((s["version"], s["shadow_map"]), (3, threejs_scene.SHADOW_MAP))
+        self.assertEqual((s["version"], s["shadow_map"]), (4, threejs_scene.SHADOW_MAP))
         self.assertEqual(set(s["frames"][0]["shadow"]), {"center", "half", "radius"})
         self.assertIn(s["set"]["exposure_scale"], (1.0,) + tuple(
             [threejs_scene.calibration_for("bright_everyday")[0]]))
@@ -238,6 +244,71 @@ class SceneData(unittest.TestCase):
             self.assertLessEqual(abs(sum((p - c) * a for p, c, a in zip(floor, f80["center"], axis))), f80["half"])
         self.assertEqual(threejs_scene.shadow_boxes(self.v2["frames"], None, 540, 960), [None] * 114)
 
+    def test_the_pizza_box_light_flash_and_floor_ring_follow_the_blender_effect_code(self):
+        fx_src = (ROOT / "bounce" / "render" / "fx.py").read_text(encoding="utf-8")
+        for kind, dur in threejs_scene.FX_DEFAULT_DUR.items():             # same default lengths as the Blender code
+            body = fx_src[fx_src.index("def %s(e, fps" % kind):][:800]
+            self.assertIn("fps, %s)" % dur, body, kind)
+        light, ring = threejs_scene.effect_tracks(self.v2)
+        # light_pulse at 2.98 s, 24 fps: first key frame 73, rise 3 frames, 22 frames long, peak 1400 W
+        self.assertEqual((light["kind"], len(light["energy"])), ("light_pulse", 114))
+        e = {n: light["energy"][n - 1] for n in range(1, 115)}
+        self.assertEqual((e[71], e[72], e[73]), (0.0, 0.0, 0.0))
+        self.assertAlmostEqual(e[74], 1400 / 3, places=3)
+        self.assertAlmostEqual(e[76], 1400.0, places=3)
+        self.assertTrue(e[76] > e[85] > e[94] > 0.0)
+        self.assertEqual((e[95], e[96], e[114]), (0.0, 0.0, 0.0))
+        self.assertEqual(light["position"], [8.0, 2.8, 4.4])                 # Blender (8, -4.4, 2.8) in three.js axes
+        # shockwave: visible frames 73-90, grows to radius 5.5 while its glow falls from 2.5 to 0
+        r = {n: ring["ring"][n - 1] for n in range(1, 115)}
+        self.assertEqual([n for n in r if r[n]], list(range(73, 91)))
+        self.assertEqual(r[73], [0.05, 2.5])
+        self.assertEqual(r[90], [5.5, 0.0])
+        self.assertEqual(ring["position"], [8.0, 0.07, 4.4])
+        self.assertEqual(ring["inner"], 0.86)
+
+    def test_calibration_leaves_out_frames_with_an_effect_on_screen(self):
+        frames = threejs_scene.effect_frames(self.v2)
+        self.assertTrue(set(range(73, 91)) <= set(frames))                  # the pizza-box flash and ring
+        self.assertTrue(set(range(11, 37)) <= set(frames))                  # the chalk glyph burst
+        for plain in (1, 5, 50, 60, 105, 114):
+            self.assertNotIn(plain, frames)
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase2_benchmark as pb
+        from PIL import Image
+        out, root = self.tmp / "out", self.tmp / "repo"
+        for d in ("blender", "threejs_t"):
+            (out / d / "frames").mkdir(parents=True)
+        for n in range(1, 115):                                             # Blender 2x brighter in effect frames only
+            Image.new("RGB", (4, 4), (188,) * 3 if n in frames else (137,) * 3).save(out / "blender" / "frames" / ("%04d.png" % n))
+            Image.new("RGB", (4, 4), (137,) * 3).save(out / "threejs_t" / "frames" / ("%04d.png" % n))
+        (out / "bake.v2.json").write_text(json.dumps(self.v2), encoding="utf-8")
+        (out / "render_threejs_t.json").write_text(json.dumps(dict(runs=[dict(scene_exposure_scale=0.64)])))
+        with mock.patch.object(pb, "OUT", out), mock.patch.object(pb, "ROOT", root), \
+                mock.patch.object(pb, "git_head", lambda: "abc"), redirect_stdout(io.StringIO()):
+            b = pb.brightness("threejs_t")
+            pb.cmd_calibrate(argparse.Namespace(threejs_run="t"))
+        self.assertGreater(b["median_ratio"], b["plain"]["median_ratio"])   # all frames: pulled up by the effects
+        self.assertAlmostEqual(b["effect"]["median_ratio"], 2.0, delta=0.05)
+        self.assertEqual((b["plain"]["count"], b["plain"]["median_ratio"]), (114 - len(frames), 1.0))
+        cal = json.loads((root / threejs_scene.CALIBRATION_DIR / "bright_everyday.json").read_text(encoding="utf-8"))
+        self.assertEqual(cal["exposure_scale"], 0.64)                       # the effect frames did not move it
+        self.assertEqual(cal["measured"]["excluded_effect_frames"], len(frames))
+
+    def test_the_benchmark_keeps_each_frames_shadow_record(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase2_benchmark as pb
+        folder = self.tmp / "threejs_x" / "frames"
+        folder.mkdir(parents=True)
+        sh = dict(half=9.5, radius=3.2)
+
+        def draw(*a, report=None, **k):
+            report.write_text(json.dumps(dict(ok=True, completed=1, frames=[dict(n=1, render_ms=9.0, wall_ms=90.0, calls=40,
+                                                                            triangles=1000, heap_mb=50.0, shadow=sh)])))
+        with mock.patch("bounce.tools.threejs_render.draw", draw):
+            rec = pb._render_threejs(folder, 1, 1, 60, "msedge")
+        self.assertEqual(rec["per_frame"][0]["shadow"], sh)
+
     def test_brightness_calibration_is_measured_never_guessed(self):
         root = self.tmp / "repo"
         self.assertEqual(threejs_scene.calibration_for("bright_everyday", root), (1.0, None))
@@ -264,7 +335,8 @@ class SceneData(unittest.TestCase):
         self.assertIn("scene.environment = pmrem.fromScene(envScene).texture", js)
         self.assertNotIn("new THREE.AmbientLight", js)                     # the environment replaces it (no double light)
         self.assertIn("THREE.VSMShadowMap", js)
-        for words in ("f.shadow.half", "sun.shadow.radius = f.shadow.radius", "data.set.exposure_scale", "data.version !== 3"):
+        for words in ("f.shadow.half", "sun.shadow.radius = f.shadow.radius", "data.set.exposure_scale", "data.version !== 4",
+                      "e.energy[i] / (4 * Math.PI)", "new THREE.RingGeometry(e.inner, 1, 48, 1)", "e.show(i)"):
             self.assertIn(words, js)
 
     def test_hidden_walls_follow_the_camera(self):

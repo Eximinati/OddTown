@@ -38,6 +38,7 @@ GOLDEN = ROOT / "tests" / "fixtures" / "bake_v2" / "blackboard_1b_seg0.v2.json"
 RES, SAMPLES, FPS, COUNT = "540x960", 8, 24, 114
 BUDGET_S, MIN_FREE_GB = 30 * 60, 1.5
 COMPARE_FRAMES = (1, 40, 80, 114)
+MIN_PLAIN_FRAMES = 24                       # one second of frames with no effect on screen, at least, to calibrate
 RENDERER_DIR = ROOT / "renderers" / "threejs"
 
 
@@ -310,7 +311,8 @@ def _render_threejs(folder, first, last, budget, browser):
                 scene_exposure_scale=_scene_scale(folder),
                 min_free_ram_gb=min(low, rep.get("min_free_ram_gb", low)), node_rss_peak_mb=rep.get("node_rss_peak_mb"),
                 per_frame=[dict(n=f["n"], render_ms=f["render_ms"], wall_ms=f["wall_ms"], calls=f["calls"],
-                                triangles=f["triangles"], heap_mb=f["heap_mb"]) for f in rep.get("frames", [])],
+                                triangles=f["triangles"], heap_mb=f["heap_mb"], shadow=f.get("shadow"))
+                           for f in rep.get("frames", [])],
                 max_minutes=budget / 60)
 
 
@@ -323,17 +325,35 @@ def linear_luminance(path):
     return float((lin @ np.array([0.2126, 0.7152, 0.0722])).mean())
 
 
-def brightness(three_dir):
-    """Per frame: Blender's and three.js's mean linear luminance and their ratio; None where a frame is missing."""
+def _effect_frames():
+    """Frames where a picture effect lights or covers the image (threejs_scene.effect_frames), from the benchmark bake."""
+    sys.path.insert(0, str(ROOT / "bounce" / "core"))
+    import threejs_scene
+    bake = OUT / "bake.v2.json"
+    return set(threejs_scene.effect_frames(json.loads(bake.read_text(encoding="utf-8")))) if bake.is_file() else set()
+
+
+def _quantiles(ratios):
+    ratios = sorted(r for r in ratios if r)
+    q = lambda p: ratios[min(len(ratios) - 1, int(p * (len(ratios) - 1)))] if ratios else None   # noqa: E731
+    return dict(count=len(ratios), median_ratio=q(0.5), p10_ratio=q(0.1), p90_ratio=q(0.9))
+
+
+def brightness(three_dir, effect=None):
+    """Per frame: Blender's and three.js's mean linear luminance, their ratio and whether a picture effect is on screen.
+    The summary covers every frame; `plain` covers only frames without an effect (what calibration uses)."""
+    effect = _effect_frames() if effect is None else set(effect)
     rows = []
     for n in range(1, COUNT + 1):
         b, t = OUT / "blender" / "frames" / ("%04d.png" % n), OUT / three_dir / "frames" / ("%04d.png" % n)
         if b.is_file() and t.is_file():
             lb, lt = linear_luminance(b), linear_luminance(t)
-            rows.append(dict(n=n, blender=round(lb, 5), threejs=round(lt, 5), ratio=round(lb / lt, 4) if lt else None))
-    ratios = sorted(r["ratio"] for r in rows if r["ratio"])
-    q = lambda p: ratios[min(len(ratios) - 1, int(p * (len(ratios) - 1)))] if ratios else None   # noqa: E731
-    return dict(frames=rows, count=len(rows), median_ratio=q(0.5), p10_ratio=q(0.1), p90_ratio=q(0.9))
+            rows.append(dict(n=n, blender=round(lb, 5), threejs=round(lt, 5), ratio=round(lb / lt, 4) if lt else None,
+                             effect=n in effect))
+    res = dict(frames=rows, **_quantiles(r["ratio"] for r in rows))
+    res["plain"] = _quantiles(r["ratio"] for r in rows if not r["effect"])
+    res["effect"] = dict(_quantiles(r["ratio"] for r in rows if r["effect"]), frames=sorted(effect))
+    return res
 
 
 def cmd_calibrate(a):
@@ -346,21 +366,26 @@ def cmd_calibrate(a):
     b = brightness(three)
     if b["count"] != COUNT:
         sys.exit("calibration needs all %d frames from both renderers; found %d pairs" % (COUNT, b["count"]))
+    plain = b["plain"]
+    if plain["count"] < MIN_PLAIN_FRAMES:
+        sys.exit("only %d of %d frames have no effect on screen; calibration needs %d" % (plain["count"], COUNT,
+                                                                                           MIN_PLAIN_FRAMES))
     used = ((rec.get("runs") or [{}])[-1].get("scene_exposure_scale") or 1.0)
-    scale = round(b["median_ratio"] * used, 4)                       # relative to the scale that run already used
+    scale = round(plain["median_ratio"] * used, 4)                   # relative to the scale that run already used
     if not 0.5 <= scale <= 2.0:
         sys.exit("measured exposure scale %.3f is outside 0.5-2.0: a lighting bug, not a calibration" % scale)
     preset = json.loads((OUT / "bake.v2.json").read_text(encoding="utf-8"))["scene"]["lighting"]
     cal = dict(schema="oddtown.threejs_calibration/1", lighting=preset, exposure_scale=scale,
                measured=dict(when=time.strftime("%Y-%m-%d"), commit=git_head(), against="Blender 3.6 preview, blackboard_1b seg 0",
-                             threejs_run=three, frames=COUNT, median_ratio=b["median_ratio"], p10_ratio=b["p10_ratio"],
-                             p90_ratio=b["p90_ratio"], scale_in_that_run=used))
+                             threejs_run=three, frames=plain["count"], excluded_effect_frames=len(b["effect"]["frames"]),
+                             median_ratio=plain["median_ratio"], p10_ratio=plain["p10_ratio"],
+                             p90_ratio=plain["p90_ratio"], scale_in_that_run=used))
     path = ROOT / "renderers" / "threejs" / "calibration" / ("%s.json" % preset)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cal, indent=1) + "\n", encoding="utf-8")
     save("calibration_%s.json" % three, dict(cal, brightness=b))
-    print("exposure scale %.4f for %s (median Blender/three.js linear luminance %.4f over %d frames) -> %s"
-          % (scale, preset, b["median_ratio"], COUNT, path.relative_to(ROOT)))
+    print("exposure scale %.4f for %s (median Blender/three.js linear luminance %.4f over the %d frames with no effect "
+          "on screen) -> %s" % (scale, preset, plain["median_ratio"], plain["count"], path.relative_to(ROOT)))
 
 
 def _scene_scale(folder):
@@ -412,9 +437,10 @@ def cmd_compare(a):
             res["videos"][r] = "not encoded: %d of %d frames" % (len(list(folder.glob("*.png"))), COUNT)
     res["brightness"] = brightness(three)
     bt = res["brightness"]
-    if bt["count"]:
-        print("mean brightness Blender/three.js (linear): median %.3f, p10 %.3f, p90 %.3f over %d frames (1.0 = equal)"
-              % (bt["median_ratio"], bt["p10_ratio"], bt["p90_ratio"], bt["count"]))
+    for label, part in (("all frames", bt), ("no effect on screen", bt["plain"]), ("effect on screen", bt["effect"])):
+        if part["count"]:
+            print("mean brightness Blender/three.js (linear), %s: median %.3f, p10 %.3f, p90 %.3f over %d frames "
+                  "(1.0 = equal)" % (label, part["median_ratio"], part["p10_ratio"], part["p90_ratio"], part["count"]))
     save("results%s.json" % ("_" + a.threejs_run if a.threejs_run else ""), res)
     print(json.dumps(dict(frames=res["frames"], videos=res["videos"]), indent=1))
 

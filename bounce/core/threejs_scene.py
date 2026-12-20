@@ -8,7 +8,9 @@ file the player reads once; frame N is drawn by setting the values stored for N 
 Per frame: actors (bake_v2.threejs_frame: positions, Y-up quaternions, visibility, face picture), the camera (quaternion,
 vertical fov, lens shift as a setViewOffset in pixels), which wall groups are cut away and which occluding props are hidden
 (the same rules as bounce/render/sets.py, reimplemented here because sets.py needs Blender; tests compare the two), the
-pizza-box path (Blender keys, linear between them), and how many chalk letters are written.
+pizza-box path (Blender keys, linear between them), how many chalk letters are written, and the per-frame values of the
+two drawn effects (light_pulse: the flash light's power; shockwave: the floor ring's size and glow), computed with the same
+timing and curves as bounce/render/fx.py.
 
 Features the three.js renderer does not draw yet are listed under "missing". Without --allow-missing the build stops
 and names them: a preview never silently loses something the story asked for.
@@ -29,7 +31,11 @@ SCHEMA = "oddtown.threejs_scene"
 SUPPORTED_RIGS = {"R6-6joint"}
 SUPPORTED_SETS = {"classroom"}
 SUPPORTED_PROPS = {"pizza_box"}
-SUPPORTED_EFFECTS = {"sfx"}                 # sound only: handled by the existing post step, nothing to draw
+SUPPORTED_EFFECTS = {"sfx", "light_pulse", "shockwave"}   # sfx is sound only (post step); the other two are drawn
+# Default durations (s) of the picture effects in bounce/render/fx.py, for the frames each one touches.
+FX_DEFAULT_DUR = {"glow": 1.0, "shockwave": 0.7, "motes": 1.2, "glyph_burst": 1.1, "light_pulse": 0.9, "clock": 0.6}
+RING_PEAK = 2.5                            # fx.RING_PEAK
+RING_INNER = 0.86                          # fx.shockwave ring, inner/outer radius before scaling
 
 
 class SceneError(ValueError):
@@ -240,6 +246,83 @@ def shadow_boxes(frames, sun, width, height, map_size=SHADOW_MAP):
     return out
 
 
+# ------------------------------------------------------------------ effects (copied from bounce/render/fx.py)
+
+
+def _ease(u, curve="out"):
+    u = max(0.0, min(1.0, u))
+    if curve == "in":
+        return u * u
+    if curve == "inout":
+        return u * u * (3 - 2 * u)
+    return 1 - (1 - u) ** 3
+
+
+def _fx_timeline(e, fps, default):
+    f0 = int(round(e["t"] * fps)) + 1
+    return f0, max(2, int(round(e.get("dur", default) * fps)))
+
+
+def effect_frames(v2, pad=2):
+    """1-based frames where any picture effect (drawn or not) changes the image, padded by `pad` frames each side.
+    Brightness calibration leaves these out: an effect's light is the effect, not the room's exposure."""
+    fps, count = v2["timing"]["fps"], len(v2["frames"])
+    out = set()
+    for e in v2["effects"]:
+        if e["kind"] == "sfx":
+            continue
+        f0, n = _fx_timeline(e, fps, FX_DEFAULT_DUR.get(e["kind"], 1.5))
+        out.update(f for f in range(f0 - 1 - pad, f0 + n + 1 + pad) if 1 <= f <= count)
+    return sorted(out)
+
+
+def _floor_ring(e):
+    return e.get("plane") != "billboard"
+
+
+def effect_tracks(v2):
+    """-> drawn effects with one value per frame. light_pulse: power in Blender watts (fx.light_pulse's keys at every
+    frame); shockwave: [ring scale, emission strength] or None while hidden (fx.shockwave and sets._key_life)."""
+    fps, count = v2["timing"]["fps"], len(v2["frames"])
+    out = []
+    for e in v2["effects"]:
+        k = e["kind"]
+        x, y, z = e.get("pos", (0, 0, 2))
+        if k == "light_pulse":
+            f0, n = _fx_timeline(e, fps, 0.9)
+            peak = e.get("peak", 600.0) * e.get("intensity", 1.0)
+            rise = max(1, int(round(e.get("rise", 0.12) * fps)))
+            vals = []
+            for f in range(1, count + 1):
+                i = f - f0
+                if i < -1 or i > n + 1:
+                    v = 0.0
+                elif i <= n:
+                    v = min(1.0, max(0, i) / rise) if i < rise else 1 - _ease((i - rise) / max(1, n - rise), "inout")
+                else:
+                    v = 0.0
+                vals.append(round(peak * max(0.0, v), 4))
+            out.append(dict(kind=k, id=e.get("id", ""), color=e.get("color", "#ffd9a0"),
+                            position=[round(c, 6) for c in bake_v2.to_threejs_vec((x, y, z))], shadow=bool(e.get("shadow")),
+                            energy=vals))
+        elif k == "shockwave" and _floor_ring(e):
+            f0, n = _fx_timeline(e, fps, 0.7)
+            rad = e.get("radius", 4.0) * e.get("scale", 1.0)
+            vals = []
+            for f in range(1, count + 1):
+                i = f - f0
+                if 0 <= i <= n:
+                    u = i / n
+                    vals.append([round(max(0.05, rad * _ease(u, "out")), 5),
+                                 round((1 - u) ** 1.6 * RING_PEAK * e.get("intensity", 1.0), 5)])
+                else:
+                    vals.append(None)
+            out.append(dict(kind=k, id=e.get("id", ""), color=e.get("color", "#fff1c8"), inner=RING_INNER,
+                            position=[round(c, 6) for c in bake_v2.to_threejs_vec((x, y, e.get("floor", 0.07)))],
+                            ring=vals))
+    return out
+
+
 CALIBRATION_DIR = "renderers/threejs/calibration"
 
 
@@ -269,7 +352,9 @@ def missing_features(v2):
     if v2["scene"]["set"] not in SUPPORTED_SETS:
         m.append("set %s has no GLB export yet" % v2["scene"]["set"])
     for e in v2["effects"]:
-        if e["kind"] not in SUPPORTED_EFFECTS:
+        if e["kind"] == "shockwave" and not _floor_ring(e):
+            m.append("effect shockwave at %.2f s (%s): the camera-facing ring is not drawn" % (e["t"], e.get("id", "")))
+        elif e["kind"] not in SUPPORTED_EFFECTS:
             m.append("effect %s at %.2f s (%s) is not drawn" % (e["kind"], e["t"], e.get("id", "")))
     for p in v2["props"]:
         if p.get("kind") == "lib" and p.get("prop") not in SUPPORTED_PROPS:
@@ -287,6 +372,7 @@ def missing_features(v2):
                 if st.get(k):
                     m.append("actor %s: %s is not drawn" % (n, k))
     m.append("depth of field and motion blur are not drawn (Blender preview uses blur 0 and auto depth of field)")
+    m.append("bloom (the soft halo Blender adds around very bright pixels) and the colour grade are not drawn")
     return m
 
 
@@ -351,12 +437,13 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
         f["hide"] = hides[i]
         f["shadow"] = boxes[i]
         frames.append(f)
-    return dict(schema=SCHEMA, version=3, width=w, height=h, fps=fps, frame_count=count, shadow_map=SHADOW_MAP,
+    return dict(schema=SCHEMA, version=4, width=w, height=h, fps=fps, frame_count=count, shadow_map=SHADOW_MAP,
                 source=v2.get("source", {}), characters=chars, textures=[t["ref"] for t in v2["textures"]],
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
                          lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
-                props=props, chalk=chalk, missing=missing, frames=frames)
+                props=props, chalk=chalk, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
+                frames=frames)
 
 
 def main(argv=None):

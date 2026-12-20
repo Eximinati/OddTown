@@ -1,0 +1,17 @@
+{
+ "schema": "oddtown.threejs_calibration/1",
+ "lighting": "bright_everyday",
+ "exposure_scale": 0.7037,
+ "measured": {
+  "when": "2026-12-20",
+  "commit": "98c85fe8aeeec0011fe449f9d2d1b02a9840bf3c",
+  "against": "Blender 3.6 preview, blackboard_1b seg 0",
+  "threejs_run": "threejs_fix2",
+  "frames": 114,
+  "median_ratio": 1.1,
+  "p10_ratio": 1.058,
+  "p90_ratio": 2.129,
+  "scale_in_that_run": 0.6397,
+  "note": "Measured on the owner's PC over all 114 fix2 frames, effect frames included. The fix3 run measures it again from the same fix2 frames with effect frames left out (calibrate --threejs-run fix2) and replaces this file."
+ }
+}

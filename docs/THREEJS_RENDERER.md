@@ -38,8 +38,11 @@ Edge or Chrome (`--browser msedge|chrome`), or Playwright's headless shell downl
 - Finals: blocked (`renderer_choice.backend`). A Blender reference preview needs `--blender-reference`, on the user's ask only.
 
 ## Limits (read before promising anything)
-No Three.js frame has been inspected yet. Missing: effects (`glyph_burst`, `light_pulse`, `shockwave` and the other fx kinds),
-held items, depth of field, motion blur, the look grade/bloom/haze, floating signs, jointed-10 rigs, other sets and props.
+Drawn effects: `light_pulse` (a point light whose power per frame is fx.py's curve) and the floor `shockwave` ring (scale and
+glow per frame); the values are computed in `threejs_scene.effect_tracks`. Missing: the other fx kinds (`glyph_burst` ...),
+camera-facing rings, held items, depth of field, motion blur, the look grade/bloom/haze, floating signs, jointed-10 rigs,
+other sets and props. Brightness: `renderers/threejs/calibration/<preset>.json` holds an exposure scale measured against
+Blender's frames by `tools/phase2_benchmark.py calibrate`, which leaves out frames with an effect on screen.
 Chalk writing uses Montserrat 800 on a canvas, where Blender uses a 3D text object. Material bump/noise detail is flattened.
 
 ## Adopted from open-3d-skills (MIT, commit abb53d2)

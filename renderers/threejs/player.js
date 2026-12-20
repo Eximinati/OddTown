@@ -1,7 +1,7 @@
 // OddTown three.js player: draws frame N of a scene file written by bounce/core/threejs_scene.py.
 //
 // No animation or story logic lives here. Every value (node quaternions, positions, visibility, face picture, camera,
-// lens shift, hidden walls, prop paths, chalk letters) was decided in Python and is only applied. There is no animation
+// lens shift, hidden walls, prop paths, chalk letters, effect light power and ring size) was decided in Python and is only applied. There is no animation
 // loop: a frame is drawn only when renderFrame(n) is called, so nothing can overwrite the frame being captured.
 //
 // URL: player.html?scene=<path from the repo root>&quality=preview|fast
@@ -29,7 +29,7 @@ async function main() {
   const sceneUrl = params.get('scene');
   if (!sceneUrl || sceneUrl.includes('..')) fail('missing or unsafe ?scene=');
   const data = await (await fetch(ROOT + sceneUrl)).json();
-  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 3) fail('unsupported scene file ' + data.schema + ' v' + data.version);
+  if (data.schema !== 'oddtown.threejs_scene' || data.version !== 4) fail('unsupported scene file ' + data.schema + ' v' + data.version);
   const W = data.width, H = data.height;
 
   const canvas = document.createElement('canvas');
@@ -123,6 +123,34 @@ async function main() {
   }
   const chalk = data.chalk.map((c) => makeChalk(scene, c));
 
+  // effects: light_pulse = a real point light (power per frame from Python), shockwave = a glowing ring on the floor.
+  // Both exist from frame 1 (power 0 / hidden) so no shader is compiled mid-render.
+  const effects = (data.effects || []).map((e) => {
+    if (e.kind === 'light_pulse') {                          // Blender point light watts -> candela: P / (4 pi)
+      const l = new THREE.PointLight(new THREE.Color(e.color), 0, 0, 2);
+      l.position.fromArray(e.position);
+      l.castShadow = false;
+      scene.add(l);
+      return { show(i) { l.intensity = e.energy[i] / (4 * Math.PI); } };
+    }
+    if (e.kind === 'shockwave') {                            // emission strength x colour, unlit, casts no shadow
+      const base = new THREE.Color(e.color);
+      const mat = new THREE.MeshBasicMaterial({ color: base.clone(), side: THREE.DoubleSide });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(e.inner, 1, 48, 1), mat);
+      ring.rotation.x = -Math.PI / 2;                        // Blender's ring lies in XY (floor); three.js floor is XZ
+      ring.position.fromArray(e.position);
+      ring.castShadow = false; ring.receiveShadow = false;
+      ring.visible = false;
+      scene.add(ring);
+      return { show(i) {
+        const v = e.ring[i];
+        ring.visible = !!v;
+        if (v) { ring.scale.setScalar(v[0]); mat.color.copy(base).multiplyScalar(v[1]); }
+      } };
+    }
+    fail('effect kind ' + e.kind + ' has no drawing code');
+  });
+
   const camera = new THREE.PerspectiveCamera(45, W / H, 0.1, 5000);
   scene.add(camera);
 
@@ -149,6 +177,7 @@ async function main() {
       p.holder.visible = s.visible;
     }
     for (const c of chalk) c.show(c.letters[i]);
+    for (const e of effects) e.show(i);
     if (sun && f.shadow) {                                   // shadow box decided in Python: fixed per shot, texel-snapped
       const c = new THREE.Vector3().fromArray(f.shadow.center);
       sun.target.position.copy(c);
