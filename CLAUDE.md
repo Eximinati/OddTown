@@ -1,7 +1,8 @@
 # Town Story Engine: read this first
 
-This folder makes vertical "In this town..." Roblox-style story Shorts (about 30-150 s): blocky characters in real
-Roblox clothing, bouncy animation, a cut every second or two, one-word captions and a narrator. Blender draws the
+This folder makes vertical Roblox-style story Shorts and long-form videos (romance first; length formats in
+`production/formats/lengths.json`, default Standard Short 40-60 s; "In this town..." is one option, not a rule): blocky characters in
+Roblox-like clothing, bouncy animation, a cut every second or two, one-word captions and a narrator. Blender draws the
 pictures; Python does everything else. It all runs on the user's own computer, free, except Claude itself.
 
 ## Who you are talking to

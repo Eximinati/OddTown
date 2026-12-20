@@ -89,7 +89,8 @@ class GentleGpu(unittest.TestCase):
 
         scene = os.path.join(ROOT, "bounce", "clips", "blackboard_s02", "story.py")
         with tempfile.TemporaryDirectory() as out, mock.patch.object(run.subprocess, "run", fake_blender), \
-                mock.patch.dict(os.environ, {"BOUNCE_GENTLE": "1", "SEG": "0"}):
+                mock.patch.object(run.settings, "blender_exe", lambda *a, **k: "blender"), \
+                mock.patch.dict(os.environ, {"BOUNCE_GENTLE": "1", "SEG": "0"}):   # Blender itself is faked: no install needed
             def go(resume, res="540x960"):
                 os.environ["BOUNCE_RESUME"] = resume
                 with mock.patch.object(sys, "argv", ["run.py", scene, "--sheet-only", "--res", res, "--out", out]), \

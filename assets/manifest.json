@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "studio": "Oddtown Studio",
-  "updated": "2026-12-14",
+  "updated": "2026-12-20",
   "assets": [
     {
       "asset_id": "upstream-town-story-engine",
@@ -97,7 +97,8 @@
       "modification_history": "Unmodified upstream bundle",
       "attribution": "Avatars: Roblox and the respective Roblox catalog creators (roblox.com)",
       "user_decision": "2026-12-16, user message: \"Update the style roblox for commercial use as we can just give credit and use it i confirmed it.\" Owner decision; no licence document was verified.",
-      "commercial_usage_status": "cleared-user-attested-credit"
+      "commercial_usage_status": "restricted-roblox-terms",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): Roblox is visual inspiration only, not a source of automatically permitted assets; legacy Roblox-origin avatars stay separate from the original commercial library and are diagnostic-only until a written licence is recorded. Supersedes the 2026-12-16 attestation kept above."
     },
     {
       "asset_id": "quaternius-animated-robot-candidate",
@@ -625,7 +626,8 @@
       "file_hash": "n/a-service",
       "local_path": "audio_tools/make_voice.py#edge",
       "modification_history": "none",
-      "commercial_usage_status": "blocked-unverified-rights"
+      "commercial_usage_status": "blocked-unverified-rights",
+      "phase0_policy": "2026-12-20 owner direction: Edge TTS is for previews and testing only; never commercial."
     },
     {
       "creator": "hexgrad (Kokoro-82M); kokoro-onnx by thewh1teagle",
@@ -656,7 +658,8 @@
       "file_hash": "n/a-service",
       "local_path": "audio_tools/make_voice.py#elevenlabs",
       "modification_history": "none",
-      "commercial_usage_status": "blocked-plan-terms-unrecorded"
+      "commercial_usage_status": "conditional-on-usage-evidence",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0 review): production voice imports are allowed only with the provider and the applicable usage evidence recorded per narration (voice_provenance.json usage_evidence: plan + saved copy of the terms). No provider or generated voice is approved automatically."
     },
     {
       "asset_id": "voice-provider-google-ai-studio",
@@ -671,7 +674,8 @@
       "local_path": "audio_tools/make_voice.py#google-ai-studio",
       "modification_history": "none",
       "user_decision": "2026-12-16: asked which narrator to use for the production render (commercial rights), the user answered: \"Use Google Ai studio.\"",
-      "commercial_usage_status": "cleared-user-attested-credit"
+      "commercial_usage_status": "conditional-on-usage-evidence",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0 review): production voice imports are allowed only with the provider and the applicable usage evidence recorded per narration (voice_provenance.json usage_evidence: plan + saved copy of the terms). No provider or generated voice is approved automatically."
     },
     {
       "asset_id": "music-phonk-m3FdDWZ36DI",
@@ -2640,8 +2644,9 @@
       "file_hash": "sha256:7b290b40840d0bb62bd3096848da665f36cf41502efc32242ac724dc46cd8b61",
       "local_path": "assets/music/suspense_bg1.mp3",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17, asked where bg1.mp3 came from: \"it's copyright free\". Not checked against a licence page; artist and source unknown."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17, asked where bg1.mp3 came from: \"it's copyright free\". Not checked against a licence page; artist and source unknown.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-bg1",
@@ -2655,8 +2660,9 @@
       "file_hash": "sha256:7b290b40840d0bb62bd3096848da665f36cf41502efc32242ac724dc46cd8b61",
       "local_path": "Sounds/background music/bg1.mp3",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-Ill_Be_The_One",
@@ -2670,8 +2676,9 @@
       "file_hash": "sha256:0410604284eef927d57aabdab89a7f15e00e3b3b9210eade4f4feb9b39c17aee",
       "local_path": "Sounds/background music/I'll Be The One.mp3",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-Ts_Pmo",
@@ -2685,8 +2692,9 @@
       "file_hash": "sha256:8d4e63d4dbf9650e0957a389d117c387a52b8a384b429df6432b68248d0fdeb6",
       "local_path": "Sounds/background music/Ts Pmo.mp3",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-break",
@@ -2700,8 +2708,9 @@
       "file_hash": "sha256:3283800de7159d7f553cda82be67ba827c45597a9fc0456d065b398aae47e689",
       "local_path": "Sounds/break.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-camera",
@@ -2715,8 +2724,9 @@
       "file_hash": "sha256:7521b89da4e83ab2261dc832c290c09b3ee1f0e318f2382f95515deb33a31001",
       "local_path": "Sounds/camera.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-click",
@@ -2730,8 +2740,9 @@
       "file_hash": "sha256:daaecfd0e2c89753db849df0801e68000e17cb647fd2036ff20b580bd73e75de",
       "local_path": "Sounds/click.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-drop",
@@ -2745,8 +2756,9 @@
       "file_hash": "sha256:41d5c2e479ac6b085913c88636a170495b8d3f86836e142c6c78dfaa50f17119",
       "local_path": "Sounds/drop.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-hit",
@@ -2760,8 +2772,9 @@
       "file_hash": "sha256:172bc1e0402702f87319ba8273b6768b476364a04248aeb8dbcd1a7c65c43798",
       "local_path": "Sounds/hit.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-pop",
@@ -2775,8 +2788,9 @@
       "file_hash": "sha256:eb534f97f5fdfe7300b94a32824815f779c2027f0cfe05d3a6522d28711bf430",
       "local_path": "Sounds/pop.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-snap",
@@ -2790,8 +2804,9 @@
       "file_hash": "sha256:080d22354f10fb1fa40f3ef6c39de45152abf2746d097e4368040648be09f5b5",
       "local_path": "Sounds/snap.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-ting",
@@ -2805,8 +2820,9 @@
       "file_hash": "sha256:c1de39cd344542c7263f19ef91fcc65fd1b4867d335c178726079ead236e1463",
       "local_path": "Sounds/ting.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-voice_ugh",
@@ -2820,8 +2836,9 @@
       "file_hash": "sha256:03900527cf52d76cf80dafc0391be9c471e5968dcb1acb6e36995627a7ec2c78",
       "local_path": "Sounds/voice_ugh.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-whoosh-1",
@@ -2835,8 +2852,9 @@
       "file_hash": "sha256:c4a34d42658098a143ee17e75e5c1fe576b5dad12bf1f17b4d9879f9ff090001",
       "local_path": "Sounds/whoosh-1.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-whoosh-2",
@@ -2850,8 +2868,9 @@
       "file_hash": "sha256:ef3171d43add0b7c016cf00dfe531f3ce635f61f4f4ef06e181f5912efb3294e",
       "local_path": "Sounds/whoosh-2.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
     },
     {
       "asset_id": "user-sound-whoosh-3",
@@ -2865,8 +2884,24 @@
       "file_hash": "sha256:6394c5ad8f07b149751cf96b8825539d458e2f3c22bd8bbbe60468d1edde5ed1",
       "local_path": "Sounds/whoosh-3.wav",
       "modification_history": "none",
-      "commercial_usage_status": "cleared-user-attested-credit",
-      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page."
+      "commercial_usage_status": "owner-supplied-verification-pending",
+      "user_decision": "2026-12-17: \"sounds folder is mine ansd non copyrighted.\" Not checked against a licence page.",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0): owner-supplied, described as non-copyright music by its source; kept and usable in diagnostic previews, commercial use waits for licence evidence (source page, licence text, artist) recorded in license_evidence."
+    },
+    {
+      "asset_id": "voice-provider-fish-audio",
+      "category": "voice-provider",
+      "creator": "Fish Audio",
+      "source_url": "https://fish.audio",
+      "license": "Provider terms; depend on the user's plan",
+      "license_evidence": "None recorded at the provider level. Each imported narration must carry its own usage evidence.",
+      "download_date": "",
+      "version": "1",
+      "file_hash": "n/a",
+      "local_path": "audio_tools/make_voice.py#register_import",
+      "modification_history": "none",
+      "commercial_usage_status": "conditional-on-usage-evidence",
+      "phase0_policy": "2026-12-20 owner direction (Phase 0 review): production voice imports are allowed only with the provider and the applicable usage evidence recorded per narration (voice_provenance.json usage_evidence: plan + saved copy of the terms). No provider or generated voice is approved automatically."
     }
   ]
 }

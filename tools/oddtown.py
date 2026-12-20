@@ -391,10 +391,14 @@ def build_index():
                    "character-head", "props", "character", "font"):
             add("manifest:" + e["asset_id"], cat, e.get("style", ""), [e["asset_id"], cat] + list(e.get("tags", [])), man.usable(e), status,
                 (e.get("license_evidence", "") or "")[:140], version=e.get("version"), generator=e.get("generator"))
+    status_file = ROOT / "assets" / "character_status.json"      # generated from the gate (tools/character_status.py)
+    per_style = read_json(status_file).get("styles", {}) if status_file.is_file() else {}
     for f in sorted(STYLES_DIR.glob("*.json")) if STYLES_DIR.is_dir() else []:
         s = read_json(f)
-        add("style:" + s["id"], "style", s["id"], [s["id"], s.get("name", ""), "style"], s.get("commercial_status") == "cleared-original",
-            s.get("implementation_status", ""), s.get("identity", "")[:140])
+        n = per_style.get(s["id"], {"cleared": 0, "total": 0})
+        add("style:" + s["id"], "style", s["id"], [s["id"], s.get("name", ""), "style"], n["cleared"] > 0,
+            "%s; %d of %d characters cleared" % (s.get("implementation_status", ""), n["cleared"], n["total"]),
+            s.get("identity", "")[:140])
     return recs
 
 

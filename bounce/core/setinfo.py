@@ -16,6 +16,7 @@ Indoor sets cut away any wall the camera is behind (render/sets.py cutaways), so
 """
 import json
 import os
+import re
 
 SETS = {
     "baseplate": dict(
@@ -73,12 +74,34 @@ def _load_setlib():
         return
     for f in os.listdir(SETLIB):
         if f.endswith(".json"):
-            d = json.load(open(os.path.join(SETLIB, f), encoding="utf8"))
+            with open(os.path.join(SETLIB, f), encoding="utf8") as fh:
+                d = json.load(fh)
             d["ambience"] = tuple(d["ambience"]) if d.get("ambience") else None
             d["lanes"] = [tuple(x) for x in d.get("lanes", [])]
             d["spots"] = [tuple(x) for x in d.get("spots", [])]
             d["regions"] = [(tuple(r[0]), r[1]) for r in d.get("regions", [])]
             SETS.setdefault(f[:-5], d)
+
+
+NAME = re.compile(r"^[a-z0-9_]+$")
+
+
+def known(name):
+    """True for a set the renderer can really build: a catalogue entry, a saved setlib set, or one of those + "_night"."""
+    if not isinstance(name, str) or not NAME.match(name):
+        return False
+    base = name[:-6] if name.endswith("_night") else name
+    return name in SETS or base in SETS or os.path.isfile(os.path.join(SETLIB, base + ".py"))
+
+
+def validate(name):
+    """-> name, or ValueError naming the known sets. A typo must not quietly render the empty baseplate (OT-ENV-10), and
+    a set name is never a path (it selects render/setlib/<name>.py, which is executed)."""
+    if known(name):
+        return name
+    if not isinstance(name, str) or not NAME.match(name):
+        raise ValueError("set name %r is not a plain set name (lowercase letters, digits and _ only)" % (name,))
+    raise ValueError("unknown set %r. Known sets: %s" % (name, ", ".join(sorted(SETS))))
 
 
 def get(name):

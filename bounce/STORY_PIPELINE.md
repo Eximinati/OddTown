@@ -460,7 +460,7 @@ settings.json, e.g. edge `es-MX-JorgeNeural`; dubs also need `pip install faster
     python make_video.py final <name>_es    # <name>_es/plan.json (a copy; the source stays as it was)
 
 Captions come from `captions.json` (the spoken language); `timings.json` keeps the source words so every `wN` still
-lands in its beat. Spanish runs ~15 % longer than English: expect the 1.25x speed cap.
+lands in its beat. Spanish runs ~15 % longer than English: the voice keeps its natural pace (set DUB_ALLOW_SPEED=1.05 to allow a small speed-up); the staging stretches instead.
 
 ## Movement and camera (rules: production/writing/motion_camera_pacing.md)
 

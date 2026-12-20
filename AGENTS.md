@@ -1,7 +1,7 @@
 # Oddtown Studio — Agent & Production Guidelines
 
 ## Mission & Character Style Priorities
-Produce original, high-quality, commercially monetizable 3D animated Shorts (about 66-120 s) and weekly episodes (5–10 min) on local hardware with zero paid API dependencies.
+Produce original, high-quality, commercially monetizable 3D animated Shorts and long-form episodes (every length: `production/formats/lengths.json`; default Standard Short, 40-60 s) on local hardware with zero paid API dependencies.
 
 ### Finalized Character Styles
 - **Style 01**: Blocky characters

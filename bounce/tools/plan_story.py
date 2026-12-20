@@ -153,9 +153,13 @@ def _norm(w):
 class Plan:
     def __init__(self, clip):
         self.clip = clip
-        self.p = json.load(open(os.path.join(clip, "plan.json"), encoding="utf8"))
+        with open(os.path.join(clip, "plan.json"), encoding="utf8") as f:
+            self.p = json.load(f)
         tp = os.path.join(clip, "timings.json")
-        self.tm = json.load(open(tp)) if os.path.exists(tp) else None
+        self.tm = None
+        if os.path.exists(tp):
+            with open(tp, encoding="utf8") as f:
+                self.tm = json.load(f)
         self._time_beats()
 
     def _time_beats(self):
@@ -616,6 +620,7 @@ def build_beat(plan, i):
     b = plan.p["beats"][i]
     f0, f1 = frames_of(b["_t0"], b["_t1"])
     T0 = f0 / FPS
+    setinfo.validate(b.get("set", "baseplate"))     # unknown or path-like set: stop here, not on the baseplate in Blender
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     if b.get("look"):
         S.look = b["look"]

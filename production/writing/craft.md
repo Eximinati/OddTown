@@ -1,4 +1,4 @@
-# Script craft for Shorts (66-120 s ≈ 200-360 spoken words at ~3 words/s)
+# Script craft for Shorts (length and word budget per format: `production/formats/lengths.json`)
 
 **Rule zero:** a user's own script is used word for word (`oddtown.py script lock`, `script check`). Suggestions go beside it, never into it.
 

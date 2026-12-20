@@ -19,6 +19,7 @@ Known limits: see docs/phase_2/commercial_gate.md.
 """
 import fnmatch
 import hashlib
+import re
 import json
 import os
 import sys
@@ -38,6 +39,14 @@ CODE_DIRS = ("bounce/", "blender/", "tools/", "audio_tools/", "docs/", "tests/")
 CODE_SUFFIX = {".py", ".md", ".txt"}
 PENDING_HASHES = ("pending-download", "pending", "")
 BLOCKING = ("restricted", "blocked", "candidate", "unverified")   # a specific entry with one of these beats any broad grant
+
+
+_WIN_ABS = re.compile(r"^(?:[A-Za-z]:[\\/]|\\\\[^\\])")
+
+
+def _foreign_absolute(path):
+    """True for a Windows drive or UNC path on a POSIX machine (pathlib treats it as relative there)."""
+    return os.name != "nt" and bool(_WIN_ABS.match(str(path)))
 
 
 def _blocking(entry):
@@ -74,6 +83,8 @@ class Manifest:
         self.by_id = {e["asset_id"]: e for e in self.entries}
 
     def rel(self, path):
+        if _foreign_absolute(path):                  # "C:/x" or a "\\\\server" share on Linux: never inside this checkout
+            return None
         try:
             return Path(path).resolve().relative_to(self.root).as_posix()
         except ValueError:
@@ -149,21 +160,90 @@ def under_review(man, path):
     return bool(stops) and all(e.get("commercial_usage_status") == "candidate-pending-review" for e in stops)
 
 
-def check_dirs(man, rels=("assets/sfx", "assets/fonts", "assets/style02/posters", "assets/style02/wardrobe",
-                          "assets/style02/outfits", "assets/style02/cast",
-                          "assets/style01/cast", "assets/style03/cast", "assets/style04/cast",
-                          "assets/style05/cast", "assets/style06/cast", "assets/style07/cast")):
-    """Every file in these folders (a new or swapped file is caught whether or not the render uses it today)."""
-    out = []
+SHARED_DIRS = ("assets/sfx", "assets/fonts")         # read by every render (mixer, captions): always enforced
+SCOPED_DIRS = ("assets/style02/posters", "assets/style02/wardrobe", "assets/style02/outfits", "assets/style02/cast",
+               "assets/style01/cast", "assets/style03/cast", "assets/style04/cast",
+               "assets/style05/cast", "assets/style06/cast", "assets/style07/cast")
+
+
+def check_dirs(man, rels=SHARED_DIRS + SCOPED_DIRS, used=None):
+    """Every file in these folders (a new or swapped file is caught whether or not the render uses it today).
+
+    used=None keeps the old behaviour (every problem returned as a list). With used=ClipUse(...) the result is
+    (problems, warnings): a problem in a shared folder, in a file the clip depends on, or in a file no manifest entry
+    claims blocks; a problem in a file only some other clip could use is a warning, so one unreviewed character
+    record does not stop every other video (OT-QA-01)."""
+    out, warn = [], []
     for rel in rels:
         for f in sorted((man.root / rel).rglob("*")):
             if f.is_file():
-                if rel.endswith("/cast") and under_review(man, f):
+                if rel.endswith("/cast") and under_review(man, f) and (used is None or not used.has_record(man, f)):
                     continue                          # an unused design: preflight still refuses it when an actor uses it
                 why = check_path(man, f)
-                if why:
+                if not why:
+                    continue
+                if used is None or rel in SHARED_DIRS or used.depends_on(man, f, rel):
                     out.append(why)
-    return out
+                else:
+                    warn.append(why + " [not used by this clip]")
+    return out if used is None else (out, warn)
+
+
+def dependency_closure(man, ids):
+    """Every manifest id reachable from ids through "dependencies" (the ids themselves included)."""
+    seen, queue = set(), list(ids)
+    while queue:
+        dep = queue.pop(0)
+        if dep in seen:
+            continue
+        seen.add(dep)
+        e = man.by_id.get(dep)
+        if e:
+            queue.extend(x for x in e.get("dependencies", []) or [] if x not in seen)
+    return seen
+
+
+def record_ids(rec):
+    """Manifest ids a character identity record builds (the same keys style02_cast.import_cast reads)."""
+    used = set(rec.get("dependencies", []))
+    for key in ("head", "face", "hair", "outfit"):
+        if isinstance(rec.get(key), dict) and rec[key].get("asset_id"):
+            used.add(rec[key]["asset_id"])
+    used.update(a["asset_id"] for a in rec.get("accessories", []) if a.get("asset_id"))
+    return used
+
+
+class ClipUse:
+    """What one clip really loads: the identity records of its actors and every manifest id their records and its
+    sets depend on, directly or through other entries."""
+
+    def __init__(self, man, avatars, sets):
+        self.records, ids = set(), set()
+        for avatar in avatars:
+            if not styles.parse(avatar):
+                continue
+            path = Path(styles.record_path(avatar, man.root))
+            self.records.add(path.resolve())
+            try:
+                ids |= record_ids(json.loads(path.read_text(encoding="utf-8")))
+            except (OSError, ValueError):
+                pass                                  # check_actor reports the missing / unreadable record
+        for s in sets:
+            for e in man.entries:
+                if e.get("category") == "environment" and e.get("local_path") == "bounce/render/setlib/%s.py" % s:
+                    ids.add(e["asset_id"])
+        self.ids = dependency_closure(man, ids)
+
+    def has_record(self, man, f):
+        return Path(f).resolve() in self.records
+
+    def depends_on(self, man, f, folder):
+        if folder.endswith("/cast"):                  # every record shares one broad covering entry: decide by file
+            return self.has_record(man, f)
+        hits = man.find(man.rel(f), unpinned=True)
+        if not hits:
+            return True                               # unclaimed file: nothing proves it is unused, fail closed
+        return any(e["asset_id"] in self.ids for e in hits)
 
 
 def write_lock(man=None):
@@ -185,14 +265,11 @@ def write_lock(man=None):
 
 
 def check_actor(man, avatar):
-    if not styles.parse(avatar):
+    if not styles.parse(avatar):                       # one policy with blender_render.py: refused here, before any bake
         e = man.by_id.get("roblox-bundled-avatars")
-        d = man.root / "assets" / "avatars_classic"
-        if e and man.usable(e) and not _blocking(e) and Path(avatar).name == avatar and \
-                ((d / avatar).is_dir() or any(d.glob(avatar + ".*"))):
-            return None
-        return ("avatar %r is a legacy Roblox-origin asset (restricted-roblox-terms): only studio originals "
-                "(%s) may be used commercially" % (avatar, ", ".join(p + ":<id>" for p in styles.STYLES)))
+        status = e.get("commercial_usage_status") if e else "no manifest entry"
+        return ("avatar %r is a legacy Roblox-origin asset (%s): only studio originals (%s) may be used commercially; "
+                "use --mode diagnostic for previews" % (avatar, status, ", ".join(p + ":<id>" for p in styles.STYLES)))
     cid = styles.parse(avatar)[1]
     path = Path(styles.record_path(avatar, man.root))
     if not path.is_file():
@@ -202,11 +279,7 @@ def check_actor(man, avatar):
         return "identity record: " + why
     rec = json.loads(path.read_text(encoding="utf-8"))
     bad = []
-    used = set(rec.get("dependencies", []))             # plus every id the loader (style02_cast.import_cast) really builds
-    for key in ("head", "face", "hair", "outfit"):
-        if isinstance(rec.get(key), dict) and rec[key].get("asset_id"):
-            used.add(rec[key]["asset_id"])
-    used.update(a["asset_id"] for a in rec.get("accessories", []) if a.get("asset_id"))
+    used = record_ids(rec)                              # every id the loader (style02_cast.import_cast) really builds
     seen = set()
     queue = sorted(used)
     while queue:
@@ -249,7 +322,29 @@ def check_set(man, set_name):
 
 
 VOICE_PROVIDERS = {"edge": "voice-provider-edge", "kokoro": "voice-provider-kokoro",
-                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied", "google-ai-studio": "voice-provider-google-ai-studio"}
+                   "elevenlabs": "voice-provider-elevenlabs", "user-supplied": "voice-provider-user-supplied",
+                   "google-ai-studio": "voice-provider-google-ai-studio", "fish-audio": "voice-provider-fish-audio"}
+CONDITIONAL = "conditional-on-usage-evidence"     # production imports: usable only with a recorded plan + saved evidence
+
+
+def usage_evidence_problem(audio_dir, rec):
+    """None when an imported production voice carries the user's record of the plan it was made under and a saved,
+    unchanged copy of the evidence (audio_tools/make_voice.py attach_usage_evidence), else why not. Code checks that the
+    record exists and is intact; whether the terms allow commercial use is the user's judgement, written in that record."""
+    ev = rec.get("usage_evidence")
+    fix = ("record the plan and a saved copy of its terms: python audio_tools/make_voice.py <clip> --attach-evidence "
+           "<file> --plan \"<plan>\" --terms \"<where the terms are>\"")
+    if not isinstance(ev, dict):
+        return "voice provider %r needs usage evidence before commercial use; %s" % (rec.get("provider"), fix)
+    if ev.get("recorded_by") != "user" or not isinstance(ev.get("plan"), str) or len(ev["plan"].strip()) < 3:
+        return "the usage evidence record names no provider plan; " + fix
+    rel = str(ev.get("evidence_file", ""))
+    path = (Path(audio_dir) / rel).resolve()
+    if not rel or Path(audio_dir).resolve() not in path.parents or not path.is_file():
+        return "the usage evidence file %r is missing from the clip's audio folder; %s" % (rel, fix)
+    if sha256_file(path) != ev.get("evidence_sha256"):
+        return "the usage evidence file changed after it was recorded; " + fix
+    return None
 
 
 def check_voice(man, clip):
@@ -289,6 +384,10 @@ def check_voice(man, clip):
                 return bad_stmt
         except ImportError:
             pass
+    elif entry.get("commercial_usage_status") == CONDITIONAL:
+        why = usage_evidence_problem(audio, rec)
+        if why:
+            return why
     elif not man.usable(entry):
         return "voice provider %r is %s: %s" % (rec.get("provider"), entry.get("commercial_usage_status"),
                                                entry.get("license_evidence"))
@@ -342,7 +441,7 @@ def check_music(man, clip):
 
 class Report:
     def __init__(self, mode):
-        self.mode, self.problems = mode, []
+        self.mode, self.problems, self.warnings = mode, [], []
 
     def add(self, what, msg):
         if msg:
@@ -355,7 +454,11 @@ class Report:
     def text(self):
         head = "PROVENANCE (%s mode): %s" % (self.mode, "all assets cleared" if self.ok else
                                               "%d problem(s)" % len(self.problems))
-        return "\n".join([head] + ["  - " + p for p in self.problems])
+        lines = [head] + ["  - " + p for p in self.problems]
+        if self.warnings:
+            lines.append("  not blocking (assets this clip does not use; review them before another clip does):")
+            lines += ["    * " + w for w in self.warnings]
+        return "\n".join(lines)
 
     def enforce(self):
         """commercial: stop the job. diagnostic: never block."""
@@ -392,8 +495,10 @@ def preflight(clip, bakes, mode, need_audio=True, man=None):
         folder = man.root / "assets" / "models" / mid
         if folder.is_dir():
             rep.add("model %s" % mid, check_path(man, folder / "model.json") or check_path(man, folder / "model.npz"))
-    for why in check_dirs(man):
+    blocking, unrelated = check_dirs(man, used=ClipUse(man, avatars, sets))
+    for why in blocking:
         rep.add("asset folder", why)
+    rep.warnings += ["asset folder: " + w for w in unrelated]
     if need_audio:
         rep.add("voice", check_voice(man, clip))
         rep.add("music", check_music(man, clip))
@@ -454,6 +559,7 @@ def stamp(clip, mode, report):
     """<clip>/out.provenance.json: says whether the finished video may be published."""
     out = Path(clip) / "out.mp4"
     rec = {"mode": mode, "publishable_assets": mode == COMMERCIAL and report.ok, "problems": report.problems,
+           "warnings": getattr(report, "warnings", []),
            "out_sha256": sha256_file(out) if out.is_file() else None,
            "note": "Asset clearance only. Publishing still needs the user's explicit approval."}
     (Path(clip) / "out.provenance.json").write_text(json.dumps(rec, indent=1), encoding="utf-8")

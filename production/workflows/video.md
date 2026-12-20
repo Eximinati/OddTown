@@ -15,7 +15,7 @@ State names are in `tools/oddtown.py` (`project state`). Move the state after ea
 4. Missing assets: `missing_assets.md`. **Finish every edit to `bounce/render/`, `blender/` before any render**: they are part of the cache key
    (a late edit redraws everything).
 5. Voice BEFORE any frame is drawn (timings drive animation; a later voice change redraws): `make_video.py voice <name> [--own-audio f --rights "..."]`.
-   Measure the duration; 66-120 s unless the user asked for another length. If it is far off, add or cut story: never speed the voice up.
+   `vo_prep` prints whether the length fits the format (`production/formats/lengths.json`; default 40-60 s). If it is far off, add or cut story: never speed the voice up.
    One continuous read, `--max-pause` 0.35 or more: stitched or squeezed narration sounds like nonsense.
 6. `project sync <name>`; stills of the hook beat, every new prop/effect beat and one wide: `bounce/tools/story_still.py` (about 25 s each).
    LOOK at them (Read the image): every System window, and every held item on several frames while the hand moves.

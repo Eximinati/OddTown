@@ -297,7 +297,7 @@ def main(argv=None, command=None):
     ap.add_argument("--list-changes", action="store_true", help="explain planned changes without writing or rendering")
     ap.add_argument("--only-post", action="store_true")
     ap.add_argument("--ambience", action=argparse.BooleanOptionalAction, default=None)
-    ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--grade")
     ap.add_argument("--captions", choices=["word", "phrase", "hybrid"], help="caption style (default word)")
     ap.add_argument("--cap-placement", choices=["auto", "fixed"],

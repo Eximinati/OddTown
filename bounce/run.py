@@ -172,7 +172,11 @@ def finish_frames(out, work, names, opts, inputs, *, partial=False, sheet_only=F
 
 
 def plot(scene, out):
-    import plot_curves
+    try:
+        import plot_curves           # needs OpenCV; the curves picture is a diagnostic, never part of the video
+    except ImportError as e:
+        print("curves plot skipped (%s): pip install -r requirements.txt" % e, file=sys.stderr)
+        return
 
     out.mkdir(parents=True, exist_ok=True)
     plot_curves.plot(scene, str(out / "curves.png"), fps=30)

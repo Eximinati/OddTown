@@ -18,7 +18,6 @@ import os
 import subprocess
 import sys
 
-import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -256,6 +255,7 @@ def captions(fdir, data):
 
 
 def sheet(fdir, out, fps, per=None, cols=6, w=180):
+    import cv2                       # only the contact sheet needs OpenCV; gates and tests that import post do not (OT-QA-02)
     files = sorted(glob.glob(os.path.join(fdir, "*.png")))
     per = per or fps
     for s in range(0, len(files), per):

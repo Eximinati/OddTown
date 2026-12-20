@@ -98,9 +98,15 @@ for ev in (json.load(open('sfx.json')) if os.path.exists('sfx.json') else []):
         sfx[i:i + m] += x[:m] * gain * K
 # ---- ambience beds: amb.json [[t0, t1, name, db_under_voice], ...], looped, 0.15 s fades at the cuts
 amb = np.zeros(n)
-for t0, t1, name, db in (json.load(open('amb.json')) if os.path.exists('amb.json') else []):
+_amb = []
+if os.path.exists('amb.json'):
+    with open('amb.json') as _f:
+        _amb = json.load(_f)
+for t0, t1, name, db in _amb:
     x = sample(name, 0)
-    if x is None:
+    if x is None:                        # say so: a scene without its room tone is a change the user should hear about
+        print("WARNING: ambience %r has no sound file in assets/sfx; %.1f-%.1f s has no ambience bed" % (name, t0, t1),
+              file=sys.stderr)
         continue
     i0, i1 = int(t0 * SR), min(n, int(t1 * SR))
     if i1 <= i0:

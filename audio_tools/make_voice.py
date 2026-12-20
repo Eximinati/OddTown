@@ -39,6 +39,19 @@ KOKORO_FILES = {
     "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
     "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
 }
+KOKORO_SHA256 = {   # the bytes reviewed on 2026-12-05 (docs/phase_2/kokoro_review.md); a different download is refused
+    "kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+}
+
+
+def _sha256(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 def edge(text, voice, speed, out_dir):
@@ -62,6 +75,11 @@ def kokoro_download():
         if not os.path.exists(dst):
             print("downloading the free Kokoro voice model (%s, one time only)..." % name)
             urllib.request.urlretrieve(url, dst + ".part")
+            got = _sha256(dst + ".part")
+            if got != KOKORO_SHA256[name]:              # OT-SEC-02: never use a model file that is not the reviewed one
+                os.remove(dst + ".part")
+                raise RuntimeError("%s does not match the reviewed file (sha256 %s..., expected %s...); not installed"
+                                   % (name, got[:12], KOKORO_SHA256[name][:12]))
             os.replace(dst + ".part", dst)
 
 
@@ -159,17 +177,58 @@ def register_own_audio(src, dest_audio_dir, rights_statement=None):
     return dst
 
 
-def register_google(src, dest_audio_dir, voice="Leda"):
-    """A narration the user generated in Google AI Studio and downloaded: recorded as that, never as their own recording."""
+IMPORT_PROVIDERS = ("google-ai-studio", "fish-audio", "elevenlabs")   # production imports (files the user generated)
+
+
+def register_import(provider, src, dest_audio_dir, voice=None):
+    """A narration the user generated with a production provider and downloaded: recorded as that provider, never as
+    their own recording. Commercial use still needs attach_usage_evidence (the plan and terms it was made under)."""
     import shutil
+    if provider not in IMPORT_PROVIDERS:
+        raise ValueError("import provider must be one of %s, not %r" % (", ".join(IMPORT_PROVIDERS), provider))
     ext = os.path.splitext(src)[1].lower()
     if ext not in (".mp3", ".wav"):
-        raise ValueError("the Google download is a .wav or .mp3, not %r" % ext)
+        raise ValueError("the %s download is a .wav or .mp3, not %r" % (provider, ext))
     os.makedirs(dest_audio_dir, exist_ok=True)
     dst = os.path.join(dest_audio_dir, "vo_raw" + ext)
     shutil.copyfile(src, dst)
-    _write_provenance(dest_audio_dir, dst, "google-ai-studio", voice, False)
+    _write_provenance(dest_audio_dir, dst, provider, voice, False)
     return dst
+
+
+def register_google(src, dest_audio_dir, voice="Leda"):
+    """A narration the user generated in Google AI Studio and downloaded."""
+    return register_import("google-ai-studio", src, dest_audio_dir, voice)
+
+
+def attach_usage_evidence(audio_dir, plan, evidence_file, terms_ref=""):
+    """Record, next to an imported narration, the provider plan it was made under and a saved copy of the evidence
+    (a screenshot or PDF of the plan / licence page). The commercial gate accepts a production-import voice only with
+    this record (bounce/core/provenance.py check_voice); nothing here decides that the terms allow commercial use."""
+    import hashlib
+    import shutil
+    side = os.path.join(audio_dir, "voice_provenance.json")
+    with open(side, encoding="utf-8") as f:
+        rec = json.load(f)
+    if rec.get("provider") not in IMPORT_PROVIDERS:
+        raise ValueError("usage evidence is for production imports (%s), not %r" % (", ".join(IMPORT_PROVIDERS), rec.get("provider")))
+    if not isinstance(plan, str) or len(plan.strip()) < 3:
+        raise ValueError("name the provider plan the voice was made under (for example \"Creator, monthly\")")
+    if not os.path.isfile(evidence_file):
+        raise ValueError("evidence file not found: %s" % evidence_file)
+    folder = os.path.join(audio_dir, "usage_evidence")
+    os.makedirs(folder, exist_ok=True)
+    kept = os.path.join(folder, os.path.basename(evidence_file))
+    if os.path.abspath(kept) != os.path.abspath(evidence_file):
+        shutil.copyfile(evidence_file, kept)
+    with open(kept, "rb") as f:
+        digest = hashlib.sha256(f.read()).hexdigest()
+    rec["usage_evidence"] = {"plan": plan.strip(), "terms_ref": str(terms_ref or "").strip(),
+                             "evidence_file": "usage_evidence/" + os.path.basename(kept), "evidence_sha256": digest,
+                             "recorded_by": "user"}
+    with open(side, "w", encoding="utf-8") as f:
+        json.dump(rec, f, indent=1)
+    return rec["usage_evidence"]
 
 
 def make(clip, provider=None, voice=None, speed=None, dest=None):
@@ -217,7 +276,16 @@ def main():
     ap.add_argument("--voice")
     ap.add_argument("--speed", type=float)
     ap.add_argument("--list", nargs="?", const="all")
+    ap.add_argument("--attach-evidence", metavar="FILE",
+                    help="for an imported production voice: a saved copy of the plan / licence page it was made under")
+    ap.add_argument("--plan", help="with --attach-evidence: the provider plan, in your words")
+    ap.add_argument("--terms", default="", help="with --attach-evidence: where the terms are (page address or note)")
     a = ap.parse_args()
+    if a.attach_evidence:
+        if not a.clip:
+            ap.error("give the clip folder")
+        print(attach_usage_evidence(os.path.join(a.clip, "audio"), a.plan, a.attach_evidence, a.terms))
+        return
     if a.list:
         for p, vs in SOME_VOICES.items():
             if a.list in ("all", p):

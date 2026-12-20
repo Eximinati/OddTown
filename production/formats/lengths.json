@@ -1,0 +1,16 @@
+{
+  "_about": "The one place that says how long each kind of video is. make_video.py --format, vo_prep.py and the docs read this file; do not copy these numbers anywhere else. words are estimates at words_per_second (a natural, unhurried narration); measure each chosen voice and update words_per_second when it is known. Narration is never sped up to fit: cut or add story instead.",
+  "words_per_second": 3.0,
+  "words_per_second_status": "from production/workflows/story_bible.md (stated as measured there); not re-measured per voice in Phase 0",
+  "default": "standard_short",
+  "formats": {
+    "micro_short":    {"label": "Micro Short",    "min_s": 15,  "max_s": 30,  "target_s": 25,  "aspect": "9:16"},
+    "standard_short": {"label": "Standard Short", "min_s": 40,  "max_s": 60,  "target_s": 52,  "aspect": "9:16"},
+    "extended_short": {"label": "Extended Short", "min_s": 60,  "max_s": 90,  "target_s": 80,  "aspect": "9:16",
+                       "note": "only when the story needs the extra time"},
+    "long_form":      {"label": "Long-form",      "min_s": 300, "max_s": 600, "target_s": 480, "aspect": "16:9"},
+    "town_classic":   {"label": "Classic town Short (legacy)", "min_s": 66, "max_s": 120, "target_s": 90, "aspect": "9:16",
+                       "note": "the older 'In this town...' format, kept so existing videos and series still check the same way"}
+  },
+  "custom": "make_video.py --format custom --target <seconds>: min and max are target -10% / +10%"
+}

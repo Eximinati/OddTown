@@ -1,0 +1,26 @@
+name: tests
+# Cheap checks on every push and pull request: the unit suite (no Blender, no GPU, no renders) and the generated
+# character approval table, on Linux and on Windows (the owner's main machine). Blender-only tests skip themselves.
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  unit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg libsndfile1
+      - if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+      - run: python -m pip install -r requirements.lock
+      - run: python -m unittest discover tests
+      - run: python tools/character_status.py --check
