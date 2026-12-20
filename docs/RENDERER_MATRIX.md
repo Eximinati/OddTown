@@ -20,15 +20,15 @@ but nobody has looked at rendered frames. Updated 2026-12-20 after the owner's P
 | Lens shift (framing offset) | Full | Seen | `threejs_view_offset`, equal to Blender's view window in a test |
 | Depth of field (auto f-stop table) | Full | None (listed missing) | Blender-only computation from the look's `dof` table |
 | Motion blur | Full | None (listed missing) | |
-| Sets (classroom and setlib/procedural sets) | Full | Partial (classroom: geometry matches; flat walls, a dark metal area in frame 80) | procedural materials flattened to one colour each in the GLB |
+| Sets (classroom and setlib/procedural sets) | Full | Partial (classroom: geometry matches; walls flatter and slightly cooler; metal fixed in fix1) | procedural materials flattened to one colour each in the GLB |
 | Per-shot wall cutaways and extras hiding | Full | Unverified | same rules in Python (`threejs_scene`, compared with `sets.py` in tests) |
-| Lighting presets (12, plus 3 aliases) | Full | Partial (`bright_everyday` only: soft shadows seen in fix2, brightness measured against Blender per preset) | v2 carries the preset id; three.js needs its own light rig per preset |
+| Lighting presets (12, plus 3 aliases) | Full | Partial (`bright_everyday` only: soft shadows seen, brightness matched to Blender within 0.2% median on frames without effects) | v2 carries the preset id; three.js needs its own light rig per preset |
 | Look grade (bloom, saturation, contrast, lift) | Full | None (listed missing) | Blender compositor |
 | Props: library (`lib`), frame, bus, model | Full | Seen (pizza box only) | v2 validates lib ids against `propinfo` |
 | Props: signs, chalk writing on the board | Full | Partial, Unverified (chalk writing; floating signs refused) | animated chalk text is Blender-built |
 | Held items (hand props) | Full | None (listed missing) | |
 | Belly (girth), cooties (bug), floor holes | Full | None | v2 carries the values; geometry is Blender-built |
-| Visual effects: dust, sparkle, impact + 12 `fx.KINDS` | Full | Partial, Unverified (`light_pulse` and floor `shockwave` only; the rest listed missing) | v2 validates kinds; unknown kinds are refused |
+| Visual effects: dust, sparkle, impact + 12 `fx.KINDS` | Full | Partial (`light_pulse` seen; floor `shockwave` drawn but fainter than Blender; the rest listed missing) | v2 validates kinds; unknown kinds are refused |
 | Captions, sound effects, music, grade pass | Full | Full (renderer-independent) | drawn and mixed after rendering (post, FFmpeg) |
 | Commercial gate on assets and faces | Full | None: Three.js finals blocked | GLB sidecars carry provenance ids; the gate itself is not wired |
 | Frame cache and resume | Full | Unverified | own cache keys (`renderer`, `threejs_build`); Blender keys unchanged |

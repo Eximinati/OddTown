@@ -71,6 +71,49 @@ This is a **diagnostic preview**, not visual parity and not production-ready.
 Frame 80 differs most, which fits the missing glow, the black rectangle and the jagged shadows. These numbers only flag large
 differences; judging the frames stays with the owner.
 
-### First quality fixes (proposed, not pushed)
+### First quality fixes (done in fix1-fix3, below)
 1. Black rectangle (likely metallic materials lit without an environment map): light with a uniform world environment instead of an ambient light.
 2. Jagged floor shadows (one 2048 map over a fixed 36x36-stud box): fit the shadow box per frame to the view, snapped to texels, with softer filtering.
+
+## Fixes after the first run (owner's PC, PC-session reported)
+
+| run | commit | change |
+|---|---|---|
+| fix1 | 3bca88c | metal lit by a world environment (the black rectangle is gone) |
+| fix2 | 98c85fe | shadow box covers the whole view, soft VSM shadows, brightness check and calibration |
+| fix3 | e6d4017 | pizza-box light flash and floor ring drawn; calibration leaves out effect frames; shadow records kept |
+
+Pixel comparison against Blender (mean absolute difference / edge IoU):
+
+| frame | first run | fix1 | fix2 | fix3 |
+|---|---|---|---|---|
+| 1 | 21.4 / 0.76 | 26.5 / 0.78 | 14.5 / 0.79 | 13.1 / 0.80 |
+| 40 | 30.9 / 0.72 | 36.0 / 0.73 | 13.9 / 0.82 | 13.1 / 0.82 |
+| 80 | 43.3 / 0.49 | 37.4 / 0.49 | 61.2 / 0.61 | 17.3 / 0.71 |
+| 114 | 31.0 / 0.54 | 36.3 / 0.56 | 11.9 / 0.66 | 11.5 / 0.66 |
+
+Brightness, Blender/three.js mean linear luminance (1.0 = equal), fix3 at exposure scale 0.6838: all 114 frames median 1.033
+(p10 0.991, p90 1.195); the 54 frames with no effect on screen 1.002 (0.975 / 1.036); the 60 effect frames 1.054 (0.997 /
+1.200), with frames 74-90 at about 1.13-1.21.
+
+fix3 timings: first frame 3.4-3.5 s, median draw 10.7-12.6 ms, p90 18.3 ms, 101-143 ms per frame with saving the PNG, wall
+4.7 s (frames 1-3) + 15.8 s (frames 4-114), Node 149 MB, lowest free RAM 10.02 GB, no stops. Each frame's record holds its
+shadow box (for example frame 80: half-size 9, blur radius 20.48).
+
+What the PC saw in fix3: floor shadows smooth and reaching the foreground; the warm flash on the box lid and wall matches well.
+Still different: Blender's warm floor wash in frames 78-84 is wider and brighter and the three.js ring is hard to see; the box
+label is flatter and more orange-red; the cardboard grain and the dark smudge under the box are missing; wall and floor read
+slightly cooler and flatter; the pizza slightly greener.
+
+## Backlog for the next phase (priority order)
+1. Floor wash and ring strength in effect frames (Blender's ring and light read wider and brighter in frames 78-84).
+2. Bloom halo around bright pixels (Blender 3.6 EEVEE bloom, threshold 0.9).
+3. Colour grade (the look's saturation, contrast and lift).
+4. `glyph_burst` on the chalkboard.
+5. Chalk held in Kai's hand.
+6. Depth of field.
+7. Motion blur.
+8. Cardboard and other procedural texture detail (flattened to one colour per material in the GLB export).
+
+Phase 2 stops here: the Three.js renderer works on the same Bake v2 and is efficient. These are look improvements, not
+blockers for previews. Three.js finals stay blocked until the commercial safeguards are in place.
