@@ -67,7 +67,9 @@ def prepare(clip, story, args, forced):
         if count != last - first:
             raise ValueError(f"Segment {index} baked {count} frames; expected {last - first}.")
         out = clip / "segs" / str(index)
-        opts = run.render_settings(args, count, args.pause)
+        opts = run.render_settings(args, count, args.pause, renderer=getattr(args, "renderer", "blender"))
+        if opts.get("renderer") == "threejs":
+            opts["allow_missing"] = bool(getattr(args, "allow_missing", False))
         if args.only_post:
             previous = segcache.read_record(out / "cache_key.json").get("settings")
             if isinstance(previous, dict) and previous.get("frames") == opts["frames"]                     and previous.get("mode") == opts["mode"]:       # frames drawn in another mode are never certified here
@@ -96,6 +98,8 @@ def render_segments(clip, segments, args, project, command):
         for name in ("quality", "look"):
             if opts[name] is not None:
                 cmd += ["--" + name, opts[name]]
+        if opts.get("renderer") == "threejs":
+            cmd += ["--renderer", "threejs"] + (["--allow-missing"] if opts.get("allow_missing") else [])
         env = dict(os.environ, SEG=str(index), BOUNCE_GENTLE="0" if args.pause is None else "1")
         env.update({joblock.GPU_TOKEN: gpu.child_token(), joblock.PROJECT_TOKEN: project.child_token()})
         result = joblock.run_child(cmd, capture=True, stop=stop, env=env)
@@ -305,6 +309,9 @@ def main(argv=None, command=None):
     ap.add_argument("--music-db")
     ap.add_argument("--blender-reference", action="store_true",
                     help="a Blender reference preview of a Three.js video, only when the user asked for one")
+    ap.add_argument("--allow-missing", action="store_true",
+                    help="Three.js diagnostic preview: draw even though features the renderer lacks are listed as missing "
+                         "(only when the user accepted that preview)")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
                     help="commercial blocks every asset not cleared in assets/manifest.json (default for final); "
                          "diagnostic only reports and stamps the output not publishable (default for previews)")
@@ -317,15 +324,17 @@ def main(argv=None, command=None):
     clip = Path(args.clip).resolve()
     if not (clip / "story.py").is_file():
         ap.error(f"No story.py in {clip}.")
-    from bounce.core import renderer_choice                       # a Three.js video is never drawn by Blender by itself
+    from bounce.core import renderer_choice                       # each video is drawn by its own renderer, never another
     try:
-        if args.list_changes:
-            renderer_choice.project_renderer(clip)
-        else:
-            renderer_choice.require_blender(clip, clip.name, reference=args.blender_reference,
-                                            final=args.quality == "final" or args.mode == "commercial")
+        used = renderer_choice.backend(clip, clip.name, reference=args.blender_reference,
+                                       final=args.quality == "final" or args.mode == "commercial")
     except renderer_choice.RendererError as e:
         ap.error(str(e))
+    args.renderer = "threejs" if used == "threejs" else "blender"
+    if used == "blender-reference":
+        print("Blender reference preview of a Three.js video (asked for by the user).", flush=True)
+    elif used == "threejs":
+        print("Three.js preview (diagnostic: not visually verified against Blender yet).", flush=True)
     if not (args.list_changes or args.only_post):                # the same gate as make_video.py: no way round it from here
         sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
         import story_bible

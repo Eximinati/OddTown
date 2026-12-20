@@ -4,34 +4,39 @@ Blender and Three.js are independent renderer choices (R9). This table says what
 silent downgrade: a video needing a feature its renderer lacks is reported (R6) and the user decides. Update a row only with evidence.
 
 Statuses: **Full** = fully supported, **Partial** = partially supported, **None** = not implemented, **Unverified** = data or code exists
-but nobody has looked at rendered frames. Updated 2026-12-20 (Phase 1B, no renders were run).
+but nobody has looked at rendered frames. Updated 2026-12-20 (Phase 2 code; **no Three.js frame has been drawn or looked at yet**:
+the owner's PC run in `docs/PHASE2_PC_RUN.md` will move rows from Unverified to what is seen).
 
 | feature | Blender | Three.js | notes |
 |---|---|---|---|
-| Bake v1 input | Full | None | what every existing clip uses |
-| Bake v2 input | Full (data), Unverified (pixels) | None | Blender reads v2 through `bake_v2.load` -> identical v1 data (tested); no Blender frame drawn from v2 yet |
-| Actor position, yaw, body scale | Full | None | in Bake v2; three.js conversion tested numerically |
-| R6-6joint rigs (Style 02 Kai, Nora; 23 records) | Full | None | six joints in v2; GLB node spec in `docs/BAKE_V2.md` section 5 |
-| jointed-10 rigs (elbows, knees, foot lift; 12 records) | Full | None | the elbow/knee/foot solve lives in `blender/jointed_rig.py`; not in v2 yet |
+| Bake v1 input | Full | Unverified | what every existing clip uses |
+| Bake v2 input | Full (data), Unverified (pixels) | Unverified | Blender reads v2 through `bake_v2.load` -> identical v1 data (tested); no Blender frame drawn from v2 yet |
+| Actor position, yaw, body scale | Full | Unverified | `threejs_frame` values applied to the GLB `root` node |
+| R6-6joint rigs (Style 02 Kai, Nora; 23 records) | Full | Unverified (Kai, Nora exported) | `tools/export_glb.py`; other records need their own export |
+| jointed-10 rigs (elbows, knees, foot lift; 12 records) | Full | None (refused) | the elbow/knee/foot solve lives in `blender/jointed_rig.py`; not in v2 yet |
 | Legacy Roblox-origin avatars | Partial (diagnostic only) | None | blocked commercially (R7); not planned for Three.js |
-| Style 02 face pictures, blink, gaze, mouth, accent | Full | None | v2 texture table with structured state; three.js swaps the `face` material texture |
-| Camera position, aim, roll, vertical fov | Full | None | v2 + `camera_quat`, tested numerically |
-| Lens shift (framing offset) | Full | None, Unverified mapping | `setViewOffset` mapping written, not checked in pixels |
-| Depth of field (auto f-stop table) | Full | None | Blender-only computation from the look's `dof` table |
-| Motion blur | Full | None | |
-| Sets (classroom and setlib/procedural sets) | Full | None | classroom GLB export is the next phase's first step |
-| Per-shot wall cutaways and extras hiding | Full | None | `render/sets.py` decides per shot; GLB needs `cutaway_<wall>` nodes |
-| Lighting presets (12, plus 3 aliases) | Full | None | v2 carries the preset id; three.js needs its own light rig per preset |
-| Look grade (bloom, saturation, contrast, lift) | Full | None | Blender compositor |
-| Props: library (`lib`), frame, bus, model | Full | None | v2 validates lib ids against `propinfo` |
-| Props: signs, chalk writing on the board | Full | None | animated chalk text is Blender-built |
-| Held items (hand props) | Full | None | |
+| Style 02 face pictures, blink, gaze, mouth, accent | Full | Unverified | v2 texture table with structured state; three.js swaps the `face` material texture |
+| Camera position, aim, roll, vertical fov | Full | Unverified | camera quaternion `C q` (Phase 1B fix), tested on all 114 frames |
+| Lens shift (framing offset) | Full | Unverified | `threejs_view_offset`, equal to Blender's view window in a test |
+| Depth of field (auto f-stop table) | Full | None (listed missing) | Blender-only computation from the look's `dof` table |
+| Motion blur | Full | None (listed missing) | |
+| Sets (classroom and setlib/procedural sets) | Full | Unverified (classroom only) | procedural materials flattened to one colour each in the GLB |
+| Per-shot wall cutaways and extras hiding | Full | Unverified | same rules in Python (`threejs_scene`, compared with `sets.py` in tests) |
+| Lighting presets (12, plus 3 aliases) | Full | Partial, Unverified | v2 carries the preset id; three.js needs its own light rig per preset |
+| Look grade (bloom, saturation, contrast, lift) | Full | None (listed missing) | Blender compositor |
+| Props: library (`lib`), frame, bus, model | Full | Unverified (pizza box only) | v2 validates lib ids against `propinfo` |
+| Props: signs, chalk writing on the board | Full | Partial, Unverified (chalk writing; floating signs refused) | animated chalk text is Blender-built |
+| Held items (hand props) | Full | None (listed missing) | |
 | Belly (girth), cooties (bug), floor holes | Full | None | v2 carries the values; geometry is Blender-built |
-| Visual effects: dust, sparkle, impact + 12 `fx.KINDS` | Full | None | v2 validates kinds; unknown kinds are refused |
+| Visual effects: dust, sparkle, impact + 12 `fx.KINDS` | Full | None (listed missing) | v2 validates kinds; unknown kinds are refused |
 | Captions, sound effects, music, grade pass | Full | Full (renderer-independent) | drawn and mixed after rendering (post, FFmpeg) |
-| Commercial gate on assets and faces | Full | None | a Three.js render must reuse `provenance.py` before any final |
-| Frame cache and resume | Full | None | segment cache keys hash v1 bytes |
+| Commercial gate on assets and faces | Full | None: Three.js finals blocked | GLB sidecars carry provenance ids; the gate itself is not wired |
+| Frame cache and resume | Full | Unverified | own cache keys (`renderer`, `threejs_build`); Blender keys unchanged |
 
 The benchmark scene (`blackboard_1b` segment 0) needs: two R6-6joint Style 02 characters, faces, camera with 6 shots, the
 classroom with cutaways, `bright_everyday` lighting, a chalk sign and a frame, a pizza box moving on a path, chalk held by Kai,
 and the effects `glyph_burst`, `light_pulse`, `shockwave` (plus five sound effects, which are renderer-independent).
+
+"Unverified" for Three.js means the code and tests exist and no rendered frame has been inspected. Three.js previews of a
+bake with any "listed missing" feature need `--allow-missing` (the user's acceptance of a diagnostic preview); missing rigs,
+sets and props are refused outright. Details: `docs/THREEJS_RENDERER.md`.

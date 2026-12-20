@@ -1,0 +1,92 @@
+# Phase 2 benchmark run on the owner's Windows PC
+
+For the AI (Claude Code) or the person running Phase 2's measured comparison on the owner's PC. Follow the steps in order and
+stop at any failure. Report what failed; don't work around it.
+
+**Budget (owner-approved, nothing beyond it):** one Blender GLB export session (Kai, Nora, classroom, pizza box) with no frames.
+One 114-frame 540x960 24 fps preview of `blackboard_1b` segment 0 with each renderer, at most 30 minutes per renderer, and only
+one rendering job at a time. Stop on a driver reset, a freeze, a render failure or free RAM below 1.5 GB. Never start
+another full render or any 1080p render. No global installs, no system settings, no paid services.
+
+Everything happens in a **separate git worktree**, so the existing checkout and its uncommitted work
+(`assets/style02/cast/grandpa.json`, `blender/style02_wardrobe.py`, `bounce/clips/kick_grandpa/*`, `bounce/render/...`) stays
+untouched. In that checkout the remote for this repository is **`eximinati`** (`github.com/eximinati/oddtown`). `origin`
+points elsewhere, so never fetch the branch from `origin`.
+
+The commit to run is named in the Phase 2 pull request and the task report as `PHASE2_COMMIT`.
+
+## 1. Get the exact Phase 2 code (PowerShell, in the existing checkout)
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-studio
+git status --short                       # note the uncommitted files; nothing below changes them
+git fetch eximinati phase2-threejs-renderer
+git rev-parse eximinati/phase2-threejs-renderer          # must print PHASE2_COMMIT exactly; stop if not
+git worktree add ..\oddtown-phase2 eximinati/phase2-threejs-renderer
+cd ..\oddtown-phase2
+git rev-parse HEAD                                        # must print PHASE2_COMMIT exactly
+Copy-Item ..\oddtown-studio\settings.json .\settings.json   # this machine's Blender path and gentle-GPU settings (not committed)
+```
+
+If the existing checkout has no `eximinati` remote:
+`git remote add eximinati https://github.com/Eximinati/OddTown.git`. Adding a remote changes no files.
+
+## 2. Tools (isolated; check what is already there first)
+
+```powershell
+python --version                       # 3.10+; the same Python the studio already uses
+python -c "import PIL, cv2, numpy; print('ok')"      # if this fails: python -m pip install -r requirements.lock (user site, as setup_check does)
+python -c "import settings; print(settings.blender_exe())"   # must be Blender 3.6.x (settings.json blender_version)
+node --version                         # v20 or newer is fine
+```
+
+**Node missing or older than 20:** use a portable Node instead of installing it. Download the official Windows zip of Node 22 LTS
+from nodejs.org (`node-v22.*-win-x64.zip`), check its SHA256 against nodejs.org's `SHASUMS256.txt`, and unzip it to
+`renderers\threejs\.node\`. Then, in this PowerShell window only:
+`$env:Path = "$PWD\renderers\threejs\.node\node-v22.<x>-win-x64;$env:Path"` and `$env:ODDTOWN_NODE = (Get-Command node).Source`.
+
+**Browser:** Microsoft Edge, which every Windows 10/11 PC has, is reused. Nothing is downloaded.
+
+## 3. The measured steps (all from `..\oddtown-phase2`)
+
+```powershell
+python tools\phase2_benchmark.py machine      # hardware, OS, GPU, Blender and Node versions -> out\phase2\machine.json
+python tools\phase2_benchmark.py bake         # composes the face pictures; must say "identical to the golden Bake v2"
+python tools\phase2_benchmark.py install      # npm ci in renderers\threejs (pinned three 0.187.0, playwright-core 1.66.1), timed
+python tools\phase2_benchmark.py export       # THE one Blender export session (no frames), timed
+python tools\phase2_benchmark.py render blender --frames 1-3
+```
+
+**Stop and look** at `out\phase2\blender\frames\0001.png` to `0003.png`. Kai and Nora must be in the classroom, framed as in
+earlier Blender previews, with no black or garbled frames. If anything looks wrong, stop and report it. Then:
+
+```powershell
+python tools\phase2_benchmark.py render blender --frames 4-114
+python tools\phase2_benchmark.py render threejs --frames 1-3
+```
+
+**Stop and look** at `out\phase2\threejs\frames\0001.png` to `0003.png`. Check characters, faces, the classroom, the camera
+framing and that there are no blank frames. The chalk word, the held chalk and the three effects are expected to be missing
+(listed in the run's report). If the Three.js frames are wrong in a way the list doesn't explain (wrong camera, missing
+characters or faces, a black room), stop and report it with the three PNGs. Don't change the code to get through the run.
+Then:
+
+```powershell
+python tools\phase2_benchmark.py render threejs --frames 4-114
+python tools\phase2_benchmark.py compare      # side-by-side PNGs at frames 1/40/80/114, both MP4 previews, results.json
+```
+
+Every `render` step stops by itself at 30 minutes per renderer (both of its runs together), on free RAM below 1.5 GB, on a
+lost WebGL context, a blank frame or any page error. It refuses to draw a frame twice. If the screen freezes or the display
+driver resets, close the job, write down what happened and stop. A second attempt needs the owner's yes.
+
+## 4. What to send back
+
+`out\phase2\results.json`, `machine.json`, `export.json`, `install.json`, `render_blender.json`, `render_threejs.json`,
+`out\phase2\compare\frame_*.png`, `out\phase2\phase2_blender_preview.mp4`, `out\phase2\phase2_threejs_preview.mp4`,
+`out\phase2\threejs\threejs\capture_report.json` (if present) and `out\phase2\blender\log_*.txt`. Nothing in `out\` is committed.
+
+## 5. Clean up (optional, only on the owner's word)
+
+`git worktree remove ..\oddtown-phase2` deletes the separate folder, including its `node_modules` and `out\`. The original
+checkout is untouched either way.

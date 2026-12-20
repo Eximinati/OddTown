@@ -1,19 +1,16 @@
-# Card: Three.js rendering (planned; not implemented yet)
+# Card: Three.js rendering (Phase 2: diagnostic previews; not yet visually verified)
 
-Blender and Three.js are both approved first-class renderers (R9). The renderer is chosen independently of the visual style.
-Today only Blender renders. The shared frame data is ready (Bake v2, `docs/BAKE_V2.md`); the renderer is next. Never claim a Three.js render.
+Blender and Three.js are both approved first-class renderers (R9), chosen apart from the visual style. A project with
+`"renderer": "threejs"` is drawn by Three.js and never silently by Blender.
 
-What you can do now for a Short meant for Three.js:
-1. Produce it exactly as `production.md` up to a checked plan.json (`make_video.py check` = 0). The story, bible, plan and voice are
-   renderer-independent.
-2. Record the choice: `python tools/oddtown.py project new <name> --renderer threejs ...`. From then on `make_video.py preview`
-   and `final` refuse to draw with Blender. A Blender reference preview is drawn only when the user asks for one
-   (`python make_video.py preview <name> --blender-reference`, R8 budget applies); a Blender final needs the user to change the
-   video's renderer to blender.
-3. List what Three.js would need for this story as a capability report (R6), using `docs/RENDERER_MATRIX.md`; do not
-   build a Three.js renderer or a new animation engine.
-4. The benchmark plan (`docs/THREEJS_BENCHMARK.md`) decides performance, suitable use per machine and priority, never whether the user
-   may choose Three.js. A slower first result is reported honestly and improved incrementally.
+What works now (code and tests; no frame has been looked at yet, so never claim visual parity):
+1. `python make_video.py preview <name>` on a Three.js project draws with `renderers/threejs` (Style 02 R6 characters, classroom,
+   pizza box). Features it lacks (effects, held items, depth of field, the look grade, other sets) are printed; drawing anyway
+   needs `--allow-missing`, only when the user accepted a diagnostic preview. jointed-10 rigs and other sets are refused.
+2. Assets come from one Blender export (`tools/export_glb.py`), cached by content key in `renderers/threejs/assets/cache`.
+3. `final` on a Three.js project stops: Three.js finals stay blocked until its commercial safeguards exist.
+4. A Blender reference preview still needs `--blender-reference`, only when the user asks for one (R8 budget).
 
-Installs for the benchmark happen only inside its isolated folder, with the user's yes (R2).
-Gates: R2, R6, R9, R13.
+Setup (isolated, R2): `npm ci` inside `renderers/threejs`; Edge or Chrome is reused on Windows. Details and limits:
+`python tools/oddtown.py docs docs/THREEJS_RENDERER.md --section "Limits"`; feature status: `docs/RENDERER_MATRIX.md`.
+Gates: R2, R6, R8, R9, R13.

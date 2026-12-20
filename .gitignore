@@ -60,3 +60,6 @@ bounce/clips/*/audio/_t*.wav
 bounce/clips/*/bible/
 bounce/clips/*/script.v*.txt
 bounce/clips/aura_test/
+
+# Phase 2 benchmark outputs (tools/phase2_benchmark.py)
+/out/

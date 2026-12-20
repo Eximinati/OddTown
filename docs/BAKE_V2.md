@@ -81,7 +81,7 @@ Built once and cached, never per episode. Exporter: Blender's built-in glTF expo
   `jointed-10` rigs (12 records) also need elbows, knees and the foot-lift solve now done in `blender/jointed_rig.py`: not in v2 yet.
 - **Outfits, hair, accessories:** children of their part node, named `acc_<asset_id>` / `hair_<asset_id>`; one GLB per outfit variant.
   Materials: metallic-roughness only; any procedural Blender node setup is baked to an image first (not verified for Style 02 yet).
-- **Face:** the head mesh keeps Blender's UVs and has a material named `face`; its base-colour texture is swapped per frame from
+- **Face:** (Phase 2: exported this way by `tools/export_glb.py`; the skin colour is in the material extras and the sidecar) the head mesh keeps Blender's UVs and has a material named `face`; its base-colour texture is swapped per frame from
   `textures[...].ref` (PNG, sRGB; three.js `flipY = false` for glTF). Faces are never re-exported: the PNG cache is shared.
 - **Props:** one GLB per `propinfo.PROPS` id, origin at the base centre, Blender front +Y; bounds must match `propinfo` size.
 - **Classroom and other sets:** one GLB for static geometry; walls the camera cuts away per shot as separate nodes `cutaway_<wall>`;
