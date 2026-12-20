@@ -204,7 +204,9 @@ class PostLightBudget(PlayerInABrowser):
         on = self.capture("balanced", bloom_test=True)
         off = self.capture("balanced", {"bloom": False}, bloom_test=True)
         bare = self.capture("balanced", {"bloom": False}, bloom_test=True, neutral_grade=True)
-        self.assertGreaterEqual(on["scene"]["render"]["bloom_levels"], 1)
+        radius = blender_look.grade(blender_look.look("classroom", None, "emotional_closeup"))["bloom"]["radius"]
+        want = max(1, int(math.floor((radius - 8) + math.log2(min(90 // 2, 160 // 2)))))    # EEVEE: the smaller side
+        self.assertEqual(on["scene"]["render"]["bloom_levels"], want)
         (l_on, c_on), (l_off, c_off), (l_bare, c_bare) = (light_stats(r["_frames"]) for r in (on, off, bare))
         msg = "bloom on %.4f/%.4f, off %.4f/%.4f, neutral grade %.4f/%.4f (mean linear luminance / clipped share)" % (
             l_on, c_on, l_off, c_off, l_bare, c_bare)

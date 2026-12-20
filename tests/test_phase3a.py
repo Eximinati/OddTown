@@ -463,3 +463,23 @@ class LookMeasurements(unittest.TestCase):
         with Image.open(self.tmp / "m.png") as im:
             self.assertEqual(im.size, (60 + 306, 24 + 150 + 6))               # 100x50 crop at 300 wide -> 150 high
         self.assertEqual(res["missing"], [])
+
+
+class ChalkSizeLikeBlender(unittest.TestCase):
+    def test_blender_lays_text_out_in_bounding_box_units(self):
+        # measured in Blender 3.6.23: cap height of a size-1 FONT curve / the font's cap height in ems
+        self.assertAlmostEqual(threejs_scene.blender_text_scale(ROOT / "assets/fonts/Montserrat-800.ttf"), 0.762, places=3)
+        self.assertAlmostEqual(threejs_scene.blender_text_scale(ROOT / "assets/fonts/Fredoka-var.ttf"), 0.832, places=3)
+
+    def test_the_scene_writes_the_chalk_at_blenders_size(self):
+        cache = ROOT / glb_assets.CACHE_DIR
+        cache.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix="_test_", dir=cache))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        s = threejs_scene.build(v2, "540x960", allow_missing=True, assets=fake_assets(tmp),
+                                profile=threejs_profiles.resolve("balanced"))
+        sign = next(p for p in v2["props"] if p.get("kind") == "sign" and p.get("style") == "chalk")
+        k = threejs_scene.blender_text_scale(ROOT / s["chalk_font"])
+        self.assertEqual(s["chalk"][0]["em_scale"], k)
+        self.assertAlmostEqual(s["chalk"][0]["size"], 1.15 * sign.get("size", 1.0) * k, places=5)

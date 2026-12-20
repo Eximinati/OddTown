@@ -62,8 +62,8 @@ switched-off effect that the look asks for is listed as missing (never dropped s
 `bounce/render/lighting_presets.py` (look_mix) without Blender, with Blender's merge rules. The post chain follows Blender
 3.6 (the owner's PC): scene-linear render -> depth of field -> bloom -> saturation (HSV), contrast (Bright/Contrast node
 formula), lift x 0.5 in linear light -> exposure, clip, sRGB. The bloom is EEVEE 3.6's own algorithm (effect_bloom_frag):
-on Blender-equivalent light (x the preset's brightness calibration), a soft-knee bright pass that keeps only the light above
-the threshold (knee 0.5), a half-resolution first level, `(radius - 8) + log2(size)` box downsamples, tent upsamples that add
+on Blender-equivalent light (the calibration scales the lights), a soft-knee bright pass that keeps only the light above
+the threshold (knee 0.5), a half-resolution first level, `(radius - 8) + log2(smaller side)` box downsamples, tent upsamples that add
 each level (the leftover fraction widens the tent), added to the image x intensity (`min(1, 0.6 bloom)`, radius `6.5 size`).
 Phase 3A's first try used UnrealBloomPass, which keeps the whole colour of anything above the threshold, on uncalibrated
 light: the whole whiteboard wall bloomed on the PC. A browser test now fails if bloom raises a frame's mean brightness or

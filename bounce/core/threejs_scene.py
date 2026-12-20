@@ -453,6 +453,22 @@ def chalk_font(root=ROOT, mode=None):
     return CHALK_FONT_DEFAULT
 
 
+def blender_text_scale(font_path):
+    """Blender lays text out in units of the font's global bounding-box height (head.yMax - head.yMin), not its em:
+    a FONT curve of size 1 has glyphs units_per_em / (yMax - yMin) times an em tall. Measured in Blender 3.6.23:
+    Montserrat 800 0.762 (formula 0.7622), Fredoka 0.832 (0.8319). A canvas font size is the em, so the chalk's size is
+    multiplied by this. Section 13 on the PC: three.js letters 10-13% wider than Blender's in Arial Bold (0.895)."""
+    import struct
+    b = Path(font_path).read_bytes()
+    for i in range(struct.unpack(">H", b[4:6])[0]):
+        tag, _, off, _ = struct.unpack(">4sIII", b[12 + 16 * i:28 + 16 * i])
+        if tag == b"head":
+            upem = struct.unpack(">H", b[off + 18:off + 20])[0]
+            _, ymin, _, ymax = struct.unpack(">hhhh", b[off + 36:off + 44])          # xMin, yMin, xMax, yMax
+            return round(upem / float(ymax - ymin), 6)
+    raise SceneError("%s has no head table" % font_path)
+
+
 def scene_look(v2, root=ROOT, look_override=None):
     try:
         return blender_look.look(v2["scene"]["set"], look_override or v2["scene"].get("look"), v2["scene"].get("lighting"), root)
@@ -583,6 +599,11 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
                 magic.append(part)
     render = dict(profile)
     render["shadow_map"] = profile["shadow"]
+    font = chalk_font(root) if chalk else None
+    if font:
+        k = blender_text_scale(Path(root) / font)
+        for c in chalk:
+            c["size"], c["em_scale"] = round(c["size"] * k, 6), k
     return dict(schema=SCHEMA, version=5, width=w, height=h, fps=fps, frame_count=count, shadow_map=profile["shadow"],
                 render=render, grade=dict(grade, bloom=grade["bloom"] if profile["bloom"] else None,
                                           enabled=bool(profile["grade"])), magic=magic,
@@ -590,7 +611,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, lo
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
                          lights=set_side.get("lights", []), world=world, groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
-                props=props, chalk=chalk, chalk_font=chalk_font(root) if chalk else None, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
+                props=props, chalk=chalk, chalk_font=font, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
                 assets=dict(sorted(digests.items())), asset_files=dict(sorted(files.items())), frames=frames)
 
 

@@ -459,8 +459,8 @@ def _hsv(path):
     return h, s, mx
 
 
-def _blobs(mask):
-    """Connected groups of True pixels (4-neighbour), numpy only: -> list of pixel counts."""
+def _blobs(mask, boxes=False):
+    """Connected groups of True pixels (4-neighbour), numpy only: -> list of pixel counts (or (count, pixels) pairs)."""
     import numpy as np
     lab = np.zeros(mask.shape, dtype=np.int32)
     sizes, n = [], 0
@@ -469,16 +469,17 @@ def _blobs(mask):
         if lab[y0, x0]:
             continue
         n += 1
-        stack, size = [(y0, x0)], 0
+        stack, size, pts = [(y0, x0)], 0, []
         lab[y0, x0] = n
         while stack:
             y, x = stack.pop()
             size += 1
+            pts.append((y, x))
             for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
                 if 0 <= yy < mask.shape[0] and 0 <= xx < mask.shape[1] and mask[yy, xx] and not lab[yy, xx]:
                     lab[yy, xx] = n
                     stack.append((yy, xx))
-        sizes.append(size)
+        sizes.append((size, pts) if boxes else size)
     return sizes
 
 
@@ -503,10 +504,35 @@ def measure_frame(path, what, hue=(30.0, 60.0)):
             else:
                 out[name] = dict(pixels=0)
     else:
-        m = (v > 0.85) & (s < 0.6) & ((h <= 70) | (h >= 330) | (s < 0.15))      # bright, warm or white
-        sizes = [n for n in _blobs(m[::2, ::2]) if n <= 60]                        # half resolution; spots, not walls
+        # A sparkle (mote, glint) is a small warm spot much brighter than everything around it. Section 13's first count
+        # took any bright pixel and counted the ragged edges of a bright wall, faces and buttons (checked on Blender frames).
+        local = _box_mean(v, 6)
+        warm = (s >= 0.08) & (s < 0.6) & (h >= 15) & (h <= 60)
+        m = (v > 0.85) & (v - local > 0.15) & (warm | (v > 0.97))          # warm glints, or clipped white cores
+        sizes = []
+        for n, pts in _blobs(m, boxes=True):
+            ys, xs = [p[0] for p in pts], [p[1] for p in pts]
+            y0, y1, x0, x1 = min(ys), max(ys), min(xs), max(xs)
+            bh, bw = y1 - y0 + 1, x1 - x0 + 1
+            if not (3 <= n <= 4000 and max(bh, bw) <= 90 and max(bh, bw) <= 3 * min(bh, bw) + 2):   # a spot, not a line
+                continue
+            Y0, Y1, X0, X1 = max(0, y0 - 3), min(v.shape[0], y1 + 4), max(0, x0 - 3), min(v.shape[1], x1 + 4)
+            ring = v[Y0:Y1, X0:X1].sum() - sum(v[p] for p in pts)
+            ring_n = (Y1 - Y0) * (X1 - X0) - n
+            if ring_n and ring / ring_n < sum(v[p] for p in pts) / n - 0.2:       # darker all around it
+                sizes.append(n)
         out = dict(spots=len(sizes), spot_pixels=int(sum(sizes)), largest=max(sizes) if sizes else 0)
     return out
+
+
+def _box_mean(a, r):
+    """Mean of a (2r+1)^2 box around each pixel (edges clamped), numpy only."""
+    import numpy as np
+    p = np.pad(a, r + 1, mode="edge").astype(np.float64)
+    c = p.cumsum(0).cumsum(1)
+    k = 2 * r + 1
+    tot = c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]
+    return (tot / (k * k))[:a.shape[0], :a.shape[1]]
 
 
 def cmd_measure(a):

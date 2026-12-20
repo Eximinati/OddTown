@@ -395,3 +395,36 @@ The first line prints the font three.js wrote the chalk with (expected `renderer
 the soft gold (the halo) with its spread in pixels; for `sparkle`, how many small bright spots. Send back all printed lines
 (or the `measure_*.json` files they write), your look at the two full-size montages, and your look at the golden-hour
 `montage_closeups_v2_*.png` from section 12.
+
+## 14. Confirm the chalk, glow and sparkle fixes (2026-12-20): three.js only, about 2 minutes
+
+Section 13 measured three things; each was checked here against Blender 3.6.23 in the cloud workspace and fixed:
+
+- Chalk letters 10-13% wider in three.js: Blender lays text out in units of the font's bounding-box height, not its em
+  (a size-1 Montserrat curve is 0.762 em tall; Arial Bold 0.895), so three.js now writes the chalk that much smaller, and
+  shrinks it to `max_width` by its ink width as Blender does. The PC used Arial Bold (Arial Rounded is not installed), as
+  Blender does there.
+- Board-glow halo 40% wider in three.js: EEVEE counts bloom levels from the smaller side of the image (a 540x960 frame
+  blooms like 540x540 in Blender 3.6), three.js used the larger side, one level too many.
+- Sparkles: section 13's count was wrong, not three.js. It counted ragged edges of the bright wall and faces (20 "spots"
+  on frame 50, before any mote exists). `measure --what sparkle` now counts only small warm spots much brighter than all
+  around them: Blender frame 50 has 0, frame 66 3 (one mote in the close-up), frame 104 12.
+
+Bloom also brightens bright windows a little less now, so the baseline brightness is checked once. Run only these, one
+at a time; no Blender:
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log --oneline -3                                       # includes "Phase 3A: chalk at Blender's text size, EEVEE's bloom level count ..."
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v8 --frames 1-114
+python tools\phase3a_benchmark.py compare --scene baseline --threejs-run balanced_v8
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender_dofoff --threejs-run balanced_v8 --what gold --frames 12-36
+python tools\phase3a_benchmark.py render threejs --scene romance --quality balanced --run balanced_v6 --frames 1-131
+python tools\phase3a_benchmark.py measure --scene romance --threejs-run balanced_v6 --what sparkle --frames 50-125
+```
+
+Send back: the `compare` brightness lines, and the `measure` output (or its JSON files). If the baseline median without
+effects is outside 0.99-1.01, also run `calibrate --scene baseline --threejs-run balanced_v8` and send its line; nothing
+else. No montages need to be looked at.

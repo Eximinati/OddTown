@@ -38,6 +38,10 @@
   evening 0.7943; golden hour 0.7750 and moonlight 0.8852 after a second pass), committed. `measure` gives numbers for the
   chalk letters, the board glow's halo and the sparkles from frames already drawn; `montage --width/--crop` zooms. PC
   section 13 measures them (no rendering).
+- Section 13 on the PC, checked against Blender 3.6.23 in the cloud: chalk is written at Blender's text size (Blender lays
+  text out in units of the font's bounding-box height: Montserrat 0.762 em, Arial Bold 0.895) and shrunk by ink width;
+  bloom counts its levels from the image's smaller side, as EEVEE does (the halo was one level too wide); the sparkle
+  measure now counts only isolated warm spots. PC check: section 14, three.js only, about 2 minutes.
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 

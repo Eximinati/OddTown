@@ -335,7 +335,10 @@ function makeChalk(scene, c) {
   measure.font = `${sizePx}px OddTownChalk`;
   const lines = c.text.split('\n');
   const fullW = Math.max(...lines.map((l) => measure.measureText(l).width));
-  const scale = fullW / PX > maxW ? maxW * PX / fullW : 1;
+  // sets._chalk shrinks the text when its ink (not its advance) is wider than max_width
+  const inkW = Math.max(...lines.map((l) => { const m = measure.measureText(l);
+                                               return (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width); }));
+  const scale = inkW / PX > maxW ? maxW * PX / inkW : 1;
   const wPx = Math.ceil(Math.min(fullW, maxW * PX) + 8), hPx = Math.ceil(sizePx * 1.4 * lines.length * scale + 8);
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(wPx / PX, hPx / PX),
                                new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }));
@@ -557,12 +560,13 @@ function makePost(renderer, W, H, data, Q) {
                 px: { value: new THREE.Vector2(1 / W, 1 / H) }, taps: { value: Q.dofTaps } } }) : null;
   const copy = dofMat ? new FullScreenQuad(dofMat) : null;
   const quad = new FullScreenQuad(null);
-  // Bloom levels exactly as EEVEE counts them: a half-resolution first level, then (radius - 8) + log2(its larger side)
+  // Bloom levels exactly as EEVEE counts them: a half-resolution first level, then (radius - 8) + log2(its SMALLER side)
+  // (eevee_bloom.c minDim; checked in Blender 3.6: 540x960 blooms like 540x540, not like 960x960)
   // halvings, and the fraction left over widens the upsample tent (bloom_sample_scale).
   let levels = [], sampleScale = 1, pre = null, down = null, up = null;
   if (Q.bloom && g.bloom) {
     const bw = Math.max(1, Math.floor(W / 2)), bh = Math.max(1, Math.floor(H / 2));
-    const maxIter = (g.bloom.radius - 8) + Math.log2(Math.max(bw, bh));
+    const maxIter = (g.bloom.radius - 8) + Math.log2(Math.min(bw, bh));
     const n = Math.min(16, Math.max(1, Math.floor(maxIter)));
     sampleScale = 0.5 + maxIter - Math.floor(maxIter);
     let w = bw, h = bh;
