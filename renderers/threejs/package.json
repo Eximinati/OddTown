@@ -1,0 +1,13 @@
+{
+  "name": "oddtown-threejs-renderer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "OddTown's Three.js renderer: draws Bake v2 frames with GLB assets in a headless browser. Local install only (npm ci here).",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "three": "0.187.0",
+    "playwright-core": "1.66.1"
+  }
+}

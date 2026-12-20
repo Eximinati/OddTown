@@ -686,6 +686,25 @@ def _mat_quat(m):
     return ((m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, 0.25 * s)
 
 
+def threejs_view_offset(shift, width, height):
+    """Blender lens shift -> three.js PerspectiveCamera.setViewOffset(width, height, x, y, width, height), in pixels.
+    With sensor_fit VERTICAL Blender moves the view window by shift * (image height) on both axes
+    (BKE_camera_params_compute_viewplane: viewfac = winy); three.js moves the window down by +y pixels, so
+    x = sx * height, y = -sy * height. Checked against both projection formulas in tests/test_bake_v2.py."""
+    sx, sy = shift
+    return [sx * height, -sy * height]
+
+
+def threejs_frames(v2):
+    """Every frame converted for the three.js player, plus what the player needs once (textures, characters, timing).
+    Written by the `threejs` command for the renderer; nothing asks an agent to read it."""
+    return dict(schema="oddtown.threejs_frames", version=1, fps=v2["timing"]["fps"],
+                frame_count=len(v2["frames"]), characters={n: dict(asset=c["asset"], rig=c["rig"])
+                                                           for n, c in v2["characters"].items()},
+                textures=v2["textures"], scene=v2["scene"],
+                frames=[threejs_frame(v2, i) for i in range(len(v2["frames"]))])
+
+
 def _xyzw(q):
     return [round(q[1], 7), round(q[2], 7), round(q[3], 7), round(q[0], 7)]
 
@@ -730,6 +749,9 @@ def main(argv=None):
     e.add_argument("--clip")
     e.add_argument("--segment", type=int)
     e.add_argument("--first-frame", type=int)
+    t = sub.add_parser("threejs", help="write every frame converted for the three.js player")
+    t.add_argument("bake")
+    t.add_argument("out")
     c = sub.add_parser("check")
     c.add_argument("bake")
     c.add_argument("--files", action="store_true", help="also require every referenced file to exist")
@@ -743,6 +765,16 @@ def main(argv=None):
                 f.write(_dump(v2))
             print("bake v2: %d frames, %d characters, %d textures -> %s" % (
                 len(v2["frames"]), len(v2["characters"]), len(v2["textures"]), a.out))
+            return 0
+        if a.cmd == "threejs":
+            v2 = data if "schema" in data else from_v1(data)
+            problems = validate(v2, ROOT)
+            if problems:
+                raise BakeError("the bake is not valid: " + "; ".join(problems[:5]))
+            out = threejs_frames(v2)
+            with open(a.out, "w", encoding="utf-8", newline="\n") as f:
+                f.write(_dump(out))
+            print("three.js frames: %d -> %s" % (out["frame_count"], a.out))
             return 0
         problems = validate(data, ROOT, check_files=a.files) if "schema" in data else validate(from_v1(data), ROOT, a.files)
     except BakeError as exc:
