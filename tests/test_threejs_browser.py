@@ -76,7 +76,7 @@ def write_bloom_glb(path):
     Path(path).write_bytes(b"glTF" + struct.pack("<II", 2, 12 + len(body)) + body)
 
 
-def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False):
+def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False, neutral_grade=False):
     """A set made of one lit triangle, a glow and motes, three frames; the scene format threejs_scene.build writes.
     bloom_test: the grey card and emissive patch under a uniform world, no effects, calibration 0.6."""
     glb = folder / ("bloom.glb" if bloom_test else "tri.glb")
@@ -86,6 +86,8 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False)
         write_glb(glb, ["root"])
     profile = threejs_profiles.resolve(profile_name, overrides)
     grade = blender_look.grade(blender_look.look("classroom", None, "emotional_closeup"))
+    if neutral_grade:                     # the post path with a grade that changes nothing: the reference for the grade
+        grade.update(sat=1.0, contrast=0.0, lift=[0.0, 0.0, 0.0])
     fx = [dict(kind="glow", t=0.0, dur=0.2, pos=[0.4, 0.0, 0.4], scale=0.5, id="g"),
           dict(kind="motes", t=0.0, dur=0.2, pos=[0.4, 0.0, 0.4], n=6, mode="burst", id="m")]
     magic = [] if bloom_test else [p for e in fx for p in threejs_fx.tracks(e, 24, frames)]
@@ -113,7 +115,7 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False)
                           calibration=None),
                  frames=out)
     tag = profile_name + "".join("_%s%s" % (k, "on" if v else "off") for k, v in sorted((overrides or {}).items()))
-    path = folder / ("scene_%s%s.json" % (tag, "_bloomtest" if bloom_test else ""))
+    path = folder / ("scene_%s%s%s.json" % (tag, "_bloomtest" if bloom_test else "", "_neutral" if neutral_grade else ""))
     path.write_text(json.dumps(scene), encoding="utf-8")
     return path
 
@@ -129,8 +131,8 @@ class PlayerInABrowser(unittest.TestCase):
         self.dir = Path(tempfile.mkdtemp(prefix="_browser_test_", dir=base))
         self.addCleanup(shutil.rmtree, self.dir, True)
 
-    def capture(self, profile, overrides=None, bloom_test=False):
-        scene = tiny_scene(self.dir, profile, overrides=overrides, bloom_test=bloom_test)
+    def capture(self, profile, overrides=None, bloom_test=False, neutral_grade=False):
+        scene = tiny_scene(self.dir, profile, overrides=overrides, bloom_test=bloom_test, neutral_grade=neutral_grade)
         frames, report = self.dir / ("frames_" + scene.stem), self.dir / ("report_%s.json" % scene.stem)
         r = subprocess.run([node(), str(RENDERER / "capture.mjs"), "--scene", str(scene), "--out", str(frames),
                             "--first", "1", "--last", "3", "--quality", profile, "--report", str(report),
@@ -176,7 +178,8 @@ def light_stats(folder):
 @unittest.skipUnless(browser(), "no installed Chrome or Edge")
 class PostLightBudget(PlayerInABrowser):
     """The post path must not wash a frame out: bloom adds a halo around light above the threshold only, and the grade
-    shifts colour, not exposure. Margins: bloom may raise mean linear luminance by 8 % and the clipped share by 2 points;
+    shifts colour, not exposure (compared on the post path with a neutral grade: the direct "preview" path does not
+    apply the exposure to the world background, so it is no reference here). Margins: bloom may raise mean linear luminance by 8 % and the clipped share by 2 points;
     the grade may move mean luminance by 15 %."""
 
     def test_every_profile_draws_its_frames(self):
@@ -185,10 +188,10 @@ class PostLightBudget(PlayerInABrowser):
     def test_bloom_and_grade_stay_within_the_light_budget(self):
         on = self.capture("balanced", bloom_test=True)
         off = self.capture("balanced", {"bloom": False}, bloom_test=True)
-        bare = self.capture("balanced", {"bloom": False, "grade": False}, bloom_test=True)
+        bare = self.capture("balanced", {"bloom": False}, bloom_test=True, neutral_grade=True)
         self.assertGreaterEqual(on["scene"]["render"]["bloom_levels"], 1)
         (l_on, c_on), (l_off, c_off), (l_bare, c_bare) = (light_stats(r["_frames"]) for r in (on, off, bare))
-        msg = "bloom on %.4f/%.4f, off %.4f/%.4f, no grade %.4f/%.4f (mean linear luminance / clipped share)" % (
+        msg = "bloom on %.4f/%.4f, off %.4f/%.4f, neutral grade %.4f/%.4f (mean linear luminance / clipped share)" % (
             l_on, c_on, l_off, c_off, l_bare, c_bare)
         print(msg)
         self.assertGreater(l_on, l_off, "bloom added no light at all: " + msg)          # the patch must glow
