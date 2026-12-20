@@ -390,6 +390,8 @@ def _render(a, extra):
     ambience = getattr(a, "ambience", None)
     if ambience is not None:
         extra += ["--ambience" if ambience else "--no-ambience"]
+    if getattr(a, "blender_reference", False):
+        extra += ["--blender-reference"]
     story_render.main([clip_dir(a.name)] + extra, command=f"make_video.py {a.cmd} {a.name}")
 
 
@@ -474,37 +476,30 @@ def _story_bible():
 
 
 def renderer_of(name):
-    """The renderer a video is for: project.json (or plan.json) "renderer"; Blender when neither says (production/RULES.md R9)."""
-    for fname in ("project.json", "plan.json"):
-        path = os.path.join(clip_dir(name), fname)
-        if os.path.isfile(path):
-            try:
-                with open(path, encoding="utf8") as f:
-                    value = json.load(f).get("renderer")
-            except (OSError, ValueError, AttributeError):
-                continue
-            if value:
-                return str(value).lower()
-    return "blender"
+    """The renderer a video is for: project.json and/or plan.json "renderer"; Blender when neither says (production/RULES.md
+    R9). Malformed or conflicting metadata stops here (bounce/core/renderer_choice.py), never falls back to Blender."""
+    from bounce.core import renderer_choice
+    try:
+        return renderer_choice.project_renderer(clip_dir(name))[0]
+    except renderer_choice.RendererError as e:
+        sys.exit(str(e))
 
 
 def _require_blender_renderer(a, final=False):
-    """A video meant for Three.js never falls back to Blender by itself. Three.js is not implemented yet (Phase 1B); a Blender
+    """A video meant for Three.js never falls back to Blender by itself. Three.js is not implemented yet; a Blender
     reference preview needs --blender-reference, given only when the user asked for one. A Blender final needs the project's
     renderer changed to blender by the user's decision."""
-    r = renderer_of(a.name)
-    if r == "blender" or getattr(a, "list_changes", False):
+    from bounce.core import renderer_choice
+    if getattr(a, "list_changes", False):
+        renderer_of(a.name)                                 # listing changes draws nothing, but bad metadata still stops
         return
-    if r != "threejs":
-        sys.exit("project.json \"renderer\" is %r: it must be \"blender\" or \"threejs\"." % r)
-    if final:
-        sys.exit("%s is a Three.js video, and the Three.js renderer is not implemented yet (Phase 1B). A Blender final needs the "
-                 "user's decision to change the video's renderer to \"blender\" in project.json." % a.name)
-    if not getattr(a, "blender_reference", False):
-        sys.exit("%s is a Three.js video, and the Three.js renderer is not implemented yet (Phase 1B), so nothing was drawn. "
-                 "Only when the user asks for a Blender reference preview: python make_video.py preview %s --blender-reference"
-                 % (a.name, a.name))
-    print("Blender reference preview of a Three.js video (the Three.js renderer is not implemented yet).")
+    try:
+        used = renderer_choice.require_blender(clip_dir(a.name), a.name, reference=bool(getattr(a, "blender_reference", False)),
+                                               final=final)
+    except renderer_choice.RendererError as e:
+        sys.exit(str(e))
+    if used == "blender-reference":
+        print("Blender reference preview of a Three.js video (the Three.js renderer is not implemented yet).")
 
 
 def _require_story_bible(name, final=True):

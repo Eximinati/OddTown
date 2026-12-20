@@ -568,7 +568,7 @@ def capability_report(data, cast, props_seen, renderer=None):
             rows.append(text)
 
     if renderer == "threejs":
-        add(engine, "renderer: Three.js is not implemented yet (Phase 1B); only an authorized Blender reference preview can be drawn")
+        add(engine, "renderer: Three.js is not implemented yet (Bake v2 data is ready; the renderer is the next phase); only an authorized Blender reference preview can be drawn")
     for s in data["shots"]:
         for x in s["vfx"]:
             if not _first(EFFECTS, x):

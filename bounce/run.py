@@ -201,6 +201,8 @@ def main():
     ap.add_argument("--quality", help="preview | final (renderer default: auto by resolution)")
     ap.add_argument("--look", help="look preset override: day | night | interior")
     ap.add_argument("--prepared", help=argparse.SUPPRESS)
+    ap.add_argument("--blender-reference", action="store_true",
+                    help="a Blender reference preview of a Three.js video, only when the user asked for one")
     args = ap.parse_args()
     command = f"run.py {Path(args.scene).name}"
 
@@ -226,6 +228,14 @@ def main():
                                     and (scene_path.parent / "project.json").is_file()):
             raise SystemExit("The legacy standalone `bounce/run.py` path is excluded from commercial and /oddtown "
                              "workflows (use `make_video.py preview|final` via story_render.py).")
+        from bounce.core import renderer_choice                   # a Three.js video is never drawn by Blender by itself
+        try:
+            if not args.curves:
+                renderer_choice.require_blender(scene_path.parent, reference=args.blender_reference)
+            else:
+                renderer_choice.project_renderer(scene_path.parent)
+        except renderer_choice.RendererError as exc:
+            raise SystemExit(str(exc)) from None
         scene = load_module(args.scene).build()
         out = Path(args.out or HERE / "out" / scene.name).resolve()
         with joblock.JobLock(project_lock_path(out), command):

@@ -11,7 +11,7 @@ Nothing here was run in Phase 0: the cloud container has no Blender, no GPU and 
 | Set | `classroom` (cleared) |
 | Length | 114 frames at 24 fps (4.75 s) |
 | Lighting | `bright_everyday` |
-| Prepared data | a bake file (137 KB, kept with the Phase 0 deliverables outside the repository; regenerate it with `run.bake_scene(..., read_only=True)`): the exact per-frame camera, joints, positions and face-picture names both renderers must reproduce. Generated deterministically with `run.bake_scene(..., read_only=True)`; repo paths made relative |
+| Prepared data | Bake v2 (Phase 1B): `tests/fixtures/bake_v2/blackboard_1b_seg0.v2.json` (101 KB), the exact per-frame camera, joints, positions and face pictures both renderers must reproduce, checked frame by frame against the v1 bake (`tests/test_bake_v2.py`). Spec: `docs/BAKE_V2.md`; what each renderer supports: `docs/RENDERER_MATRIX.md` |
 | Resolutions | 540x960 (preview) and 1080x1920 (final, only with the owner's bounded authorisation) |
 
 Why this scene: two characters, a real cleared set, camera cuts and face changes, and it is short. It represents a dialogue Short without needing any romance verbs that are still broken.

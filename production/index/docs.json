@@ -79,7 +79,7 @@
   },
   {
    "path": "production/cards/render_threejs.md",
-   "bytes": 1456,
+   "bytes": 1459,
    "when": "task card: Three.js rendering (planned; not implemented yet)"
   },
   {
