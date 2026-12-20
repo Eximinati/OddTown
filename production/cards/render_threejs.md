@@ -1,0 +1,17 @@
+# Card: Three.js rendering (planned; not implemented yet)
+
+Blender and Three.js are both approved first-class renderers (R9). The renderer is chosen independently of the visual style.
+Today only Blender renders; Three.js arrives in Phase 1B by extending the existing bake format. Never claim a Three.js render.
+
+What you can do now for a Short meant for Three.js:
+1. Produce it exactly as `production.md` up to a checked plan.json (`make_video.py check` = 0). The story, bible, plan and voice are
+   renderer-independent.
+2. Record the choice: `python tools/oddtown.py project new <name> ... ` then add `"renderer": "threejs"` to the project record
+   (`project.json`). The Blender preview remains available as a reference if the user wants one (R8 budget applies).
+3. List what Three.js would need for this story (materials, faces, effects, crowd, captions) as a capability report (R6); do not
+   build a Three.js renderer or a new animation engine.
+4. The benchmark plan (`docs/THREEJS_BENCHMARK.md`) decides performance, suitable use per machine and priority, never whether the user
+   may choose Three.js. A slower first result is reported honestly and improved incrementally.
+
+Installs for the benchmark happen only inside its isolated folder, with the user's yes (R2).
+Gates: R2, R6, R9, R13.

@@ -1,6 +1,7 @@
 # Workflows (what to do for each kind of request)
 
-`python tools/oddtown.py route "<what the user typed>"` names the workflow and its scope. Do exactly that scope.
+`python tools/oddtown.py route "<what the user typed>"` names the workflow, its scope, the task card and the files to read
+(`../cards/README.md`). Do exactly that scope.
 
 | workflow | scope | steps (details in the files named) |
 |---|---|---|
@@ -16,4 +17,4 @@
 | dub | voice + captions, staging reused | `bounce/tools/dub.py` via `make_video.py dub` |
 
 Always: preferences from `oddtown.py prefs`; project record in `bounce/clips/<name>/project.json`; never ask for approval of a routine creative
-choice; always ask for the things in the skill's "approval boundaries".
+choice; always ask for the things `../RULES.md` lists (R2, R6).

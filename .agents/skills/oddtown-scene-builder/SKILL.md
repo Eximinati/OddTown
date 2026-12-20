@@ -1,7 +1,10 @@
 ---
 name: oddtown-scene-builder
-description: Build reusable Blender environments in bounce/render/setlib with functional blocking, camera cutaways and grounded visual design.
+description: LEGACY (Phase 1.1B design reviews only; not for routine production, which follows CLAUDE.md and production/cards/). Build reusable Blender environments in bounce/render/setlib with functional blocking, camera cutaways and grounded visual design.
 ---
+
+> Legacy skill kept for the Phase 1.1B art-direction records it names (`docs/subphase_1_1b/`). For any current task run
+> `python tools/oddtown.py route "<request>"` and follow `production/RULES.md` and the cards it lists; those win where this differs.
 
 # Oddtown Scene Builder
 

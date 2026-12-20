@@ -1,20 +1,15 @@
 {
- "generated": "2026-12-05",
+ "generated": "by tools/context_budget.py index --write",
  "note": "load only the row you need",
  "docs": [
   {
-   "path": "production/formats/content_formats.json",
-   "bytes": 1697,
-   "when": "choosing brainrot, monsters, fiction, comedy or long-form format"
-  },
-  {
-   "path": "production/characters/archetypes.json",
-   "bytes": 1952,
-   "when": "choosing character, creature or scale archetype"
+   "path": "production/RULES.md",
+   "bytes": 5033,
+   "when": "always: the one authoritative list of rules and gates"
   },
   {
    "path": "production/audio/earshot_and_foley.md",
-   "bytes": 1573,
+   "bytes": 2356,
    "when": "sound effects, Earshot decision"
   },
   {
@@ -23,23 +18,108 @@
    "when": "narration, own recording, music"
   },
   {
+   "path": "production/cards/README.md",
+   "bytes": 1538,
+   "when": "task card: Task cards (progressive disclosure)"
+  },
+  {
+   "path": "production/cards/animation.md",
+   "bytes": 1418,
+   "when": "task card: animation and performance"
+  },
+  {
+   "path": "production/cards/audio.md",
+   "bytes": 3093,
+   "when": "task card: voice and audio"
+  },
+  {
+   "path": "production/cards/camera.md",
+   "bytes": 1197,
+   "when": "task card: camera direction"
+  },
+  {
+   "path": "production/cards/character.md",
+   "bytes": 1489,
+   "when": "task card: character design (a new reusable character)"
+  },
+  {
+   "path": "production/cards/engine.md",
+   "bytes": 1049,
+   "when": "task card: engine maintenance (code, tests, tools)"
+  },
+  {
+   "path": "production/cards/environment.md",
+   "bytes": 1028,
+   "when": "task card: environment (a new or changed set)"
+  },
+  {
+   "path": "production/cards/ideas.md",
+   "bytes": 1137,
+   "when": "task card: story ideas"
+  },
+  {
+   "path": "production/cards/preview.md",
+   "bytes": 1800,
+   "when": "task card: preview"
+  },
+  {
+   "path": "production/cards/production.md",
+   "bytes": 2524,
+   "when": "task card: an approved script to a finished Short (routine production)"
+  },
+  {
+   "path": "production/cards/qa.md",
+   "bytes": 907,
+   "when": "task card: quality control"
+  },
+  {
+   "path": "production/cards/render_blender.md",
+   "bytes": 1479,
+   "when": "task card: Blender rendering"
+  },
+  {
+   "path": "production/cards/render_threejs.md",
+   "bytes": 1299,
+   "when": "task card: Three.js rendering (planned; not implemented yet)"
+  },
+  {
+   "path": "production/cards/script.md",
+   "bytes": 1673,
+   "when": "task card: scriptwriting and script review"
+  },
+  {
+   "path": "production/characters/archetypes.json",
+   "bytes": 1936,
+   "when": "choosing character, creature or scale archetype"
+  },
+  {
    "path": "production/direction/acting_effects_lighting.md",
-   "bytes": 1117,
+   "bytes": 1224,
    "when": "acting, effects, lighting presets"
   },
   {
+   "path": "production/direction/cinematic_staging.md",
+   "bytes": 2981,
+   "when": "shot types, mood presets, hard-won camera fixes"
+  },
+  {
    "path": "production/direction/staging_and_camera.md",
-   "bytes": 2283,
+   "bytes": 2411,
    "when": "staging plan.json, shots, check problems"
   },
   {
+   "path": "production/formats/content_formats.json",
+   "bytes": 1673,
+   "when": "choosing brainrot, monsters, fiction, comedy or long-form format"
+  },
+  {
    "path": "production/genres/README.md",
-   "bytes": 4134,
+   "bytes": 4219,
    "when": "choosing/mixing genres (index + composition)"
   },
   {
    "path": "production/genres/character_comedy_drama_romance.md",
-   "bytes": 2959,
+   "bytes": 3006,
    "when": "comedy, romance, emotional drama, school life, slice of life"
   },
   {
@@ -49,7 +129,7 @@
   },
   {
    "path": "production/genres/speculative_worlds.md",
-   "bytes": 2603,
+   "bytes": 2664,
    "when": "fantasy, science fiction (and style-readiness rules)"
   },
   {
@@ -69,27 +149,32 @@
   },
   {
    "path": "production/qa/review_checklists.md",
-   "bytes": 1290,
+   "bytes": 1563,
    "when": "self-review before showing/final"
   },
   {
    "path": "production/roles.md",
-   "bytes": 2876,
+   "bytes": 3121,
    "when": "choosing who does what / delegating"
   },
   {
    "path": "production/workflows/README.md",
-   "bytes": 1344,
+   "bytes": 1422,
    "when": "routing a request"
   },
   {
+   "path": "production/workflows/bible_to_plan.md",
+   "bytes": 1762,
+   "when": "checking or hand-fixing what `bible plan` wrote into plan.json"
+  },
+  {
    "path": "production/workflows/final_publish.md",
-   "bytes": 1314,
+   "bytes": 1390,
    "when": "final export / publishing package"
   },
   {
    "path": "production/workflows/ideas.md",
-   "bytes": 1428,
+   "bytes": 1358,
    "when": "ideas, research, premise selection"
   },
   {
@@ -99,8 +184,13 @@
   },
   {
    "path": "production/workflows/missing_assets.md",
-   "bytes": 1821,
+   "bytes": 1993,
    "when": "an asset is missing"
+  },
+  {
+   "path": "production/workflows/producer.md",
+   "bytes": 4275,
+   "when": "the full producer reference: tools table, effort modes, styles, delivery"
   },
   {
    "path": "production/workflows/refine.md",
@@ -109,17 +199,17 @@
   },
   {
    "path": "production/workflows/story_bible.md",
-   "bytes": 4989,
+   "bytes": 6534,
    "when": "after the draft script: the novelist agent, bible check, build list, plan.json"
   },
   {
    "path": "production/workflows/video.md",
-   "bytes": 2044,
+   "bytes": 3271,
    "when": "making a full video"
   },
   {
    "path": "production/writing/craft.md",
-   "bytes": 2452,
+   "bytes": 2468,
    "when": "writing or reviewing a script"
   },
   {
@@ -131,7 +221,16 @@
    "path": "production/writing/originality_review.md",
    "bytes": 973,
    "when": "any AI-written script before lock"
+  },
+  {
+   "path": "production/writing/short_form.md",
+   "bytes": 2515,
+   "when": "a 40-60 s Short's story plan; the novelist's short mode"
+  },
+  {
+   "path": "production/writing/town_formula.md",
+   "bytes": 9601,
+   "when": "the optional 'In this town...' rule formula"
   }
- ],
- "styles": "production/styles/*.json via tools/oddtown.py styles"
+ ]
 }

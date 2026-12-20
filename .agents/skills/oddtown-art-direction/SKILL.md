@@ -1,7 +1,10 @@
 ---
 name: oddtown-art-direction
-description: Apply Oddtown Studio's visual design system when designing or reviewing animated characters, surfaces, sets, lighting, shots, effects, typography or sound.
+description: LEGACY (Phase 1.1B design reviews only; not for routine production, which follows CLAUDE.md and production/cards/). Apply Oddtown Studio's visual design system when designing or reviewing animated characters, surfaces, sets, lighting, shots, effects, typography or sound.
 ---
+
+> Legacy skill kept for the Phase 1.1B art-direction records it names (`docs/subphase_1_1b/`). For any current task run
+> `python tools/oddtown.py route "<request>"` and follow `production/RULES.md` and the cards it lists; those win where this differs.
 
 # Oddtown art direction
 

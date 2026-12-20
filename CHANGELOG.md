@@ -1,5 +1,23 @@
 # Changelog
 
+## Phase 1A — lean skill architecture (unreleased, draft PR)
+
+### Instructions an agent reads
+- `production/RULES.md` is the one copy of the rules (R1-R14); other files cite ids. `CLAUDE.md` and `AGENTS.md` are short entry points.
+- `python tools/oddtown.py route` now names the task (13 kinds), the genre, duration and format, aspect, look and renderer the user
+  stated, the gates, missing decisions, and the exact files to read: the rules plus one to three task cards (`production/cards/`).
+- `python tools/oddtown.py docs <file> --section "..."` prints one section of a manual instead of the whole file.
+- Routine Short production reads about 40 KB of instructions instead of about 129 KB (`docs/SKILL_ARCHITECTURE.md`,
+  `tools/context_budget.py`).
+- "Build without asking" is replaced by R6: assets through the existing extension points are built and reported; new engine
+  capability is reported first and built only on the owner's yes. `bible todo` ends with a "Before production" block.
+
+### Capabilities (engine)
+- Short bible mode for Shorts up to 90 s (`bible_mode: short`): a compact story plan with a checked `story` block and shot intents.
+- `tools/universe.py`: file-based recurring-universe lookup with a byte-budgeted context pack and an adults-only romance check.
+- Exact Blender pins (`3.6.23`) are checked against the executable when the install folder only names major.minor; explicit
+  durations persist when given alone and zero, negative and non-finite ones are refused.
+
 ## v2.0.0 — Town Story Engine, product version 2
 
 ### The novelist now writes the whole picture (story bible version 3)
