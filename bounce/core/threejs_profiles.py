@@ -19,7 +19,8 @@ import copy
 import json
 
 PROFILES = {
-    # Phase 2's "preview" picture, byte-for-byte the same drawing path: the regression baseline for every benchmark.
+    # Phase 2's "preview" drawing path (no post effects): the regression baseline. Since Phase 3A it also draws the glow,
+    # motes and glyph burst a bake asks for, so frames with those effects differ from Phase 2's.
     "preview": dict(msaa=True, shadow=2048, bloom=False, grade=False, dof=False, bloom_res=0.5, dof_taps=0),
     # Fast: drafts and timing checks. No antialiasing, small shadows, the cheap grade only.
     "fast": dict(msaa=False, shadow=1024, bloom=False, grade=True, dof=False, bloom_res=0.5, dof_taps=0),

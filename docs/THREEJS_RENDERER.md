@@ -47,7 +47,7 @@ part of the cache key; the player never changes quality while recording):
 
 | profile | antialiasing | shadow map | bloom | grade | depth of field | use |
 |---|---|---|---|---|---|---|
-| `preview` | yes | 2048 | no | no | no | Phase 2's exact picture: the regression baseline |
+| `preview` | yes | 2048 | no | no | no | Phase 2's drawing path, the regression baseline (now with glow/motes/glyph burst) |
 | `fast` | no | 1024 | no | yes | no | drafts, timing checks |
 | `balanced` | 4x MSAA | 2048 | half-resolution | yes | no | default preview |
 | `high` | 4x MSAA | 4096 | full resolution | yes | yes (48 taps) | finals |
