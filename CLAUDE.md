@@ -1,7 +1,7 @@
 # OddTown Studio: read this first (every AI tool)
 
 This folder makes original animated story videos (romance and romantic fantasy first): vertical Shorts by default, long-form too.
-Blender draws the pictures today (Three.js is the second approved renderer, Phase 1B); Python does everything else, on the user's own
+Blender draws the pictures today (Three.js is the second approved renderer, implemented in Phase 2); Python does everything else, on the user's own
 computer, free.
 
 ## Who you are talking to

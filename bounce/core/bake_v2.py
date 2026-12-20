@@ -648,6 +648,13 @@ def to_threejs_quat(q):
     return _qmul(_qmul(_C, q), _CI)
 
 
+def to_threejs_camera_quat(q):
+    """Camera quaternion (w, x, y, z) in Blender world axes -> a three.js PerspectiveCamera quaternion (C q).
+    Unlike a GLB node, the camera's own local axes are the same in both programs (look along local -Z, local +Y is
+    the picture's up), so only the world basis changes: C q, not C q C^-1."""
+    return _qmul(_C, q)
+
+
 def camera_quat(pos, target, roll_deg):
     """Blender's camera orientation (renderer: track -Z toward the target, +Y up, then roll about the view axis)."""
     d = [t - p for p, t in zip(pos, target)]
@@ -702,7 +709,7 @@ def threejs_frame(v2, index):
                          joints=joints, face=st.get("face"))
     c = fr["cam"]
     cam = dict(position=[round(v, 7) for v in to_threejs_vec(c["pos"])],
-               quaternion=_xyzw(to_threejs_quat(camera_quat(c["pos"], c["target"], c["roll"]))),
+               quaternion=_xyzw(to_threejs_camera_quat(camera_quat(c["pos"], c["target"], c["roll"]))),
                fov=c["fov"], shift=[c["sx"], c["sy"]])
     return dict(frame=index + 1, t=fr["t"], cut=fr["cut"], camera=cam, actors=actors)
 

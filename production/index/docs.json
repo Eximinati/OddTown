@@ -4,7 +4,7 @@
  "docs": [
   {
    "path": "production/RULES.md",
-   "bytes": 5283,
+   "bytes": 5328,
    "when": "always: the one authoritative list of rules and gates"
   },
   {

@@ -303,6 +303,62 @@ class ThreeJsConversion(unittest.TestCase):
             self.assertGreater(self.rot(q, (0, 1, 0))[2], 0.0)          # the picture's up points up in the world
             self.assertAlmostEqual(self.rot(q, (1, 0, 0))[2], 0.0, places=9)   # no roll
 
+    def test_the_threejs_camera_aims_at_the_converted_target_with_roll_kept(self):
+        """A three.js PerspectiveCamera looks along its local -Z with local +Y up, like Blender's camera, so its quaternion
+        is C q (not C q C^-1). Checked on all 114 benchmark frames from the converted frame records themselves."""
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        rolls = set()
+        for i, fr in enumerate(v2["frames"]):
+            c = fr["cam"]
+            f = bake_v2.threejs_frame(v2, i)["camera"]
+            x, y, z, w = f["quaternion"]
+            q = (w, x, y, z)
+            d = [t - p for p, t in zip(bake_v2.to_threejs_vec(c["target"]), f["position"])]
+            d = [-v for v in d]
+            n = math.sqrt(sum(v * v for v in d))
+            for a, b in zip(self.rot(q, (0, 0, -1)), d):                 # local -Z points at the converted target
+                self.assertAlmostEqual(a, b / n, places=6)
+            bq = bake_v2.camera_quat(c["pos"], c["target"], c["roll"])
+            for local in ((0, 1, 0), (1, 0, 0)):                          # picture up and right = Blender's, converted
+                for a, b in zip(self.rot(q, local), bake_v2.to_threejs_vec(self.rot(bq, local))):
+                    self.assertAlmostEqual(a, b, places=6)
+            flat = bake_v2.to_threejs_camera_quat(bake_v2.camera_quat(c["pos"], c["target"], 0.0))
+            up0, right0, up = self.rot(flat, (0, 1, 0)), self.rot(flat, (1, 0, 0)), self.rot(q, (0, 1, 0))
+            roll = math.degrees(math.atan2(-sum(a * b for a, b in zip(up, right0)), sum(a * b for a, b in zip(up, up0))))
+            self.assertAlmostEqual(roll, c["roll"], places=4)              # roll about the view axis is preserved
+            if c["roll"] == 0:
+                self.assertGreater(up[1], 0.0)                              # upright picture: local +Y points up (+Y)
+                self.assertAlmostEqual(self.rot(q, (1, 0, 0))[1], 0.0, places=6)
+            rolls.add(round(c["roll"], 3))
+        self.assertEqual(len(v2["frames"]), 114)
+        self.assertGreater(len(rolls), 1)                                   # the benchmark really exercises roll
+
+    def test_the_old_camera_conversion_was_wrong(self):
+        c = json.loads(GOLDEN.read_text(encoding="utf-8"))["frames"][0]["cam"]
+        q = bake_v2.camera_quat(c["pos"], c["target"], c["roll"])
+        d = bake_v2.to_threejs_vec([t - p for p, t in zip(c["pos"], c["target"])])
+        n = math.sqrt(sum(v * v for v in d))
+        wrong = self.rot(bake_v2.to_threejs_quat(q), (0, 0, -1))
+        self.assertGreater(max(abs(a - b / n) for a, b in zip(wrong, d)), 0.1)
+
+    def test_actor_and_joint_conversion_is_unchanged(self):
+        """Actors and joints keep C q C^-1; pinned against the Phase 1B values for frames 1, 57 and 114."""
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        for i in (0, 56, 113):
+            f = bake_v2.threejs_frame(v2, i)
+            fr = v2["frames"][i]
+            for n, st in fr["actors"].items():
+                self.assertEqual(f["actors"][n]["quaternion"],
+                                 bake_v2._xyzw(bake_v2.to_threejs_quat(bake_v2._qaxis("Z", st["yaw"]))))
+                for part, e in st["joints"].items():
+                    key = "joint_" + part.replace(" ", "_")
+                    if key in f["actors"][n]["joints"]:
+                        self.assertEqual(f["actors"][n]["joints"][key], bake_v2._xyzw(bake_v2.to_threejs_quat(
+                            bake_v2.euler_quat(e, v2["joint_order"].get(part, "XYZ")))))
+        pinned = json.loads((ROOT / "tests" / "fixtures" / "bake_v2" / "threejs_actor_pins.json").read_text(encoding="utf-8"))
+        for i, actors in pinned.items():
+            self.assertEqual(bake_v2.threejs_frame(v2, int(i))["actors"], actors)
+
     def test_threejs_frames_are_converted_one_at_a_time(self):
         v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
         f = bake_v2.threejs_frame(v2, 0)

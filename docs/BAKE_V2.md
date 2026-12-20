@@ -58,10 +58,12 @@ renderer's own checks on every face picture) still decides at render time, so a 
 | position | `(x, y, z)` -> `(x, z, -y)` |
 | rotation | `C R C^-1`, C = -90 degrees about X (as quaternions) |
 | euler order | Blender `XYZ` = three.js `ZYX`; Blender `XZY` = three.js `YZX` (full table in `bake_v2.THREEJS`) |
-| camera | quaternion from `camera_quat(pos, target, roll)`, converted as above; `PerspectiveCamera.fov` = `fov` (both vertical) |
+| camera | quaternion from `camera_quat(pos, target, roll)`, converted with `C R` (`to_threejs_camera_quat`), **not** `C R C^-1`: a three.js `PerspectiveCamera` has the same local axes as Blender's camera (looks along local -Z, local +Y is the picture's up), so only the world basis changes. `PerspectiveCamera.fov` = `fov` (both vertical) |
 | frames | `threejs_frame(v2, i)` converts one frame: node positions, `[x, y, z, w]` quaternions keyed by GLB node name, camera, face index |
 
-Checked numerically in the tests (euler orders, vector and rotation consistency, camera aiming). **Not visually verified**:
+Checked numerically in the tests (euler orders, vector and rotation consistency, camera aiming; on all 114 benchmark frames the
+converted camera's local -Z points at the converted target, local +Y and +X match Blender's picture up and right, and roll is kept).
+GLB nodes (actors, joints) keep `C R C^-1` because the glTF exporter converts their local axes too. **Not visually verified**:
 lens shift (`sx`, `sy`) -> three.js `setViewOffset`, and Blender's track-to fallback when a camera looks straight up or down
 (the engine clamps elevation to +-85 degrees, so it does not occur today).
 
