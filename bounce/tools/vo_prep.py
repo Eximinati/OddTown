@@ -40,7 +40,7 @@ ap.add_argument("--strict", action="store_true", help="exit with an error when t
 args = ap.parse_args()
 clip, script = args.clip, args.script
 maxp = args.max_pause_opt if args.max_pause_opt is not None else args.max_pause
-want = args.target_opt or args.target
+want = args.target_opt if args.target_opt is not None else args.target   # 0 is refused, not replaced
 errors, warnings = formats.validate(args.format, want, args.allow_speed)
 if errors:
     sys.exit("format: " + "; ".join(errors))

@@ -87,7 +87,7 @@ def cmd_new(a):
         beats = [dict(text=s.strip(), set="baseplate", place={}, do=[]) for s in sents if s.strip()]
         with open(pp, "w", encoding="utf8") as f:
             json.dump(dict(cast={}, beats=beats), f, indent=2)
-    if getattr(a, "format", None) or getattr(a, "target", None):
+    if getattr(a, "format", None) or getattr(a, "target", None) is not None:
         _format_choice(a, d)                   # saved now, so voice / check / dub reuse it without repeating it
     print("ready:", d)
     if _story_bible().gate(d):
@@ -114,22 +114,38 @@ def _clip_format(d):
 
 def _format_choice(a, d, persist=True):
     """Resolve --format/--target against what the video saved, validate them, and save an explicit choice so later
-    commands (voice, check, dub) reuse it. Exits with the reason on an invalid or contradictory choice."""
+    commands (voice, check, dub) reuse it. Exits with the reason on an invalid or contradictory choice.
+
+    An explicit --target alone (no --format) is a deliberate duration change: it is validated and saved with the video's
+    saved format, or with the default format when none was saved. Zero, negative, NaN and infinite targets are refused,
+    never replaced by the format's default."""
     sys.path.insert(0, os.path.join(B, "core"))
     import formats
     saved_fmt, saved_target = formats.saved(d)
-    fmt = getattr(a, "format", None) or saved_fmt
-    target = getattr(a, "target", None) or (saved_target if fmt == saved_fmt else None)
+    asked_fmt = getattr(a, "format", None)
+    asked_target = getattr(a, "target", None)
+    fmt = asked_fmt or saved_fmt
+    if asked_target is not None:
+        target = asked_target
+    else:
+        target = saved_target if fmt == saved_fmt else None
     errors, warnings = formats.validate(fmt, target, getattr(a, "allow_speed", None))
     if errors:
         sys.exit("format: " + "; ".join(errors))
+    if target is not None:
+        target = float(target)
     for w in warnings + [formats.aspect_warning(d, fmt)]:
         if w:
             print("format warning: " + w)
-    if persist and getattr(a, "format", None) and (fmt, target) != (saved_fmt, saved_target):
-        where = formats.save(d, fmt, target if (fmt == "custom" or getattr(a, "target", None)) else None)
-        print("format: %s%s saved in %s" % (fmt, " (%g s)" % target if target else "",
-                                           os.path.basename(where) if where else "nowhere yet (no project.json or plan.json)"))
+    if persist and (asked_fmt or asked_target is not None):
+        save_fmt = fmt or formats.load()["default"]          # a target-only change is stored with the default format
+        save_target = target if (save_fmt == "custom" or asked_target is not None) else None
+        if (save_fmt, save_target) != (saved_fmt, saved_target):
+            where = formats.save(d, save_fmt, save_target)
+            print("format: %s%s saved in %s" % (save_fmt, " (%g s)" % save_target if save_target else "",
+                                               os.path.basename(where) if where else "nowhere yet (no project.json or plan.json)"))
+            if where:
+                fmt = save_fmt
     return fmt, target
 
 

@@ -66,25 +66,40 @@ def key(name):
 SUPPORTED_BLENDER = ((3, 6), (5,))   # what bounce/render/blender_render.py is written for; 4.x is refused
 
 
-def probe_version(path):
+def _pin_parts(pin):
+    return tuple(int(x) for x in str(pin or "").split(".") if x.isdigit())
+
+
+def probe_version(path, pin=""):
     """-> ((major, minor, ...), None) or ((0,), "why the version could not be read"). The install folder name is used when
-    it carries a version; otherwise `<blender> --version` is run (60 s limit)."""
+    it carries at least as many version parts as the pin ("Blender 3.6" is enough for pin "3.6"); an exact pin such as
+    "3.6.23" in a folder that only says "3.6" runs `<blender> --version` (60 s limit) so the real release is checked."""
     v = _ver(path)
-    if v != (0,):
+    if v != (0,) and len(v) >= len(_pin_parts(pin)):
         return v, None
     import re
     import subprocess
     try:
         r = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=60)
     except subprocess.TimeoutExpired:
-        return (0,), "`%s --version` did not answer within 60 s" % path
+        return (0,), "`%s --version` did not answer within 60 s" % path + _folder_note(v, pin)
     except OSError as e:
-        return (0,), "`%s --version` could not start (%s)" % (path, e)
+        return (0,), "`%s --version` could not start (%s)" % (path, e) + _folder_note(v, pin)
     m = re.search(r"Blender\s+(\d+)\.(\d+)(?:\.(\d+))?", r.stdout or "")
     if not m:
         tail = ((r.stderr or r.stdout or "").strip().splitlines() or ["no output"])[-1][:160]
-        return (0,), "`%s --version` printed no Blender version (exit %s: %s)" % (path, r.returncode, tail)
+        why = "`%s --version` printed no Blender version (exit %s: %s)" % (path, r.returncode, tail)
+        if v != (0,):
+            why += "; the install folder only says %s, which cannot confirm the exact pin %s" % (
+                ".".join(map(str, v)), pin)
+        return (0,), why
     return tuple(int(x) for x in m.groups() if x is not None), None
+
+
+def _folder_note(v, pin):
+    if v == (0,):
+        return ""
+    return "; the install folder only says %s, which cannot confirm the exact pin %s" % (".".join(map(str, v)), pin)
 
 
 def blender_version(path):
@@ -99,7 +114,7 @@ def version_problem(version, pin):
     shown = ".".join(str(x) for x in version)
     if not any(version[:len(s)] == s for s in SUPPORTED_BLENDER):
         return "Blender %s is not supported (the renderer is written for 3.6 LTS and 5.x)" % shown
-    want = tuple(int(x) for x in str(pin).split(".") if x.isdigit())
+    want = _pin_parts(pin)
     if want and version[:len(want)] != want:
         return "Blender %s is not the version pinned in settings.json (\"blender_version\": \"%s\")" % (shown, pin)
     return None
@@ -128,7 +143,7 @@ def blender_exe(required=True):
     refused = []
     for c in dict.fromkeys(cands):
         if c and os.path.isfile(c):
-            version, probe_error = probe_version(c)
+            version, probe_error = probe_version(c, pin)
             why = version_problem(version, pin)
             if why is None:
                 return c
