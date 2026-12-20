@@ -24,7 +24,7 @@ If `settings.json` is missing or a command says something isn't installed, use t
 - **They themselves say "quick" or "skip the story writer":** skip the bible, say so, and put their words in plan.json as
   `"quick": "<what they said>"`. Never decide this for them: without their words, a new video is not drawn without the bible.
 - **They have nothing:** use `town-story-scripts` to pitch 3 ideas and let them pick.
-- **Length:** default 1:06 to 2:00 (about 200-360 words), unless the user asks for another length.
+- **Length:** default Standard Short, 40-60 s (formats and word budgets: `production/formats/lengths.json`), unless the user asks for another length.
 - Pick a short folder name: lowercase, underscores (`nose_grows`).
 
 ## 2. Start it

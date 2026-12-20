@@ -1,8 +1,10 @@
 """Checks that everything this project needs is on your computer, and fixes what it can.
 
-    python setup_check.py           look only, change nothing
-    python setup_check.py --fix     also install what is missing (Python packages, FFmpeg, Blender)
+    python setup_check.py           look only, change nothing (never installs or downloads)
+    python setup_check.py --fix     also install what is missing (Python packages from requirements.lock, FFmpeg, Blender 3.6)
     python setup_check.py --kokoro  also set up the free offline voice (Kokoro, ~340 MB download)
+
+Install Python packages inside a virtual environment (python -m venv .venv), not into the system Python.
 
 Every line says OK, or what is wrong and exactly what to do about it.
 """
@@ -55,11 +57,16 @@ def have_winget():
 
 def check_python():
     v = sys.version_info
-    if v < (3, 10):
-        bad("Python %d.%d is too old (need 3.10 or newer)" % v[:2],
+    if v < (3, 11):                                   # hashlib.file_digest (segcache, videos) needs 3.11 (OT-SEC-01)
+        bad("Python %d.%d is too old (need 3.11 or newer; 3.12 recommended)" % v[:2],
             "Install Python 3.12 from https://www.python.org/downloads/ (tick 'Add python.exe to PATH').")
     else:
         ok("Python %d.%d" % v[:2])
+        if v < (3, 14):
+            note("Python %d.%d cannot read zstd-compressed Roblox model files (rbx/ tools need 3.14); "
+                 "videos are not affected" % v[:2])
+    if sys.prefix == getattr(sys, "base_prefix", sys.prefix):
+        note("not running inside a virtual environment: python -m venv .venv, activate it, then run this again")
 
 
 def check_packages(fix):
@@ -71,8 +78,11 @@ def check_packages(fix):
             missing.append((mod, pip, why))
     if missing and fix:
         print("  installing Python packages: " + ", ".join(p for _, p, _ in missing))
-        run([sys.executable, "-m", "pip", "install", "--upgrade", "pip"], capture_output=True)
-        run([sys.executable, "-m", "pip", "install"] + [p for _, p, _ in missing])
+        lock = os.path.join(ROOT, "requirements.lock")
+        if os.path.isfile(lock):                      # the exact versions the test suite passed with (OT-SEC-02)
+            run([sys.executable, "-m", "pip", "install", "-r", lock])
+        else:
+            run([sys.executable, "-m", "pip", "install"] + [p for _, p, _ in missing])
         importlib.invalidate_caches()
         missing = [m for m in missing if not _importable(m[0])]
     for mod, pip, why in missing:
@@ -115,8 +125,8 @@ def check_blender(fix):
     exe = settings.blender_exe(required=False)
     if not exe and fix:
         if have_winget():
-            run(["winget", "install", "-e", "--id", "BlenderFoundation.Blender", "--accept-source-agreements",
-                 "--accept-package-agreements"])
+            run(["winget", "install", "-e", "--id", "BlenderFoundation.Blender", "--version", "3.6.23",
+                 "--accept-source-agreements", "--accept-package-agreements"])
         elif MAC and shutil.which("brew"):
             run(["brew", "install", "--cask", "blender"])
         exe = settings.blender_exe(required=False)
@@ -132,14 +142,15 @@ def check_blender(fix):
         ver = next((l.split("BLV", 1)[1].strip() for l in out.splitlines() if l.startswith("BLV")), "?")
     except Exception as e:  # noqa: BLE001
         return bad("Blender is installed but would not start (%s)" % e, "Reinstall Blender from blender.org.")
-    parts = [int(x) for x in ver.split(".")[:2] if x.isdigit()]
-    if len(parts) >= 2 and tuple(parts) < (3, 6):
-        return bad("Blender %s is too old (need 3.6 or newer; 3.6.23 is pinned for Intel HD 4600)" % ver,
-                   "Install Blender 3.6 LTS from blender.org.")
+    parts = tuple(int(x) for x in ver.split(".") if x.isdigit()) or (0,)
+    why = settings.version_problem(parts, settings.load().get("blender_version", "3.6"))
+    if why:
+        return bad(why, "Install Blender 3.6 LTS from https://www.blender.org/download/lts/ , or set "
+                        "\"blender_version\" in settings.json to the version this machine should use.")
     ok("Blender %s" % ver)
 
 
-def check_voice(kokoro):
+def check_voice(kokoro, fix=False):
     import settings
     cfg = settings.load()["voice"]
     p = cfg.get("provider", "edge")
@@ -150,7 +161,13 @@ def check_voice(kokoro):
             bad("Voice is set to ElevenLabs but there is no key",
                 "Put ELEVENLABS_API_KEY=... in keys.env, or set \"provider\": \"edge\" in settings.json (free).")
     elif p == "kokoro":
-        kokoro = True
+        kokoro = kokoro or fix
+        if not kokoro:                                # look-only mode never installs or downloads (OT-SEC-02)
+            if _importable("kokoro_onnx"):
+                ok("Voice: Kokoro (offline)")
+            else:
+                bad("Voice is set to Kokoro but it is not installed", "Run:  python setup_check.py --kokoro")
+            return
     else:
         ok("Voice: free Microsoft voice (%s)" % cfg.get("edge_voice"))
     if kokoro:
@@ -200,7 +217,7 @@ def main():
     check_ffmpeg(a.fix)
     check_blender(a.fix)
     if not any("package" in p for p in problems):
-        check_voice(a.kokoro)
+        check_voice(a.kokoro, a.fix)
     check_extras()
     print()
     if problems:

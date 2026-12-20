@@ -105,11 +105,17 @@ def _set_exists(name):
 
 
 def _mood_for(description):
+    """The library mood this cue asks for, or None when the library has no track for it. Never a stand-in mood:
+    a romantic scene scored as "happy" is a silent change to the story (OT-ENV-02)."""
     mood = _first(MOODS, description)
     have = {m for row in _sounds().library() for m in row["moods"]}
-    if mood == "romantic" and mood not in have:
-        mood = "happy"
     return mood if mood in have else None
+
+
+def _mood_missing(description):
+    """The mood a cue names that the library has no track for (shown to the user), else None."""
+    mood = _first(MOODS, description)
+    return mood if mood and _mood_for(description) is None else None
 
 
 def _shot(s, start, chars):
@@ -516,7 +522,9 @@ def todo(clip):
         if len(missing) > 12:
             rows.append((False, "... and %d more" % (len(missing) - 12)))
         section(title, rows)
-    section("Music", [(bool(_mood_for(m["description"])), "%s -> %s" % (m["description"][:70], _mood_for(m["description"]) or "ask the user for a track"))
+    section("Music", [(bool(_mood_for(m["description"])), "%s -> %s" % (m["description"][:70], _mood_for(m["description"]) or (
+        "no %s track in the library: ask the user for one" % _mood_missing(m["description"]) if _mood_missing(m["description"])
+        else "ask the user for a track")))
                       for m in data["music_cues"]])
     return "\n".join(out)
 
@@ -535,6 +543,10 @@ def gaps(clip):
         has_music = plan.get("music") or any(b.get("music") for b in beats) or list((clip / "audio").glob("music.*"))
         if any(_mood_for(m.get("description", "")) for m in data.get("music_cues") or []) and not has_music:
             found["music"] = "the story has music and this video has none: set \"music\" in plan.json"
+        lacking = sorted({_mood_missing(m.get("description", "")) for m in data.get("music_cues") or []} - {None})
+        if lacking and not has_music:
+            found["music"] = ("the story asks for %s music and the library has no such track: ask the user for one "
+                              "(python tools/sounds.py add <file> --mood <mood>)" % " and ".join(lacking))
         want = sum(1 for s in shots if any(_first(SOUNDS, x) for x in s.get("sfx") or []))
         have = sum(len(b.get("sfx") or []) + sum(1 for d in b.get("do") or [] if d.get("do") == "sfx") for b in beats)
         if want >= 4 and have < want / 2:

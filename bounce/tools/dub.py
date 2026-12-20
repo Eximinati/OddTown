@@ -32,6 +32,8 @@ ROOT = os.path.dirname(B)
 sys.path.insert(0, os.path.join(ROOT, "audio_tools"))
 sys.path.insert(0, HERE)
 import narrate as N  # noqa: E402
+sys.path.insert(0, os.path.join(B, "core"))
+import formats  # noqa: E402
 
 dst = os.path.abspath(sys.argv[1])
 maxp = float(sys.argv[2]) if len(sys.argv) > 2 else 0.35
@@ -71,7 +73,7 @@ raw = glob.glob(os.path.join(A, "vo_raw.*"))[0]
 a = N.tidy(read(raw, SR), SR, maxp)
 d0 = len(a) / SR
 target = float(os.environ.get("DUB_TARGET", src_tm["duration"]))
-speed = min(1.25, max(1.0, d0 / target))
+speed = formats.speed_for(d0, target, os.environ.get("DUB_ALLOW_SPEED"))   # 1.0 unless the user allows a ceiling (OT-AUD-04)
 tight = os.path.join(A, "_tight.wav")
 write(tight, a, SR)
 vo = os.path.join(A, "vo.wav")

@@ -40,9 +40,11 @@ class Actors(Base):
         for who in ("s02:kai", "s02:nora", "s02:vance"):
             self.assertIsNone(P.check_actor(self.man, who), who)
 
-    def test_bundled_roblox_avatars_are_allowed_with_credit(self):
+    def test_bundled_roblox_avatars_are_refused_commercially(self):
+        # Phase 0 owner policy (2026-12-20): Roblox is inspiration only; legacy Roblox-origin avatars are diagnostic-only.
+        # This replaces the 2026-12-16 "allowed with credit" test and matches blender_render.py (OT-CHR-10, OT-ENV-01).
         for who in ("red", "mia"):
-            self.assertIsNone(P.check_actor(self.man, who))
+            self.assertIn("Roblox-origin", P.check_actor(self.man, who))
 
     def test_roblox_avatars_outside_the_bundle_are_blocked(self):
         self.assertIn("Roblox-origin", P.check_actor(self.man, "someone_downloaded_later"))
@@ -75,11 +77,12 @@ class Files(Base):
                     continue   # face pictures are drawn on each computer, not shipped
             self.assertIsNone(P.check_path(self.man, f), p)
 
-    def test_bundled_roblox_avatar_files_are_allowed_with_credit(self):
+    def test_bundled_roblox_avatar_files_are_refused_commercially(self):
+        # Phase 0 owner policy (2026-12-20): legacy Roblox-origin files are diagnostic-only (was: allowed with credit).
         f = next((ROOT / "assets" / "avatars_classic").rglob("*.png"), None)
         if f is None:
             self.skipTest("no bundled avatar on this machine")
-        self.assertIsNone(P.check_path(self.man, f))
+        self.assertIn("restricted-roblox-terms", P.check_path(self.man, f))
 
     def test_a_file_with_no_manifest_entry_is_blocked(self):
         d = ROOT / "assets" / "textures"

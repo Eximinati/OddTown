@@ -177,7 +177,9 @@ def add(path, mood, source):
                license="as stated by the user" if source else "not recorded", license_evidence="user statement" if source else "none",
                download_date="", version="1", file_hash="sha256:" + hashlib.sha256(dst.read_bytes()).hexdigest(),
                local_path="assets/music/" + dst.name, modification_history="none",
-               commercial_usage_status="cleared-user-attested-credit" if source else "unverified-preview-only")
+               commercial_usage_status="owner-supplied-verification-pending" if source else "unverified-preview-only")
+    # A statement about where a track came from is not licence evidence: previews may use it, commercial renders wait
+    # until license_evidence names the saved licence page / text and a person changes the status (Phase 0 policy).
     if source:
         row["user_decision"] = source
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))

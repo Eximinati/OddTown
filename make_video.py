@@ -2,7 +2,7 @@
 
     python make_video.py new <name> --script my_script.txt      start a video from YOUR script (or --text "...")
     python make_video.py new <name>                             empty folder; write script.txt yourself / with the skill
-    python make_video.py voice <name> [--target 120]             makes the narration from script.txt (free voice by
+    python make_video.py voice <name> [--format standard_short]  makes the narration from script.txt (free voice by
                                                                 default, see settings.json) -> vo.wav + word timings.
                                                                 Your own recording at audio/vo_raw.mp3 always wins.
                                                                 --redo makes a new voice even if one exists.
@@ -78,13 +78,15 @@ def cmd_new(a):
         import oddtown
         oddtown.new_project(a.name, oddtown.AUTO_REQUEST)
     if not os.path.exists(os.path.join(d, "story.py")):
-        open(os.path.join(d, "story.py"), "w").write(STUB)
+        with open(os.path.join(d, "story.py"), "w") as f:
+            f.write(STUB)
     pp = os.path.join(d, "plan.json")
     if text and not os.path.exists(pp):
         # skeleton: one beat per sentence, to be staged (set, place, do) by the assistant
         sents = re.findall(r"[^.!?]+[.!?\"]*", text)
         beats = [dict(text=s.strip(), set="baseplate", place={}, do=[]) for s in sents if s.strip()]
-        json.dump(dict(cast={}, beats=beats), open(pp, "w", encoding="utf8"), indent=2)
+        with open(pp, "w", encoding="utf8") as f:
+            json.dump(dict(cast={}, beats=beats), f, indent=2)
     print("ready:", d)
     if _story_bible().gate(d):
         print("next: the novelist (production/workflows/story_bible.md, also for the user's own script), then "
@@ -99,6 +101,21 @@ def make_voice(d, dest=None, provider=None, voice=None, speed=None):
     import make_voice as MV
     MV.make(d, provider=provider, voice=voice, speed=speed, dest=dest)
     return True
+
+
+def _clip_format(d):
+    """The length format a video was made for: "format" in its project.json or plan.json, else None (the default)."""
+    for name in ("project.json", "plan.json"):
+        f = os.path.join(str(d), name)
+        if os.path.isfile(f):
+            try:
+                with open(f, encoding="utf8") as fh:
+                    v = json.load(fh).get("format")
+            except (OSError, ValueError, AttributeError):
+                v = None
+            if isinstance(v, str) and v:
+                return v
+    return None
 
 
 def cmd_voice(a):
@@ -130,8 +147,16 @@ def cmd_voice(a):
             make_raw = None
 
         def prep(staging):
-            subprocess.run([sys.executable, os.path.join(B, "tools", "vo_prep.py"), str(staging),
-                            os.path.join(str(staging), "script.txt"), str(a.target), str(a.max_pause)], check=True)
+            cmd = [sys.executable, os.path.join(B, "tools", "vo_prep.py"), str(staging),
+                   os.path.join(str(staging), "script.txt"), "--max-pause", str(a.max_pause)]
+            fmt = getattr(a, "format", None) or _clip_format(d)
+            if fmt:
+                cmd += ["--format", fmt]
+            if a.target:
+                cmd += ["--target", str(a.target)]
+            if getattr(a, "allow_speed", None):
+                cmd += ["--allow-speed", str(a.allow_speed)]
+            subprocess.run(cmd, check=True)
         voicetxn.transact(d, make_raw, prep)
         sys.path.insert(0, os.path.join(ROOT, "tools"))
         import voice_sfx                    # plan.json "voice_sfx": a character going "Ugh!"
@@ -366,7 +391,7 @@ def cmd_demo(a):
         shutil.copy(os.path.join(ROOT, "examples", "demo", f), os.path.join(d, f))
     if not os.path.exists(os.path.join(d, "story.py")):
         open(os.path.join(d, "story.py"), "w").write(STUB)
-    a.name, a.target, a.redo = "demo", 15.0, False
+    a.name, a.target, a.redo, a.format = "demo", 15.0, False, "custom"
     a.mode = "diagnostic"      # the demo uses the bundled Roblox-origin characters: a test video, never for publishing
     print("1/3 making the voice...")
     cmd_voice(a)
@@ -377,7 +402,7 @@ def cmd_demo(a):
         _require_1080p_authorization(a)
         _render(a, ["--res", "1080x1920", "--samples", "24", "--quality", "final", "--jobs", a.jobs])
     else:
-        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", "4"])
+        _render(a, ["--res", "540x960", "--samples", "8", "--jobs", str(a.jobs)])
     print()
     print("YOUR TEST VIDEO IS READY: " + os.path.join(d, "out.mp4"))
 
@@ -433,8 +458,10 @@ def _require_story_bible(name, final=True):
     if data and isinstance(data.get("shots"), list) and data["shots"]:
         return
     plan = os.path.join(d, "plan.json")
-    if os.path.exists(plan) and json.load(open(plan, encoding="utf8")).get("quick"):
-        return
+    if os.path.exists(plan):
+        with open(plan, encoding="utf8") as f:
+            if json.load(f).get("quick"):
+                return
     sys.exit("This video has no story bible, so the full-size video is not drawn. Run the story writer "
              "(production/workflows/story_bible.md). Only if the user asked for a quick one, put their words in plan.json "
              "as \"quick\": \"<what they said>\".")
@@ -488,7 +515,12 @@ def main():
     ap.add_argument("--script")
     ap.add_argument("--text")
     ap.add_argument("--replace", action="store_true", help="new: replace the script of a video that already exists (keeps a backup)")
-    ap.add_argument("--target", type=float, default=120.0)   # Shorts run 66-120 s; only longer narration is sped up
+    ap.add_argument("--target", type=float, default=None,
+                    help="voice: target length in seconds (default: the format's target, production/formats/lengths.json)")
+    ap.add_argument("--format", default=None,
+                    help="voice: micro_short, standard_short (default), extended_short, long_form, town_classic or custom")
+    ap.add_argument("--allow-speed", type=float, default=None,
+                    help="voice: allow the narration to be sped up, at most this much (e.g. 1.05). Off by default")
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--max-pause", type=float, default=0.35,
                     help="voice: longest silence kept between phrases, seconds (0.35 keeps sentence stops; under 0.3 sounds choppy)")
@@ -526,7 +558,7 @@ def main():
     if a.jobs is None:
         sys.path.insert(0, ROOT)
         import settings
-        a.jobs = str(settings.load().get("render_jobs", 3))
+        a.jobs = str(settings.load().get("render_jobs", 1))
     if a.cmd == "demo":
         return cmd_demo(a)
     if not a.name:
@@ -543,7 +575,7 @@ def main():
             _require_story_bible(a.name, final=False)
         res, samples = PROFILES[a.profile or "draft"]
         res = res_for(a.profile or "draft", a.name)
-        _render(a, ["--res", res, "--samples", samples, "--jobs", str(a.jobs or "4")])   # --jobs 2 halves the memory (each Blender job holds about 1.3 GB)
+        _render(a, ["--res", res, "--samples", samples, "--jobs", str(a.jobs)])   # --jobs 2 halves the memory (each Blender job holds about 1.3 GB)
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":

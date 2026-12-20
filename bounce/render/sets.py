@@ -1122,6 +1122,8 @@ def build(name, scene, look=None):
     if s["energy"] > 0:
         sun(s["energy"], s["elev"], s["az"], s["color"], s["angle"], s.get("shadow", True))
     base = name[:-6] if name.endswith("_night") and name != "baseplate_night" else name
+    import setinfo                                  # bounce/core is on the path for every render
+    setinfo.validate(name)                          # refuse typos and path-like names before any set file is executed
     if base == "driveway":
         _driveway_set(rng)
     elif base in SCHOOL_SETS:

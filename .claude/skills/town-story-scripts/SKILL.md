@@ -13,7 +13,8 @@ beginners. Show them the script as plain text and ask before building.
 ## 1. Before writing
 
 1. If there's no premise, pitch ideas (section 6) and let the user pick. Ask at most one question.
-2. Length: unless they ask otherwise, **1:06 to 2:00** (aim near 1:30). Say that a longer video takes longer to draw.
+2. Length: unless they ask otherwise, a **Standard Short, 40-60 s** (every format and its word budget: `production/formats/lengths.json`; the
+   classic 1:06-2:00 town length is `town_classic`). Say that a longer video takes longer to draw.
 3. Cast: invent the characters the story needs, with short original names. Who plays or gets built is decided after the
    story, not before.
 4. If `my-notes/what-works.md` exists, read it first: the user's own results beat anything in this file.
@@ -22,7 +23,7 @@ beginners. Show them the script as plain text and ask before building.
 
 | thing | target |
 |---|---|
-| narration pace | about 3 words per second (natural voice, never sped up), no long pauses |
+| narration pace | the `words_per_second` in `production/formats/lengths.json` (natural voice, never sped up), no long pauses |
 | first sentence | 12 words or fewer, contains the rule AND its consequence |
 | shots | a new picture about every second |
 | narrator | first person ("I") works best; third person is fine too |

@@ -14,10 +14,12 @@ SETTINGS = os.path.join(ROOT, "settings.json")
 KEYS = os.path.join(ROOT, "keys.env")
 
 DEFAULTS = {
-    "voice": {"provider": "edge", "speed": 1.1,
+    "voice": {"provider": "edge", "speed": 1.0,      # natural pace; 1.1 reads 10 % faster
               "edge_voice": "en-US-AndrewNeural", "kokoro_voice": "am_puck", "elevenlabs_voice": "TX3LPaxmHKxFdv7VOQHJ"},
     "blender": "",
-    "render_jobs": 3,
+    "blender_version": "3.6",      # the Blender this machine renders with ("3.6", "5.3", "5" or "" for any supported one)
+    "render_jobs": 1,              # Blender processes inside one render command; raise only after checking free RAM
+                                   # (each job holds about 1.3 GB). 1 is the safe default for 16 GB and a shared GPU.
     "gentle_gpu": False,           # true for old or unstable graphics cards: slower, much lighter on the card
     "gpu_pause_seconds": 0.5,      # rest after each frame in gentle mode
     "videos_folder": "",           # where finished videos are copied; empty = Videos/Oddtown in your home folder
@@ -60,9 +62,45 @@ def key(name):
     return None
 
 
+SUPPORTED_BLENDER = ((3, 6), (5,))   # what bounce/render/blender_render.py is written for; 4.x is refused
+
+
+def blender_version(path):
+    """(major, minor, ...) of a Blender executable: from its install folder name when it has one, else `--version`."""
+    v = _ver(path)
+    if v != (0,):
+        return v
+    try:
+        import re
+        import subprocess
+        out = subprocess.run([path, "--version"], capture_output=True, text=True, timeout=60).stdout
+        m = re.search(r"Blender\s+(\d+)\.(\d+)(?:\.(\d+))?", out)
+        return tuple(int(x) for x in m.groups() if x is not None) if m else (0,)
+    except (OSError, ValueError):
+        return (0,)
+
+
+def version_problem(version, pin):
+    """None when this Blender may render here, else why not. version: tuple; pin: "3.6", "5", "" (any supported)."""
+    if version == (0,):
+        return "its version could not be read"
+    shown = ".".join(str(x) for x in version)
+    if not any(version[:len(s)] == s for s in SUPPORTED_BLENDER):
+        return "Blender %s is not supported (the renderer is written for 3.6 LTS and 5.x)" % shown
+    want = tuple(int(x) for x in str(pin).split(".") if x.isdigit())
+    if want and version[:len(want)] != want:
+        return "Blender %s is not the version pinned in settings.json (\"blender_version\": \"%s\")" % (shown, pin)
+    return None
+
+
 def blender_exe(required=True):
-    """Find Blender: settings.json "blender", the BLENDER env var, PATH, then the usual install folders."""
-    cands = [load().get("blender") or "", os.environ.get("BLENDER", ""), shutil.which("blender") or ""]
+    """Find Blender: settings.json "blender", the BLENDER env var, PATH, then the usual install folders.
+
+    Only a Blender whose version matches settings.json "blender_version" (default 3.6) is used, so a newer install
+    never silently changes the look or crashes an old graphics card (OT-RND-04)."""
+    cfg = load()
+    pin = cfg.get("blender_version", "3.6")
+    cands = [cfg.get("blender") or "", os.environ.get("BLENDER", ""), shutil.which("blender") or ""]
     if sys.platform == "win32":
         for base in (os.environ.get("ProgramFiles", r"C:\Program Files"), os.environ.get("LOCALAPPDATA", "")):
             cands += sorted(glob.glob(os.path.join(base, "Blender Foundation", "Blender*", "blender.exe")),
@@ -75,10 +113,18 @@ def blender_exe(required=True):
                   os.path.expanduser("~/Applications/Blender.app/Contents/MacOS/Blender")]
     else:
         cands += ["/usr/bin/blender", "/snap/bin/blender"]
-    for c in cands:
+    refused = []
+    for c in dict.fromkeys(cands):
         if c and os.path.isfile(c):
-            return c
+            why = version_problem(blender_version(c), pin)
+            if why is None:
+                return c
+            refused.append("%s: %s" % (c, why))
     if required:
+        if refused:
+            sys.exit("No usable Blender found:\n  " + "\n  ".join(refused) +
+                     "\nInstall Blender %s LTS from https://www.blender.org/download/lts/ , or change \"blender_version\" "
+                     "in settings.json if this machine is meant to render with another version." % (pin or "3.6"))
         sys.exit("Blender was not found. Install it free from https://www.blender.org/download/ "
                  "(or run: python setup_check.py) and try again.")
     return None

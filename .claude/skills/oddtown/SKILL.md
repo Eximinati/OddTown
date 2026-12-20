@@ -80,7 +80,8 @@ The user can hand over a rough script (a file, or pasted). Turn it into a finish
 4. Ask about the narration (next section), then do everything else yourself: staging, faces, music and effects, checks,
    preview. Stop only for a missing sound or their approval.
 
-**Length:** unless they ask otherwise, 1 minute 6 seconds to 2 minutes (about 200-360 words at a natural speaking pace).
+**Length:** unless they ask otherwise, a Standard Short of 40-60 s; every format and its word budget is in
+`production/formats/lengths.json` (`make_video.py voice <name> --format <name>`).
 Never speed the voice up to fit; add or cut story instead.
 
 ## Where the videos go

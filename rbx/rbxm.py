@@ -6,6 +6,7 @@ CFrames are returned as (pos(x,y,z), rot[9] row-major).
 """
 import math
 import struct
+import sys
 import xml.etree.ElementTree as ET
 
 import numpy as np
@@ -203,7 +204,11 @@ def _load_binary(data):
         else:
             raw = data[r.p:r.p + clen]; r.p += clen
             if raw[:4] == b"\x28\xb5\x2f\xfd":
-                from compression import zstd
+                try:
+                    from compression import zstd      # standard library from Python 3.14
+                except ImportError:
+                    raise RuntimeError("this model file uses zstd compression, which needs Python 3.14 or newer "
+                                       "(this is Python %d.%d)" % sys.version_info[:2]) from None
                 chunk = zstd.decompress(raw)
             else:
                 chunk = lz4_block(raw, ulen)

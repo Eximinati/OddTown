@@ -39,6 +39,19 @@ KOKORO_FILES = {
     "kokoro-v1.0.onnx": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx",
     "voices-v1.0.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
 }
+KOKORO_SHA256 = {   # the bytes reviewed on 2026-12-05 (docs/phase_2/kokoro_review.md); a different download is refused
+    "kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+    "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+}
+
+
+def _sha256(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 def edge(text, voice, speed, out_dir):
@@ -62,6 +75,11 @@ def kokoro_download():
         if not os.path.exists(dst):
             print("downloading the free Kokoro voice model (%s, one time only)..." % name)
             urllib.request.urlretrieve(url, dst + ".part")
+            got = _sha256(dst + ".part")
+            if got != KOKORO_SHA256[name]:              # OT-SEC-02: never use a model file that is not the reviewed one
+                os.remove(dst + ".part")
+                raise RuntimeError("%s does not match the reviewed file (sha256 %s..., expected %s...); not installed"
+                                   % (name, got[:12], KOKORO_SHA256[name][:12]))
             os.replace(dst + ".part", dst)
 
 
