@@ -118,7 +118,6 @@ git fetch eximinati phase3a-production-readiness
 git checkout --detach 64d1af55ad0b14e728c86d7841d4fba2359d626a
 git rev-parse HEAD                                         # must print 64d1af55ad0b14e728c86d7841d4fba2359d626a
 python bounce\core\glb_select.py                           # the 7 exports from the first run: current
-Remove-Item -Recurse out\phase2\threejs_balanced           # the failed attempt drew no frames; the tool refuses to redraw a folder's frames
 ```
 
 Then sections 4 and 5 as written above, with the same budget and stops (free memory above about 3 GB before starting).
