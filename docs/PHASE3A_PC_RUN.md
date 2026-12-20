@@ -147,3 +147,81 @@ squares stay readable; no white glow over Kai's hair. If good, run the rest of s
 `--run balanced_v2` / `--threejs-run balanced_v2` and `--run high_v2` (`high_v2_bloomoff`, `high_v2_dofoff` for the two
 single-effect runs) / `--threejs-run high_v2`. Same budget and stops; free memory above about 3 GB before each run.
 Send back the same files as sections 4 and 5, with these run names, plus the start-up time (`ready_s`, `first_frame_s`).
+
+## 10. Remaining visual verification: romance scene with Kai and Nora, golden hour, moonlight (2026-12-20)
+
+The owner named Kai (23) and Nora (22) as benchmark-only adult versions for the romance scene: canon, the character files
+and their approval status stay as they are, and nothing here is for publishing. The clip is already prepared in the
+commit (`bounce\clips\bench_romance_closeup`). No export is needed: Kai, Nora and the classroom for all four presets were
+exported in section 3 and their keys have not changed. Budget (`python tools\phase3a_benchmark.py budget`): about 16
+minutes, most of it the Blender reference of the romance scene. Free memory above about 3 GB before each run; one job at
+a time; stop on any error.
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git checkout -- renderers\threejs\calibration\bright_everyday.json   # the section 9 calibration, now committed with the same values
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log --oneline -3                                       # includes "Phase 3A: romance benchmark with Kai and Nora ..."
+python bounce\core\glb_select.py                           # the 7 exports from section 3: current (if any is stale, stop and send the output)
+python tools\phase3a_benchmark.py budget
+```
+
+**10.1 Baseline with the post calibration (about 30 s).** Confirms 0.7062 brings the post path to Blender's brightness.
+
+```powershell
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v3 --frames 1-114
+python tools\phase3a_benchmark.py compare --scene baseline --threejs-run balanced_v3
+python tools\phase3a_benchmark.py montage --scene baseline --threejs-runs balanced_v3,high_v2 --frames 10-37,74-90 --every 3 --name effects
+```
+
+Expected: brightness median about 1.00 on frames with no effect. Look at `out\phase2\montage_effects_*.png`: the board's
+gold glow behind PIZZA, the bright frame and sparks next to Blender's.
+
+**10.2 Romance scene, three.js first (about 1 minute).**
+
+```powershell
+python tools\phase3a_benchmark.py bake
+python tools\phase3a_benchmark.py render threejs --scene romance --quality high --frames 1-3
+```
+
+Look at `out\phase3a\romance\threejs_high\frames\0001.png`-`0003.png`: Kai and Nora in the classroom, warm evening light,
+both faces visible. Stop if anything is black, blank, blown out or missing. If good:
+
+```powershell
+python tools\phase3a_benchmark.py render threejs --scene romance --quality high --frames 4-131
+python tools\phase3a_benchmark.py render threejs --scene romance --quality balanced --frames 1-131
+```
+
+**10.3 Romance Blender reference (about 12 minutes, stop at 30).**
+
+```powershell
+python tools\phase3a_benchmark.py render blender --scene romance --frames 1-3
+python tools\phase3a_benchmark.py render blender --scene romance --frames 4-131
+python tools\phase3a_benchmark.py compare --scene romance --threejs-run high
+python tools\phase3a_benchmark.py compare --scene romance --threejs-run balanced
+python tools\phase3a_benchmark.py calibrate --scene romance --threejs-run balanced
+python tools\phase3a_benchmark.py montage --scene romance --threejs-runs balanced,high --frames 1-131 --every 8 --name all
+```
+
+`calibrate` writes `renderers\threejs\calibration\emotional_closeup.json` (post path). Expressions to check in the
+montage: Nora curious then happy (from about frame 40), Kai happy then nodding (from about frame 80); rising motes around
+Nora (about frames 45-100) and a soft glow on Kai (about frames 75-115); push, close-ups, orbit, pull.
+
+**10.4 Golden hour and moonlight (about 80 s each).** The same scene under `warm_afternoon` and `night_interior`; Blender
+draws only the two close-ups (frames 43 and 87), for a look and brightness check, not a calibration.
+
+```powershell
+foreach ($p in "warm_afternoon", "night_interior") {
+  python tools\phase3a_benchmark.py bake --lighting $p
+  python tools\phase3a_benchmark.py render threejs --scene romance --lighting $p --quality high --frames 1-131
+  python tools\phase3a_benchmark.py render blender --scene romance --lighting $p --frames 43-43
+  python tools\phase3a_benchmark.py render blender --scene romance --lighting $p --frames 87-87
+  python tools\phase3a_benchmark.py compare --scene romance --lighting $p --threejs-run high
+  python tools\phase3a_benchmark.py montage --scene romance --lighting $p --threejs-runs high --frames 43,87 --name closeups
+}
+```
+
+Send back: the `compare` brightness lines and timings of every run (`render_threejs_*.json`: wall, draw/save medians,
+GPU use, memory), `emotional_closeup.json`, every `montage_*.png`, `compare_*\frame_*.png`, and your own look at each
+montage (warmth, faces, magic, anything wrong). Do not commit on the PC.

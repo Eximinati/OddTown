@@ -21,6 +21,9 @@
   saving; GPU 5.5% mean, 12.7% peak (`high`). `bright_everyday` post-path calibration 0.7062 (median Blender/three.js
   ratio 1.033 at 0.6838) is stored under `by_pipeline.post`; `calibration_for` reports that path's own measurement.
 - CI draws 60 frames per profile and fails if three.js GPU objects, the page heap or the browser's memory keep growing.
+- Romance benchmark cast: Kai (23) and Nora (22), named by the owner as benchmark-only adult versions (recorded in the
+  clip only; canon, character files and approvals unchanged). `bake --lighting` makes golden-hour and moonlight variants;
+  `montage` lines up frames already drawn; PC run section 10 holds the remaining visual verification (about 16 minutes).
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 

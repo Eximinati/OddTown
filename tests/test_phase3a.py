@@ -217,3 +217,66 @@ class RomanceBenchmark(unittest.TestCase):
         self.assertTrue(any("romance Blender reference" in r[0] for r in rows))
         self.assertLess(total, 30 * 60)
         self.assertEqual(self.b.THREEJS_STOP_S, 600)
+
+
+class RomanceBenchmarkCast(unittest.TestCase):
+    """The owner named Kai (23) and Nora (22) as benchmark-only adult versions on 2026-12-20: recorded with the clip, never
+    in canon, character files or approvals."""
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import phase3a_benchmark
+        self.b = phase3a_benchmark
+        self.tmp = Path(tempfile.mkdtemp(prefix="_romance_cast_"))
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_the_committed_clip_holds_the_owners_cast_as_benchmark_only(self):
+        meta = json.loads((self.b.CLIP / "project.json").read_text(encoding="utf-8"))
+        plan = json.loads((self.b.CLIP / "plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(plan["cast"], {"lead_a": "s02:kai", "lead_b": "s02:nora"})
+        self.assertEqual(meta["benchmark_ages"], {"s02:kai": 23, "s02:nora": 22})
+        self.assertEqual((meta["publishable"], meta["benchmark"]), (False, True))
+        self.assertIn("canon", meta["note"])
+        for who in ("kai", "nora"):                                   # canon and approval untouched
+            rec = json.loads((ROOT / "assets" / "style02" / "cast" / ("%s.json" % who)).read_text(encoding="utf-8"))
+            self.assertEqual(rec["status"], "production-candidate-unapproved")
+            self.assertNotIn("age", rec)
+        chars = (ROOT / "series" / "the-roll-call" / "characters.json").read_text(encoding="utf-8")
+        self.assertNotIn("23", chars)
+
+    def test_ages_must_be_adult_and_go_only_into_the_clip(self):
+        cast = {"lead_a": "s02:kai", "lead_b": "s02:nora"}
+        with self.assertRaisesRegex(SystemExit, "18 or over"):
+            self.b.prepare(cast, True, clip=self.tmp / "c", ages={"lead_a": 17, "lead_b": 22})
+        self.b.prepare(cast, True, clip=self.tmp / "c", ages={"lead_a": 23, "lead_b": 22})
+        meta = json.loads((self.tmp / "c" / "project.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["benchmark_ages"], {"s02:kai": 23, "s02:nora": 22})
+
+    def test_lighting_variants_get_their_own_clip_and_output(self):
+        self.assertEqual(self.b.romance_paths(None), (self.b.CLIP, self.b.OUT_ROMANCE))
+        self.assertEqual(self.b.romance_paths("emotional_closeup"), (self.b.CLIP, self.b.OUT_ROMANCE))
+        clip, out = self.b.romance_paths("night_interior")
+        self.assertEqual((clip.name, out.name), ("bench_romance_closeup_night_interior", "romance_night_interior"))
+        with self.assertRaises(SystemExit):
+            self.b.romance_paths("disco")
+        with self.assertRaises(SystemExit):
+            self.b._use_scene("baseline", "night_interior")
+
+    def test_the_montage_lines_up_runs_and_marks_missing_frames(self):
+        from PIL import Image
+        for run, frames in (("blender", (10, 11)), ("threejs_balanced_v2", (10,))):
+            d = self.tmp / run / "frames"
+            d.mkdir(parents=True)
+            for n in frames:
+                Image.new("RGB", (54, 96), (200, 100, 50)).save(d / ("%04d.png" % n))
+        res = self.b.montage(self.tmp, ["blender", "threejs_balanced_v2"], self.b._frame_list("10-11"), self.tmp / "m.png")
+        self.assertEqual(res["missing"], ["threejs_balanced_v2/0011"])
+        with Image.open(self.tmp / "m.png") as im:
+            self.assertEqual(im.size, (60 + 2 * 186, 24 + 2 * (320 + 6)))
+        self.assertEqual(self.b._frame_list("10-12,74,75-76"), [10, 11, 12, 74, 75, 76])
+
+    def test_the_budget_needs_no_export_and_stays_short(self):
+        rows, total = self.b.budget()
+        self.assertFalse(any(r[0].startswith("export") for r in rows))
+        self.assertTrue(any("golden hour and moonlight" in r[0] for r in rows))
+        self.assertLess(total, 20 * 60)

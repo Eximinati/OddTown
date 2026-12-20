@@ -376,7 +376,7 @@ def cmd_calibrate(a):
         sys.exit("measured exposure scale %.3f is outside 0.5-2.0: a lighting bug, not a calibration" % scale)
     preset = json.loads((OUT / "bake.v2.json").read_text(encoding="utf-8"))["scene"]["lighting"]
     cal = dict(schema="oddtown.threejs_calibration/1", lighting=preset, exposure_scale=scale,
-               measured=dict(when=time.strftime("%Y-%m-%d"), commit=git_head(), against="Blender 3.6 preview, blackboard_1b seg 0",
+               measured=dict(when=time.strftime("%Y-%m-%d"), commit=git_head(), against="Blender 3.6 preview, %s seg 0" % CLIP.name,
                              threejs_run=three, frames=plain["count"], excluded_effect_frames=len(b["effect"]["frames"]),
                              median_ratio=plain["median_ratio"], p10_ratio=plain["p10_ratio"],
                              p90_ratio=plain["p90_ratio"], scale_in_that_run=used))
