@@ -94,9 +94,39 @@ SETTING_WORDS = {"modern": r"\bmodern\b|\bcontemporary\b|\btoday\b", "historical
 _NUM = r"(\d+(?:\.\d+)?)"
 DURATION = re.compile(_NUM + r"\s*(?:-\s*|\s)?(s|secs?|seconds?|m|mins?|minutes?)\b")
 ASPECTS = [("9:16", r"\b9\s*[:x/]\s*16\b|\bvertical\b|\bportrait\b"), ("16:9", r"\b16\s*[:x/]\s*9\b|\blandscape\b|\bhorizontal\b|\bwidescreen\b")]
-RENDERERS = [("threejs", r"\bthree\.?js\b|\bthree js\b|\bwebgl\b"), ("blender", r"\bblender\b")]
-NO_RENDER = re.compile(r"\bwithout (?:making|generating|rendering|creating|producing|drawing) (?:a |the |any )?(?:videos?|shorts?|renders?)\b"
-                       r"|\b(?:do not|don'?t|no) (?:render|video)\b")
+OTHER_ASPECT = re.compile(r"\b(\d{1,2})\s*:\s*(\d{1,2})\b|\b(square)\b")
+SUPPORTED_ASPECTS = ("9:16", "16:9")              # bounce/camera/aspect.py
+RENDERERS = [("threejs", r"three\.?js\b|\bthree js\b|\bwebgl\b"), ("blender", r"\bblender\b")]
+_NOT = r"\b(?:not|no|without|except|avoid|never|instead of|rather than|other than|skip)\b(?:\s+(?:using|use|with|in|the|a))?\s+"
+FORMAT_NAMES = [("micro_short", r"\bmicro[- ]?shorts?\b"), ("standard_short", r"\bstandard[- ]?shorts?\b"),
+                ("extended_short", r"\bextended[- ]?shorts?\b"), ("long_form", r"\blong[- ]?form\b"),
+                ("town_classic", r"\b(?:town[- ]classic|classic town)\b")]
+NO_RENDER = re.compile(r"\bwithout (?:making|generating|rendering|creating|producing|drawing|voicing) (?:a |the |any )?(?:videos?|shorts?|renders?|voice)\b"
+                       r"|\b(?:do not|don'?t|no need to|no|never)\s+(?:\w+\s+){0,2}?(?:render\w*|videos?|voice\w*|preview\w*)\b"
+                       r"|\b(?:only|just)\b.{0,20}\bscript\b|\bscript[- ]only\b")
+SCRIPT_ONLY = re.compile(r"\b(?:only|just)\b.{0,20}\bscripts?\b|\bscripts?[- ]only\b")
+
+
+def renderer_choice(text):
+    """-> (renderer or None, source, problem or None). A named renderer wins; an excluded one is never chosen; naming both
+    without choosing, or excluding both, is a decision for the user (never guessed)."""
+    named, excluded = [], []
+    for rid, rx in RENDERERS:
+        if re.search(_NOT + r"(?:\w+\s+){0,1}(?:" + rx + r")", text):
+            excluded.append(rid)
+        elif re.search(rx, text):
+            named.append(rid)
+    named = [r for r in named if r not in excluded]
+    if len(named) == 1:
+        return named[0], "named", None
+    if len(named) > 1:
+        return None, "ambiguous", "renderer: the request names both Blender and Three.js; ask which one renders this video"
+    if excluded:
+        rest = [rid for rid, _ in RENDERERS if rid not in excluded]
+        if len(rest) == 1:
+            return rest[0], "the other renderer was excluded", None
+        return None, "excluded", "renderer: both renderers were excluded; ask what they want"
+    return None, None, None
 REVIEW_SCRIPT = re.compile(r"\b(?:review|critique|assess|evaluate|check|read over|feedback on)\b.{0,40}\b(?:script|story|bible|narration)\b")
 
 
@@ -145,6 +175,10 @@ def enrich(result, text):
         result["workflow"] = workflow
         result["scope"] = "read and report on the script only: no voice, no render, no edits to a locked script"
         result["needs_style"] = False
+    if SCRIPT_ONLY.search(t) and workflow in ("video", "surprise", "own_script"):
+        workflow = "script"
+        result["workflow"] = workflow
+        result["scope"] = "script and story bible only: no render"
     task = WORKFLOW_TASK.get(workflow)
     intent = next((name for name, rx in INTENTS if re.search(rx, t_clean)), None)
     if task is None and intent:
@@ -174,16 +208,27 @@ def enrich(result, text):
     setting = [k for k, rx in SETTING_WORDS.items() if re.search(rx, t_clean)]
 
     seconds = duration(t_clean)
-    fmt, fmt_source = format_for(seconds)
+    warnings = []
+    named_fmt = next((name for name, rx in FORMAT_NAMES if re.search(rx, t_clean)), None)
+    if named_fmt:
+        fmt, fmt_source = named_fmt, "named format"
+        f = _lengths()["formats"][named_fmt]
+        if seconds is not None and not f["min_s"] <= seconds <= f["max_s"]:
+            warnings.append("%g s is outside %s (%d-%d s): ask, or use --format custom --target %g"
+                            % (seconds, f["label"], f["min_s"], f["max_s"], seconds))
+    else:
+        fmt, fmt_source = format_for(seconds)
     aspect = next((a for a, rx in ASPECTS if re.search(rx, t_clean)), None)
+    other = OTHER_ASPECT.search(t_clean) if not aspect else None
+    if other and not re.search(r"\d\s*:\s*\d\d\s*(?:am|pm)\b", t_clean):
+        aspect = "1:1" if other.group(3) else "%s:%s" % (other.group(1), other.group(2))
     if aspect:
         aspect_source = "named"
     elif fmt == "custom":
         aspect, aspect_source = ("9:16" if (seconds or 0) <= 90 else "16:9"), "from the custom duration"
     else:
         aspect, aspect_source = _lengths()["formats"][fmt]["aspect"], "from the format"
-    renderer = next((r for r, rx in RENDERERS if re.search(rx, t_clean)), None)
-    renderer_source = "named" if renderer else None
+    renderer, renderer_source, renderer_problem = renderer_choice(t_clean)
 
     cards, gates = ([], [])
     if task in TASKS:
@@ -192,10 +237,10 @@ def enrich(result, text):
         cards = ["script.md"] + cards            # the story stage: a draft, or the user's own words kept exactly
     if task in ("audio",) and workflow == "own_audio" and "video" in (result.get("also") or []):
         cards.append("production.md")
-    needs_renderer = task in RENDER_TASKS or (task == "engine" and renderer is not None) or renderer is not None
-    if needs_renderer and task not in ("script", "script_review", "ideas"):
+    needs_renderer = task in RENDER_TASKS or renderer is not None
+    if needs_renderer and task not in ("script", "script_review", "ideas") and not renderer_problem:
         if renderer is None:
-            renderer, renderer_source = "blender", "default: Blender is the only renderer implemented today (R9)"
+            renderer, renderer_source = "blender", "default: no renderer named; Blender is the only one implemented today (R9)"
         card = RENDER_CARD[renderer]
         if card not in cards:
             cards.append(card)
@@ -213,7 +258,11 @@ def enrich(result, text):
     missing = []
     if result.get("needs_style"):
         missing.append("visual style: show the looks (`python tools/oddtown.py menu`) and ask")
-    result.update(task=task, genres=genres, setting=setting, duration_s=seconds, format=fmt, format_source=fmt_source,
+    if renderer_problem and task not in ("script", "script_review", "ideas"):
+        missing.append(renderer_problem)
+    if aspect not in SUPPORTED_ASPECTS:
+        missing.append("aspect %s: the engine draws 9:16 or 16:9 only; ask which to use (or whether to crop afterwards)" % aspect)
+    result.update(warnings=warnings, task=task, genres=genres, setting=setting, duration_s=seconds, format=fmt, format_source=fmt_source,
                   aspect=aspect, aspect_source=aspect_source, renderer=renderer, renderer_source=renderer_source,
                   read=read, then=then, story=(story + (["production/workflows/story_bible.md"] if task in NEW_STORY and workflow not in
                                                       ("resume", "series_continue") else []))

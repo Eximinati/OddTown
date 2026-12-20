@@ -44,8 +44,15 @@ CLAUDE.md (entry, every tool)  ->  python tools/oddtown.py route "<request>"
 Resume, refine, final, thumbnails and dubs keep their existing short workflow files (`production/workflows/`).
 
 The renderer and the visual style are independent fields: "a voxel romance short in three.js" is `style_05` + `threejs`. A renderer
-that is not named is reported as the default (Blender, the only one implemented) with its source; a look that is not named is a
-`missing` decision (the user picks; `auto_style` only when they left it to us).
+that is not named is reported as the default (Blender, the only one implemented) with its source. Naming both renderers without
+choosing, or excluding both, is a `missing` decision; an excluded renderer ("not in Blender") is never chosen. A look that is not
+named is a `missing` decision too (the user picks; `auto_style` only when they left it to us). Named formats ("extended short",
+"long-form") win over the default; a duration outside a named format is a warning; an aspect the engine cannot draw (1:1, 4:5) is
+a `missing` decision. "Just the script" and "don't render" requests load no rendering or production cards.
+
+A video recorded for Three.js (`oddtown.py project new <name> --renderer threejs`) is never drawn with Blender by itself:
+`make_video.py preview` refuses unless the user asked for a Blender reference preview (`--blender-reference`), and `final` refuses
+until the user changes the video's renderer.
 
 ## Where each rule is enforced in code
 
@@ -54,10 +61,11 @@ that is not named is reported as the default (Blender, the only one implemented)
 | R1 approvals | `tools/oddtown.py project approve` (refuses empty or negative words; binds approvals to file hashes); `make_video.py final` re-checks them |
 | R4 script lock | `tools/oddtown.py script lock/check` |
 | R5 story first | `tools/story_bible.py gate` (`make_video.py preview` refuses without a passing bible) |
-| R6 missing capabilities | `tools/bible_plan.py todo` ("Before production": reusable assets / engine capability / ask the user) |
+| R6 missing capabilities | `tools/bible_plan.py todo` ("Before production": reusable assets / engine capability / staged by hand / ask the user, from the effect, sound, face, lighting, camera, act, pair-interaction and renderer registries, plus a list of what is not checked automatically) |
+| R7 legacy Roblox assets | `bounce/core/provenance.py` (`restricted-roblox-terms` blocks commercial renders) |
 | R7 commercial gate | `bounce/core/provenance.py` (commercial mode), `tools/character_status.py --check` |
 | R8 render budget | `make_video.py final --authorize-1080p`, the GPU lock, `oddtown.py estimate` |
-| R9 machine and renderer | `settings.py` (`blender_version`, exact-pin probe), `setup_check.py` |
+| R9 machine and renderer | `settings.py` (`blender_version`, exact-pin probe), `setup_check.py`; `make_video.py` refuses Blender renders of a Three.js video (`--blender-reference` preview only) |
 | R11 adults-only romance | `tools/universe.py check` (romantic edges), the novelist's rules |
 | R12 length | `bounce/core/formats.py`, `bounce/tools/vo_prep.py` |
 
@@ -81,8 +89,10 @@ Nothing was deleted: moved text lives in `production/writing/town_formula.md`, `
 ## Short-form story planning
 
 `bible_mode: short` in the novelist's brief (Shorts up to 90 s): the novel becomes a compact story plan (at least as many words as the
-narration), and `production.json` carries a `story` block (want, stakes, hook, two or more causal turns, two or more feelings, a
-choice, the ending, continuity) and an `intent` per shot. `bible check` enforces it. The novelist stays independent and blind to the
+narration), and `production.json` carries a `story` block with typed fields (want as character id to motivation, stakes, hook, two or
+more causal turns, two or more different feelings, a choice by a known character, the ending, its payoff, continuity facts) and an
+`intent` per shot that is its own and not the narration repeated. `bible check` validates structure and types only; whether the
+story is good stays a judgement for the producer and the user. The novelist stays independent and blind to the
 engine; its short-mode reading list drops the files whose rules it already carries. Full mode is unchanged.
 
 ## Recurring universe

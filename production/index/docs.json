@@ -4,7 +4,7 @@
  "docs": [
   {
    "path": "production/RULES.md",
-   "bytes": 5033,
+   "bytes": 5283,
    "when": "always: the one authoritative list of rules and gates"
   },
   {
@@ -79,7 +79,7 @@
   },
   {
    "path": "production/cards/render_threejs.md",
-   "bytes": 1299,
+   "bytes": 1456,
    "when": "task card: Three.js rendering (planned; not implemented yet)"
   },
   {
@@ -224,7 +224,7 @@
   },
   {
    "path": "production/writing/short_form.md",
-   "bytes": 2515,
+   "bytes": 2811,
    "when": "a 40-60 s Short's story plan; the novelist's short mode"
   },
   {

@@ -23,7 +23,10 @@ relationship; the payoff is a look, a touch or a line set up earlier. Leads are 
 ## The short bible (`bible_mode: short`)
 Same files and the same production.json as the full bible, with less prose and one extra block:
 - novel.md is a compact story plan in prose (at least as many words as the narration, 120 minimum), not a light novel;
-- production.json gets `"story"`: `want`, `stakes`, `hook`, `turns` (two or more cause-and-effect steps), `feelings` (how the feeling
-  changes, two or more), `choice`, `ending`, and `continuity` (facts carried from earlier episodes, may be `[]`);
-- every shot gets `"intent"`: what this shot tells the viewer.
-`python tools/oddtown.py bible check <name>` checks all of it. Long-form and anything over 90 s use the full bible.
+- production.json gets `"story"`: `want` (`{"<character id>": "what and why"}`), `stakes`, `hook`, `turns` (two or more
+  sentences linked by but / therefore / so / because), `feelings` (two or more, changing), `choice`
+  (`{"who": "<character id>", "what": "the decision and its risk"}`), `ending`, `payoff` (what from the first third it pays off),
+  `continuity` (facts from earlier episodes, `[]` when none);
+- every shot gets `"intent"`: what this shot tells the viewer (its own, not the narration repeated).
+`python tools/oddtown.py bible check <name>` checks the structure and types only; whether the story is good stays a judgement
+for the producer and the user. Long-form and anything over 90 s use the full bible.

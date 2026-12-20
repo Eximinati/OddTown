@@ -473,6 +473,40 @@ def _story_bible():
     return story_bible
 
 
+def renderer_of(name):
+    """The renderer a video is for: project.json (or plan.json) "renderer"; Blender when neither says (production/RULES.md R9)."""
+    for fname in ("project.json", "plan.json"):
+        path = os.path.join(clip_dir(name), fname)
+        if os.path.isfile(path):
+            try:
+                with open(path, encoding="utf8") as f:
+                    value = json.load(f).get("renderer")
+            except (OSError, ValueError, AttributeError):
+                continue
+            if value:
+                return str(value).lower()
+    return "blender"
+
+
+def _require_blender_renderer(a, final=False):
+    """A video meant for Three.js never falls back to Blender by itself. Three.js is not implemented yet (Phase 1B); a Blender
+    reference preview needs --blender-reference, given only when the user asked for one. A Blender final needs the project's
+    renderer changed to blender by the user's decision."""
+    r = renderer_of(a.name)
+    if r == "blender" or getattr(a, "list_changes", False):
+        return
+    if r != "threejs":
+        sys.exit("project.json \"renderer\" is %r: it must be \"blender\" or \"threejs\"." % r)
+    if final:
+        sys.exit("%s is a Three.js video, and the Three.js renderer is not implemented yet (Phase 1B). A Blender final needs the "
+                 "user's decision to change the video's renderer to \"blender\" in project.json." % a.name)
+    if not getattr(a, "blender_reference", False):
+        sys.exit("%s is a Three.js video, and the Three.js renderer is not implemented yet (Phase 1B), so nothing was drawn. "
+                 "Only when the user asks for a Blender reference preview: python make_video.py preview %s --blender-reference"
+                 % (a.name, a.name))
+    print("Blender reference preview of a Three.js video (the Three.js renderer is not implemented yet).")
+
+
 def _require_story_bible(name, final=True):
     """No video is drawn before the novelist has said what is on screen (production/workflows/story_bible.md), unless the
     user asked for a quick one. Videos from before this rule keep their old, looser gate, at full size only."""
@@ -572,6 +606,8 @@ def main():
     ap.add_argument("--captions", choices=["word", "phrase", "hybrid"], help="preview/final/post: caption style (default word)")
     ap.add_argument("--cap-placement", choices=["auto", "fixed"], help="preview/final/post: caption placement")
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
+    ap.add_argument("--blender-reference", action="store_true",
+                    help="preview: draw a Blender reference preview of a Three.js video (only when the user asked for one)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640 (default), preview = 540x960")
     ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],
@@ -604,6 +640,7 @@ def main():
         if cmd_check(a):
             sys.exit(1)
     elif a.cmd == "preview":
+        _require_blender_renderer(a)
         if not a.list_changes:
             _require_story_bible(a.name, final=False)
         res, samples = PROFILES[a.profile or "draft"]
@@ -612,6 +649,7 @@ def main():
         if not a.list_changes:
             subprocess.run([sys.executable, os.path.join(B, "tools", "frame_qc.py"), clip_dir(a.name)])
     elif a.cmd == "final":
+        _require_blender_renderer(a, final=True)
         if a.mode == "diagnostic" and os.path.isfile(os.path.join(clip_dir(a.name), "project.json")):
             sys.exit("final on a /oddtown project cannot run in diagnostic mode (use `preview` for diagnostic renders).")
         _require_1080p_authorization(a)

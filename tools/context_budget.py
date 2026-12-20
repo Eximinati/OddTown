@@ -143,22 +143,28 @@ def measure(root, entries, request=None):
     return rows
 
 
-def after_entries(request, root=ROOT):
-    """What the Phase 1A instructions require: CLAUDE.md, the slim oddtown skill, the route output and every file in `read` and
-    `story` (task-specific). Taken from the router itself, so the benchmark cannot drift from the code."""
+def after_entries(request, root=ROOT, stage=None):
+    """What the Phase 1A instructions require: CLAUDE.md, the slim oddtown skill, the route output and every file in `read`
+    (initial), then `story` and `then` (later steps of the same routine run). Taken from the router itself, so the benchmark
+    cannot drift from the code. stage: None (both), "initial" or "later"."""
     sys.path.insert(0, str(Path(root) / "tools"))
     import oddtown
     r = oddtown.route(request)
-    entries = [("CLAUDE.md", "loaded automatically by Claude Code"),
+    initial = [("CLAUDE.md", "loaded automatically by Claude Code"),
                (".claude/skills/oddtown/SKILL.md", "the skill that triggers on video requests"),
                ("$route", "step 1 of CLAUDE.md")]
     if r.get("style") or r.get("auto_style"):
-        entries.append(("$menu style_02", "menu <look>: the look notes and producer.md (Style 02 measured)"))
+        initial.append(("$menu style_02", "menu <look>: the look notes and the producer brief (Style 02 measured)"))
     elif r.get("needs_style"):
-        entries += [("$menu", "the picker (missing decision)"), ("$menu style_02", "after the pick (Style 02 measured)")]
-    entries += [(f, "route `read`") for f in r["read"]] + [(f, "route `story`") for f in r["story"]]
-    entries += [(f, "route `then` (a later step of the same run)") for f in r.get("then", [])]
+        initial += [("$menu", "the picker (missing decision)"), ("$menu style_02", "after the pick (Style 02 measured)")]
+    initial += [(f, "route `read`") for f in r["read"]]
+    later = [(f, "route `story`") for f in r["story"]] + [(f, "route `then` (a later step of the same run)") for f in r.get("then", [])]
+    entries = initial if stage == "initial" else later if stage == "later" else initial + later
     return entries, r
+
+
+ANTIGRAVITY_EXTRA = [("AGENTS.md", "Antigravity loads AGENTS.md and is sent on to CLAUDE.md"),
+                     (".agents/skills/oddtown/SKILL.md", "the pointer skill Antigravity finds")]
 
 
 def dynamic_context(root=ROOT):
@@ -213,22 +219,40 @@ def inventory(root=ROOT):
             "duplicate_examples": sorted(([line[:100], files] for line, files in dups), key=lambda x: -len(x[1]))[:15]}
 
 
+def _total(rows):
+    return sum(n or 0 for _, n, _ in rows)
+
+
 def benchmark(before_root):
-    res = {}
+    """Bytes only. claude_code = what Claude Code reads (CLAUDE.md is automatic); antigravity = the same plus AGENTS.md and the pointer
+    skill Antigravity (and Codex, Cursor) start from, as the instructions are written (no Antigravity session was run). initial = before
+    the first action; later = the story stage and later steps of a routine run; on_demand = manuals the cards point to, read only by
+    section and when needed (their whole size is an upper bound, not counted in the totals). Tokens are never measured here."""
+    res = {"tokens": "not measured (no tokenizer or provider usage log); all figures are bytes"}
     for key, text in REQUESTS.items():
         before = measure(before_root, BEFORE[key], text)
-        entries, r = after_entries(text)
-        after = measure(ROOT, entries, text)
-        res[key] = {"request": text, "before": before, "after": after,
-                    "before_bytes": sum(n or 0 for _, n, _ in before), "after_bytes": sum(n or 0 for _, n, _ in after),
-                    "before_files": len(before), "after_files": len(after),
+        before_ag = measure(before_root, ANTIGRAVITY_EXTRA, text)
+        init_e, r = after_entries(text, stage="initial")
+        later_e, _ = after_entries(text, stage="later")
+        init, later = measure(ROOT, init_e, text), measure(ROOT, later_e, text)
+        ag = measure(ROOT, ANTIGRAVITY_EXTRA, text)
+        demand = [(f, _bytes(ROOT, f), "on demand") for f in r.get("on_demand", [])]
+        res[key] = {"request": text, "before": before, "after": init + later, "after_initial": init, "after_later": later,
+                    "before_bytes": _total(before), "after_bytes": _total(init) + _total(later),
+                    "claude_code": {"before": _total(before), "initial": _total(init), "later": _total(later),
+                                    "total": _total(init) + _total(later)},
+                    "antigravity": {"before": _total(before) + _total(before_ag), "initial": _total(init) + _total(ag),
+                                    "later": _total(later), "total": _total(init) + _total(ag) + _total(later)},
+                    "on_demand": demand, "on_demand_bytes_if_all_read_whole": _total(demand),
+                    "tokens": None,
+                    "before_files": len(before), "after_files": len(init) + len(later),
                     "route": {k: r.get(k) for k in ("workflow", "task", "genres", "format", "aspect", "style", "auto_style",
-                                                    "needs_style", "renderer", "renderer_source", "gates", "missing", "on_demand")}}
+                                                    "needs_style", "renderer", "renderer_source", "gates", "missing")}}
     nov_genres = [("production/genres/" + g, "genre file") for g in GENRE_FILES["A"]]
     res["novelist_A"] = {"before": measure(before_root, NOVELIST_BEFORE + nov_genres),
                          "after": measure(ROOT, NOVELIST_AFTER_SHORT + nov_genres)}
     for side in ("before", "after"):
-        res["novelist_A"][side + "_bytes"] = sum(n or 0 for _, n, _ in res["novelist_A"][side])
+        res["novelist_A"][side + "_bytes"] = _total(res["novelist_A"][side])
     res["dynamic"] = dynamic_context()
     return res
 
@@ -282,10 +306,13 @@ def main(argv=None):
         res = benchmark(a.before)
         if a.json:
             return print(json.dumps(res, indent=1))
+        print("bytes only; tokens not measured.        Claude Code: before | initial + later = total    Antigravity: before | total"
+              "    on demand (upper bound)")
         for k in REQUESTS:
-            r = res[k]
-            print("%s  before %2d files %9s   after %2d files %9s   %s" % (k, r["before_files"], _kb(r["before_bytes"]),
-                                                                        r["after_files"], _kb(r["after_bytes"]), r["request"]))
+            r, c, g = res[k], res[k]["claude_code"], res[k]["antigravity"]
+            print("%s  %9s | %8s + %8s = %8s    %9s | %8s    %9s   %s" % (
+                k, _kb(c["before"]), _kb(c["initial"]), _kb(c["later"]), _kb(c["total"]), _kb(g["before"]), _kb(g["total"]),
+                _kb(r["on_demand_bytes_if_all_read_whole"]), r["request"]))
         n = res["novelist_A"]
         print("novelist (A)  before %9s   after %9s" % (_kb(n["before_bytes"]), _kb(n["after_bytes"])))
     else:

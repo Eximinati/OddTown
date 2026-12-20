@@ -1,6 +1,6 @@
 # Context benchmark (Phase 1A)
 
-- Date: 2026-12-20. Baseline: `4c14bfb` (Phase 0 merged into main). After: `749e65c` on `phase1a-skill-optimization`.
+- Date: 2026-12-20. Baseline: `4c14bfb` (Phase 0 merged into main). After: the final correction commit on `phase1a-skill-optimization`.
 - Tool: `python tools/context_budget.py benchmark --before <checkout of 4c14bfb>`.
 - **Unit: bytes, measured.** Tokens were **not** measured: there is no tokenizer and no provider usage log in the cloud container,
   and no model session was run against the six requests. Where a token figure appears it is labelled an estimate (bytes / 4, the
@@ -22,23 +22,31 @@
 
 ## Results
 
-| request | before: files | before | after: files | after | change | after, core instructions | after, story knowledge |
+### By tool and by stage (bytes)
+
+| request | Claude Code before | Claude Code initial | + later steps | = routine total | Antigravity before | Antigravity routine total | on-demand manuals (upper bound, not counted) |
 |---|---|---|---|---|---|---|---|
-| A. 50 s modern romance, Style 02, Blender | 14 | 128.6 KB | 15 | **39.9 KB** | -69% | 27.8 KB | 12.1 KB |
-| B. 55 s romantic fantasy, a suitable look | 16 | 133.3 KB | 16 | **42.7 KB** | -68% | 28.0 KB | 14.7 KB |
-| C. Style 02 Short for Three.js | 13 | 125.6 KB | 14 | **36.6 KB** | -71% | 27.5 KB | 9.0 KB |
-| D. review an approved script, no video | 9 | 43.7 KB | 5 | **14.4 KB** | -67% | 14.4 KB | 0 |
-| E. diagnose a Blender rendering problem | 5 | 29.4 KB | 6 | **15.3 KB** | -48% | 15.3 KB | 0 |
-| F. a new reusable character design | 9 | 43.1 KB | 7 | **17.8 KB** | -59% | 17.8 KB | 0 |
+| A. 50 s modern romance, Style 02, Blender | 128.6 KB | 20.3 KB | 19.6 KB | **39.9 KB** | 137.9 KB | 45.2 KB | 84.4 KB |
+| B. 55 s romantic fantasy, a suitable look | 133.3 KB | 20.5 KB | 22.2 KB | **42.8 KB** | 142.6 KB | 48.1 KB | 84.4 KB |
+| C. Style 02 Short for Three.js | 125.6 KB | 20.3 KB | 16.6 KB | **36.8 KB** | 135.0 KB | 42.2 KB | 77.8 KB |
+| D. review an approved script, no video | 43.7 KB | 14.4 KB | 0 | **14.4 KB** | 53.0 KB | 19.7 KB | 28.7 KB |
+| E. diagnose a Blender rendering problem | 29.4 KB | 15.2 KB | 0 | **15.2 KB** | 38.7 KB | 20.5 KB | 57.8 KB |
+| F. a new reusable character design | 43.1 KB | 17.9 KB | 0 | **17.9 KB** | 52.4 KB | 23.3 KB | 29.4 KB |
 
-"Story knowledge" = genre files, `production/writing/short_form.md` and `production/workflows/story_bible.md` (task-specific,
-needed only when a story is written). Core = entry, skill, tool outputs, rules and cards.
+- **Claude Code**: CLAUDE.md loads automatically; the oddtown skill triggers on video requests.
+- **Antigravity** (also Codex and Cursor): AGENTS.md loads first and sends the agent to CLAUDE.md; the agent finds the
+  `.agents/skills/oddtown` pointer, then the real skill. Measured as the instructions are written: no Antigravity session was run,
+  so whether Antigravity actually opens each file is not observed.
+- **Initial**: read before the first action (entry, skill, `route` output, `menu <look>`, the rules and the task's cards).
+  **Later steps**: the story stage (genre files, short_form.md, story_bible.md) and the cards a routine run reaches later
+  (animation, audio, preview, QA). The routine total is what the owner's 40 KB target compares against.
+- **On-demand manuals**: everything the cards point to (STORY_PIPELINE, performance.md, the staging playbook, the animation guide
+  and others), shown as their whole size. They are opened one section at a time when a card or a `check` message points there, so
+  real use is a small part of this; the column is an upper bound and is not added to the totals.
+- **Tokens**: not measured. No figure here is a token count, and no cost saving is derived from these bytes.
 
-**Target (routine Short production under 40 KB):** met for A (39.9 KB) and C (36.6 KB). B is 42.7 KB, 2.7 KB over, because a
-two-genre story loads two genre files; its core instructions are 28.0 KB. Cutting further would mean dropping genre craft or the
-story-bible procedure the producer must follow, which the owner asked to keep; options are in the Phase 1A issue register.
-
-Estimate only (bytes / 4, not a tokenizer): A goes from about 32k to about 10k tokens of instructions.
+The 40 KB target holds for single-genre routine production (A, C). B is 42.8 KB because a two-genre story loads two genre files;
+the owner accepted this budget on 2026-12-20.
 
 ### Before and after, file by file (request A)
 
@@ -46,19 +54,19 @@ Estimate only (bytes / 4, not a tokenizer): A goes from about 32k to about 10k t
 |---|---|---|---|
 | CLAUDE.md | 7,201 | CLAUDE.md | 3,662 |
 | oddtown skill | 9,074 | oddtown skill | 3,081 |
-| `route` output | 170 | `route` output (now names task, files, gates) | 1,458 |
+| `route` output | 170 | `route` output (now names task, files, gates) | 926 |
 | `menu style_02` output (look notes + all of producer.md) | 10,804 | `menu style_02` (look notes + producer brief) | 1,706 |
-| town-story-scripts skill | 9,726 | production/RULES.md | 5,033 |
+| town-story-scripts skill | 9,726 | production/RULES.md | 5,283 |
 | story_bible.md | 8,371 | story_bible.md | 6,534 |
 | romance genre file | 2,959 | romance genre file | 3,006 |
 | make-town-video skill | 12,347 | cards: script, production, render_blender | 5,676 |
-| staging_playbook.md | 6,915 | short_form.md | 2,515 |
+| staging_playbook.md | 6,915 | short_form.md | 2,811 |
 | STORY_PIPELINE.md (whole file) | 39,204 | cards read later: animation, audio, preview, QA | 7,218 |
 | plan_story docstring | 2,851 | | |
 | examples/demo/plan.json | 5,279 | | |
 | performance.md | 10,584 | | |
 | workflows/video.md | 3,126 | | |
-| **total** | **128,611** | **total** | **39,889** |
+| **total** | **128,611** | **total** | **39,903** |
 
 What happened to the large files: STORY_PIPELINE, performance.md, the staging playbook, the plan_story docstring and the demo plan
 are still in the repository unchanged and are opened **by section** where a card or a `check` problem tag points
@@ -72,14 +80,14 @@ typically open during staging is STORY_PIPELINE "5. Check before delivering" (2.
 |---|---|---|
 | agent definition | 19,422 | 20,313 (adds the short-mode section) |
 | writing files (motion, craft, hooks, originality) | 7,270 | 0 (rules already in the agent file; files optional) |
-| short_form.md | - | 2,515 |
+| short_form.md | - | 2,811 |
 | performance.md | 10,584 | 10,584 |
 | STORY_PIPELINE.md, "the last three sections" | 39,204 (whole-file read; no section tool) | 0 (optional in short mode) |
 | genre + my-notes | 3,071 | 3,118 |
-| **total** | **79,551** | **36,530** |
+| **total** | **79,551** | **36,826** |
 
 If a novelist had read only the three named STORY_PIPELINE sections (about 3.5 KB) instead of the whole file, the before figure
-would be about 43.8 KB and the saving about 17%. Output is smaller too: short mode asks for a compact plan of at least the narration
+would be about 43.8 KB and the saving about 16%. Output is smaller too: short mode asks for a compact plan of at least the narration
 length (120 words minimum) instead of a light novel of at least 300 words or twice the narration.
 
 ## Dynamic context (story and production data)

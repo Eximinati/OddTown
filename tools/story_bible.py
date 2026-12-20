@@ -303,29 +303,88 @@ def _performance(data, chars, problems):
 
 SHORT_MAX_SECONDS = 90
 SHORT_NOVEL_MIN = 120
-STORY_FIELDS = ("want", "stakes", "hook", "turns", "feelings", "choice", "ending")
+STORY_FIELDS = ("want", "stakes", "hook", "turns", "feelings", "choice", "ending", "payoff", "continuity")
+CAUSAL = re.compile(r"\b(?:but|therefore|so|because|which|until|forcing|forces|makes|leads|so that|when|after|only to)\b", re.I)
+MIN_WORDS = 3
+
+
+def _words(v):
+    return len(v.split()) if isinstance(v, str) else 0
 
 
 def short_story_problems(data):
-    """bible_mode: short (production/writing/short_form.md): the compact plan must still carry the story's working parts."""
+    """bible_mode: short (production/writing/short_form.md). Structure and types only: a block that passes can still be a weak
+    story; judging the story stays with the producer and the user.
+
+    story = {"want": {"<character id>": "what they want and why"}, "stakes": str, "hook": str,
+             "turns": ["cause-and-effect step", ...] (2+, each linked: but / therefore / so / because ...),
+             "feelings": ["how the feeling starts", "how it changes", ...] (2+, not all the same),
+             "choice": {"who": "<character id>", "what": "the decision and what it risks"} (or a list of them),
+             "ending": str, "payoff": "what set up in the first third it pays off", "continuity": [str, ...]}
+    and every shot an "intent": what that shot tells the viewer."""
     out = []
     story = data.get("story")
     if not isinstance(story, dict):
-        return ["production.json needs a \"story\" block in short mode (%s, continuity)" % ", ".join(STORY_FIELDS)]
+        return ["production.json needs a \"story\" block in short mode (%s)" % ", ".join(STORY_FIELDS)]
+    chars = {c.get("id") for c in data.get("characters") or [] if isinstance(c, dict)}
     for k in STORY_FIELDS:
-        v = story.get(k)
-        empty = not v or (isinstance(v, str) and not v.strip()) or (isinstance(v, (list, dict)) and not any(
-            str(x).strip() for x in (v.values() if isinstance(v, dict) else v)))
-        if empty:
-            out.append("story.%s is missing or empty" % k)
-    for k in ("turns", "feelings"):
-        if isinstance(story.get(k), list) and 0 < len(story[k]) < 2:
-            out.append("story.%s needs two or more entries (a Short still changes)" % k)
-    if not isinstance(story.get("continuity", []), list):
+        if k not in story:
+            out.append("story.%s is missing" % k)
+    want = story.get("want")
+    if "want" in story:
+        if not isinstance(want, dict) or not want:
+            out.append("story.want maps a character id to what they want and why: {\"<id>\": \"...\"}")
+        else:
+            for who, why in want.items():
+                if who not in chars:
+                    out.append("story.want names %r, who is not in characters" % who)
+                if _words(why) < MIN_WORDS:
+                    out.append("story.want[%r] needs a motivation in words (what and why), not %r" % (who, why))
+    for k in ("stakes", "hook", "ending", "payoff"):
+        if k in story and _words(story[k]) < MIN_WORDS:
+            out.append("story.%s needs a sentence (%d words or more)" % (k, MIN_WORDS))
+    turns = story.get("turns")
+    if "turns" in story:
+        if not isinstance(turns, list) or not all(isinstance(t, str) for t in turns):
+            out.append("story.turns is a list of sentences")
+        else:
+            linked = [t for t in turns if _words(t) >= 4 and CAUSAL.search(t)]
+            if len(linked) < 2:
+                out.append("story.turns needs two or more causal turns (each a sentence linked by but, therefore, so, because...);"
+                           " found %d" % len(linked))
+    feelings = story.get("feelings")
+    if "feelings" in story:
+        if not isinstance(feelings, list) or not all(isinstance(f, str) and f.strip() for f in feelings):
+            out.append("story.feelings is a list of words or phrases")
+        elif len(feelings) < 2 or len({f.strip().lower() for f in feelings}) < 2:
+            out.append("story.feelings needs two or more different feelings (a Short still changes)")
+    choice = story.get("choice")
+    if "choice" in story:
+        items = choice if isinstance(choice, list) else [choice]
+        if not items or not all(isinstance(c, dict) for c in items):
+            out.append("story.choice is {\"who\": \"<character id>\", \"what\": \"the decision and its risk\"} (or a list)")
+        else:
+            for c in items:
+                if c.get("who") not in chars:
+                    out.append("story.choice is made by %r, who is not in characters" % c.get("who"))
+                if _words(c.get("what")) < MIN_WORDS:
+                    out.append("story.choice needs 'what': the decision and what it risks")
+    cont = story.get("continuity")
+    if "continuity" in story and (not isinstance(cont, list) or not all(isinstance(x, str) and x.strip() for x in cont)):
         out.append("story.continuity is a list of facts carried from earlier episodes ([] when none)")
-    for i, sh in enumerate(data.get("shots") or []):
-        if isinstance(sh, dict) and not str(sh.get("intent") or "").strip():
-            out.append("shot %s needs an 'intent': what this shot tells the viewer" % (sh.get("id") or i + 1))
+    shots = [sh for sh in data.get("shots") or [] if isinstance(sh, dict)]
+    intents = []
+    for i, sh in enumerate(shots):
+        tag = "shot %s" % (sh.get("id") or i + 1)
+        intent = sh.get("intent")
+        if _words(intent) < MIN_WORDS:
+            out.append("%s needs an 'intent' (%d+ words): what this shot tells the viewer" % (tag, MIN_WORDS))
+        elif intent.strip().lower() == str(sh.get("words") or "").strip().lower():
+            out.append("%s: 'intent' repeats the narration; say what the picture tells the viewer" % tag)
+        else:
+            intents.append(intent.strip().lower())
+    if len(shots) > 2 and intents and len(intents) == len(shots) and len(set(intents)) == 1:
+        out.append("every shot has the same 'intent'; give each shot its own purpose")
     return out
 
 

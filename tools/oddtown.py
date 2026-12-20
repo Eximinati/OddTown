@@ -8,7 +8,7 @@ scan the repository. Every command prints compact text (or JSON with --json). Pu
     python tools/oddtown.py menu [look]                                    the looks to pick from; with a pick, everything else
     python tools/oddtown.py styles [style_02]                              the six style contracts and their real status
     python tools/oddtown.py prefs [show | set <key> <value> | reset]       editable production preferences (memory/preferences.json)
-    python tools/oddtown.py project new <name> --request "..." [--style style_02] [--aspect 9:16] [--workflow video]
+    python tools/oddtown.py project new <name> --request "..." [--style style_02] [--aspect 9:16] [--workflow video] [--renderer threejs]
     python tools/oddtown.py project status <name> | list | resume [name]
     python tools/oddtown.py project state <name> <state> [--note "..."]    lifecycle (see STATES)
     python tools/oddtown.py project sync <name>                            record plan / script / audio / asset versions + a revision when they changed
@@ -544,13 +544,18 @@ def save_project(name, p):
 AUTO_REQUEST = "started with make_video.py new"
 
 
-def new_project(name, request, style="style_02", aspect="9:16", workflow="video", series=None):
+RENDERERS = ("blender", "threejs")       # production/RULES.md R9: both approved, chosen apart from the look
+
+
+def new_project(name, request, style="style_02", aspect="9:16", workflow="video", series=None, renderer=None):
     _safe_id(name, "project")
     d = CLIPS / name
     if (d / "project.json").exists():
         old = read_json(d / "project.json")
         if old.get("request") == AUTO_REQUEST and request != AUTO_REQUEST:      # the empty record `new` made: fill it in, keep the rest
             old.update(request=request, style=style, aspect=aspect, aspect_requested=aspect, workflow=workflow, series=series)
+            if renderer:
+                old["renderer"] = renderer
             save_project(name, old)
             return old
         sys.exit("project %s already exists (use `project resume %s`)" % (name, name))
@@ -560,6 +565,8 @@ def new_project(name, request, style="style_02", aspect="9:16", workflow="video"
              series=series, genre={}, idea={}, research=[], script=dict(versions=[]), cast=[], environments=[], assets={}, audio={}, render={},
              approvals={}, feedback=[], revisions=[], exports=[], blockers=[],
              usage=dict(models=[], new_assets=0, reused_assets=0, render_seconds=0.0, cache_hits=0, refinements=0, regenerated_segments=0))
+    if renderer:
+        p["renderer"] = renderer
     save_project(name, p)
     return p
 
@@ -942,7 +949,7 @@ def project_package(name, write=False):
 def cmd_project(a):
     c = a.action
     if c == "new":
-        p = new_project(a.name, a.request or "", a.style, a.aspect, a.workflow, a.series)
+        p = new_project(a.name, a.request or "", a.style, a.aspect, a.workflow, a.series, a.renderer)
         return out("created bounce/clips/%s/project.json (state %s)" % (a.name, p["state"]))
     if c == "list":
         rows = list_projects()
@@ -1375,6 +1382,7 @@ def main(argv=None):
     s = sub.add_parser("prefs"); s.add_argument("action", nargs="?"); s.add_argument("args", nargs="*")
     s = sub.add_parser("project"); s.add_argument("action"); s.add_argument("name", nargs="?"); s.add_argument("value", nargs="?")
     s.add_argument("--request"); s.add_argument("--style", default="style_02"); s.add_argument("--aspect", default="9:16")
+    s.add_argument("--renderer", choices=RENDERERS, help="project new: the renderer this video is for (Blender when left out)")
     s.add_argument("--workflow", default="video"); s.add_argument("--series"); s.add_argument("--note"); s.add_argument("--user-said")
     s.add_argument("--scope"); s.add_argument("--change"); s.add_argument("--res"); s.add_argument("--frames", type=int)
     s.add_argument("--max-s-per-frame", type=float, default=60.0); s.add_argument("--model"); s.add_argument("--new-assets", type=int)
@@ -1399,7 +1407,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "route":
         r = route(" ".join(a.text))
-        return print(json.dumps(r, indent=1 if a.json else None, ensure_ascii=False))     # one line: it is read every request
+        if not a.json:                       # one line, read every request; the cards already name their manuals
+            r.pop("on_demand", None)
+        return print(json.dumps(r, indent=1 if a.json else None, ensure_ascii=False))
     if a.cmd == "assets":
         res = search(build_index(), a.q, a.category, a.style, a.tag, a.id, a.commercial, a.limit)
         return out(res, True) if a.json else out("\n".join(fmt_asset(r) for r in res) or "nothing found: this may need to be built (production/workflows/missing_assets.md)")

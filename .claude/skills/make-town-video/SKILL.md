@@ -20,8 +20,9 @@ yes on the narration. They have nothing yet: pitch three ideas (`production/card
 
 ## 2. Two kinds of cast
 The characters in the seven looks are the studio's own (`python tools/oddtown.py assets --category character`).
-`python make_video.py cast` and `assets/cast_lineup.jpg` show the older avatars built from Roblox catalog items: allowed with a credit
-in the video description (R7). Prefer the studio's own characters for anything that will be posted. Ask the user only if they care
+`python make_video.py cast` and `assets/cast_lineup.jpg` show the older avatars built from Roblox catalog items: test and
+preview only. They are blocked for anything posted (R7; a Roblox credit does not give usage rights), so use the studio's own
+characters for anything that will be posted. Ask the user only if they care
 ("Want to pick the characters, or should I?"). Need someone who does not exist? `production/cards/character.md`.
 
 ## 3. Before you show a preview

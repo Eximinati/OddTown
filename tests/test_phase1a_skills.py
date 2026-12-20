@@ -203,7 +203,9 @@ class OneSourceForEachRule(unittest.TestCase):
 
     def test_preserved_gates_are_still_stated(self):
         for words in ("project approve", "script lock", "bible check", "--mode commercial", "Edge TTS is preview-only",
-                      "--authorize-1080p", "Original characters", "Never push, publish or upload", "build only on the user's yes"):
+                      "--authorize-1080p", "Original characters", "Never publish or upload videos", "build only on the user's yes",
+                      "Push to GitHub only when the owner explicitly authorized", "A Roblox credit is not a usage right",
+                      "legacy Roblox-origin assets", "Only the user approves characters, voices and music"):
             self.assertIn(words, self.RULES)
 
 
@@ -263,9 +265,10 @@ def _bible(tmp, brief, data, novel_words):
 
 class ShortBible(unittest.TestCase):
     BRIEF = "script_mode: draft\nbible_mode: short\ntarget_words: 14\nwords_per_second: 2.6\n"
-    STORY = {"want": {"ren": "keep his name"}, "stakes": "the bell takes it", "hook": "a bell eats a name",
-             "turns": ["the bell turns to Ren, therefore he hides", "but it hears his whisper"],
-             "feelings": ["scared", "defiant"], "choice": "Ren speaks anyway", "ending": "the bell is silent", "continuity": []}
+    STORY = {"want": {"ren": "keep his own name"}, "stakes": "the bell takes it forever", "hook": "a bell eats a name",
+             "turns": ["the bell turns to Ren, therefore he hides", "but it hears his whisper and comes closer"],
+             "feelings": ["scared", "defiant"], "choice": {"who": "ren", "what": "says his name aloud, risking it"},
+             "ending": "the bell falls silent at last", "payoff": "the whisper from the first shot saves him", "continuity": []}
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -277,7 +280,7 @@ class ShortBible(unittest.TestCase):
             d["story"] = copy.deepcopy(self.STORY)
         if intents:
             for s in d["shots"]:
-                s["intent"] = "show what the bell does"
+                s["intent"] = "show what the bell does to %s" % s["id"]
         return d
 
     def test_a_compact_plan_passes_with_the_story_block(self):
@@ -290,13 +293,32 @@ class ShortBible(unittest.TestCase):
 
     def test_short_mode_keeps_the_storys_working_parts(self):
         d = self.data()
-        d["story"]["turns"] = ["only one"]
-        d["story"]["choice"] = ""
+        d["story"]["turns"] = ["only one turn here", "and then another thing happens"]     # no causal link
+        d["story"]["choice"] = {"who": "nobody", "what": "x"}
+        d["story"]["want"] = {"ren": "x"}
+        d["story"]["feelings"] = ["sad", "sad"]
+        d["story"]["continuity"] = "not a list"
+        del d["story"]["payoff"]
         del d["shots"][1]["intent"]
+        d["shots"][2]["intent"] = d["shots"][2]["words"]
         clip = _bible(self.tmp.name, self.BRIEF, d, 130)
         probs = " | ".join(story_bible.check(clip))
-        for words in ("story.turns needs two or more", "story.choice is missing", "needs an 'intent'"):
+        for words in ("two or more causal turns", "choice is made by 'nobody'", "choice needs 'what'", "want['ren'] needs a motivation",
+                      "two or more different feelings", "continuity is a list", "story.payoff is missing", "needs an 'intent'",
+                      "'intent' repeats the narration"):
             self.assertIn(words, probs)
+
+    def test_wrong_types_are_refused_and_every_shot_needs_its_own_purpose(self):
+        d = self.data()
+        d["story"]["want"] = "Ren wants things"
+        d["story"]["turns"] = "a single string"
+        d["story"]["choice"] = "Ren speaks"
+        for s in d["shots"]:
+            s["intent"] = "show the bell clearly"
+        probs = " | ".join(story_bible.check(_bible(self.tmp.name, self.BRIEF, d, 130)))
+        for words in ("story.want maps a character id", "story.turns is a list", "story.choice is {", "same 'intent'"):
+            self.assertIn(words, probs)
+        self.assertIn("Structure and types only", story_bible.short_story_problems.__doc__)
         self.assertIn('"story" block', " ".join(story_bible.check(_bible(tempfile.mkdtemp(), self.BRIEF,
                                                                             self.data(story=False), 130))))
 
@@ -408,3 +430,114 @@ class ContextBudgetTool(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FinalCorrections(unittest.TestCase):
+    """The owner's Phase 1A review (2026-12-20): router edge cases, renderer safety, the capability report's limits, the
+    commercial wording and the benchmark split."""
+
+    def test_named_formats_win_and_a_contradicting_duration_warns(self):
+        for text, fmt in (("make an extended short romance", "extended_short"), ("make a micro short about a cat", "micro_short"),
+                          ("make a long-form fantasy episode", "long_form"), ("make a standard short", "standard_short")):
+            r = oddtown.route(text)
+            self.assertEqual((r["format"], r["format_source"]), (fmt, "named format"), text)
+        r = oddtown.route("make a 70 second standard short")
+        self.assertTrue(any("outside Standard Short" in w for w in r["warnings"]))
+
+    def test_both_renderers_named_is_asked_never_picked(self):
+        for text in ("make a romance short in blender or three.js", "make a style 02 short, blender and three.js both ok?"):
+            r = oddtown.route(text)
+            self.assertIsNone(r["renderer"], text)
+            self.assertTrue(any("names both Blender and Three.js" in m for m in r["missing"]), text)
+            self.assertFalse(any("render_" in f for f in r["read"]), text)
+
+    def test_an_excluded_renderer_is_never_chosen(self):
+        r = oddtown.route("make a style 02 short, not in blender")
+        self.assertEqual((r["renderer"], r["renderer_source"]), ("threejs", "the other renderer was excluded"))
+        r = oddtown.route("make a romance short without three.js")
+        self.assertEqual(r["renderer"], "blender")
+        r = oddtown.route("make a romance short but not blender and not three.js")
+        self.assertIsNone(r["renderer"])
+        self.assertTrue(any("both renderers were excluded" in m for m in r["missing"]))
+
+    def test_script_only_and_no_render_requests_render_nothing(self):
+        for text in ("just write the script for a romance video", "write a romance script, don't render anything",
+                     "write the script only, no video yet"):
+            r = oddtown.route(text)
+            self.assertEqual(r["task"], "script", text)
+            self.assertFalse(any("render_" in f or "preview" in f or "production.md" in f for f in r["read"] + r["then"]), text)
+
+    def test_custom_durations_and_unsupported_aspects(self):
+        r = oddtown.route("make a 100 second romance short in 9:16")
+        self.assertEqual((r["format"], r["duration_s"], r["aspect"]), ("custom", 100.0, "9:16"))
+        for text, aspect in (("make a 1:1 romance short", "1:1"), ("make a square video", "1:1"), ("a romance short in 4:5", "4:5")):
+            r = oddtown.route(text)
+            self.assertEqual(r["aspect"], aspect, text)
+            self.assertTrue(any("9:16 or 16:9 only" in m for m in r["missing"]), text)
+        self.assertEqual(oddtown.route("make a video for the 9:30 pm slot")["aspect"], "9:16")      # a time is not an aspect
+
+    def test_a_threejs_video_never_falls_back_to_a_blender_render(self):
+        import make_video
+        from unittest import mock
+        clip = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, clip, True)
+        (clip / "project.json").write_text(json.dumps({"renderer": "threejs"}))
+        args = lambda **kw: mock.Mock(**dict(dict(name="x", list_changes=False, blender_reference=False), **kw))   # noqa: E731
+        with mock.patch.object(make_video, "clip_dir", return_value=str(clip)):
+            self.assertEqual(make_video.renderer_of("x"), "threejs")
+            with self.assertRaisesRegex(SystemExit, "nothing was drawn"):
+                make_video._require_blender_renderer(args())
+            with self.assertRaisesRegex(SystemExit, "Blender final needs"):
+                make_video._require_blender_renderer(args(blender_reference=True), final=True)
+            make_video._require_blender_renderer(args(blender_reference=True))        # the user's explicit reference preview
+            make_video._require_blender_renderer(args(list_changes=True))             # listing changes draws nothing
+            (clip / "project.json").write_text(json.dumps({"renderer": "unity"}))
+            with self.assertRaisesRegex(SystemExit, "must be"):
+                make_video._require_blender_renderer(args())
+            (clip / "project.json").write_text(json.dumps({}))
+            self.assertEqual(make_video.renderer_of("x"), "blender")
+            make_video._require_blender_renderer(args(), final=True)
+        old = Path(tempfile.mkdtemp())
+        self.addCleanup(__import__("shutil").rmtree, old, True)
+        with mock.patch.object(oddtown, "CLIPS", old):
+            self.assertEqual(oddtown.new_project("t3", "r", renderer="threejs")["renderer"], "threejs")
+            self.assertNotIn("renderer", oddtown.new_project("t4", "r"))
+
+    def test_the_capability_report_uses_the_registries_and_states_its_limits(self):
+        from test_bible_plan import BIBLE
+        data = copy.deepcopy(BIBLE)
+        data["shots"][0]["expressions"] = {"ana": "wistful longing"}
+        data["shots"][0]["camera"] = dict(size="over_shoulder", angle="eye", move="whip_pan")
+        data["shots"][0]["performance"] = [{"who": "ana", "act": "teleport"}]
+        data["shots"][2]["interactions"] = [{"who": "ana", "with": "bo", "how": "kisses his cheek"},
+                                            {"who": "bo", "with": "ana", "how": "hugs her tightly"},
+                                            {"who": "ana", "with": "bo", "how": "does something unusual"}]
+        text = "\n".join(bible_plan.capability_report(data, {"ana": "red", "bo": "mia"}, {}, renderer="threejs"))
+        for words in ("Three.js is not implemented yet", "face: wistful longing", "over_shoulder is drawn as a medium shot",
+                      "camera move whip_pan", "act: teleport", "interaction: a kiss (Ana with Bo): no verb exists",
+                      "plan verb `hug`", "is not recognised automatically", "Not checked automatically"):
+            self.assertIn(words, text)
+        clean = copy.deepcopy(BIBLE)
+        for s in clean["shots"]:
+            s["vfx"], s["sfx"], s["expressions"] = [], [], {}
+        clean["music_cues"] = [dict(id="m1", description="epic choir")]
+        text = "\n".join(bible_plan.capability_report(clean, {"ana": "red", "bo": "mia"}, {}))
+        self.assertNotIn("nothing is missing", text.lower().replace("found nothing missing", ""))
+        self.assertIn("Not checked automatically", text)
+
+    def test_no_active_instruction_says_a_roblox_credit_clears_commercial_use(self):
+        files = (list((ROOT / "production").rglob("*.md")) + list((ROOT / ".claude/skills").glob("*/SKILL.md")) +
+                 [ROOT / "CLAUDE.md", ROOT / "AGENTS.md"])
+        for f in files:
+            text = f.read_text(encoding="utf8").lower()
+            for bad in ("allowed with credit", "allowed with a credit", "on the owner's say-so"):
+                self.assertNotIn(bad, text, f.name)
+
+    def test_the_benchmark_splits_tools_and_stages_and_never_reports_tokens(self):
+        entries, r = context_budget.after_entries(A, stage="initial")
+        later, _ = context_budget.after_entries(A, stage="later")
+        self.assertIn(("CLAUDE.md", "loaded automatically by Claude Code"), entries)
+        self.assertTrue(all(f in [e for e, _ in later] for f in r["then"] + r["story"]))
+        self.assertTrue(set(e for e, _ in entries).isdisjoint(e for e, _ in later))
+        self.assertIn("AGENTS.md", [e for e, _ in context_budget.ANTIGRAVITY_EXTRA])
+        self.assertIn("never measured", context_budget.benchmark.__doc__)

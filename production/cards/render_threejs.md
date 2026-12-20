@@ -6,8 +6,10 @@ Today only Blender renders; Three.js arrives in Phase 1B by extending the existi
 What you can do now for a Short meant for Three.js:
 1. Produce it exactly as `production.md` up to a checked plan.json (`make_video.py check` = 0). The story, bible, plan and voice are
    renderer-independent.
-2. Record the choice: `python tools/oddtown.py project new <name> ... ` then add `"renderer": "threejs"` to the project record
-   (`project.json`). The Blender preview remains available as a reference if the user wants one (R8 budget applies).
+2. Record the choice: `python tools/oddtown.py project new <name> --renderer threejs ...`. From then on `make_video.py preview`
+   and `final` refuse to draw with Blender. A Blender reference preview is drawn only when the user asks for one
+   (`python make_video.py preview <name> --blender-reference`, R8 budget applies); a Blender final needs the user to change the
+   video's renderer to blender.
 3. List what Three.js would need for this story (materials, faces, effects, crowd, captions) as a capability report (R6); do not
    build a Three.js renderer or a new animation engine.
 4. The benchmark plan (`docs/THREEJS_BENCHMARK.md`) decides performance, suitable use per machine and priority, never whether the user

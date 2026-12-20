@@ -15,6 +15,11 @@
 ### Capabilities (engine)
 - Short bible mode for Shorts up to 90 s (`bible_mode: short`): a compact story plan with a checked `story` block and shot intents.
 - `tools/universe.py`: file-based recurring-universe lookup with a byte-budgeted context pack and an adults-only romance check.
+- Final review corrections: R7 keeps legacy Roblox assets blocked commercially (a credit is not a usage right) and R3 allows only
+  owner-authorized GitHub pushes; the router handles named formats, both or excluded renderers, script-only requests and
+  unsupported aspects without guessing; the short story block is typed; the capability report reads the face, lighting, camera,
+  act, interaction and renderer registries and lists what it cannot check; a Three.js video is never drawn with Blender unless the
+  user asks for a `--blender-reference` preview.
 - Exact Blender pins (`3.6.23`) are checked against the executable when the install folder only names major.minor; explicit
   durations persist when given alone and zero, negative and non-finite ones are refused.
 
