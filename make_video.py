@@ -392,6 +392,8 @@ def _render(a, extra):
         extra += ["--ambience" if ambience else "--no-ambience"]
     if getattr(a, "blender_reference", False):
         extra += ["--blender-reference"]
+    if getattr(a, "allow_missing", False):
+        extra += ["--allow-missing"]
     story_render.main([clip_dir(a.name)] + extra, command=f"make_video.py {a.cmd} {a.name}")
 
 
@@ -486,20 +488,23 @@ def renderer_of(name):
 
 
 def _require_blender_renderer(a, final=False):
-    """A video meant for Three.js never falls back to Blender by itself. Three.js is not implemented yet; a Blender
-    reference preview needs --blender-reference, given only when the user asked for one. A Blender final needs the project's
-    renderer changed to blender by the user's decision."""
+    """Which renderer draws this video (bounce/core/renderer_choice.backend): Blender projects use Blender, Three.js projects
+    use Three.js (previews only; finals stay blocked until Three.js has the same commercial safeguards), and a Blender
+    reference preview of a Three.js video needs --blender-reference, given only when the user asked for one. Unknown or
+    conflicting metadata stops here; nothing ever switches renderer by itself."""
     from bounce.core import renderer_choice
-    if getattr(a, "list_changes", False):
-        renderer_of(a.name)                                 # listing changes draws nothing, but bad metadata still stops
-        return
     try:
-        used = renderer_choice.require_blender(clip_dir(a.name), a.name, reference=bool(getattr(a, "blender_reference", False)),
-                                               final=final)
+        used = renderer_choice.backend(clip_dir(a.name), a.name, reference=bool(getattr(a, "blender_reference", False)),
+                                       final=final)
     except renderer_choice.RendererError as e:
+        if getattr(a, "list_changes", False) and "finals stay blocked" in str(e):
+            return "threejs"                                # listing changes draws nothing
         sys.exit(str(e))
     if used == "blender-reference":
-        print("Blender reference preview of a Three.js video (the Three.js renderer is not implemented yet).")
+        print("Blender reference preview of a Three.js video (asked for by the user).")
+    elif used == "threejs" and not getattr(a, "list_changes", False):
+        print("Three.js preview: diagnostic until it has been compared with Blender (docs/RENDERER_MATRIX.md).")
+    return used
 
 
 def _require_story_bible(name, final=True):
@@ -603,6 +608,9 @@ def main():
     ap.add_argument("--music-db", help="preview/final/post: music level below voice, in dB")
     ap.add_argument("--blender-reference", action="store_true",
                     help="preview: draw a Blender reference preview of a Three.js video (only when the user asked for one)")
+    ap.add_argument("--allow-missing", action="store_true",
+                    help="preview of a Three.js video: draw a diagnostic preview even though features the Three.js renderer "
+                         "lacks are listed as missing (only when the user accepted that)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640 (default), preview = 540x960")
     ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],

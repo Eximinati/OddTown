@@ -485,12 +485,14 @@ class FinalCorrections(unittest.TestCase):
         args = lambda **kw: mock.Mock(**dict(dict(name="x", list_changes=False, blender_reference=False), **kw))   # noqa: E731
         with mock.patch.object(make_video, "clip_dir", return_value=str(clip)):
             self.assertEqual(make_video.renderer_of("x"), "threejs")
-            with self.assertRaisesRegex(SystemExit, "nothing was drawn"):
-                make_video._require_blender_renderer(args())
-            with self.assertRaisesRegex(SystemExit, "Blender final needs"):
-                make_video._require_blender_renderer(args(blender_reference=True), final=True)
-            make_video._require_blender_renderer(args(blender_reference=True))        # the user's explicit reference preview
-            make_video._require_blender_renderer(args(list_changes=True))             # listing changes draws nothing
+            with mock.patch("builtins.print"):
+                self.assertEqual(make_video._require_blender_renderer(args()), "threejs")   # Phase 2: its own renderer
+                with self.assertRaisesRegex(SystemExit, "finals stay blocked"):
+                    make_video._require_blender_renderer(args(), final=True)
+                with self.assertRaisesRegex(SystemExit, "Blender final needs"):
+                    make_video._require_blender_renderer(args(blender_reference=True), final=True)
+                self.assertEqual(make_video._require_blender_renderer(args(blender_reference=True)), "blender-reference")
+                make_video._require_blender_renderer(args(list_changes=True))         # listing changes draws nothing
             (clip / "project.json").write_text(json.dumps({"renderer": "unity"}))
             with self.assertRaisesRegex(SystemExit, "must be"):
                 make_video._require_blender_renderer(args())
@@ -513,7 +515,7 @@ class FinalCorrections(unittest.TestCase):
                                             {"who": "bo", "with": "ana", "how": "hugs her tightly"},
                                             {"who": "ana", "with": "bo", "how": "does something unusual"}]
         text = "\n".join(bible_plan.capability_report(data, {"ana": "red", "bo": "mia"}, {}, renderer="threejs"))
-        for words in ("Three.js is not implemented yet", "face: wistful longing", "over_shoulder is drawn as a medium shot",
+        for words in ("Three.js draws diagnostic previews only", "face: wistful longing", "over_shoulder is drawn as a medium shot",
                       "camera move whip_pan", "act: teleport", "interaction: a kiss (Ana with Bo): no verb exists",
                       "plan verb `hug`", "is not recognised automatically", "Not checked automatically"):
             self.assertIn(words, text)

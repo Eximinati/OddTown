@@ -1,5 +1,31 @@
 # Changelog
 
+## Phase 2 — Three.js renderer (unreleased, draft PR)
+
+- Closeout (independent review): `bounce/core/glb_select.py` chooses each GLB export by asset id, kind, current source
+  fingerprints, exporter version and the bake's lighting preset (never by file date); a set whose recorded lights belong to
+  another preset is refused, as is a bake with no preset; `python bounce/core/glb_select.py` lists stale exports. The three.js
+  cache key now covers each chosen export's whole sidecar, the quality level, the browser choice and the scene format, and the
+  draw stops if they changed after the key was made. `--only-post` never reuses frames from the other renderer or a diagnostic
+  `--allow-missing` preview the run did not accept. `girth`/`bug` are checked on every frame. Docs match the prop behaviour.
+  `glb_assets.py` and `export_glb.py` are unchanged, so existing exports stay valid.
+
+- Phase 1B closeout: the three.js camera quaternion is `C q` (was `C q C^-1`); tests on all 114 benchmark cameras.
+- `tools/export_glb.py` + `bounce/core/glb_assets.py`: one Blender session exports Kai, Nora, the classroom and the pizza box as
+  GLB with the existing builders, stable node names, content-keyed cache and sidecars (sources, provenance ids, lights, cutaways).
+- `bounce/core/threejs_scene.py`: everything the player draws per frame, decided in Python (no animation logic in JavaScript);
+  missing features are listed and need `--allow-missing`.
+- `renderers/threejs/` (pinned three 0.187.0, playwright-core 1.66.1, local only): `player.js` applies frame N, with no loop;
+  `capture.mjs` writes exact PNGs and fails on any page error, blank frame, lost context, memory floor or time budget.
+- Renderer selection (`renderer_choice.backend`): Three.js projects preview with Three.js, Blender with Blender; Three.js finals
+  are blocked; Blender segment cache keys are unchanged.
+- `tools/phase2_benchmark.py` and `docs/PHASE2_PC_RUN.md`: the owner-budgeted export and the 114-frame comparison, run on the owner's PC.
+  Fixes from the owner's PC runs: favicon 404 (capture), metal lit by a world environment (fix1), a shadow box covering the
+  whole view with soft VSM shadows and a measured brightness match (fix2), and the pizza-box light flash and floor ring drawn
+  from the bake with calibration leaving out effect frames (fix3). fix3 on the PC: brightness within 0.2% of Blender (median,
+  frames without effects), best pixel match so far on all four compared frames; the remaining look gaps are the next phase's
+  backlog (`docs/PHASE2_BENCHMARK_RESULTS.md`).
+
 ## Phase 1B — shared render foundation (unreleased, draft PR)
 
 - Bake v2 (`bounce/core/bake_v2.py`, spec `docs/BAKE_V2.md`): a versioned, portable per-frame contract for Blender and Three.js,

@@ -61,17 +61,24 @@ def build_id(exe):
         return "unknown"
 
 
-def render_settings(args, count, pause):
+def render_settings(args, count, pause, renderer="blender", bake=None):
     first, last = map(int, args.frames.split("-")) if args.frames else (1, count)
     if not 1 <= first <= last <= count:
         raise ValueError(f"Frame range must be within 1-{count}.")
     auto_final = int(args.res.split("x")[0]) >= 1080 or args.samples >= 32
-    return dict(res=args.res, samples=args.samples, quality=args.quality, look=args.look, blur=float(args.blur),
+    opts = dict(res=args.res, samples=args.samples, quality=args.quality, look=args.look, blur=float(args.blur),
                 dof=float(args.dof), fps=args.fps, frames=[first, last], partial=bool(args.frames), gentle=pause,
                 final_quality=args.quality == "final" or (args.quality in (None, "auto") and auto_final),
                 painted=bool(os.environ.get("PAINTED")), blender=settings.blender_exe(required=False),
                 mode=os.environ.get("ODDTOWN_MODE", "diagnostic"),    # commercial vs diagnostic frames never share a cache entry
                 blender_build=build_id(settings.blender_exe(required=False)))
+    if renderer == "threejs":              # only Three.js segments carry these, so every Blender cache key stays as it was
+        from bounce.tools import threejs_render
+        quality = getattr(args, "threejs_quality", None) or "preview"
+        browser = getattr(args, "threejs_browser", None) or "auto"
+        opts.update(renderer="threejs", threejs_quality=quality, threejs_browser=browser,
+                    threejs_build=threejs_render.build_id(bake, quality, browser))
+    return opts
 
 
 def pending_dir(out, key):
@@ -111,6 +118,16 @@ def draw_frames(work, opts, *, legacy_resume=None):
     bake = work / "bake.json"
     first, last = opts["frames"]
     size = tuple(map(int, opts["res"].split("x")))
+    if opts.get("renderer") == "threejs":
+        from bounce.tools import threejs_render
+        for begin, end in missing_ranges(folder, first, last, size):
+            threejs_render.draw(bake, folder, opts["res"], begin, end, allow_missing=opts.get("allow_missing", False),
+                                quality=opts.get("threejs_quality", "preview"), browser=opts.get("threejs_browser", "auto"),
+                                expect_build=opts["threejs_build"])
+        names = segcache.frame_names(first, last)
+        if not segcache.frames_match(folder, names, size):
+            raise RuntimeError("Three.js did not produce the expected PNGs. Partial frames kept; rerun to resume.")
+        return names
     for begin, end in missing_ranges(folder, first, last, size):
         cmd = [opts["blender"] or settings.blender_exe(), "-b", "--python", str(HERE / "render/blender_render.py"),
                "--", str(bake), str(folder), "--res", opts["res"], "--samples", str(opts["samples"]),
@@ -201,6 +218,8 @@ def main():
     ap.add_argument("--quality", help="preview | final (renderer default: auto by resolution)")
     ap.add_argument("--look", help="look preset override: day | night | interior")
     ap.add_argument("--prepared", help=argparse.SUPPRESS)
+    ap.add_argument("--renderer", choices=["blender", "threejs"], default="blender", help=argparse.SUPPRESS)
+    ap.add_argument("--allow-missing", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--blender-reference", action="store_true",
                     help="a Blender reference preview of a Three.js video, only when the user asked for one")
     args = ap.parse_args()
@@ -215,7 +234,10 @@ def main():
             raise RuntimeError("The parent render no longer holds the required job locks. Rerun the story render.")
         work = pending_dir(out, args.prepared)
         baked = (work / "bake.json").read_bytes()
-        opts = render_settings(args, len(json.loads(baked)["frames"]), settings.gpu_pause())
+        opts = render_settings(args, len(json.loads(baked)["frames"]), settings.gpu_pause(), renderer=args.renderer,
+                               bake=baked)
+        if args.renderer == "threejs":
+            opts["allow_missing"] = bool(args.allow_missing)
         inputs = segcache.SegmentInputs().snapshot(baked, opts)
         if segcache.key_for(inputs) != args.prepared:
             raise RuntimeError("Segment inputs changed while starting the render. Rerun the story render.")

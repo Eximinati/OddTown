@@ -359,6 +359,40 @@ class ThreeJsConversion(unittest.TestCase):
         for i, actors in pinned.items():
             self.assertEqual(bake_v2.threejs_frame(v2, int(i))["actors"], actors)
 
+    def test_lens_shift_maps_to_set_view_offset(self):
+        """Blender's view window (sensor_fit VERTICAL, BKE_camera_params_compute_viewplane) and three.js's
+        PerspectiveCamera.updateProjectionMatrix with setViewOffset give the same window for every benchmark shift."""
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        shifts = {(f["cam"]["sx"], f["cam"]["sy"]) for f in v2["frames"]} | {(0.13, -0.2), (-0.31, 0.07)}
+        for (sx, sy), (w, h) in [(s, r) for s in shifts for r in ((540, 960), (1080, 1920), (1920, 1080))]:
+            fov, near = 45.0, 0.1
+            # Blender: window height in clip units = 2 near tan(fov/2) (vertical fit); shift moves it by shift * viewfac
+            height = 2 * near * math.tan(math.radians(fov) / 2)
+            pix = height / h                                  # one pixel; viewfac = winy (VERTICAL)
+            b_left, b_bottom = -0.5 * w * pix + sx * h * pix, -0.5 * h * pix + sy * h * pix
+            # three.js (r187 updateProjectionMatrix): top = near tan(fov/2); left = -0.5 width; view offset in pixels
+            x, y = bake_v2.threejs_view_offset((sx, sy), w, h)
+            top = near * math.tan(math.radians(fov) / 2)
+            t_h, t_w = 2 * top, 2 * top * (w / h)
+            left = -0.5 * t_w + x * t_w / w
+            top -= y * t_h / h
+            self.assertAlmostEqual(left, b_left, places=12)
+            self.assertAlmostEqual(top - t_h, b_bottom, places=12)
+        self.assertEqual(bake_v2.threejs_view_offset((0.0, 0.0), 540, 960), [0.0, -0.0])
+
+    def test_the_threejs_command_writes_every_frame(self):
+        out = Path(tempfile.mkdtemp()) / "frames.json"
+        self.addCleanup(__import__("shutil").rmtree, out.parent, True)
+        self.assertEqual(bake_v2.main(["threejs", str(GOLDEN), str(out)]), 0)
+        data = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual((data["frame_count"], len(data["frames"]), data["fps"]), (114, 114, 24))
+        v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
+        for i in (0, 39, 79, 113):
+            self.assertEqual(data["frames"][i], json.loads(json.dumps(bake_v2.threejs_frame(v2, i))))
+        a = out.read_bytes()
+        self.assertEqual(bake_v2.main(["threejs", str(GOLDEN), str(out)]), 0)
+        self.assertEqual(out.read_bytes(), a)                               # deterministic
+
     def test_threejs_frames_are_converted_one_at_a_time(self):
         v2 = json.loads(GOLDEN.read_text(encoding="utf-8"))
         f = bake_v2.threejs_frame(v2, 0)

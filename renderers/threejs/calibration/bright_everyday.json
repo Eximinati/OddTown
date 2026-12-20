@@ -1,0 +1,18 @@
+{
+ "schema": "oddtown.threejs_calibration/1",
+ "lighting": "bright_everyday",
+ "exposure_scale": 0.6838,
+ "measured": {
+  "when": "2026-12-20",
+  "commit": "e6d4017cdf631cc4e88f4e795465445bed30e506",
+  "against": "Blender 3.6 preview, blackboard_1b seg 0",
+  "threejs_run": "threejs_fix2",
+  "frames": 54,
+  "excluded_effect_frames": 60,
+  "median_ratio": 1.069,
+  "p10_ratio": 1.042,
+  "p90_ratio": 1.105,
+  "scale_in_that_run": 0.6397,
+  "note": "Measured on the owner's PC (calibrate --threejs-run fix2), values as the PC reported them. The fix3 render with this scale gave a median Blender/three.js ratio of 1.002 on the 54 frames with no effect on screen."
+ }
+}

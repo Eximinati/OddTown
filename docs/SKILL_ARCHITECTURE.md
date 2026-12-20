@@ -36,7 +36,7 @@ CLAUDE.md (entry, every tool)  ->  python tools/oddtown.py route "<request>"
 | camera direction | camera, framing, shot list, angles | `camera.md` |
 | voice and audio | voice, narration, music, sound | `audio.md` |
 | Blender rendering | render/blender | `render_blender.md` |
-| Three.js rendering | three.js, webgl | `render_threejs.md` (prepare-only until Phase 1B) |
+| Three.js rendering | three.js, webgl | `render_threejs.md` (diagnostic previews since Phase 2) |
 | preview | preview, draft, test render | `preview.md` + renderer card |
 | quality control | QA, quality check; any "without generating a video" request | `qa.md` |
 | engine maintenance | diagnose, debug, bug, crash, error, tests | `engine.md` + the renderer card when one is named |

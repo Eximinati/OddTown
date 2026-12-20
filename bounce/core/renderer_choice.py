@@ -62,3 +62,28 @@ def require_blender(clip_dir, name=None, *, reference=False, final=False):
                             "drawn. Only when the user asks for a Blender reference preview: python make_video.py "
                             "preview %s --blender-reference" % (name, name))
     return "blender-reference"
+
+
+THREEJS_FINAL_BLOCKED = ("%s is a Three.js video. Three.js previews can be drawn, but Three.js finals stay blocked until its "
+                         "commercial safeguards exist (provenance of the exported GLB assets, approval and output checks: "
+                         "docs/RENDERER_MATRIX.md). Nothing was drawn.")
+
+
+def backend(clip_dir, name=None, *, reference=False, final=False):
+    """Which program draws this video: "blender", "threejs" or "blender-reference" (a Blender preview of a Three.js video
+    that the user asked for). Never a silent switch: bad metadata, a reference ask on a Blender video, and a Three.js
+    final stop with a reason."""
+    renderer, _ = project_renderer(clip_dir)
+    name = name or os.path.basename(os.path.normpath(str(clip_dir)))
+    if reference:
+        if renderer != "threejs":
+            raise RendererError("--blender-reference is only for a Three.js video; %s is drawn by Blender already" % name)
+        if final:
+            raise RendererError("%s is a Three.js video: a Blender final needs the user's decision to change the video's "
+                                "renderer to \"blender\" in project.json." % name)
+        return "blender-reference"
+    if renderer == "blender":
+        return "blender"
+    if final:
+        raise RendererError(THREEJS_FINAL_BLOCKED % name)
+    return "threejs"
