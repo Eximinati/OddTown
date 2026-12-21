@@ -177,7 +177,7 @@ class OneSourceForEachRule(unittest.TestCase):
                     [ROOT / "CLAUDE.md", ROOT / "AGENTS.md", ROOT / ".claude/agents/oddtown-novelist.md"])
 
     def test_rule_ids_are_complete_and_every_cited_id_exists(self):
-        self.assertEqual(self.IDS, {"R%d" % i for i in range(1, 15)})
+        self.assertEqual(self.IDS, {"R%d" % i for i in range(1, 16)})   # R15: director prompts (Phase 3B addendum)
         for f in self.INSTRUCTIONS:
             for rid in re.findall(r"\bR(\d{1,2})\b", f.read_text(encoding="utf8")):
                 self.assertIn("R" + rid, self.IDS, f.name)

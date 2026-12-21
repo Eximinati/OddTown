@@ -25,7 +25,7 @@ No skills listed in your tool? Open the SKILL.md file yourself and follow it; "m
 | the `oddtown-novelist` agent / Agent tool | `python tools/novelist.py <clip> --with codex` (or `opencode`, `agy`, `claude`): a fresh AI that has not seen the engine. In Cursor, or if that fails, leave out `--with`: it prints what to paste into a new, empty chat. Never write the story in this chat |
 | `SendMessage` to that agent | do the fix yourself the same way |
 | `run_in_background` | run the render in a normal long-running terminal; never start a second one |
-| "Read the image" | open the PNG/JPG with your image tool, or give the user the path and ask them to look |
+| "Read the image" | open the PNG/JPG with your image tool; if you cannot, say so, give the user the path and the exact question, and never report the picture as checked |
 | "use the advisor" | skip it |
 
 ## Looks (all seven built, all unapproved production candidates)

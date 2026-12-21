@@ -9,21 +9,20 @@ description: Oddtown Studio master skill. Takes a natural-language request (idea
 ```
 python tools/oddtown.py route "<their words>"
 ```
-Read the files in `read` (always `production/RULES.md` plus the task's cards) and the `story` files when there is a story to write.
-Nothing else up front: manuals are opened one section at a time where a card points (`python tools/oddtown.py docs <file> --section ...`).
+Read the files in `read` (`production/RULES.md` plus the task's cards) and the `story` files when there is a story to write.
+Nothing else up front: open a manual one section at a time where a card points (`python tools/oddtown.py docs <file> --section ...`).
 
 ## The look comes first (new work)
 - **`needs_style` is true**: run `python tools/oddtown.py menu`. Show the pictures (`renders/styles/all_styles.png`, and
-  `renders/styles/designs.png` for the storybook designs), list the looks in plain words and ask which one. AskUserQuestion holds at
-  most 4 options: offer the four that fit best and name the rest in the question. **Say and do nothing else yet.** Then
-  `python tools/oddtown.py menu <their pick>`.
+  `renders/styles/designs.png`), list the looks in plain words and ask which one (AskUserQuestion: the four that fit best,
+  the rest named in the question). **Say and do nothing else yet.** Then `python tools/oddtown.py menu <their pick>`.
 - **`auto_style` is true** (they left it to you, "you choose", "a suitable style"): pick the look that fits the story, say which and
   why in one line, then `menu <that style>`. Never do this unless they left it to you.
 - **`style` is set**: `menu <style>` and say which look you took.
-- **An existing project** (resume, refine, preview, final, thumbnail, dub): never ask again; read its look from
-  `python tools/oddtown.py project resume` (or `project status <name>`).
+- **An existing project** (resume, refine, preview, final, thumbnail, dub): never ask again; `project resume` (or
+  `project status <name>`) has its look.
 - **"Show styles / characters"**: `menu` or `styles` answers it; stop there.
-The renderer is separate from the look: `route` reports the one they named (Blender when none; Three.js is prepare-only until Phase 1B).
+The renderer is separate from the look: `route` reports the one they named (Blender when none).
 
 ## A script file: `/oddtown my_script.txt`
 1. The look first. Copy their file to `bounce/clips/<name>/script_user.txt` and never change that copy.
@@ -31,6 +30,7 @@ The renderer is separate from the look: `route` reports the one they named (Blen
    `script_mode: locked` (every word kept). Otherwise `script_mode: draft`: keep their idea, characters and ending; tighten the hook,
    make each event cause the next, pay the ending off from an early setup, bring it to the length (R12).
 3. Show the new script as plain text, say in two or three lines what changed, wait for a yes or their edits.
+   With a director prompt, both are kept word for word (`production/cards/cinematic.md`).
 4. Ask about the narration (below), then follow `production/cards/production.md`.
 
 ## Where the videos go, and the narration question

@@ -16,7 +16,7 @@ CLAUDE.md (entry, every tool)  ->  python tools/oddtown.py route "<request>"
 |---|---|---|---|
 | entry | `CLAUDE.md` (Claude Code; also read by every other tool), `AGENTS.md` (Codex, OpenCode, Cursor, Antigravity) | about 4 KB each | always (automatic) |
 | router | `tools/oddtown.py route` + `tools/task_router.py` | one line of JSON | every request |
-| rules | `production/RULES.md` (R1-R14) | about 5 KB | every task |
+| rules | `production/RULES.md` (R1-R15) | about 6 KB | every task |
 | cards | `production/cards/*.md`, one per task | 1-3 KB each | as `route` lists |
 | story knowledge | `production/genres/*.md`, `production/writing/short_form.md`, `production/workflows/story_bible.md` | 2.5-6.5 KB each | story stage only |
 | manuals | `bounce/STORY_PIPELINE.md`, `production/direction/performance.md`, `production/workflows/staging_playbook.md`, `bounce/BOUNCE_ANIMATION_GUIDE.md`, `CHARACTERS.md`, the plan_story docstring, `production/workflows/producer.md` | 4-45 KB | one section, where a card or a `check` message points |
@@ -68,6 +68,7 @@ until the user changes the video's renderer.
 | R9 machine and renderer | `settings.py` (`blender_version`, exact-pin probe), `setup_check.py`; `make_video.py` refuses Blender renders of a Three.js video (`--blender-reference` preview only) |
 | R11 adults-only romance | `tools/universe.py check` (romantic edges), the novelist's rules |
 | R12 length | `bounce/core/formats.py`, `bounce/tools/vo_prep.py` |
+| R15 director prompt | `tools/director.py check` (inputs unchanged by hash, every prompt line covered, no deferral without the user's words, one art direction, contact reports, evidence and visual gates); `route` adds `cinematic.md` |
 
 ## Consolidation decisions
 

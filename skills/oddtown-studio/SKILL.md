@@ -8,8 +8,8 @@ description: Make vertical "In this town..." Roblox-style 3D story videos from a
 This skill is only the door. The engine (Python, Blender scripts, characters, sounds) lives in its own folder.
 
 It comes with seven looks (Blocky, Roblox-like, Fantasy, Robotic, Voxel, Faceless, Spirit-kin anime) and many built sets.
-Choose characters and places to fit the script, mix looks when the story needs it, and build a new character or set
-when none fits. The how is in the engine's `production/cards/` (character and environment cards), reached through its CLAUDE.md.
+Choose characters and places to fit the script, keep the major characters in one art direction, and build a new
+character or set when none fits. The how is in the engine's `production/cards/` (character and environment cards), reached through its CLAUDE.md.
 
 1. **Find the engine:** a folder that has `make_video.py` and `tools/oddtown.py`. Check the current folder, then
    `oddtown-studio` in the current folder and in the user's home folder.
@@ -21,4 +21,4 @@ when none fits. The how is in the engine's `production/cards/` (character and en
 4. **First time** (no `settings.json`): follow `.claude/skills/setup/SKILL.md`.
 5. **Then** follow `.claude/skills/oddtown/SKILL.md` for what the user asked. When it names another skill, read
    `.claude/skills/<name>/SKILL.md`. When it names the `oddtown-novelist` agent and your tool has no such agent,
-   read `.claude/agents/oddtown-novelist.md` and do that job yourself.
+   follow `AGENTS.md` ("Steps worded for Claude Code"): a fresh AI writes the story, never this chat.

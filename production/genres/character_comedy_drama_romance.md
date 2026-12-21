@@ -1,10 +1,10 @@
 # Character, Comedy, Drama & Romance Genres
 Covers: **Comedy**, **Romance**, **Emotional drama**, **School life**, **Slice of life**.
-Status: **verified** for Emotional drama + School life (Test A `present_roll`); **tooled** for Romance (Phase 3B); **outline** for Comedy, Slice of life.
+Status: **verified** for Emotional drama, School life; **tooled** for Romance (Phase 3B); **outline** for Comedy, Slice of life.
 
 ## Core Rules & Story Structures
 - **Comedy:** literal premise -> Rule of Three (normal -> absurd -> impossible) -> deadpan `reaction` -> crisp button.
-- **Romance:** two wants + an awkward obstacle -> a shared small moment -> near-miss or honest gesture -> shifted dynamic. Leads are adults (R11, `production/RULES.md`); gentle, non-sexual. Plan with `bounce/core/romance.py` (`template`, `shots`, `check`, `light`, `sound`; genres romance, romantic-fantasy, romcom): hook, touch in the first third, payoff by 85 %, loop. Touch: `moves/interact.py`; feelings `moves/emote.py`; eye contact `moves/gaze.py`. Sets: rowan_lane, rowan_home, petal_square, lanternfall. Elio and Iris are not approved yet: diagnostic previews only. Never promise views.
+- **Romance:** two wants + an awkward obstacle -> a shared small moment -> near-miss or honest gesture -> shifted dynamic. Leads are adults (R11, `production/RULES.md`); gentle, non-sexual. Plan with `bounce/core/romance.py` (`template`, `shots`, `check`, `light`, `sound`; genres romance, romantic-fantasy, romcom): hook, touch in the first third, payoff by 85 %, loop. Touch: `moves/interact.py`; feelings `moves/emote.py`; eye contact `moves/gaze.py`. Elio and Iris are not approved yet: diagnostic previews only. Never promise views.
 - **Emotional drama:** everyday ritual hiding grief/guilt -> outside pressure cracks it -> a costly, vulnerable choice -> quiet changed state.
 - **School life:** familiar school ritual -> social stakes beneath it -> a choice in front of peers -> lasting shift.
 - **Slice of life:** low-stakes goal -> small detour or friction -> unexpected warmth -> gentle closing image.

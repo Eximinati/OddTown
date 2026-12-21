@@ -299,9 +299,8 @@ def menu(choice=None):
         rows.append("Cast already built: " + ", ".join(cast))
     if pick.get("sets"):
         rows.append("Places already built: " + ", ".join(pick["sets"]))
-    others = [a for a in styles_registry().all_avatars(ROOT) if styles_registry().style_of(a) != pick["id"]]
-    if others:
-        rows.append("A story may also cast from other looks: " + ", ".join(others))
+    rows.append("Major characters share one art direction (`python tools/director.py cast <ids>`); another look's cast only "
+                "for a story reason, with the user's yes.")
     rows.append("(The story is still written without looking at these: new people and places get built.)")
     if pick.get("direction"):
         rows += ["", "How to direct this look:"] + ["- " + d for d in pick["direction"]]
@@ -315,8 +314,8 @@ PRODUCER_BRIEF = """Producer instructions (progressive: read only what the task 
 1. `python tools/oddtown.py route "<their words>"`, then read its `read` files (production/RULES.md and the task's cards) and its
    `story` files when there is a story to write. Do the union of `workflow` and `also`. Ask only what `missing` lists or the rules
    reserve for the user (R1, R2, R6).
-2. The picked look is the story's home look, not a fence: plan.json's `cast` takes any sNN:id and every set can be used; mix on
-   purpose. Never fake a style by relabelling.
+2. The picked look is the story's home look. Major characters stay in one art direction; a set may come from any look. Never
+   fake a style by relabelling. A director prompt: `production/cards/cinematic.md` (R15).
 3. Deterministic tools before reading files: `python tools/oddtown.py assets|project|script|bible|estimate|docs ...`.
    The full producer reference (tools table, effort modes, storybook designs, resume, delivery message):
    production/workflows/producer.md, opened when needed."""

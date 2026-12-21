@@ -13,6 +13,8 @@
     story         genre and story files for the story stage (task-specific knowledge)
     on_demand     manuals to open only when a card or a `check` message points to them (never read whole up front)
     gates         rule ids from production/RULES.md that apply to this task
+    mode          "cinematic" when the request carries a director prompt or asks for cinematic production (adds the
+                  cinematic card and R15), else "standard"
     missing       consequential decisions the user has not made (ask; never guess)
 
 Explicitly stated genre, duration, aspect, visual style and renderer are recognised; a style is never picked for the user unless they
@@ -127,6 +129,19 @@ def renderer_choice(text):
             return rest[0], "the other renderer was excluded", None
         return None, "excluded", "renderer: both renderers were excluded; ask what they want"
     return None, None, None
+# cinematic director mode (production/cards/cinematic.md): a director prompt, or cinematic production asked for by name
+DIRECTOR = re.compile(r"\bdirector'?s?(?: cinematic)? (?:prompt|notes|brief|treatment|instructions)\b"
+                      r"|\bcinematic (?:production|mode|director|preview|short|video|episode|film|scene|version)\b"
+                      r"|\bshot[- ]by[- ]shot\b")
+SHOT_HEADINGS = re.compile(r"(?im)^\s*(?:#+\s*)?(?:shot|scene)\s*#?\s*\d+\b")
+CINEMATIC_TASKS = {"production", "preview", "continue", "animation", "camera"}
+
+
+def cinematic(text):
+    """A director prompt named, cinematic production asked for, or a pasted prompt with three or more shot headings."""
+    return bool(DIRECTOR.search(text.lower())) or len(SHOT_HEADINGS.findall(text)) >= 3
+
+
 REVIEW_SCRIPT = re.compile(r"\b(?:review|critique|assess|evaluate|check|read over|feedback on)\b.{0,40}\b(?:script|story|bible|narration)\b")
 
 
@@ -237,6 +252,11 @@ def enrich(result, text):
         cards = ["script.md"] + cards            # the story stage: a draft, or the user's own words kept exactly
     if task in ("audio",) and workflow == "own_audio" and "video" in (result.get("also") or []):
         cards.append("production.md")
+    mode = "cinematic" if task in CINEMATIC_TASKS and cinematic(text) else "standard"
+    if mode == "cinematic":
+        at = cards.index("production.md") + 1 if "production.md" in cards else len(cards)
+        cards.insert(at, "cinematic.md")
+        gates.append("R15")
     needs_renderer = task in RENDER_TASKS or renderer is not None
     if needs_renderer and task not in ("script", "script_review", "ideas") and not renderer_problem:
         if renderer is None:
@@ -262,7 +282,7 @@ def enrich(result, text):
         missing.append(renderer_problem)
     if aspect not in SUPPORTED_ASPECTS:
         missing.append("aspect %s: the engine draws 9:16 or 16:9 only; ask which to use (or whether to crop afterwards)" % aspect)
-    result.update(warnings=warnings, task=task, genres=genres, setting=setting, duration_s=seconds, format=fmt, format_source=fmt_source,
+    result.update(mode=mode, warnings=warnings, task=task, genres=genres, setting=setting, duration_s=seconds, format=fmt, format_source=fmt_source,
                   aspect=aspect, aspect_source=aspect_source, renderer=renderer, renderer_source=renderer_source,
                   read=read, then=then, story=(story + (["production/workflows/story_bible.md"] if task in NEW_STORY and workflow not in
                                                       ("resume", "series_continue") else []))

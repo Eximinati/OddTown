@@ -13,7 +13,7 @@
    `python tools/sounds.py add <file> --mood <mood> --source "<their words>"`; it stays preview-only until its rights are verified (R7).
 4. Effects and screen punches: `python tools/oddtown.py docs bounce/STORY_PIPELINE.md --section "Sound"`; `python tools/sounds.py <clip>`
    until no PROBLEM. A missing mood or effect is asked for, never substituted.
-5. Checks: `python tools/audio_qa.py <file>` (loudness, peaks, clipping, silences). You cannot hear: the user listens (R13).
+5. Checks: `python tools/audio_qa.py <file>` (loudness, peaks, silences). You cannot hear: the user listens (R13).
 
 ## Ask this once: who reads it?
 
@@ -27,7 +27,7 @@ download it. Give them these steps with the final script pasted underneath, read
 
 1. Open https://aistudio.google.com/generate-speech and sign in.
 2. Click **Create new dialog** (one speaker).
-3. Model: **Gemini 3.8 Flash TTS** (the newest Flash TTS on the list).
+3. Model: **Gemini 3.8 Flash TTS** (the newest Flash TTS).
 4. Voice: click the speaker card, search **Leda** (youthful, higher pitch). For a calmer or deeper story, suggest one other voice.
 5. **Style**: "Storyteller for a short video: lively, clear, quick but never rushed; a tiny pause before each twist."
 6. Paste the script in the box, press **Run**, listen, then press the download arrow next to the player (a .wav file).

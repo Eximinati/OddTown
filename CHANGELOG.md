@@ -35,6 +35,13 @@
   walk is wider with the joined hands low (`walk_hand_in_hand(lift=)`), so no arm crosses a body; dialogue lets go of
   each feeling's arm pose; turnaround sheets use a relaxed A-pose; Iris's braid sits over the front of her shoulder;
   Elio's crown locks have shallower grooves (the same hair asset everywhere).
+- Cross-agent production quality (owner's addendum): cinematic director mode on the same engine (`production/cards/cinematic.md`,
+  `production/workflows/cinematic_director.md`, rule R15). `tools/director.py` keeps a director prompt and script word for word
+  and tracks every requirement to implemented, verified, deferred (user's words) or blocked; it checks one art direction for
+  the major cast, contact reports for critical interactions, six evidence items and ten visual gates. `route` switches to it on a
+  director prompt. Instructions that treated automatic staging or a clean check as finished, or invited mixing looks, were
+  corrected (`docs/reports/2026-12-21-cross-agent-audit.md`). A cross-agent benchmark scene, checklist and protocol:
+  `production/benchmarks/cinematic_xagent/` (not run yet: needs the owner's yes).
 - Run 3 on the owner's PC (`docs/PHASE3B_PC_RUN3.md`, `tools/p3b_pc_run.py`): only the changed shots, one Blender job at
   a time, each stopped when free RAM falls below 1.5 GB (`tools/p3b_ramguard.py`, also `p3b_preview.py --min-free-gb`);
   clip MP4s no longer need ffmpeg's glob input, which Windows builds lack.

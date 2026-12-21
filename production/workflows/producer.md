@@ -42,8 +42,8 @@ Seven looks are described in `production/styles/`; `menu` lists the built ones (
 design with bending elbows and knees, each in its own place: bram (Blocky, school_courtyard), rook (Voxel, voxel_market), vesper
 (Faceless, gothic_library), liora (Fantasy, fantasy_market), bolt (Robotic, robot_workshop). Stage them with the poses fold_arms,
 chin_hand, hand_on_hip, or `larm.bend` / `rarm.fold` (`CHARACTERS.md`). Never fake a style by relabelling.
-The picked look is the story's home look, not a fence: plan.json's `cast` takes any `sNN:id` from any look, every body stands the
-same height, and any set may be used. Mix on purpose: who looks different should mean something in the story.
+The picked look is the story's home look. Major characters share one art direction (look, rig, face style, outfit detail:
+`python tools/director.py cast <ids>`); another look's character only for a story reason, with the user's yes. Any set may be used.
 
 ## Resume and delivery
 A fresh session: `project resume` prints state, next action, blockers, valid or stale approvals and the lock owner. Rerunning a render
