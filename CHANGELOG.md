@@ -50,6 +50,9 @@
   canvas style already encodes it), so the letters were drawn pale cream instead of gold (#ffd36e at 0.9 drew about
   RGB 250,230,172 instead of 243,201,105). Fixed; a browser test checks the chalk's colour. PC check: section 16, about
   1 minute.
+- Section 16 on the PC: chalk letters match Blender (board strong gold f30-36 within 12%); brightness 1.003 without
+  effects. Accepted as known small differences: the glowing board's gold core about a fifth less bright (spread matches)
+  and a soft fringe up to 17 px wider as the glow fades (540x960).
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
