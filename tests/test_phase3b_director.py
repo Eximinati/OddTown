@@ -43,7 +43,8 @@ class Ledger(unittest.TestCase):
         rep = self.tmp / "bench" / "catch.json"
         rep.write_text(json.dumps({"contacts": {"elio / catch Left Arm": {"touching": True, "max_dist": 0.2, "max_pen": 0.01}},
                                    "actors": {"elio": {"floating_frames": 0, "sinking_frames": 0}}}), encoding="utf-8")
-        L["interactions"] = [dict(name="catch", shot="3", contact_report=str(rep))]
+        L["interactions"] = [dict(name="catch", kind="catch", shot="3", contact_report=str(rep), motion_sample=str(still),
+                                  joints="his knees 50, hers 40", weight="he takes her upper back", timing="1.7-2.6 s")]
         for k in D.EVIDENCE_ITEMS:
             L["evidence"][k] = dict(paths=[str(still)], looked_at="inspected", note="both faces visible")
         for k in D.GATES:
@@ -117,6 +118,17 @@ class Ledger(unittest.TestCase):
         self.assertIn("floating frames", probs)
 
 
+    def test_joints_weight_timing_and_both_hands_are_required(self):
+        L = self.complete()
+        e = L["interactions"][0]
+        e.update(kind="handover", joints="", motion_sample="")
+        self.save(L)
+        plan = " | ".join(D.check("bench"))
+        self.assertIn("say what the joints are", plan)
+        self.assertIn("a prop that vanishes is not a hand-over", plan)
+        self.assertIn("no motion sample", " | ".join(D.check("bench", "evidence")))
+
+
 class ArtDirection(unittest.TestCase):
     def test_the_leads_share_one_world(self):
         self.assertEqual(D.cast_problems(["s02:elio", "s02:iris"]), [])
@@ -124,6 +136,14 @@ class ArtDirection(unittest.TestCase):
     def test_a_simpler_cast_member_or_another_look_is_flagged(self):
         self.assertTrue(D.cast_problems(["s02:elio", "s02:kai"]))
         self.assertTrue(D.cast_problems(["s02:iris", "s05:rook"]))
+
+    def test_body_scale_must_stay_in_one_proportion_system(self):
+        old = D._scale
+        D._scale = lambda a: {"s02:elio": 1.6, "s02:iris": 0.96}.get(a, 1.0)
+        try:
+            self.assertTrue(any("size of" in p for p in D.cast_problems(["s02:elio", "s02:iris"])))
+        finally:
+            D._scale = old
 
     def test_the_users_words_allow_a_mix(self):
         self.assertEqual(D.cast_problems(["s02:elio", "s02:kai"], {"s02:kai": {"user_said": "Kai can be blocky, he's a kid"}}), [])

@@ -16,9 +16,9 @@ written way, for every agent, on the same engine.
 |---|---|
 | `requirements[]` | `id`, `quote` (an exact piece of the prompt), `category` (appearance, outfit, environment, action, emotion, camera, timing, lighting, vfx, sound, continuity), `shot`, `status`, `implementation` (file and what it does), `evidence` (paths), `reason`, `user_said` |
 | `notes[]` | prompt lines that are not requirements (a title, a mood summary already split into requirements), each with `why_not_a_requirement` |
-| `cast` | `major` (sNN:id) and `waivers` {id: {user_said, why}} |
+| `cast` | `major` (sNN:id) and `waivers` {id: {user_said, why}}; `director.py cast` compares look, rig, proportion units, head, face style and family, outfit detail, and body scale (at most 1.25x apart). Palette and materials come from the look and each record's `palette`: compare them in the appearance stills |
 | `shots[]` | one per significant shot, the fields under "Shot plan" and the requirement ids it carries |
-| `interactions[]` | `name`, `shot`, `contact_report` (path) and a short verdict |
+| `interactions[]` | `name`, `kind` (catch, hug, hands, fight, carry, handover), `shot`, `contact_report` (path), `joints` (what bends, how far), `weight` (who takes whose weight), `timing` (contact start, hold, end), `motion_sample` (a short clip or sheet of it) |
 | `evidence` | hook, appearance, environment, props_effects, hardest_interaction, turning_point: `paths`, `looked_at`, `note` |
 | `gates` | the ten visual gates: `status` (pass, fail, owner_to_verify), `evidence`, `note` |
 

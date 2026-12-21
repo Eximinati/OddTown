@@ -173,8 +173,17 @@ def signature(actor):
         return None
     body, face = r.get("body") or {}, r.get("face") or {}
     traits = face.get("traits") or {}
-    return dict(style=r.get("style"), rig=body.get("rig"), face_style=traits.get("style") or "standard",
-                face_family=face.get("family"), detail="outfit-kit" if r.get("outfits") else "basic")
+    return dict(style=r.get("style"), rig=body.get("rig"), units=body.get("units"), head=(r.get("head") or {}).get("variant"),
+                face_style=traits.get("style") or "standard", face_family=face.get("family"),
+                detail="outfit-kit" if r.get("outfits") else "basic")
+
+
+MAX_SCALE_RATIO = 1.25            # adult leads may differ in height, not in body proportion system
+
+
+def _scale(actor):
+    r = _record(actor) or {}
+    return float((r.get("body") or {}).get("scale") or 1.0)
 
 
 def cast_problems(major, waivers=None):
@@ -188,6 +197,13 @@ def cast_problems(major, waivers=None):
             sigs[a] = s
     if len(sigs) < 2:
         return probs
+    scales = {a: _scale(a) for a in sigs}
+    hi, lo = max(scales.values()), min(scales.values())
+    if lo > 0 and hi / lo > MAX_SCALE_RATIO:
+        big, small = max(scales, key=scales.get), min(scales, key=scales.get)
+        if not ((waivers.get(big) or {}).get("user_said") or (waivers.get(small) or {}).get("user_said")):
+            probs.append("%s is %.2fx the size of %s: past %.2fx the cast stops reading as one world (or record the user's words)"
+                         % (big, hi / lo, small, MAX_SCALE_RATIO))
     ref = next(iter(sigs))
     for a, s in sigs.items():
         diff = [k for k in s if s[k] != sigs[ref][k]]
@@ -205,15 +221,31 @@ def _exists(path, clip):
     return (p if p.is_absolute() else ROOT / p).is_file() or (CLIPS / clip / p).is_file()
 
 
-def _contact_problems(entry, clip):
+INTERACTION_KINDS = ("catch", "hug", "hands", "fight", "carry", "handover")
+INTERACTION_NOTES = ("joints", "weight", "timing")      # what the bent joints, the weight transfer and the timing are
+
+
+def _contact_problems(entry, clip, stage="plan"):
+    probs = []
+    name = entry.get("name")
+    if entry.get("kind") not in INTERACTION_KINDS:
+        probs.append("interaction %r: kind must be one of %s" % (name, ", ".join(INTERACTION_KINDS)))
+    for k in INTERACTION_NOTES:
+        if not str(entry.get(k) or "").strip():
+            probs.append("interaction %r: say what the %s are (%s)" % (name, k, {"joints": "which knees and elbows bend, how far",
+                         "weight": "who takes whose weight, and how it shows", "timing": "when contact starts, holds and ends"}[k]))
+    if stage in ("evidence", "final") and not _exists(entry.get("motion_sample") or "", clip):
+        probs.append("interaction %r: no motion sample (a short clip or contact sheet of the action)" % name)
     rep = entry.get("contact_report")
     if not rep or not _exists(rep, clip):
-        return ["interaction %r: no contact report (python tools/contact_report.py <scene> --json <file>)" % entry.get("name")]
+        return probs + ["interaction %r: no contact report (python tools/contact_report.py <scene> --json <file>)" % name]
     p = Path(rep)
     p = p if p.is_absolute() else (ROOT / p if (ROOT / p).is_file() else CLIPS / clip / p)
     data = json.loads(p.read_text(encoding="utf-8"))
-    probs = []
     cs = data.get("contacts") or {}
+    if entry.get("kind") in ("handover", "hands", "hug", "carry") and len({k.split(" / ")[0] for k in cs}) < 2:
+        probs.append("interaction %r: only one person's hands hold on: a hand-over, held hands, a hug or a carry needs both "
+                     "(a prop that vanishes is not a hand-over)" % name)
     if not cs:
         probs.append("interaction %r: the report has no contacts: a gesture near someone is not a hug or a catch" % entry.get("name"))
     for name, c in cs.items():
@@ -277,7 +309,7 @@ def check(clip, stage="plan"):
         probs.append("cast.major is empty: list the episode's major characters (sNN:id)")
     probs += cast_problems(major, (L.get("cast") or {}).get("waivers"))
     for e in L.get("interactions") or []:
-        probs += _contact_problems(e, clip)
+        probs += _contact_problems(e, clip, stage)
     if stage in ("evidence", "final"):
         for k in EVIDENCE_ITEMS:
             e = (L.get("evidence") or {}).get(k) or {}
