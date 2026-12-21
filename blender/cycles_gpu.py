@@ -31,11 +31,11 @@ def use(scene, samples=32):
     scene.cycles.max_bounces = 6
     scene.cycles.use_adaptive_sampling = True
     # speed without changing the picture's content: keep the scene on the card between frames (only what moved is
-    # sent again), and denoise on the card when OptiX is there (OIDN runs on the processor). ODDTOWN_DENOISER=OIDN
-    # keeps the processor denoiser.
+    # sent again). Denoising stays on OpenImageDenoise (the processor): Blender 3.6's OptiX denoiser fails to start
+    # with Colab's current driver ("Failed to create OptiX denoiser"). ODDTOWN_DENOISER=OPTIX tries the card's.
     scene.render.use_persistent_data = True
     import os
-    if chosen == "OPTIX" and os.environ.get("ODDTOWN_DENOISER", "OPTIX").upper() == "OPTIX":
+    if chosen == "OPTIX" and os.environ.get("ODDTOWN_DENOISER", "OIDN").upper() == "OPTIX":
         try:
             scene.cycles.denoiser = "OPTIX"
         except TypeError:                            # no OptiX denoiser in this build or on this card
