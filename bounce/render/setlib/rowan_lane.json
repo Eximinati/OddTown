@@ -1,0 +1,6 @@
+{"use": "quiet residential street of painted houses, picket fence, porch, lime tree, bench, lamp posts; everyday romance, walking home, goodbyes at the gate (Phase 3B)",
+ "look": "day", "surface": "concrete", "ambience": ["amb_suburb", 30], "open_air": true, "style": "style_02",
+ "stage": {"x": [-6.5, 6.5], "y": [-8, 8]}, "lanes": [], "spots": [[-9, -12, 15], [9, -12, -15]],
+ "obstacles": [{"id": "garden_fence", "x": [-8.2, -7.8], "y": [-3.4, 1.4], "h": 1.5},
+               {"id": "bench", "x": [9.4, 11.0], "y": [-6.8, -3.6], "h": 2.0},
+               {"id": "low_wall", "x": [9.4, 10.4], "y": [-1.5, 3.5], "h": 1.6}]}

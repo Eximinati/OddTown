@@ -1,6 +1,6 @@
 {
   "id": "elio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Elio Marren",
   "age": 25,
   "adult": true,
@@ -9,34 +9,107 @@
   "role": "main protagonist",
   "style": "style_02_roblox_like",
   "status": "production-candidate-unapproved",
-  "body": {"rig": "R6-10joint", "type": "tall-lean", "units": "studs", "scale": 1.05},
-  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
-  "face": {"asset_id": "face-s02-f1", "family": "F1",
-           "traits": {"brow_weight": 1.25, "lashes": false, "eye_w": 0.96, "eye_h": 1.02, "freckles": false,
-                      "iris": "#5A3A24"}},
-  "skin": {"material": "skin", "color": "#A86B4A"},
-  "hair": {"asset_id": "hair-s02-elio-quiff", "color": "#2B1D17"},
+  "body": {
+    "rig": "R6-10joint",
+    "type": "tall-lean",
+    "units": "studs",
+    "scale": 1.05
+  },
+  "head": {
+    "asset_id": "head-s02-h1",
+    "variant": "H1"
+  },
+  "face": {
+    "asset_id": "face-s02-f1",
+    "family": "F1",
+    "traits": {
+      "style": "lead",
+      "iris": "#6B4426",
+      "eye": "almond",
+      "brow": 1.25,
+      "brow_slit": true
+    }
+  },
+  "skin": {
+    "material": "skin",
+    "color": "#A86B4A"
+  },
+  "hair": {
+    "asset_id": "hair-s02-elio-quiff",
+    "color": "#2B1D17"
+  },
   "signature": "#B5532F",
-  "palette": ["#24575C", "#B5532F", "#EFE3CC", "#3A3F47"],
-  "outfit": {"asset_id": "outfit-s02-elio-casual", "continuity": "scarf tail always falls on his left; jacket open"},
-  "outfits": {"casual": "outfit-s02-elio-casual", "date": "outfit-s02-elio-date", "fantasy": "outfit-s02-elio-fantasy"},
+  "palette": [
+    "#24575C",
+    "#B5532F",
+    "#EFE3CC",
+    "#3A3F47"
+  ],
+  "outfit": {
+    "asset_id": "outfit-s02-elio-casual",
+    "continuity": "scarf tail always falls on his left; jacket open"
+  },
+  "outfits": {
+    "casual": "outfit-s02-elio-casual",
+    "date": "outfit-s02-elio-date",
+    "fantasy": "outfit-s02-elio-fantasy"
+  },
   "accessories": [],
   "personality": "A lamp and clock repairer who notices small broken things and fixes them quietly. Warm, dry humour, slow to say what he feels.",
-  "emotional_baseline": {"emotion": "neutral", "intensity": 0.5},
+  "emotional_baseline": {
+    "emotion": "neutral",
+    "intensity": 0.5
+  },
   "voice": "Low, unhurried, gentle. Casting pending (Fish Audio, ElevenLabs or Google AI Flow, with the owner's usage evidence).",
   "performance": {
     "profile": "watchful",
     "blink_seed": 23,
-    "blink_every_s": [2.6, 4.4],
+    "blink_every_s": [
+      2.6,
+      4.4
+    ],
     "reaction_delay_s": 0.08,
-    "lag": {"head": 0.03, "larm": 0.035, "rarm": 0.035},
-    "stance": {"torso.pitch": 1, "head.nod": 1},
-    "idle": {"bob_deg": 1.1, "period_s": 1.9, "glance_deg": 7},
-    "gestures": ["hand to the back of the neck", "small nod", "reaches before he speaks"]
+    "lag": {
+      "head": 0.03,
+      "larm": 0.035,
+      "rarm": 0.035
+    },
+    "stance": {
+      "torso.pitch": 1,
+      "head.nod": 1
+    },
+    "idle": {
+      "bob_deg": 1.1,
+      "period_s": 1.9,
+      "glance_deg": 7
+    },
+    "gestures": [
+      "hand to the back of the neck",
+      "small nod",
+      "reaches before he speaks"
+    ]
   },
-  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent", "elbows", "knees"],
-  "evidence": ["renders/phase_3b/characters"],
-  "dependencies": ["rig-s02-r6-10joint", "head-s02-h1", "face-s02-f1", "face-s02-romance-traits",
-                   "hair-s02-elio-quiff", "outfit-s02-elio-casual", "outfit-s02-elio-date", "outfit-s02-elio-fantasy"],
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech",
+    "accent",
+    "elbows",
+    "knees"
+  ],
+  "evidence": [
+    "renders/phase_3b/characters"
+  ],
+  "dependencies": [
+    "rig-s02-r6-10joint",
+    "head-s02-h1",
+    "face-s02-f1",
+    "face-s02-romance-traits",
+    "hair-s02-elio-quiff",
+    "outfit-s02-elio-casual",
+    "outfit-s02-elio-date",
+    "outfit-s02-elio-fantasy"
+  ],
   "provenance": "Original Oddtown Studio procedural geometry and textures (Phase 3B); no upstream or Roblox art."
 }

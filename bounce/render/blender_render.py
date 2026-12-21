@@ -123,8 +123,13 @@ try:
 except Exception:
     pass
 scene.render.film_transparent = False
-ENGINE = opt("--engine", "eevee")      # "cpu" = Cycles on the processor only: no graphics card (diagnostic stills)
-if ENGINE == "cpu":
+ENGINE = opt("--engine", os.environ.get("ODDTOWN_ENGINE", "eevee"))
+# "cpu" = Cycles on the processor only (no graphics card, diagnostic stills); "gpu" = Cycles on a CUDA/OptiX card
+# (the Colab fallback when EEVEE cannot open a display: tools/colab/oddtown_phase3b_colab.ipynb)
+if ENGINE == "gpu":
+    import cycles_gpu
+    cycles_gpu.use(scene, SAMPLES)
+elif ENGINE == "cpu":
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = SAMPLES

@@ -1,0 +1,5 @@
+{"use": "cosy living room in Iris's house on Rowan Lane (cutaway): sofa, coffee table, rug, bookshelf, floor lamp, plants, window onto the lane; quiet talks, comfort, first kiss on the sofa (Phase 3B)",
+ "look": "room", "surface": "wood", "ambience": ["amb_house", 30], "open_air": false, "style": "style_02",
+ "stage": {"x": [-6, 6], "y": [-3, 6]}, "lanes": [], "spots": [[-8, 4, 20], [8, 4, -20]],
+ "obstacles": [{"id": "sofa", "x": [-3.2, 3.2], "y": [-7.4, -4.6], "h": 2.4},
+               {"id": "table", "x": [-1.5, 1.5], "y": [-2.3, -0.7], "h": 1.3}]}

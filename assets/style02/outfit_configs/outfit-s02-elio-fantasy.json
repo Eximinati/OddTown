@@ -1,12 +1,90 @@
 {
- "id": "outfit-s02-elio-fantasy", "owner": "elio", "kind": "fantasy",
- "label": "Elio / lantern-keeper's long teal coat, brass buttons, leather belt and rust scarf",
- "torso": {"style": "jacket_open", "color": "#1F4E52", "trim": "#C9A35B", "inner": "#E6D7B8", "neck": "collar",
-           "neck_color": "#E6D7B8", "length": -1.55, "flare": 0.08, "pockets": false, "lapel": true,
-           "buttons": {"color": "#C9A35B", "count": 4, "side": 1}},
- "belt": {"color": "#5A3A26", "buckle": "#C9A35B", "z": -0.62, "pouches": true},
- "scarf": {"color": "#B5532F", "tail": "left"},
- "sleeves": {"color": "#1F4E52", "cuff": "#C9A35B", "width": 0.52},
- "legs": {"color": "#4A3A2E", "family": "leather"},
- "shoes": {"kind": "boot", "upper": "#4A3022", "trim": "#6B4630", "accent": "#C9A35B", "sole": "#211915"}
+ "id": "outfit-s02-elio-fantasy",
+ "owner": "elio",
+ "kind": "fantasy",
+ "label": "Elio / lantern-keeper: teal long coat with gold-embroidered skirts, leather shoulder guard, brown travelling cloak, bracers, lantern belt, rust scarf, key pendant, tall boots",
+ "torso": {
+  "style": "jacket_open",
+  "color": "#1F4E52",
+  "trim": "#C9A35B",
+  "inner": "#E6D7B8",
+  "neck": "collar",
+  "neck_color": "#E6D7B8",
+  "length": -0.98,
+  "pockets": false,
+  "lapel": true,
+  "buttons": {
+   "color": "#C9A35B",
+   "count": 4,
+   "side": 1
+  }
+ },
+ "tails": {
+  "color": "#1F4E52",
+  "trim": "#C9A35B",
+  "length": 0.08,
+  "flare": 0.09
+ },
+ "embroidery": {
+  "color": "#D8B868",
+  "metal": true,
+  "where": [
+   "front",
+   "tails",
+   "cuffs"
+  ],
+  "motif": "vine"
+ },
+ "cloak": {
+  "color": "#4A3226",
+  "lining": "#2E1F18",
+  "trim": "#6B4630",
+  "length": -1.75,
+  "clasp": "#C9A35B"
+ },
+ "pauldron": {
+  "color": "#5A3A26",
+  "trim": "#C9A35B",
+  "side": -1
+ },
+ "bracers": {
+  "color": "#6B4630",
+  "lace": "#D8C29A"
+ },
+ "belt": {
+  "color": "#5A3A26",
+  "buckle": "#C9A35B",
+  "z": -0.62,
+  "pouches": true
+ },
+ "lantern": {
+  "color": "#8A6A3A",
+  "glass": "#FFD98A",
+  "side": 1
+ },
+ "scarf": {
+  "color": "#B5532F",
+  "tail": "left"
+ },
+ "pendant": {
+  "kind": "key",
+  "color": "#C9A35B",
+  "cord": "#3A2A20"
+ },
+ "sleeves": {
+  "color": "#1F4E52",
+  "cuff": "#C9A35B",
+  "width": 0.52
+ },
+ "legs": {
+  "color": "#4A3A2E",
+  "family": "leather"
+ },
+ "shoes": {
+  "kind": "boot",
+  "upper": "#4A3022",
+  "trim": "#6B4630",
+  "accent": "#C9A35B",
+  "sole": "#211915"
+ }
 }

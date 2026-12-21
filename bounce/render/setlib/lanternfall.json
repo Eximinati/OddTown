@@ -1,0 +1,4 @@
+{"use": "modular storybook fantasy town lane: timber houses with crooked roofs, hanging lanterns, glowing flower beds, a stone well, an arch bridge over a canal, floating lanterns at night; romantic-fantasy episodes (Phase 3B)",
+ "look": "dusk_clear", "surface": "concrete", "ambience": ["amb_suburb", 30], "open_air": true, "style": "style_02",
+ "stage": {"x": [-6, 6], "y": [-6, 8]}, "lanes": [], "spots": [[-9, -4, 15], [9, -4, -15]],
+ "obstacles": [{"id": "well", "x": [4.8, 7.2], "y": [-2.2, 0.2], "h": 3.7}]}

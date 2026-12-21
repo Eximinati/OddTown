@@ -1,6 +1,6 @@
 {
   "id": "iris",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Iris Calder",
   "age": 24,
   "adult": true,
@@ -23,12 +23,13 @@
     "asset_id": "face-s02-f1",
     "family": "F1",
     "traits": {
-      "brow_weight": 0.85,
+      "style": "lead",
+      "iris": "#3E8E5E",
+      "eye": "round",
       "lashes": true,
-      "eye_w": 1.0,
-      "eye_h": 1.08,
+      "brow": 0.9,
       "freckles": true,
-      "iris": "#4E8A6A"
+      "lip": "#B8505A"
     }
   },
   "skin": {
@@ -37,7 +38,7 @@
   },
   "hair": {
     "asset_id": "hair-s02-iris-braid",
-    "color": "#6E2F1E"
+    "color": "#7A3420"
   },
   "signature": "#E07A5F",
   "palette": [

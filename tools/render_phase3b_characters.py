@@ -40,6 +40,9 @@ def studio(res):
         bpy.data.collections.remove(col)
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
+    if os.environ.get("ODDTOWN_ENGINE") == "gpu":   # Colab fallback: Cycles on the graphics card
+        import cycles_gpu
+        cycles_gpu.use(sc, 48)
     sc.eevee.use_soft_shadows = True
     sc.eevee.use_gtao = True
     sc.render.resolution_x, sc.render.resolution_y = res
@@ -113,11 +116,12 @@ def main():
                 sc, cam = studio((400, 400))
                 rig = style02_cast.import_cast(cid, face_path=face_png(cid, emo))
                 cam.data.lens = 85
-                cam.location = (0.0, 7.0, 4.72 * scale)
+                cam.location = (0.0, 7.0, 4.6 * scale)
                 cam.rotation_euler = (math.radians(90), 0, math.radians(180))
                 rig["root"].scale = (scale,) * 3
                 sc.render.filepath = os.path.join(out, "%s_face_%s.png" % (cid, emo.replace("@", "_")))
                 bpy.ops.render.render(write_still=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

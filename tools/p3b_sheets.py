@@ -35,7 +35,7 @@ def characters(d):
         sheet = Image.new("RGB", (W, H), (236, 233, 226))
         dr = ImageDraw.Draw(sheet)
         rec = __import__("json").load(open(os.path.join(ROOT, "assets", "style02", "cast", cid + ".json"), encoding="utf-8"))
-        dr.text((16, 14), "%s, %s, %s (adult). DESIGN DRAFT for owner approval, not approved" % (
+        dr.text((16, 14), "%s, %s, %s (adult). DESIGN DRAFT, iteration 2, for owner approval: not approved" % (
             rec.get("name", cid), rec.get("age"), rec.get("role")), fill=(30, 30, 30), font=_font(26))
         dr.text((16, 44), "views: front, three-quarter, side, back, and a pose with bent elbows and knees",
                 fill=(80, 80, 80), font=_font(16))

@@ -1,0 +1,6 @@
+{"use": "small romantic town square: stone fountain, cafe and flower-shop fronts, string lights overhead, blossom trees, benches, clock post; first meetings, dates, confessions under the lights (Phase 3B)",
+ "look": "dusk_clear", "surface": "concrete", "ambience": ["amb_suburb", 30], "open_air": true, "style": "style_02",
+ "stage": {"x": [-7, 7], "y": [-2, 8]}, "lanes": [], "spots": [[-10, -2, 15], [10, -2, -15]],
+ "obstacles": [{"id": "fountain", "x": [-3.2, 3.2], "y": [-9.2, -2.8], "h": 2.0},
+               {"id": "bench_left", "x": [-10.0, -7.0], "y": [-3.0, -1.0], "h": 2.0},
+               {"id": "bench_right", "x": [7.0, 10.0], "y": [-3.0, -1.0], "h": 2.0}]}

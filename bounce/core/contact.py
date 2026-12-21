@@ -245,7 +245,12 @@ def apply(actor, t, w):
             boxes.append((rc, raxes, tuple(h / sc for h in half)))
         key = round(t, 4)
         q0 = c._warm.get(round(t - 1 / 24.0, 4)) or c._warm.get(round(t - 1 / 30.0, 4))
-        eul, q, dist, pen = solve(w["eul"], c.limb, to_root(w, aim, sc), boxes, q0=q0, reg=c.reg)
+        target = to_root(w, aim, sc)
+        eul, q, dist, pen = solve(w["eul"], c.limb, target, boxes, q0=q0, reg=c.reg)
+        if q0 is not None and dist + pen > 0.12 / sc:  # the warm start can sit in a local minimum: try a cold start
+            alt = solve(w["eul"], c.limb, target, boxes, q0=None, reg=c.reg)
+            if alt[2] + alt[3] < dist + pen - 0.05 / sc:
+                eul, q, dist, pen = alt
         c._warm[key] = q
         w["eul"] = eul
         log[(key, c.name)] = (round(math.dist(to_world(w, anim.limb_frames(eul, c.limb)[4], sc), goal), 4) if k >= 0.999

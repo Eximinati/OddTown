@@ -16,60 +16,121 @@ HAIR = {
 
 
 def _elio(head, color):
-    line = H._hairline([.40, .42, .40, .33, .22, .15, .06, .07, -.06, -.17, -.24, -.26,
-                        -.27, -.27, -.24, -.17, -.06, .07, .06, .15, .22, .32, .38, .41])
+    """Iteration 2: textured, layered hair. A tapered nape and sides, a swept crown that rises on his right and falls
+    as a long side fringe over his left brow, a two-lock cowlick at the crown (his silhouette from behind)."""
+    line = H._hairline([.42, .44, .41, .33, .22, .14, .05, .06, -.07, -.18, -.25, -.27,
+                        -.28, -.28, -.25, -.18, -.07, .06, .05, .14, .22, .32, .39, .42])
 
     def grain(a, z):
         x, y, _ = H._scalp(head, a, z)
         strength = min(1, max(0, (z - line(math.degrees(a))) * 9))
-        weave = (.6 + .4 * math.sin(31 * y + 19 * x)) * math.cos(60 * x - 30 * y)
-        return strength * (.012 + .006 * weave), strength * .05 * weave, 0
+        weave = (.6 + .4 * math.sin(31 * y + 19 * x)) * math.cos(55 * x - 26 * y)
+        return strength * (.010 + .006 * weave), strength * .05 * weave, 0
 
-    hair = H._HairMesh(head, color, line, lambda a, z: .032 + grain(a, z)[0], grain)
+    hair = H._HairMesh(head, color, line, lambda a, z: .036 + .03 * max(0, z) + grain(a, z)[0], grain)
     hair.cap()
-    # The quiff: four broad locks rise from the front hairline, crest above the head and sweep back to the crown.
-    for i, x in enumerate((-.30, -.10, .10, .30)):
-        lean = .03 * (i - 1.5)
-        hair.lock([(x, .40, .52, .04, .02), (x * 1.04, .52, .67, .15, .07), (x + lean, .42, .82, .18, .09),
-                   (x * .92 + lean, .16, .86, .17, .08), (x * .82, -.12, .78, .12, .05),
-                   (x * .70, -.34, .66, .004, .005)],
-                  wrap=.5, grooves=5, sides=32, tint=.95 + .03 * (i % 2))
-    # Swept sides lie flat back over the temples, above the short taper.
-    for s in (-1, 1):
-        hair.lock([(s * .44, .36, .50, .03, .01), (s * .58, .20, .58, .10, .025), (s * .62, -.05, .58, .11, .03),
-                   (s * .56, -.30, .56, .07, .02), (s * .46, -.44, .52, .004, .004)],
-                  outward=(s, 0, .3), wrap=.25, grooves=3, sides=22, tint=.97)
-    # One loose forelock falls over the brow (his signature), curling at the tip.
-    hair.lock([(.06, .52, .70, .02, .01), (.15, .63, .67, .06, .04), (.23, .69, .54, .055, .035),
-               (.25, .68, .40, .04, .028), (.19, .66, .33, .02, .015), (.14, .655, .36, .004, .005)],
-              outward=(0, 1, .2), wrap=.3, grooves=3, sides=22, tint=1.06)
+    # crown layer: nine locks from the whorl, rising then sweeping forward and across to his left
+    for i in range(9):
+        u = i / 8.0
+        x0 = -.42 + .78 * u
+        rise = .86 + .08 * math.sin(math.pi * u) - .06 * u
+        hair.lock([(x0 * .5, -.30, .64, .03, .02), (x0 * .9 - .04, .02, rise, .11, .06),
+                   (x0 + .06, .34, rise - .06, .12, .07), (x0 + .17, .56, .62 - .06 * u, .09, .05),
+                   (x0 + .26, .64, .44 - .14 * u, .05, .03), (x0 + .30, .63, .34 - .16 * u, .004, .005)],
+                  wrap=.45, grooves=4, sides=24, steps=22, tint=.92 + .1 * ((i * 7) % 3) / 2)
+    # the long fringe: three thinner strands that fall lowest over the left brow
+    for k, (x0, z1) in enumerate(((.18, .18), (.30, .10), (.40, .16))):
+        hair.lock([(x0 - .20, .40, .76, .03, .02), (x0 - .06, .60, .62, .07, .04), (x0 + .04, .67, .40, .06, .035),
+                   (x0 + .02, .665, z1 + .08, .035, .02), (x0 - .04, .65, z1, .004, .005)],
+                  outward=(0, 1, .2), wrap=.3, grooves=3, sides=20, tint=1.05 - .04 * k)
+    # back and nape: layered tips that taper into the neck
+    for i in range(7):
+        x0 = -.48 + .16 * i
+        hair.lock([(x0 * .6, -.18, .74, .04, .02), (x0 * .9, -.46, .52, .12, .06), (x0, -.57, .18, .11, .05),
+                   (x0 * .95, -.55, -.06, .06, .03), (x0 * .85, -.50, -.17, .004, .005)],
+                  outward=(0, -1, .3), wrap=.4, grooves=3, sides=20, tint=.9 + .06 * (i % 3))
+    # sides swept back over the ears
+    for sg in (-1, 1):
+        for k in range(2):
+            z = .42 - .14 * k
+            hair.lock([(sg * .48, .30, z + .08, .03, .015), (sg * .585, .12, z + .05, .09, .03),
+                       (sg * .60, -.16, z, .09, .03), (sg * .53, -.42, z - .05, .05, .02), (sg * .45, -.50, z - .08, .004, .004)],
+                      outward=(sg, 0, .3), wrap=.35, grooves=3, sides=18, tint=.95)
+    # cowlick: two strands that stand up at the crown
+    for k, dx in enumerate((-.06, .08)):
+        hair.lock([(dx, -.24, .76, .05, .03), (dx - .03, -.32, .90, .08, .045), (dx + .04, -.26, .97, .05, .03),
+                   (dx + .09, -.18, .95, .004, .004)], outward=(0, -.4, 1), wrap=.4, grooves=2, sides=14,
+                  tint=1.0 + .04 * k)
     return hair
 
 
 def _iris(head, color):
-    hair = H._long(head, color)
-    # Soft waves down the long fall: a gentle sideways ripple that grows towards the tips.
-    for v in hair.verts:
-        if v.z < .25:
-            depth = min(1.0, (.25 - v.z) / 1.4)
-            v.x += .045 * depth * math.sin(v.z * 7.5 + v.y * 2.0)
-            v.y += .02 * depth * math.cos(v.z * 7.5)
-    # The side braid: alternating plaits from the left temple over the left shoulder to a tie.
-    start, end = (-.52, .30, .38), (-.66, .52, -.92)
-    n = 11
+    """Iteration 2: long layered waves with curtain bangs, a front lock on her right, and a thick side braid over
+    her left shoulder tied with a green ribbon."""
+    line = H._hairline([.48, .45, .39, .24, .04, -.14, -.19, -.205, -.24, -.268, -.29, -.32,
+                        -.344, -.355, -.347, -.33, -.30, -.27, -.25, -.15, .07, .24, .38, .44])
+
+    def grain(a, z):
+        phase = (a + .35 * math.sin(z * 5)) * 14
+        strength = min(1, max(0, (.64 - z) * 8))
+        return strength * .008 * math.cos(phase), strength * .034 * math.cos(phase), 0
+
+    hair = H._HairMesh(head, color, line, lambda a, z: .042 + .035 * max(0, z) ** 1.4 + grain(a, z)[0], grain)
+    hair.cap()
+
+    def wave(x0, y0, z0, z1, amp, n=7, width=.16):
+        pts = []
+        for k in range(n):
+            u = k / (n - 1)
+            z = z0 + (z1 - z0) * u
+            pts.append((x0 + amp * math.sin(u * 3 * math.pi) * u, y0 - .05 * u, z,
+                        max(.004, width * (1 - .75 * u ** 2) if k < n - 1 else .004), .06 * (1 - u) + .01))
+        return pts
+    # crown layers falling into long waves down the back (three lengths)
+    for i in range(9):
+        u = i / 8.0
+        x0 = -.55 + 1.1 * u
+        length = (-.85, -1.15, -1.0)[i % 3]
+        hair.lock([(x0 * .3, .10, .66, .04, .02), (x0 * .78, -.30, .61, .13, .06), (x0 * .96, -.58, .25, .14, .065)]
+                  + wave(x0 * .96, -.60, .0, length, .06 + .03 * (i % 2), width=.13)[1:],
+                  outward=(0, -1, 0), grooves=5, steps=30, sides=26, tint=.92 + .05 * (i % 3))
+    # curtain bangs parted slightly off centre, framing the face to the cheeks
+    for sg, x0 in ((-1, -.04), (1, .06)):
+        hair.lock([(x0, .38, .66, .04, .02), (x0 + sg * .18, .60, .56, .12, .055), (x0 + sg * .40, .62, .34, .11, .05),
+                   (x0 + sg * .54, .52, .10, .07, .04), (x0 + sg * .56, .44, -.04, .004, .006)],
+                  wrap=.45, grooves=4, sides=26, tint=1.06)
+    # a long front lock on her right side (picture left), falling to the chest in a loose wave
+    hair.lock([(.42, .30, .52, .05, .03), (.60, .26, .20, .11, .06), (.63, .28, -.20, .10, .055),
+               (.62, .32, -.55, .07, .04), (.58, .34, -.72, .004, .006)],
+              outward=(1, .4, 0), wrap=.4, grooves=4, sides=24, tint=1.0)
+    # the side braid: from behind the left ear over the left shoulder, plaits alternating
+    start, end = (-.56, .02, .30), (-.70, .50, -1.30)
+    n = 13
     for k in range(n):
-        f0, f1 = k / n, (k + 1.15) / n
+        f0, f1 = k / n, (k + 1.25) / n
         p0 = [start[i] + (end[i] - start[i]) * f0 for i in range(3)]
         p1 = [start[i] + (end[i] - start[i]) * f1 for i in range(3)]
-        side = .035 * (1 if k % 2 else -1)
+        side = .05 * (1 if k % 2 else -1)
         mid = [(p0[i] + p1[i]) / 2 for i in range(3)]
-        hair.lock([(p0[0] + side, p0[1], p0[2], .025, .02), (mid[0] - side * .3, mid[1] + .03, mid[2], .075, .05),
-                   (p1[0] - side, p1[1], p1[2], .02, .015)],
-                  outward=(-.6, .8, 0), grooves=2, steps=8, sides=16, tint=1.02 if k % 2 else .94)
-    hair.lock([(end[0], end[1], end[2] + .02, .04, .03), (end[0] - .02, end[1] + .03, end[2] - .14, .07, .04),
-               (end[0] - .03, end[1] + .02, end[2] - .26, .004, .005)],
-              outward=(-.6, .8, 0), grooves=3, steps=10, sides=16, tint=1.0)
+        hair.lock([(p0[0] + side, p0[1], p0[2], .035, .03), (mid[0] - side * .4, mid[1] + .05, mid[2], .10, .07),
+                   (p1[0] - side, p1[1], p1[2], .03, .02)],
+                  outward=(-.6, .8, 0), grooves=3, steps=8, sides=16, tint=1.03 if k % 2 else .93)
+    hair.lock([(end[0], end[1], end[2] + .05, .05, .04), (end[0] - .03, end[1] + .04, end[2] - .14, .10, .06),
+               (end[0] - .04, end[1] + .03, end[2] - .32, .004, .006)],
+              outward=(-.6, .8, 0), grooves=4, steps=10, sides=18, tint=1.0)
     return hair
+
+
+def _iris_ribbon(head, color="#3F8F5C"):
+    """A green ribbon bow at the end of the braid."""
+    r = H._HairMesh(head, color, None, None)
+    cx, cy, cz = -.70, .54, -1.30
+    for sg in (-1, 1):
+        r.lock([(cx, cy, cz, .03, .02), (cx + sg * .10, cy + .05, cz + .07, .07, .04), (cx + sg * .17, cy + .03, cz + .01, .004, .006)],
+               outward=(-.6, .8, 0), grooves=1, steps=8, sides=12)
+        r.lock([(cx, cy, cz, .03, .02), (cx + sg * .06, cy + .06, cz - .12, .04, .02), (cx + sg * .09, cy + .05, cz - .22, .004, .005)],
+               outward=(-.6, .8, 0), grooves=0, steps=6, sides=10)
+    return r
 
 
 def _iris_pin(head, color="#F7EFE0"):
@@ -99,5 +160,6 @@ def extras(hair_id, head_variant, collection, name):
     """Second objects that belong to a hairstyle (pins, ties). -> [objects]"""
     if hair_id == "hair-s02-iris-braid":
         return [_iris_pin(head_variant).object(collection, name + " flower pin", "#F7EFE0", "painted_metal"),
-                _iris_pin_centre(head_variant).object(collection, name + " pin centre", "#E07A5F", "painted_metal")]
+                _iris_pin_centre(head_variant).object(collection, name + " pin centre", "#E07A5F", "painted_metal"),
+                _iris_ribbon(head_variant).object(collection, name + " braid ribbon", "#3F8F5C", "cotton")]
     return []

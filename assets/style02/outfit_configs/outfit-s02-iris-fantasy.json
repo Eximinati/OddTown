@@ -2,45 +2,66 @@
  "id": "outfit-s02-iris-fantasy",
  "owner": "iris",
  "kind": "fantasy",
- "label": "Iris / greenhouse warden: cream tunic, sage hooded capelet with a coral clasp, herb-pouch belt",
+ "label": "Iris / forest warden: green hooded cloak with gold trim, cream tunic with leaf embroidery, laced leather corset belt, bracers, dark green leggings, tall boots, leaf pendant",
  "torso": {
   "style": "tunic",
-  "color": "#EDE1C8",
-  "trim": "#8FAE8B",
-  "inner": "#F7F0E2",
-  "neck": "crew",
-  "neck_color": "#8FAE8B",
-  "length": -1.35,
-  "flare": 0.14
+  "color": "#EDE2C8",
+  "trim": "#B9A15A",
+  "inner": "#DCCDA8",
+  "neck": "vneck",
+  "length": -0.95
  },
- "capelet": {
-  "color": "#6F8F6C",
-  "trim": "#E0C27A",
+ "skirt": {
+  "color": "#EDE2C8",
+  "trim": "#3F8F5C",
+  "length": 0.48,
+  "flare": 0.08
+ },
+ "embroidery": {
+  "color": "#3F8F5C",
+  "where": [
+   "hem",
+   "front",
+   "skirt"
+  ],
+  "motif": "leaf"
+ },
+ "cloak": {
+  "color": "#2F5E3B",
+  "lining": "#1C3A26",
+  "trim": "#B9A15A",
+  "length": -1.7,
   "hood": true,
-  "length": 0.15,
-  "clasp": "#E07A5F"
+  "clasp": "#C9A35B"
  },
- "belt": {
-  "color": "#7A5236",
-  "buckle": "#C9A35B",
-  "z": -0.55,
-  "pouches": true
+ "corset": {
+  "color": "#5A3A26",
+  "lace": "#E8D9B5"
+ },
+ "bracers": {
+  "color": "#6B4630",
+  "lace": "#E8D9B5"
+ },
+ "pendant": {
+  "kind": "leaf",
+  "color": "#C9A35B",
+  "cord": "#6B4E2E"
  },
  "sleeves": {
-  "color": "#EDE1C8",
-  "cuff": "#8FAE8B",
-  "width": 0.47
+  "color": "#EDE2C8",
+  "cuff": "#3F8F5C",
+  "width": 0.5
  },
  "legs": {
-  "color": "#5B4A3E",
-  "family": "leather",
+  "color": "#2D4A35",
+  "family": "cotton",
   "kind": "leggings"
  },
  "shoes": {
   "kind": "boot",
-  "upper": "#5E3E2C",
-  "trim": "#7A5236",
-  "accent": "#E0C27A",
-  "sole": "#231A15"
+  "upper": "#5A3A26",
+  "trim": "#6B4630",
+  "accent": "#C9A35B",
+  "sole": "#21180F"
  }
 }

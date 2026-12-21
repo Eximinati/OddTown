@@ -381,6 +381,9 @@ def draw(traits, emotion, intensity=0.5, gaze="center", blink="open", mouth="res
     """-> 2048 px RGBA image of one composed face."""
     if gaze not in GAZES or blink not in BLINKS or mouth not in MOUTHS:
         raise ValueError("bad face state gaze=%r blink=%r mouth=%r" % (gaze, blink, mouth))
+    if traits.get("style") == "lead":                     # Phase 3B leads: bolder features for a phone (face_lead.py)
+        import face_lead
+        return face_lead.draw(traits, emotion, intensity, gaze, blink, mouth, accent)
     key = emotion + "+" if intensity >= 0.75 and emotion + "+" in EXPRESSIONS else emotion
     x = EXPRESSIONS[key]
     accent = x["accent"] if accent is None else accent
