@@ -127,6 +127,33 @@ class Showcase(unittest.TestCase):
             self.assertLess(max(dists), 0.3)
 
 
+class Framing(unittest.TestCase):
+    def test_every_required_face_reads_in_its_shot(self):
+        import subprocess
+        for scene, name, extra in (("p3b_showcase.py", "dialogue", {}), ("p3b_showcase.py", "duo", {}),
+                                   ("p3b_showcase.py", "portrait", {"CHAR": "iris", "OUTFIT": "fantasy"}),
+                                   ("p3b_interactions.py", "hug", {}), ("p3b_interactions.py", "catch", {}),
+                                   ("p3b_interactions.py", "hands", {})):
+            r = subprocess.run([sys.executable, str(ROOT / "tools/p3b_framing.py"), str(ROOT / "bounce/scenes" / scene),
+                                "--scene", name, "--step", "0.5"], env=dict(os.environ, **extra), capture_output=True,
+                               text=True)
+            self.assertEqual(r.returncode, 0, name + "\n" + r.stdout + r.stderr)
+
+    def test_interactions_use_the_new_sets(self):
+        import importlib.util
+        for name, set_name in (("hug", "petal_square"), ("hands", "rowan_lane"), ("catch", "lanternfall")):
+            os.environ["SCENE"] = name
+            try:
+                spec = importlib.util.spec_from_file_location("p3b_int_s", ROOT / "bounce/scenes/p3b_interactions.py")
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+                S = mod.build()
+            finally:
+                os.environ.pop("SCENE", None)
+            self.assertEqual(S.set, set_name)
+            self.assertTrue(all(a.outfit for a in S.actors))
+
+
 class Environments(unittest.TestCase):
     def test_new_sets_are_registered(self):
         import setinfo

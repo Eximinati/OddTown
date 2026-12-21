@@ -54,7 +54,9 @@ def attach(a, t0=0.0, t1=1e9, amount=1.0, listen_to=None, seed=None, period=None
         if w <= 0:
             return {}
         s = math.sin(2 * math.pi * t / breath + ph)
-        out = {"torso.pitch": -0.9 * w * s, "head.nod": 0.5 * w * s, "arms.raise": 0.9 * w * (0.5 + 0.5 * s)}
+        out = {"torso.pitch": -0.9 * w * s, "head.nod": 0.5 * w * s, "arms.raise": 0.9 * w * (0.5 + 0.5 * s),
+               # relaxed arms: soft elbows and hands a little forward, never the stiff straight-down block stance
+               "larm.bend": 14.0 * w, "rarm.bend": 12.0 * w, "arms.swing": 4.0 * w}
         for g0, dur, side in shifts:                   # weight onto one leg, the other knee softens
             u = (t - g0) / dur
             if -0.2 < u < 3.2:

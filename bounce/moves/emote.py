@@ -23,7 +23,7 @@ import contact as C  # noqa: E402
 FEELINGS = {
     "shy": dict(face=("shy", 0.6), onset=0.45, posture={"head.nod": 12, "head.tilt": 8, "head.turn": -10,
                 "torso.pitch": 3, "arms.raise": -4, "arms.swing": 14, "arms.twist": 20},
-                touch=("Right Arm", "Head", (0.62, -0.25, -0.15)), breath=(2.4, 1.0)),
+                touch=("Right Arm", "Torso", (0.12, 0.62, 0.62)), breath=(2.4, 1.0)),      # a hand drawn up to the collar
     "happy": dict(face=("happy", 0.8), onset=0.25, posture={"torso.pitch": -3, "head.nod": -5, "head.tilt": 4,
                   "arms.raise": 8}, bounce=0.06, breath=(2.0, 1.2)),
     "surprise": dict(face=("surprised", 0.9), onset=0.12, posture={"torso.pitch": -8, "head.nod": -8,
