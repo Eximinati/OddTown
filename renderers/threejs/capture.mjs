@@ -129,25 +129,38 @@ async function main() {
     process.exitCode = code;
   };
   try {
-    const page = await browser.newPage({ viewport: { width: sceneData.width, height: sceneData.height }, deviceScaleFactor: 1 });
-    page.on('pageerror', (e) => errors.push('page error: ' + e.message));
-    // "Failed to load resource" is the browser's copy of an HTTP error without its address; the response handler below
-    // records the same failure with the address, so only that one is kept (both still stop the render).
-    page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text()); });
-    page.on('requestfailed', (r) => errors.push('request failed: ' + r.url() + ' ' + (r.failure()?.errorText || '')));
-    page.on('response', (r) => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ': ' + r.url()); });
-    page.on('crash', () => errors.push('the browser page crashed'));
-    const rel = path.relative(ROOT, sceneFile).split(path.sep).join('/');
-    const url = `http://127.0.0.1:${server.address().port}/renderers/threejs/player.html?scene=${encodeURIComponent(rel)}&quality=${a.quality}`;
-    await page.goto(url, { waitUntil: 'load' });
-    await page.waitForFunction(() => window.oddtown && (window.oddtown.ready || window.oddtown.error), null,
-                               { timeout: 180000, polling: 100 });
-    const state = await page.evaluate(() => ({ ready: window.oddtown.ready, error: window.oddtown.error, info: window.oddtown.info }));
+    // A WebGL context lost while the page starts (before frame 1) is retried once on a fresh page: CI's software WebGL
+    // has lost it there now and then (never mid-render, never on the PC). A loss during frames still stops the render.
+    let page = null, state = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      page = await browser.newPage({ viewport: { width: sceneData.width, height: sceneData.height }, deviceScaleFactor: 1 });
+      page.on('pageerror', (e) => errors.push('page error: ' + e.message));
+      // "Failed to load resource" is the browser's copy of an HTTP error without its address; the response handler below
+      // records the same failure with the address, so only that one is kept (both still stop the render).
+      page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) errors.push('console: ' + m.text()); });
+      page.on('requestfailed', (r) => errors.push('request failed: ' + r.url() + ' ' + (r.failure()?.errorText || '')));
+      page.on('response', (r) => { if (r.status() >= 400) errors.push('HTTP ' + r.status() + ': ' + r.url()); });
+      page.on('crash', () => errors.push('the browser page crashed'));
+      const rel = path.relative(ROOT, sceneFile).split(path.sep).join('/');
+      const url = `http://127.0.0.1:${server.address().port}/renderers/threejs/player.html?scene=${encodeURIComponent(rel)}&quality=${a.quality}`;
+      await page.goto(url, { waitUntil: 'load' });
+      await page.waitForFunction(() => window.oddtown && (window.oddtown.ready || window.oddtown.error), null,
+                                 { timeout: 180000, polling: 100 });
+      state = await page.evaluate(() => ({ ready: window.oddtown.ready, error: window.oddtown.error, info: window.oddtown.info,
+                                           lost: !!(window.oddtown.error && /context lost/i.test(window.oddtown.error)) }));
+      if (state.lost && attempt === 1) {
+        (report.warnings = report.warnings || []).push('WebGL context lost while the page started; started it again once');
+        errors.length = 0;
+        await page.close().catch(() => {});
+        continue;
+      }
+      break;
+    }
     report.gl = state.info.gl;
     report.scene = state.info.scene;
     report.ready_s = +((performance.now() - t0) / 1000).toFixed(3);
     if (state.error || errors.length) throw new Error(state.error || errors[0]);
-    if (state.info.gl?.software) report.warnings = ['software rendering (' + state.info.gl.renderer + '): frame times describe the CPU, not a GPU'];
+    if (state.info.gl?.software) (report.warnings = report.warnings || []).push('software rendering (' + state.info.gl.renderer + '): frame times describe the CPU, not a GPU');
     for (let n = first; n <= last; n++) {
       if (Date.now() > deadline) throw new Error(`stopped: the ${a['max-minutes']}-minute budget ran out at frame ${n}`);
       const free = os.freemem();

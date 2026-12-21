@@ -42,6 +42,9 @@
   text out in units of the font's bounding-box height: Montserrat 0.762 em, Arial Bold 0.895) and shrunk by ink width;
   bloom counts its levels from the image's smaller side, as EEVEE does (the halo was one level too wide); the sparkle
   measure now counts only isolated warm spots. PC check: section 14, three.js only, about 2 minutes.
+- Section 14 on the PC: brightness 1.003 without effects; motes match. `measure --crop` measures the glow on the board alone
+  (wide-shot gold counted Kai's hoodie). The capture starts the page again once when software WebGL loses its context
+  before frame 1 (CI, now and then); a loss during frames still stops the render.
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
