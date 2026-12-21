@@ -1,0 +1,11 @@
+{
+ "id": "outfit-s02-iris-casual", "owner": "iris", "kind": "casual",
+ "label": "Iris / sage linen shirt-dress with a cream belt, coral neckerchief detail, leggings and ankle boots",
+ "torso": {"style": "tunic", "color": "#8FAE8B", "trim": "#6F8F6C", "inner": "#F4EBDD", "neck": "collar",
+           "neck_color": "#F4EBDD", "length": -1.30, "flare": 0.10},
+ "belt": {"color": "#EADFC8", "buckle": "#C9A35B", "z": -0.50},
+ "brooch": {"color": "#E07A5F", "x": 0.0, "z": 0.86},
+ "sleeves": {"color": "#8FAE8B", "cuff": "#F4EBDD", "rolled": true, "width": 0.47},
+ "legs": {"color": "#3B3A45", "kind": "leggings"},
+ "shoes": {"kind": "boot", "upper": "#8A5A44", "trim": "#A87458", "accent": "#E07A5F", "sole": "#2E2420"}
+}

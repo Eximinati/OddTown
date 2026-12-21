@@ -402,15 +402,18 @@ def _leg(g, style, side):
     _shoe(g,style,side)
 
 
-def _shoe(g, style, side):
+def _shoe(g, style, side, custom=None):
     x = lambda w: _leg_x(w,side)
     sneaker, boot = style in ("kai", "marcus"), style in ("nora", "captain")
+    if custom:                                      # data-driven outfits (style02_outfit_kit): own kind and colours
+        sneaker, boot = custom["kind"] == "sneaker", custom["kind"] == "boot"
+        style = "custom_%s_%s" % (custom["kind"], "_".join(c.lstrip("#") for c in custom["colors"]))
     spec = {"kai":("#2C414D","#EEE5D1","#C36643","#243239"),
             "nora":("#6E493B","#926A4E","#C29B77","#322923"),
             "vance":("#1A2026","#222930","#353E43","#171B20"),
             "captain":("#1E293B","#D97706","#FACC15","#111827"),
             "marcus":("#253348","#EDE8DF","#B8554B","#1A2026")}
-    color, trim, accent, rubber = spec[style]
+    color, trim, accent, rubber = custom["colors"] if custom else spec[style]
     main = _flat(style+" upper","cotton" if sneaker else "leather",color)
     toe = _flat(style+" toe","plastic" if sneaker else "leather",trim)
     outsole = _flat(style+" outsole","plastic",rubber)
@@ -657,6 +660,9 @@ def build(outfit_id, skin_hex, collection, name):
                      "outfit-s02-vance-waistcoat":_vance, "outfit-s02-captain-armor":_captain,
                      "outfit-s02-marcus-varsity":_marcus}.get(outfit_id)
     if torso_builder is None:
+        import style02_outfit_kit
+        if style02_outfit_kit.exists(outfit_id):    # Phase 3B: outfits as data (assets/style02/outfits/<id>.json)
+            return style02_outfit_kit.build(style02_outfit_kit.load(outfit_id), skin_hex, collection, name)
         raise ValueError(f"Unknown Style 02 outfit: {outfit_id!r}")
     style = outfit_id.split("-")[2]
     skin = _flat("Skin","skin",skin_hex)

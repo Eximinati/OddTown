@@ -451,8 +451,25 @@ _STYLES = {
 }
 
 
+def _romance():
+    try:
+        from . import style02_hair_romance as romance
+    except ImportError:
+        import style02_hair_romance as romance
+    return romance
+
+
 def build(hair_id, color_hex, collection, head_variant="H1", name="hair"):
     """Build new unparented mesh objects at the head-local origin."""
+    if hair_id not in HAIR and hair_id in _romance().HAIR:      # Phase 3B leads (style02_hair_romance.py)
+        romance = _romance()
+        if head_variant not in _FIT:
+            raise ValueError(f"Unsupported Style 02 hair head: {head_variant!r}")
+        objects = [romance.STYLES[hair_id](head_variant, color_hex).object(collection, name, color_hex)]
+        objects += romance.extras(hair_id, head_variant, collection, name)
+        if hair_id == "hair-s02-iris-braid":
+            _anchor_long_fall(objects[0], collection, name)
+        return objects
     if hair_id not in HAIR:
         raise ValueError(f"Unknown Style 02 hair id: {hair_id!r}")
     if head_variant not in _FIT:

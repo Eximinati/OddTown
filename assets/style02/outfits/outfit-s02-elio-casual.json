@@ -1,0 +1,11 @@
+{
+ "id": "outfit-s02-elio-casual", "owner": "elio", "kind": "casual",
+ "label": "Elio / teal chore jacket over a cream henley, rust scarf",
+ "torso": {"style": "jacket_open", "color": "#24575C", "trim": "#1B4246", "inner": "#EFE3CC", "neck": "henley",
+           "neck_color": "#EFE3CC", "length": -0.98, "pockets": true, "lapel": false,
+           "buttons": {"color": "#C9A35B", "count": 3, "side": -1}},
+ "scarf": {"color": "#B5532F", "stripe": "#E7B04A", "tail": "left"},
+ "sleeves": {"color": "#24575C", "cuff": "#1B4246", "rolled": true, "width": 0.51},
+ "legs": {"color": "#3A3F47", "family": "cotton", "hem": "#30343B"},
+ "shoes": {"kind": "boot", "upper": "#6B4630", "trim": "#8C6142", "accent": "#C19A6B", "sole": "#2A2422"}
+}

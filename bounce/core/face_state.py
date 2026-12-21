@@ -93,6 +93,16 @@ EXPRESSIONS = {
     "determined": _x(_e(58, 104, 6, top=0.2, ang=12), _b(-142, 16, 2, 170, 34), ("flat", 360, 20, 0)),
     "relieved": _x(_e(kind="rest", w=82), _b(-182, -10, 18), ("arc", 380, 88, -2)),
     "tired": _x(_e(58, 102, 12, top=0.58), _b(-130, -6, 6), ("oval", 54, 40, 34)),
+    # Phase 3B romance set (shyness, jealousy, heartbreak, affection); every other feeling reuses the list above
+    "shy": _x(_e(52, 92, 16, top=0.16), _b(-176, -10, 12), ("arc", 250, 40, 10, 40), "blush"),
+    "shy+": _x(_e(kind="smile", w=70), _b(-170, -14, 14), ("arc", 220, 46, 12, 56), "blush"),
+    "jealous": _x((_e(58, 84, 8, top=0.42, ang=8), _e(58, 92, 6, top=0.36, ang=6)), (_b(-140, 14, 0), _b(-150, 10, 4)),
+                  ("arc", 260, -18, 26, 60)),
+    "jealous+": _x(_e(60, 80, 10, top=0.48, ang=12), _b(-122, 20, -4, 170, 32), ("arc", 300, -46, 30, 70)),
+    "heartbroken": _x(_e(54, 92, 18, top=0.18, ang=-18), _b(-150, -28, 2), ("wave", 300, 30, 40), "tear"),
+    "heartbroken+": _x(_e(kind="rest", w=74), _b(-148, -32, 0), ("arc", 360, -120, 70), "tear"),
+    "affectionate": _x(_e(56, 92, 6, top=0.28), _b(-190, -6, 20), ("arc", 400, 96, -8), "blush"),
+    "affectionate+": _x(_e(kind="smile", w=78), _b(-196, -8, 22), ("arc", 470, 130, -16), "blush"),
 }
 EMOTIONS = tuple(k for k in EXPRESSIONS if not k.endswith("+"))
 
@@ -183,6 +193,15 @@ def _eye(img, cx, cy, e, side, traits, blink, gaze):
         else:
             cx, cy = cx + gx, cy + gy
             d.rounded_rectangle((cx - w, cy - h, cx + w, cy + h), radius=min(w, h), fill=INK)
+            if traits.get("iris"):                              # Phase 3B leads: a coloured iris and two catchlights
+                col = tuple(int(traits["iris"].lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)) + (255,)
+                iw, ih = w * 0.70, h * 0.66
+                d.ellipse((cx - iw, cy - ih + h * 0.12, cx + iw, cy + ih + h * 0.12), fill=col)
+                pw, ph = w * 0.36, h * 0.34
+                d.ellipse((cx - pw, cy - ph + h * 0.14, cx + pw, cy + ph + h * 0.14), fill=INK)
+                g1, g2 = max(10, w * 0.30), max(6, w * 0.14)
+                d.ellipse((cx - w * 0.42 - g1, cy - h * 0.40 - g1, cx - w * 0.42 + g1, cy - h * 0.40 + g1), fill=WHITE)
+                d.ellipse((cx + w * 0.30 - g2, cy + h * 0.30 - g2, cx + w * 0.30 + g2, cy + h * 0.30 + g2), fill=WHITE)
         lash_y = cy - h * 0.62
         if top > 0 or e["bot"] > 0:
             # lid line: inner side lower when ang > 0

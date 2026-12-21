@@ -11,6 +11,7 @@ Module contracts used here:
 A missing record, hair, outfit or accessory is an error: nothing silently falls back to an upstream avatar.
 """
 import json
+import math
 import os
 
 import bpy
@@ -62,8 +63,20 @@ def _attach(objs, parent):
             ob.parent = parent
 
 
-def import_cast(cast_id, name=None, face_path=None, accessories=None):
-    """-> rig dict. `accessories` overrides the record's default set (list of asset ids)."""
+def outfit_id(rec, variant=None):
+    """The outfit to build: the record's default, or a named variant from its `outfits` table (casual, date, ...)."""
+    if not variant:
+        return rec["outfit"]["asset_id"]
+    table = rec.get("outfits") or {}
+    if variant in table:
+        return table[variant]
+    if variant in table.values():
+        return variant
+    raise ValueError("%s has no outfit %r (has: %s)" % (rec["id"], variant, ", ".join(sorted(table)) or "none"))
+
+
+def import_cast(cast_id, name=None, face_path=None, accessories=None, outfit=None):
+    """-> rig dict. `accessories` overrides the record's default set (list of asset ids); `outfit` picks a variant."""
     rec = load_record(cast_id)
     name = name or cast_id
     if face_path is None:
@@ -71,7 +84,7 @@ def import_cast(cast_id, name=None, face_path=None, accessories=None):
     col = bpy.data.collections.new(name)
     bpy.context.scene.collection.children.link(col)
 
-    outfit = style02_wardrobe.build(rec["outfit"]["asset_id"], rec["skin"]["color"], col, name)
+    outfit = style02_wardrobe.build(outfit_id(rec, outfit), rec["skin"]["color"], col, name)
     missing = [p for p in PARTS if not outfit.get(p)]
     if missing:
         raise ValueError("outfit %s has no mesh for %s" % (rec["outfit"]["asset_id"], missing))
@@ -125,5 +138,95 @@ def import_cast(cast_id, name=None, face_path=None, accessories=None):
         _attach(objs, parts[part])
 
     root.rotation_mode = "XYZ"
-    return dict(root=root, joints=joints, parts=parts, collection=col, height=1.0, type="R6", root_part="Torso",
-                data={"name": name, "style": rec["style"], "cast_id": cast_id, "record": rec})
+    rig = dict(root=root, joints=joints, parts=parts, collection=col, height=1.0, type="R6", root_part="Torso",
+               data={"name": name, "style": rec["style"], "cast_id": cast_id, "record": rec})
+    if rec.get("body", {}).get("rig") == "R6-10joint":
+        split_limbs(rig, col, name)
+    return rig
+
+
+# ------------------------------------------------------------------ R6-10joint: elbows and knees (Phase 3B)
+# Same pivots as R6 (anim.PARTS), so framing, ground contact and every existing move keep working. Each arm and leg
+# part is cut at its centre (part-local z = 0): the elbow sits half way down the arm box, the knee half way down the
+# leg box (bounce/core/anim.py SEGMENTS). A rounded cuff of the garment's own cloth hides the cut when the joint bends.
+# Bends come from the bake (resolved once in Python, so Blender and Three.js draw the same angles).
+
+def _cut(ob, keep_upper):
+    import bmesh
+    from mathutils import Vector
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    res = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=Vector((0, 0, 0)), plane_no=Vector((0, 0, 1)),
+                                 clear_inner=keep_upper, clear_outer=not keep_upper)
+    cut_edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
+    if cut_edges:
+        bmesh.ops.holes_fill(bm, edges=cut_edges, sides=0)
+    bm.to_mesh(ob.data)
+    bm.free()
+    ob.data.update()
+
+
+def _span(ob):
+    zs = [v.co.z for v in ob.data.vertices]
+    return (min(zs), max(zs)) if zs else (0.0, 0.0)
+
+
+def _joint_cover(col, label, part, mat, depth_hint=0.49, width_hint=0.49):
+    """A short rounded cylinder across the limb (axis = x) at the joint, in the garment's cloth."""
+    import bmesh
+    from mathutils import Matrix
+    bm = bmesh.new()
+    xs = [v.co.x for v in part.data.vertices if abs(v.co.z) < 0.25] or [-width_hint, width_hint]
+    ys = [v.co.y for v in part.data.vertices if abs(v.co.z) < 0.25] or [-depth_hint, depth_hint]
+    half_w = max(0.3, (max(xs) - min(xs)) / 2 - 0.012)
+    radius = max(0.3, (max(ys) - min(ys)) / 2 - 0.004)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=28, radius1=radius, radius2=radius, depth=2 * half_w,
+                          matrix=Matrix.Translation(((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2, 0.0))
+                          @ Matrix.Rotation(math.pi / 2, 4, "Y"))
+    mesh = bpy.data.meshes.new(label)
+    bm.to_mesh(mesh)
+    bm.free()
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    ob = bpy.data.objects.new(label, mesh)
+    col.objects.link(ob)
+    mesh.materials.append(mat)
+    mod = ob.modifiers.new("Soft edge", "BEVEL")
+    mod.width, mod.segments, mod.limit_method = 0.05, 3, "ANGLE"
+    return ob
+
+
+def split_limbs(rig, col, name):
+    rig["baked_bends"] = True                    # blender_render applies the bake's Elbow/Knee joints directly
+    rig["rig_type"] = "R6-10joint"
+    for part, label in (("Left Arm", "Left Elbow"), ("Right Arm", "Right Elbow"),
+                        ("Left Leg", "Left Knee"), ("Right Leg", "Right Knee")):
+        upper = rig["parts"][part]
+        joint = _empty("%s_%s_joint" % (name, label.replace(" ", "_")), col)
+        joint.parent, joint.location = upper, (0.0, 0.0, 0.0)      # the part's origin is the box centre = the joint
+        joint.rotation_mode = "XYZ"
+        cloth = None
+        for ob in [upper] + [c for c in upper.children if c.type == "MESH"]:
+            low, high = _span(ob)
+            if low >= -1e-4:
+                continue                                           # wholly above the joint: stays on the upper segment
+            if high <= 1e-4 and ob is not upper:
+                ob.parent = joint                                  # wholly below (cuffs, hands, shoes)
+                continue
+            lower = ob.copy()
+            lower.data = ob.data.copy()
+            lower.name = ob.name + " lower"
+            col.objects.link(lower)
+            _cut(ob, keep_upper=True)
+            _cut(lower, keep_upper=False)
+            lower.parent = joint
+            lower.matrix_parent_inverse.identity()
+            lower.location = ob.location if ob is not upper else (0.0, 0.0, 0.0)
+            if cloth is None and ob.data.materials:
+                cloth = ob.data.materials[0]
+        if cloth is not None:
+            cover = _joint_cover(col, "%s %s cover" % (name, label), upper, cloth)
+            cover.parent = upper
+        rig["joints"][label] = joint
+    return rig

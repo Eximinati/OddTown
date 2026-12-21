@@ -1,0 +1,11 @@
+{
+ "id": "outfit-s02-elio-date", "owner": "elio", "kind": "date",
+ "label": "Elio / deep navy blazer, cream collared shirt, rust pocket square",
+ "torso": {"style": "jacket_open", "color": "#263452", "trim": "#1C2740", "inner": "#F1E8D6", "neck": "collar",
+           "neck_color": "#F1E8D6", "length": -1.02, "pockets": true, "lapel": true,
+           "buttons": {"color": "#C9A35B", "count": 2, "side": -1}},
+ "pocket_square": {"color": "#B5532F"},
+ "sleeves": {"color": "#263452", "cuff": "#F1E8D6", "width": 0.50},
+ "legs": {"color": "#2E3138", "family": "cotton"},
+ "shoes": {"kind": "dress", "upper": "#5A3524", "trim": "#6E4430", "accent": "#3E2418", "sole": "#1E1714"}
+}

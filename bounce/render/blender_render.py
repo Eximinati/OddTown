@@ -665,8 +665,8 @@ for i, fr in enumerate(frames):
         r.hide_render = not st.get("vis", True)
         r.keyframe_insert("hide_render", frame=f)
         for part, e in st["joints"].items():
-            if part not in rig["joints"] or part.endswith(("Elbow", "Knee")):
-                continue                                    # block rigs have no elbows or knees
+            if part not in rig["joints"] or (part.endswith(("Elbow", "Knee")) and not rig.get("baked_bends")):
+                continue                                    # block rigs have no elbows or knees; R6-10joint reads them
             j = rig["joints"][part]
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e

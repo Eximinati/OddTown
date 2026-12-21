@@ -1,0 +1,11 @@
+{
+ "id": "outfit-s02-iris-fantasy", "owner": "iris", "kind": "fantasy",
+ "label": "Iris / greenhouse warden: cream tunic, sage hooded capelet with a coral clasp, herb-pouch belt",
+ "torso": {"style": "tunic", "color": "#EDE1C8", "trim": "#8FAE8B", "inner": "#F7F0E2", "neck": "crew",
+           "neck_color": "#8FAE8B", "length": -1.35, "flare": 0.14},
+ "capelet": {"color": "#6F8F6C", "trim": "#E0C27A", "hood": true, "length": 0.05, "clasp": "#E07A5F"},
+ "belt": {"color": "#7A5236", "buckle": "#C9A35B", "z": -0.55, "pouches": true},
+ "sleeves": {"color": "#EDE1C8", "cuff": "#8FAE8B", "width": 0.47},
+ "legs": {"color": "#5B4A3E", "family": "leather", "kind": "leggings"},
+ "shoes": {"kind": "boot", "upper": "#5E3E2C", "trim": "#7A5236", "accent": "#E0C27A", "sole": "#231A15"}
+}
