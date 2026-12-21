@@ -14,10 +14,10 @@ import sets as S
 _MATS = {}
 
 
-def _m(color, rough=0.5, emit=0.0, spec=0.35):
-    key = (color, rough, emit)
+def _m(color, rough=0.5, emit=0.0, spec=0.35, metallic=0.0, glass=0.0):
+    key = (color, rough, emit) if not (metallic or glass) else (color, rough, emit, metallic, glass)
     if key not in _MATS:
-        _MATS[key] = S.mat("prop_%s" % color.strip("#"), color, rough, emit, spec)
+        _MATS[key] = S.mat("prop_%s" % color.strip("#"), color, rough, emit, spec, metallic=metallic, glass=glass)
     return _MATS[key]
 
 
@@ -27,14 +27,14 @@ class Kit:
         bpy.context.scene.collection.objects.link(self.root)
         self.name = name
 
-    def _ob(self, bm, color, loc, rot, rough, emit, bevel, smooth):
+    def _ob(self, bm, color, loc, rot, rough, emit, bevel, smooth, metallic=0.0, glass=0.0):
         me = bpy.data.meshes.new(self.name)
         bm.to_mesh(me)
         bm.free()
         if smooth:
             for p in me.polygons:
                 p.use_smooth = True
-        me.materials.append(_m(color, rough, emit))
+        me.materials.append(_m(color, rough, emit, metallic=metallic, glass=glass))
         ob = bpy.data.objects.new(self.name + "_part", me)
         bpy.context.scene.collection.objects.link(ob)
         ob.parent = self.root
@@ -47,20 +47,20 @@ class Kit:
             md.limit_method = "ANGLE"
         return ob
 
-    def box(self, size, loc, color, rot=(0, 0, 0), rough=0.5, emit=0.0, bevel=0.05):
+    def box(self, size, loc, color, rot=(0, 0, 0), rough=0.5, emit=0.0, bevel=0.05, metallic=0.0, glass=0.0):
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
         bmesh.ops.scale(bm, vec=size, verts=bm.verts)
-        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, min(size) * 0.3), False)
+        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, min(size) * 0.3), False, metallic, glass)
 
-    def cyl(self, r, h, loc, color, rot=(0, 0, 0), r2=None, sides=24, rough=0.5, emit=0.0, bevel=0.03):
+    def cyl(self, r, h, loc, color, rot=(0, 0, 0), r2=None, sides=24, rough=0.5, emit=0.0, bevel=0.03, metallic=0.0, glass=0.0):
         """Cylinder / frustum centred on loc (axis = local z before rot)."""
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=sides, radius1=r,
                               radius2=r if r2 is None else r2, depth=h)
-        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, h * 0.3, r * 0.3), True)
+        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, h * 0.3, r * 0.3), True, metallic, glass)
 
-    def torus(self, R, r, loc, color, rot=(0, 0, 0), seg=28, ring=10, rough=0.6, emit=0.0):
+    def torus(self, R, r, loc, color, rot=(0, 0, 0), seg=28, ring=10, rough=0.6, emit=0.0, metallic=0.0, glass=0.0):
         bm = bmesh.new()
         rows = []
         for i in range(seg):
@@ -78,13 +78,13 @@ class Kit:
                 a, b = rows[i][j], rows[(i + 1) % seg][j]
                 c, d = rows[(i + 1) % seg][(j + 1) % ring], rows[i][(j + 1) % ring]
                 bm.faces.new((a, b, c, d))
-        return self._ob(bm, color, loc, rot, rough, emit, 0.0, True)
+        return self._ob(bm, color, loc, rot, rough, emit, 0.0, True, metallic, glass)
 
-    def sphere(self, r, loc, color, scale=(1, 1, 1), rough=0.5, emit=0.0):
+    def sphere(self, r, loc, color, scale=(1, 1, 1), rough=0.5, emit=0.0, metallic=0.0, glass=0.0):
         bm = bmesh.new()
         bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=r)
         bmesh.ops.scale(bm, vec=scale, verts=bm.verts)
-        return self._ob(bm, color, loc, (0, 0, 0), rough, emit, 0.0, True)
+        return self._ob(bm, color, loc, (0, 0, 0), rough, emit, 0.0, True, metallic, glass)
 
 
 # ------------------------------------------------------------------ hand props

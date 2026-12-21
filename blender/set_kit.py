@@ -18,10 +18,11 @@ class Set:
         self.dx = 0.0                                       # slides whatever is placed next sideways
         self._mats, self._batch = {}, sets.Batch(name)
 
-    def mat(self, color, rough=0.75, emit=0.0, spec=0.25):
-        key = (color, rough, emit, spec)
+    def mat(self, color, rough=0.75, emit=0.0, spec=0.25, metallic=0.0, glass=0.0):
+        """metallic=1: bare metal; glass=1: clear glass (sets.mat). Pass them to box, soft, tube, ball or cyl too."""
+        key = (color, rough, emit, spec) if not (metallic or glass) else (color, rough, emit, spec, metallic, glass)
         if key not in self._mats:
-            self._mats[key] = sets.mat("%s_%s" % (self.name, color[1:]), color, rough, emit, spec)
+            self._mats[key] = sets.mat("%s_%s" % (self.name, color[1:]), color, rough, emit, spec, metallic=metallic, glass=glass)
         return self._mats[key]
 
     def glow(self, color, strength=1.4, alpha=1.0):
