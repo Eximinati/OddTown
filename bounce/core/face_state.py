@@ -456,7 +456,11 @@ def compose(record, emotion, intensity=0.5, gaze="center", blink="open", mouth="
     """-> absolute path of the cached 1024 px PNG for this character and state (rendered once)."""
     traits = record["face"]["traits"]
     level = "hi" if intensity >= 0.75 and emotion + "+" in EXPRESSIONS else "lo"
-    tag = hashlib.sha1(json.dumps([VERSION, traits], sort_keys=True).encode()).hexdigest()[:8]
+    key = [VERSION, traits]
+    if traits.get("style") == "lead":                 # lead faces carry their drawing's revision (face_lead.py)
+        import face_lead
+        key.append(face_lead.REVISION)
+    tag = hashlib.sha1(json.dumps(key, sort_keys=True).encode()).hexdigest()[:8]
     name = "%s-%s-%s-%s-%s-%s-%s.png" % (emotion, level, gaze, blink, mouth, accent or "auto", tag)
     path = os.path.join(CACHE, record["id"], name)
     if not os.path.exists(path):

@@ -2,7 +2,7 @@
 Three.js player), then a contact sheet and a short MP4. Diagnostic only: never a commercial path.
 
     python tools/p3b_preview.py <scene.py> --scene hug --out renders/phase_3b/previews/hug [--res 360x640] [--fps 24]
-        [--frames 1-40] [--samples 16] [--blender PATH] [--no-render] [--v2]
+        [--frames 1-40 | --only 30,92] [--samples 16] [--blender PATH] [--no-render] [--v2]
 
 Writes <out>/bake.json (v1, what Blender reads), <out>/bake.v2.json with --v2 (what the Three.js player reads),
 <out>/frames/*.png, <out>/contact_sheet.png, <out>/preview.mp4 and <out>/timing.json (seconds per frame).
@@ -28,6 +28,7 @@ def main(argv=None):
     ap.add_argument("--res", default="360x640")
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--frames")
+    ap.add_argument("--only", help="just these frames, e.g. 30,92: several stills of one bake in one Blender launch")
     ap.add_argument("--samples", type=int, default=16)
     ap.add_argument("--blender", default=os.environ.get("BLENDER", ""))
     ap.add_argument("--quality", default="preview")
@@ -62,6 +63,8 @@ def main(argv=None):
                "--blur", "0", "--dof", "0", "--quality", a.quality]
         if a.frames:
             cmd += ["--frames", a.frames]
+        if a.only:
+            cmd += ["--only", a.only]
         t1 = time.time()
         r = subprocess.run(cmd, capture_output=True, text=True)
         with open(os.path.join(out, "blender.log"), "w", encoding="utf-8") as f:

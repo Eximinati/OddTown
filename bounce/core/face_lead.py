@@ -16,6 +16,7 @@ import math
 
 from PIL import Image, ImageDraw, ImageFilter
 
+REVISION = 2                   # part of the face cache key for lead faces: bump when the drawing changes
 S = 2048
 CX, EY, MY = 1024, 1000, 1390
 SEP = 222                      # eye centre distance from the face centre
