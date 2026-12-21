@@ -569,6 +569,12 @@ def build_compositor_legacy(lk):
     nt.nodes.clear()
     N, L = nt.nodes, nt.links.new
     cur = N.new("CompositorNodeRLayers").outputs["Image"]
+    if lk.get("bloom") and scene.render.engine == "CYCLES":   # Cycles has no EEVEE bloom: a fog-glow glare stands in
+        gl = N.new("CompositorNodeGlare")
+        gl.glare_type, gl.quality, gl.threshold = "FOG_GLOW", "MEDIUM", lk.get("bloom_threshold", 0.9)
+        gl.mix, gl.size = -1.0 + min(0.6, lk["bloom"] * 0.35), 7
+        L(cur, gl.inputs["Image"])
+        cur = gl.outputs["Image"]
     if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
         hs = N.new("CompositorNodeHueSat")
         hs.inputs["Saturation"].default_value = lk["sat"]

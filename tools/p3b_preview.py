@@ -57,16 +57,22 @@ def main(argv=None):
         with open(os.path.join(out, "bake.v2.json"), "w", encoding="utf-8") as f:
             json.dump(v2, f)
     if not a.no_render:
-        cmd = [a.blender or "blender", "-b", "--python", os.path.join(ROOT, "bounce", "render", "blender_render.py"), "--",
+        cmd = [a.blender or "blender", "-b", "--python-exit-code", "1", "--python", os.path.join(ROOT, "bounce", "render", "blender_render.py"), "--",
                os.path.join(out, "bake.json"), os.path.join(out, "frames"), "--res", a.res, "--samples", str(a.samples),
                "--blur", "0", "--dof", "0", "--quality", a.quality]
         if a.frames:
             cmd += ["--frames", a.frames]
         t1 = time.time()
         r = subprocess.run(cmd, capture_output=True, text=True)
-        if "RENDERED" not in r.stdout:
+        with open(os.path.join(out, "blender.log"), "w", encoding="utf-8") as f:
+            f.write(r.stdout + "\n--- stderr ---\n" + r.stderr)
+        if "RENDERED" not in r.stdout or r.returncode != 0:
             print(r.stdout[-3000:], r.stderr[-3000:])
-            sys.exit("Blender render failed")
+            sys.exit("Blender render failed (exit %d); full log in %s" % (r.returncode, os.path.join(out, "blender.log")))
+        dev = [ln for ln in r.stdout.splitlines() if ln.startswith("cycles_gpu:")]
+        if dev:
+            print(dev[0])
+            timing["device"] = dev[0]
         n = len([f for f in os.listdir(os.path.join(out, "frames")) if f.endswith(".png")])
         timing.update(blender_s=round(time.time() - t1, 1), drawn=n, s_per_frame=round((time.time() - t1) / max(1, n), 2))
         import p3b_sheets

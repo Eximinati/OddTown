@@ -27,5 +27,7 @@ def use(scene, samples=32):
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
     scene.cycles.use_adaptive_sampling = True
-    print("cycles_gpu: device %s (%s), %d samples" % (scene.cycles.device, chosen, scene.cycles.samples))
+    names = [d.name for d in prefs.devices if d.use and d.type == chosen] if chosen != "NONE" else []
+    print("cycles_gpu: device %s (%s: %s), %d samples" % (scene.cycles.device, chosen, ", ".join(names) or "processor",
+                                                          scene.cycles.samples))
     return chosen
