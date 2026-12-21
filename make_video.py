@@ -394,6 +394,10 @@ def _render(a, extra):
         extra += ["--blender-reference"]
     if getattr(a, "allow_missing", False):
         extra += ["--allow-missing"]
+    if getattr(a, "threejs_quality", None):
+        extra += ["--threejs-quality", a.threejs_quality]
+    if getattr(a, "threejs_effects", None):
+        extra += ["--threejs-effects", a.threejs_effects]
     story_render.main([clip_dir(a.name)] + extra, command=f"make_video.py {a.cmd} {a.name}")
 
 
@@ -611,6 +615,9 @@ def main():
     ap.add_argument("--allow-missing", action="store_true",
                     help="preview of a Three.js video: draw a diagnostic preview even though features the Three.js renderer "
                          "lacks are listed as missing (only when the user accepted that)")
+    ap.add_argument("--threejs-quality", choices=["fast", "balanced", "high", "preview"],
+                    help="Three.js videos: render profile (default balanced; fixed for the whole render)")
+    ap.add_argument("--threejs-effects", help="Three.js videos: e.g. bloom=off,dof=on (each effect can be switched off)")
     ap.add_argument("--profile", choices=sorted(PROFILES), help="preview: draft = 360x640 (default), preview = 540x960")
     ap.add_argument("--authorize-1080p", action="store_true", help="final/demo --final: you have decided to draw 1080x1920")
     ap.add_argument("--mode", choices=["commercial", "diagnostic"],

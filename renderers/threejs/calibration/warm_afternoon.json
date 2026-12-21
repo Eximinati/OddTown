@@ -1,0 +1,37 @@
+{
+ "schema": "oddtown.threejs_calibration/1",
+ "lighting": "warm_afternoon",
+ "exposure_scale": 0.775,
+ "pipeline": "post",
+ "lighting_model": 3,
+ "measured": {
+  "when": "2026-12-20",
+  "commit": "14f4de255fe4004d89e01a1b8de68ffdfd160150",
+  "against": "Blender 3.6 preview, bench_romance_closeup_warm_afternoon seg 0, 31 sampled frames",
+  "threejs_run": "threejs_high_v5",
+  "frames": 31,
+  "note": "Measured on the owner's PC in PC run section 12 (lighting model 3); values as the PC reported them, its full record stays on the PC.",
+  "passes": 2,
+  "confirm_median": 0.999,
+  "sampled": true
+ },
+ "by_pipeline": {
+  "post": 0.775
+ },
+ "lighting_model_by_pipeline": {
+  "post": 3
+ },
+ "measured_by_pipeline": {
+  "post": {
+   "when": "2026-12-20",
+   "commit": "14f4de255fe4004d89e01a1b8de68ffdfd160150",
+   "against": "Blender 3.6 preview, bench_romance_closeup_warm_afternoon seg 0, 31 sampled frames",
+   "threejs_run": "threejs_high_v5",
+   "frames": 31,
+   "note": "Measured on the owner's PC in PC run section 12 (lighting model 3); values as the PC reported them, its full record stays on the PC.",
+   "passes": 2,
+   "confirm_median": 0.999,
+   "sampled": true
+  }
+ }
+}

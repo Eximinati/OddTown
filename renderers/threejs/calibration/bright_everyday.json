@@ -1,18 +1,33 @@
 {
  "schema": "oddtown.threejs_calibration/1",
  "lighting": "bright_everyday",
- "exposure_scale": 0.6838,
+ "exposure_scale": 0.7778,
  "measured": {
   "when": "2026-12-20",
-  "commit": "e6d4017cdf631cc4e88f4e795465445bed30e506",
+  "commit": "14f4de255fe4004d89e01a1b8de68ffdfd160150",
   "against": "Blender 3.6 preview, blackboard_1b seg 0",
-  "threejs_run": "threejs_fix2",
+  "threejs_run": "threejs_preview_v5",
   "frames": 54,
-  "excluded_effect_frames": 60,
-  "median_ratio": 1.069,
-  "p10_ratio": 1.042,
-  "p90_ratio": 1.105,
-  "scale_in_that_run": 0.6397,
-  "note": "Measured on the owner's PC (calibrate --threejs-run fix2), values as the PC reported them. The fix3 render with this scale gave a median Blender/three.js ratio of 1.002 on the 54 frames with no effect on screen."
+  "note": "Measured on the owner's PC in PC run section 12 (lighting model 3); values as the PC reported them, its full record stays on the PC.",
+  "passes": 1
+ },
+ "by_pipeline": {
+  "post": 0.8177
+ },
+ "measured_by_pipeline": {
+  "post": {
+   "when": "2026-12-20",
+   "commit": "14f4de255fe4004d89e01a1b8de68ffdfd160150",
+   "against": "Blender 3.6 preview, blackboard_1b seg 0",
+   "threejs_run": "threejs_balanced_v6",
+   "frames": 54,
+   "note": "Measured on the owner's PC in PC run section 12 (lighting model 3); values as the PC reported them, its full record stays on the PC.",
+   "passes": 1,
+   "confirm_median": 1.0
+  }
+ },
+ "lighting_model": 3,
+ "lighting_model_by_pipeline": {
+  "post": 3
  }
 }

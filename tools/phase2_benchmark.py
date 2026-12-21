@@ -37,6 +37,7 @@ CLIP = ROOT / "bounce" / "clips" / "blackboard_1b"
 GOLDEN = ROOT / "tests" / "fixtures" / "bake_v2" / "blackboard_1b_seg0.v2.json"
 RES, SAMPLES, FPS, COUNT = "540x960", 8, 24, 114
 BUDGET_S, MIN_FREE_GB = 30 * 60, 1.5
+BLENDER_DOF = "0"                           # blender_render --dof: 0 = the look's automatic focus blur, -1 = off
 COMPARE_FRAMES = (1, 40, 80, 114)
 MIN_PLAIN_FRAMES = 24                       # one second of frames with no effect on screen, at least, to calibrate
 RENDERER_DIR = ROOT / "renderers" / "threejs"
@@ -249,7 +250,7 @@ def _render_blender(folder, first, last, budget):
     import settings
     exe = settings.blender_exe()
     cmd = [exe, "-b", "--python", str(ROOT / "bounce" / "render" / "blender_render.py"), "--", str(OUT / "bake.v1.json"),
-           str(folder), "--res", RES, "--samples", str(SAMPLES), "--blur", "0", "--dof", "0", "--frames", "%d-%d" % (first, last)]
+           str(folder), "--res", RES, "--samples", str(SAMPLES), "--blur", "0", "--dof", BLENDER_DOF, "--frames", "%d-%d" % (first, last)]
     pause = settings.gpu_pause()
     if pause is not None:
         cmd += ["--gentle", str(pause)]
@@ -376,7 +377,7 @@ def cmd_calibrate(a):
         sys.exit("measured exposure scale %.3f is outside 0.5-2.0: a lighting bug, not a calibration" % scale)
     preset = json.loads((OUT / "bake.v2.json").read_text(encoding="utf-8"))["scene"]["lighting"]
     cal = dict(schema="oddtown.threejs_calibration/1", lighting=preset, exposure_scale=scale,
-               measured=dict(when=time.strftime("%Y-%m-%d"), commit=git_head(), against="Blender 3.6 preview, blackboard_1b seg 0",
+               measured=dict(when=time.strftime("%Y-%m-%d"), commit=git_head(), against="Blender 3.6 preview, %s seg 0" % CLIP.name,
                              threejs_run=three, frames=plain["count"], excluded_effect_frames=len(b["effect"]["frames"]),
                              median_ratio=plain["median_ratio"], p10_ratio=plain["p10_ratio"],
                              p90_ratio=plain["p90_ratio"], scale_in_that_run=used))

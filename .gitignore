@@ -63,3 +63,6 @@ bounce/clips/aura_test/
 
 # Phase 2 benchmark outputs (tools/phase2_benchmark.py)
 /out/
+
+# romance benchmark lighting variants (tools/phase3a_benchmark.py bake --lighting), made on the PC
+bounce/clips/bench_romance_closeup_*/

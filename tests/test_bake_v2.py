@@ -467,6 +467,9 @@ class RendererChoice(unittest.TestCase):
 
     def test_every_existing_clip_still_renders_with_blender(self):
         for clip in sorted((ROOT / "bounce" / "clips").iterdir()):
+            meta = clip / "project.json"
+            if meta.is_file() and json.loads(meta.read_text(encoding="utf-8")).get("benchmark"):
+                continue                     # a renderer benchmark (Phase 3A romance close-up), never a video for publishing
             if clip.is_dir():
                 self.assertEqual(renderer_choice.project_renderer(clip)[0], "blender", clip.name)
 

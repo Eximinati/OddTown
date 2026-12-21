@@ -1,0 +1,11 @@
+{
+ "renderer": "threejs",
+ "benchmark": true,
+ "publishable": false,
+ "adults_confirmed_by_owner": true,
+ "benchmark_ages": {
+  "s02:kai": 23,
+  "s02:nora": 22
+ },
+ "note": "benchmark-only adult versions named by the owner for this diagnostic test; canon, character files and approval status are unchanged, and nothing here makes them production or main characters"
+}

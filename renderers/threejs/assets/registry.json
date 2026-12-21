@@ -1,0 +1,42 @@
+{
+ "_doc": "Three.js asset registry (Phase 3A). Characters: every original Style 02 record with an R6-6joint rig is exportable automatically (sources: character_sources + its record). Sets and props are listed here with the files their Blender builder reads; adding one needs no code change and leaves every other asset's export key unchanged. Legacy Roblox-origin assets are never exportable. Exporting is not approving: the commercial gate decides clearance.",
+ "character_sources": [
+  "blender/style02_cast.py",
+  "blender/style02_import.py",
+  "blender/style02_hair.py",
+  "blender/style02_wardrobe.py",
+  "blender/style02_materials.py",
+  "blender/style02_textures.py",
+  "assets/style02/outfits/",
+  "assets/style02/wardrobe/"
+ ],
+ "sets": {
+  "classroom": {
+   "sources": [
+    "bounce/render/sets.py",
+    "bounce/render/sets_school.py",
+    "bounce/render/setlib/classroom.py",
+    "bounce/render/lighting_presets.py",
+    "blender/school_props.py",
+    "blender/classroom_graphics.py",
+    "assets/textures/",
+    "assets/style02/posters/",
+    "blender/style02_materials.py"
+   ]
+  }
+ },
+ "props": {
+  "pizza_box": {
+   "sources": [
+    "bounce/render/proplib.py",
+    "bounce/core/propinfo.py"
+   ]
+  }
+ },
+ "default_export": [
+  "character:s02:kai",
+  "character:s02:nora",
+  "set:classroom",
+  "prop:pizza_box"
+ ]
+}

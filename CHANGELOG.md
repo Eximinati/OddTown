@@ -1,5 +1,59 @@
 # Changelog
 
+## Phase 3A — Three.js production readiness (unreleased, draft PR)
+
+- Render profiles `fast`, `balanced` (default), `high`, plus `preview` = Phase 2's exact picture (the regression baseline);
+  fixed per render, part of the cache key; `--threejs-effects bloom=off,grade=off,dof=on` per render.
+- The Blender look without Blender (`blender_look.py`): bloom and the saturation/contrast/lift grade in Blender 3.6's order;
+  depth of field from Blender's automatic f-stop (`high`).
+- Magic effects drawn: `glow`, `motes`, `glyph_burst` (`threejs_fx.py`, fx.py's timing, curves and random sequence).
+- Romantic lighting through the existing presets (`emotional_closeup`, `warm_afternoon`, `night_interior`); calibration is
+  per picture path.
+- Commercial safeguards for Three.js finals (`threejs_final.py`): approved characters, GLB provenance, current exports,
+  final profile, nothing missing, calibration, frame sha256 record, ffprobe output check, certificate; diagnostic output is
+  never certified. Today finals stay blocked (no owner-approved character).
+- Asset registry as data (`renderers/threejs/assets/registry.json`); every Style 02 R6 record is exportable;
+  `export_glb.py --for-bake` and several `--lighting` presets in one session. This changes every export key once.
+- Romantic close-up benchmark (template, `tools/phase3a_benchmark.py`, budget) waiting for the owner's choice of two adult
+  characters; capture records page heap, free-memory drop, per-frame sha256; GPU use sampled on Windows.
+- Measured on the owner's PC at e257661 (one PC, one scene: blackboard_1b, 114 frames, 540x960): `balanced` and `high`
+  drew 114/114 with no blank frame or stop; draw median 19.6 ms (`balanced`) and 17.7 ms (`high`), 134 ms and 208 ms with
+  saving; GPU 5.5% mean, 12.7% peak (`high`). `bright_everyday` post-path calibration 0.7062 (median Blender/three.js
+  ratio 1.033 at 0.6838) is stored under `by_pipeline.post`; `calibration_for` reports that path's own measurement.
+- CI draws 60 frames per profile and fails if three.js GPU objects, the page heap or the browser's memory keep growing.
+- Romance benchmark cast: Kai (23) and Nora (22), named by the owner as benchmark-only adult versions (recorded in the
+  clip only; canon, character files and approvals unchanged). `bake --lighting` makes golden-hour and moonlight variants;
+  `montage` lines up frames already drawn; PC run section 10 holds the remaining visual verification (about 16 minutes).
+- Lighting model 2 (after PC section 10 found moonlight near black): three.js lights the room with the set look's flat
+  ambient and uses the look's exposure, as Blender 3.6 does (`blender_look.world_light`); the preset's world colour is only
+  the backdrop. Calibrations record their lighting model; older ones are flagged and block finals. `emotional_closeup`
+  0.6987 committed (model 1). `calibrate --sampled` for presets Blender draws only in part; Blender references can be
+  drawn without focus blur. PC re-check: section 11, about 15 minutes.
+- Section 11 on the PC (lighting model 2): moonlight faces lit; calibrations committed (classroom plain 0.7752, post
+  0.8045; warm evening 0.8012; golden hour 0.7661; moonlight 0.9004, its confirm 0.971). Lighting model 3: the calibration
+  scales lights and ambient only, so emission (chalk, glows, sparks, sky) matches Blender's units and bloom; chalk uses the
+  font Blender uses on the machine (Arial Rounded Bold on Windows in diagnostic mode, Montserrat in commercial mode). A
+  calibration file whose top level is the post path stays in step with it. PC re-check: section 12, three.js only.
+- Section 12 on the PC (lighting model 3): every preset within 0.2% of Blender (classroom plain 0.7778, post 0.8177; warm
+  evening 0.7943; golden hour 0.7750 and moonlight 0.8852 after a second pass), committed. `measure` gives numbers for the
+  chalk letters, the board glow's halo and the sparkles from frames already drawn; `montage --width/--crop` zooms. PC
+  section 13 measures them (no rendering).
+- Section 13 on the PC, checked against Blender 3.6.23 in the cloud: chalk is written at Blender's text size (Blender lays
+  text out in units of the font's bounding-box height: Montserrat 0.762 em, Arial Bold 0.895) and shrunk by ink width;
+  bloom counts its levels from the image's smaller side, as EEVEE does (the halo was one level too wide); the sparkle
+  measure now counts only isolated warm spots. PC check: section 14, three.js only, about 2 minutes.
+- Section 14 on the PC: brightness 1.003 without effects; motes match. `measure --crop` measures the glow on the board alone
+  (wide-shot gold counted Kai's hoodie). The capture starts the page again once when software WebGL loses its context
+  before frame 1 (CI, now and then); a loss during frames still stops the render.
+- Section 15 on the PC (board only): three.js had about 58% of Blender's strong gold on the glowing board and almost none
+  once the glow faded (frames 30-36), with a wider pale halo. Cause: the chalk colour was encoded to sRGB twice (the
+  canvas style already encodes it), so the letters were drawn pale cream instead of gold (#ffd36e at 0.9 drew about
+  RGB 250,230,172 instead of 243,201,105). Fixed; a browser test checks the chalk's colour. PC check: section 16, about
+  1 minute.
+- Section 16 on the PC: chalk letters match Blender (board strong gold f30-36 within 12%); brightness 1.003 without
+  effects. Accepted as known small differences: the glowing board's gold core about a fifth less bright (spread matches)
+  and a soft fringe up to 17 px wider as the glow fades (540x960).
+
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 
 - Closeout (independent review): `bounce/core/glb_select.py` chooses each GLB export by asset id, kind, current source

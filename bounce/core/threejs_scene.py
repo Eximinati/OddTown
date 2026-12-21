@@ -25,14 +25,17 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 import bake_v2  # noqa: E402
+import blender_look  # noqa: E402
 import glb_assets  # noqa: E402
 import glb_select  # noqa: E402
+import threejs_fx  # noqa: E402
+import threejs_profiles  # noqa: E402
 
 SCHEMA = "oddtown.threejs_scene"
 SUPPORTED_RIGS = {"R6-6joint"}
-SUPPORTED_SETS = {"classroom"}
-SUPPORTED_PROPS = {"pizza_box"}
-SUPPORTED_EFFECTS = {"sfx", "light_pulse", "shockwave"}   # sfx is sound only (post step); the other two are drawn
+SUPPORTED_SETS = {a["set"] for a in glb_assets.ASSETS.values() if a["kind"] == "set"}       # registry.json
+SUPPORTED_PROPS = {a["prop"] for a in glb_assets.ASSETS.values() if a["kind"] == "prop"}
+SUPPORTED_EFFECTS = {"sfx", "light_pulse", "shockwave"} | set(threejs_fx.KINDS)   # sfx is sound only (post step)
 DYNAMIC_ACTOR_FEATURES = ("bug", "girth")    # per-frame actor values the player has no drawing for (bake_v2.V1_ACTOR)
 # Default durations (s) of the picture effects in bounce/render/fx.py, for the frames each one touches.
 FX_DEFAULT_DUR = {"glow": 1.0, "shockwave": 0.7, "motes": 1.2, "glyph_burst": 1.1, "light_pulse": 0.9, "clock": 0.6}
@@ -328,22 +331,36 @@ def effect_tracks(v2):
 CALIBRATION_DIR = "renderers/threejs/calibration"
 
 
-def calibration_for(lighting, root=ROOT):
+def pipeline(profile):
+    """Which picture path a calibration was measured on: "plain" (Phase 2, no post effects) or "post" (bloom/grade)."""
+    return "post" if profile.get("bloom") or profile.get("grade") or profile.get("dof") else "plain"
+
+
+def calibration_for(lighting, root=ROOT, pipe="plain"):
     """-> (exposure scale, source) for a lighting preset: a measured match of overall brightness to Blender's frames
-    (tools/phase2_benchmark.py calibrate), or (1.0, None) when the preset has never been measured. Never guessed."""
+    (tools/phase2_benchmark.py calibrate), or (1.0, None) when the preset has never been measured. Never guessed.
+    A file measured on another picture path (its "pipeline", default "plain") is still the best scale there is, but the
+    source says pipeline_match false: a commercial final needs a calibration measured on its own path."""
     p = Path(root) / CALIBRATION_DIR / ("%s.json" % lighting)
     if not p.is_file():
         return 1.0, None
     data = json.loads(p.read_text(encoding="utf-8"))
-    scale = data.get("exposure_scale")
+    by = data.get("by_pipeline") or {}
+    scale = by.get(pipe, data.get("exposure_scale"))
     if not isinstance(scale, (int, float)) or not 0.5 <= scale <= 2.0:
         raise SceneError("%s: exposure_scale %r is outside 0.5-2.0; measure it again" % (p.name, scale))
-    return float(scale), dict(file=Path(CALIBRATION_DIR, p.name).as_posix(), measured=data.get("measured"))
+    measured_on = pipe if pipe in by else data.get("pipeline", "plain")
+    models = data.get("lighting_model_by_pipeline") or {}
+    model = models.get(pipe) if pipe in by else data.get("lighting_model", 1)
+    measured = (data.get("measured_by_pipeline") or {}).get(pipe) if pipe in by else data.get("measured")
+    return float(scale), dict(file=Path(CALIBRATION_DIR, p.name).as_posix(), measured=measured,
+                              pipeline=measured_on, pipeline_match=measured_on == pipe, lighting_model=model or 1,
+                              model_match=(model or 1) == blender_look.LIGHTING_MODEL)
 
 
 # ------------------------------------------------------------------ the scene
 
-def missing_features(v2):
+def missing_features(v2, profile=None, look=None, blur=0.0):
     """What this bake asks for that the three.js renderer cannot draw yet (docs/RENDERER_MATRIX.md)."""
     m = []
     for n, c in v2["characters"].items():
@@ -351,6 +368,8 @@ def missing_features(v2):
             m.append("character %s: rig %s (elbows, knees, foot lift) is drawn only by Blender" % (n, c["rig"]))
         if c.get("style") != "style_02":
             m.append("character %s: style %s has no GLB export yet" % (n, c.get("style")))
+        elif c.get("asset_ref") not in glb_assets.ASSETS:
+            m.append("character %s: %s is not in the three.js asset registry" % (n, c.get("asset_ref")))
     if v2["scene"]["set"] not in SUPPORTED_SETS:
         m.append("set %s has no GLB export yet" % v2["scene"]["set"])
     for e in v2["effects"]:
@@ -377,19 +396,127 @@ def missing_features(v2):
                     seen[(n, k)] = (first, count + 1)
     for (n, k), (first, count) in sorted(seen.items(), key=lambda kv: (kv[1][0], kv[0])):
         m.append("actor %s: %s is not drawn (frame %d first, %d frame(s))" % (n, k, first, count))
-    m.append("depth of field and motion blur are not drawn (Blender preview uses blur 0 and auto depth of field)")
-    m.append("bloom (the soft halo Blender adds around very bright pixels) and the colour grade are not drawn")
+    look = look or {}
+    profile = profile or threejs_profiles.resolve("preview")
+    if any(px > 0 for _, px in look.get("dof") or []) and not profile["dof"]:
+        m.append("depth of field (Blender's automatic focus blur) is not drawn by the %s profile" % profile["name"])
+    if blur > 0:
+        m.append("motion blur (asked for: %.2f) is not drawn" % blur)
+    if look.get("bloom") and not profile["bloom"]:
+        m.append("bloom (the soft halo Blender adds around very bright pixels) is not drawn by the %s profile"
+                 % profile["name"])
+    if (abs(look.get("sat", 1.0) - 1) > 1e-3 or abs(look.get("contrast", 0.0)) > 1e-3
+            or any(abs(v) > 1e-4 for v in look.get("lift") or [])) and not profile["grade"]:
+        m.append("the colour grade (saturation, contrast, lift) is not drawn by the %s profile" % profile["name"])
     return m
 
 
-def build(v2, res, root=ROOT, allow_missing=False, assets=None):
+CHALK_FONT_DEFAULT = "assets/fonts/Montserrat-800.ttf"
+CHALK_FONT_DIR = "renderers/threejs/out/fonts"          # a copy of a system font Blender would use (never committed)
+
+
+def text_font_candidates(root=ROOT):
+    """The fonts bounce/render/sets_school.text tries, in order (read from its source: it imports bpy)."""
+    import ast
+    src = (Path(root) / "bounce" / "render" / "sets_school.py").read_text(encoding="utf-8")
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Call) and getattr(node.func, "attr", None) == "font_paths" and node.args:
+            out = []
+            for el in node.args[0].elts:
+                if isinstance(el, ast.Constant):
+                    out.append(el.value)
+                elif isinstance(el, ast.Call) and getattr(el.func, "attr", None) == "join":
+                    out.append(str(Path(root, *[a.value for a in el.args if isinstance(a, ast.Constant)])))
+            return out
+    raise SceneError("bounce/render/sets_school.py: the text font list was not found")
+
+
+def chalk_font(root=ROOT, mode=None):
+    """The font Blender writes chalk with on this machine (sets_school.text: the first that exists of its list, which in
+    commercial mode is only assets/fonts), as a path the player can load. A system font is copied under the player's
+    out/ folder for this machine's renders only; it is never committed or published."""
+    import provenance
+    import shutil
+    mode = mode or provenance.mode_from_env()
+    for c in provenance.font_paths(text_font_candidates(root), mode):
+        path = Path(c)
+        if not path.is_file():
+            continue
+        try:
+            return path.resolve().relative_to(Path(root).resolve()).as_posix()
+        except ValueError:
+            dest = Path(root) / CHALK_FONT_DIR / path.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if not dest.is_file() or dest.stat().st_size != path.stat().st_size:
+                shutil.copyfile(path, dest)
+            return dest.relative_to(Path(root)).as_posix()
+    return CHALK_FONT_DEFAULT
+
+
+def blender_text_scale(font_path):
+    """Blender lays text out in units of the font's global bounding-box height (head.yMax - head.yMin), not its em:
+    a FONT curve of size 1 has glyphs units_per_em / (yMax - yMin) times an em tall. Measured in Blender 3.6.23:
+    Montserrat 800 0.762 (formula 0.7622), Fredoka 0.832 (0.8319). A canvas font size is the em, so the chalk's size is
+    multiplied by this. Section 13 on the PC: three.js letters 10-13% wider than Blender's in Arial Bold (0.895)."""
+    import struct
+    b = Path(font_path).read_bytes()
+    for i in range(struct.unpack(">H", b[4:6])[0]):
+        tag, _, off, _ = struct.unpack(">4sIII", b[12 + 16 * i:28 + 16 * i])
+        if tag == b"head":
+            upem = struct.unpack(">H", b[off + 18:off + 20])[0]
+            _, ymin, _, ymax = struct.unpack(">hhhh", b[off + 36:off + 44])          # xMin, yMin, xMax, yMax
+            return round(upem / float(ymax - ymin), 6)
+    raise SceneError("%s has no head table" % font_path)
+
+
+def scene_look(v2, root=ROOT, look_override=None):
+    try:
+        return blender_look.look(v2["scene"]["set"], look_override or v2["scene"].get("look"), v2["scene"].get("lighting"), root)
+    except blender_look.LookError as e:
+        raise SceneError(str(e)) from None
+
+
+def look_grade(v2, root=ROOT, look_override=None):
+    """The Blender look this bake is drawn with (set + bake look + lighting preset): bloom, grade and focus-blur table."""
+    return blender_look.grade(scene_look(v2, root, look_override))
+
+
+def _interp(table, h):
+    """blender_render._interp: ((framed height, px), ...) in descending heights."""
+    if h >= table[0][0]:
+        return table[0][1]
+    for (h0, p0), (h1, p1) in zip(table, table[1:]):
+        if h >= h1:
+            return p0 + (p1 - p0) * (h0 - h) / (h0 - h1)
+    return table[-1][1]
+
+
+def focus_blur(cam, table, width, height, behind=12.0):
+    """-> [focus distance, blur scale] for one frame: Blender's automatic f-stop (blender_render.auto_fstop) as a circle of
+    confusion in pixels, coc(z) = scale * |1 - focus / z| (thin lens; z = view depth in studs). None = no blur."""
+    D = math.dist(cam["pos"], cam["target"])
+    hgt = 2 * D * math.tan(math.radians(cam["fov"]) / 2)
+    px = _interp(table, hgt)
+    if px <= 0.05:
+        return None
+    f = 12.0 / math.tan(math.radians(cam["fov"]) / 2)
+    Dm, Db = D * 1000.0, (D + behind) * 1000.0
+    coc_mm = px * (width / 540.0) / height * 24.0
+    N = max(0.02, min(64.0, f * f * (Db - Dm) / (coc_mm * Db * max(Dm - f, 1.0))))
+    scale = f * f / (N * max(Dm - f, 1.0)) / 24.0 * height
+    return [round(D, 5), round(scale, 5)]
+
+
+def build(v2, res, root=ROOT, allow_missing=False, assets=None, profile=None, look_override=None, blur=0.0):
     if "schema" not in v2:
         v2 = bake_v2.from_v1(v2, root)
     problems = bake_v2.validate(v2, root)
     if problems:
         raise SceneError("the bake is not valid: " + "; ".join(problems[:5]))
     w, h = (int(v) for v in str(res).lower().split("x"))
-    missing = missing_features(v2)
+    profile = profile or threejs_profiles.resolve("preview")
+    grade = look_grade(v2, root, look_override)
+    missing = missing_features(v2, profile, grade, blur)
     hard = [m for m in missing if m.startswith(("character", "set "))]
     if hard:
         raise SceneError("the three.js renderer cannot draw this bake: " + "; ".join(hard))
@@ -402,7 +529,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
         raise SceneError("the bake names no lighting preset: the three.js renderer draws only a named preset whose lights "
                          "were exported with the set (plan.json \"lighting\")")
     lighting_canon = glb_select.canonical_lighting(lighting, root)
-    digests = {}
+    digests, files = {}, {}
 
     def need(asset_id):
         kind = glb_assets.ASSETS.get(asset_id, {}).get("kind")
@@ -421,6 +548,7 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
         if why:
             raise SceneError("%s is not usable: %s" % (asset_id, "; ".join(why)))
         digests[asset_id] = glb_select.sidecar_digest(glb, side)
+        files[asset_id] = glb
         try:
             return Path(g).resolve().relative_to(Path(root).resolve()).as_posix(), side
         except ValueError:
@@ -447,22 +575,44 @@ def build(v2, res, root=ROOT, allow_missing=False, assets=None):
     sun = next((L for L in set_side.get("lights", []) if L.get("type") == "sun"), None)
     if sun is not None and len(sun.get("direction") or []) != 3:
         raise SceneError("the set's sun light has no direction in its sidecar: export the set again")
-    boxes = shadow_boxes(v2["frames"], sun, w, h)
-    exposure_scale, calibration = calibration_for(lighting_canon, root)
+    boxes = shadow_boxes(v2["frames"], sun, w, h, map_size=profile["shadow"])
+    exposure_scale, calibration = calibration_for(lighting_canon, root, pipeline(profile))
+    world = dict(set_side.get("world", {}))
+    light = blender_look.world_light(scene_look(v2, root, look_override), world)
+    world.update(ambient=light["ambient"], exposure=light["exposure"], lighting_model=light["model"],
+                 sources=dict(ambient=light["ambient_source"], exposure=light["exposure_source"]))
+    use_dof = profile["dof"] and any(px > 0 for _, px in grade["dof"])
     frames = []
     for i in range(count):
         f = bake_v2.threejs_frame(v2, i)
         f["camera"]["view_offset"] = [round(v, 4) for v in bake_v2.threejs_view_offset(f["camera"]["shift"], w, h)]
         f["hide"] = hides[i]
         f["shadow"] = boxes[i]
+        if use_dof:
+            f["dof"] = focus_blur(v2["frames"][i]["cam"], grade["dof"], w, h)
         frames.append(f)
-    return dict(schema=SCHEMA, version=4, width=w, height=h, fps=fps, frame_count=count, shadow_map=SHADOW_MAP,
+    magic = []
+    for e in v2["effects"]:
+        if e["kind"] in threejs_fx.KINDS:
+            for part in threejs_fx.tracks(e, fps, count):
+                part["id"] = e.get("id", "")
+                magic.append(part)
+    render = dict(profile)
+    render["shadow_map"] = profile["shadow"]
+    font = chalk_font(root) if chalk else None
+    if font:
+        k = blender_text_scale(Path(root) / font)
+        for c in chalk:
+            c["size"], c["em_scale"] = round(c["size"] * k, 6), k
+    return dict(schema=SCHEMA, version=5, width=w, height=h, fps=fps, frame_count=count, shadow_map=profile["shadow"],
+                render=render, grade=dict(grade, bloom=grade["bloom"] if profile["bloom"] else None,
+                                          enabled=bool(profile["grade"])), magic=magic,
                 source=v2.get("source", {}), characters=chars, textures=[t["ref"] for t in v2["textures"]],
                 set=dict(name=v2["scene"]["set"], glb=set_glb, key=set_side["key"], lighting=v2["scene"]["lighting"],
-                         lights=set_side.get("lights", []), world=set_side.get("world", {}), groups=groups,
+                         lights=set_side.get("lights", []), world=world, groups=groups,
                          exposure_scale=exposure_scale, calibration=calibration),
-                props=props, chalk=chalk, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
-                assets=dict(sorted(digests.items())), frames=frames)
+                props=props, chalk=chalk, chalk_font=font, effects=effect_tracks(v2), effect_frames=effect_frames(v2), missing=missing,
+                assets=dict(sorted(digests.items())), asset_files=dict(sorted(files.items())), frames=frames)
 
 
 def main(argv=None):

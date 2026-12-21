@@ -10,7 +10,8 @@ three.js frame step (which reads them). Contract: docs/BAKE_V2.md section 5.
     summarize(gltf, bin) -> dict          node names, triangles, world bounds, materials, images (embedded or not)
     check(glb, sidecar) -> [problems]     what the renderer relies on, each with a reason
 
-Restricted legacy assets (Roblox-origin avatars, assets/avatars*, rbx/) are never exportable: only the ids in ASSETS are.
+Which assets exist: renderers/threejs/assets/registry.json plus every Style 02 R6 record (load_registry). Restricted legacy
+assets (Roblox-origin avatars, assets/avatars*, rbx/) are never exportable: only the ids in ASSETS are.
 """
 import hashlib
 import json
@@ -26,17 +27,32 @@ SCHEMA = "oddtown.asset/1"
 CACHE_DIR = "renderers/threejs/assets/cache"
 PARTS = ("Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg")
 
-_S02 = ["blender/style02_cast.py", "blender/style02_import.py", "blender/style02_hair.py", "blender/style02_wardrobe.py",
-        "blender/style02_materials.py", "blender/style02_textures.py", "assets/style02/outfits/", "assets/style02/wardrobe/"]
-ASSETS = {
-    "character:s02:kai": dict(kind="character", cast_id="kai", sources=_S02 + ["assets/style02/cast/kai.json"]),
-    "character:s02:nora": dict(kind="character", cast_id="nora", sources=_S02 + ["assets/style02/cast/nora.json"]),
-    "set:classroom": dict(kind="set", set="classroom", sources=[
-        "bounce/render/sets.py", "bounce/render/sets_school.py", "bounce/render/setlib/classroom.py",
-        "bounce/render/lighting_presets.py", "blender/school_props.py", "blender/classroom_graphics.py",
-        "assets/textures/", "assets/style02/posters/", "blender/style02_materials.py"]),
-    "prop:pizza_box": dict(kind="prop", prop="pizza_box", sources=["bounce/render/proplib.py", "bounce/core/propinfo.py"]),
-}
+REGISTRY = "renderers/threejs/assets/registry.json"
+CHARACTER_RIGS = ("R6-6joint",)
+
+
+def load_registry(root=ROOT):
+    """-> {asset id: spec}. Characters: every Style 02 record with a supported rig (assets/style02/cast/*.json); sets and
+    props: the registry file. The registry names files only; which assets may be published is the commercial gate's."""
+    root = Path(root)
+    reg = json.loads((root / REGISTRY).read_text(encoding="utf-8"))
+    out = {}
+    for rec_path in sorted((root / "assets" / "style02" / "cast").glob("*.json")):
+        try:
+            rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if (rec.get("body") or {}).get("rig") in CHARACTER_RIGS and rec.get("id") == rec_path.stem:
+            out["character:s02:" + rec_path.stem] = dict(kind="character", cast_id=rec_path.stem, sources=list(
+                reg["character_sources"]) + ["assets/style02/cast/%s.json" % rec_path.stem])
+    for name, spec in sorted(reg.get("sets", {}).items()):
+        out["set:" + name] = dict(kind="set", set=name, sources=list(spec["sources"]))
+    for name, spec in sorted(reg.get("props", {}).items()):
+        out["prop:" + name] = dict(kind="prop", prop=name, sources=list(spec["sources"]))
+    return out, list(reg.get("default_export", []))
+
+
+ASSETS, DEFAULT_EXPORT = load_registry()
 ALWAYS = ["tools/export_glb.py", "bounce/core/glb_assets.py"]
 _NAME = re.compile(r"[^A-Za-z0-9_-]+")
 
@@ -228,16 +244,6 @@ def find_cached(asset_id, blender, params=None, root=ROOT):
     if g.is_file() and s.is_file():
         return glb, json.loads(s.read_text(encoding="utf-8"))
     return None
-
-
-def latest(asset_id, root=ROOT):
-    """The newest sidecar for an asset in the cache (the renderer's view; the key is checked separately)."""
-    found = sorted((Path(root) / CACHE_DIR).glob(node_name(asset_id.replace(":", "-")) + "-*.asset.json"),
-                   key=lambda p: p.stat().st_mtime)
-    if not found:
-        return None
-    side = json.loads(found[-1].read_text(encoding="utf-8"))
-    return Path(found[-1]).as_posix()[:-len(".asset.json")] + ".glb", side
 
 
 def provenance_ids(asset_id, root=ROOT):
