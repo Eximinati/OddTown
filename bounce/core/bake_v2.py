@@ -211,7 +211,10 @@ def from_v1(data, root=ROOT, clip=None, segment=None, first_frame=None):
         ch = dict(asset=avatar, style=styles.style_of(avatar), rig=rig or "legacy-r6")
         if rec is not None:
             ch["record"] = portable_ref(styles.record_path(avatar, root), root)
-            ch["asset_ref"] = asset("character", avatar, ch["record"])
+            outfit = (data.get("wardrobe") or {}).get(name)
+            if outfit:                                  # Phase 3B: one GLB per outfit variant ("s02:elio@date")
+                ch["outfit"] = outfit
+            ch["asset_ref"] = asset("character", avatar + ("@" + outfit if outfit else ""), ch["record"])
             import provenance                               # the manifest ids the character loader really builds
             assets[ch["asset_ref"]]["provenance"] = sorted(provenance.record_ids(rec))
         else:

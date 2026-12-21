@@ -28,7 +28,9 @@ CACHE_DIR = "renderers/threejs/assets/cache"
 PARTS = ("Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg")
 
 REGISTRY = "renderers/threejs/assets/registry.json"
-CHARACTER_RIGS = ("R6-6joint",)
+CHARACTER_RIGS = ("R6-6joint", "R6-10joint")
+JOINTED = ("Left Elbow", "Right Elbow", "Left Knee", "Right Knee")      # R6-10joint: lower arm and leg segments
+JOINTED_SOURCES = ["blender/style02_outfit_kit.py", "blender/style02_hair_romance.py", "bounce/core/face_lead.py"]
 
 
 def load_registry(root=ROOT):
@@ -42,9 +44,17 @@ def load_registry(root=ROOT):
             rec = json.loads(rec_path.read_text(encoding="utf-8"))
         except ValueError:
             continue
-        if (rec.get("body") or {}).get("rig") in CHARACTER_RIGS and rec.get("id") == rec_path.stem:
-            out["character:s02:" + rec_path.stem] = dict(kind="character", cast_id=rec_path.stem, sources=list(
-                reg["character_sources"]) + ["assets/style02/cast/%s.json" % rec_path.stem])
+        rig = (rec.get("body") or {}).get("rig")
+        if rig in CHARACTER_RIGS and rec.get("id") == rec_path.stem:
+            base = list(reg["character_sources"]) + ["assets/style02/cast/%s.json" % rec_path.stem]
+            if rig == "R6-10joint":                  # Phase 3B leads: their own builders join the key (others unchanged)
+                base += JOINTED_SOURCES
+            out["character:s02:" + rec_path.stem] = dict(kind="character", cast_id=rec_path.stem, rig=rig,
+                                                        sources=base)
+            for variant, oid in sorted((rec.get("outfits") or {}).items()):   # one GLB per outfit variant
+                out["character:s02:%s@%s" % (rec_path.stem, variant)] = dict(
+                    kind="character", cast_id=rec_path.stem, rig=rig, outfit=variant,
+                    sources=base + ["assets/style02/outfit_configs/%s.json" % oid])
     for name, spec in sorted(reg.get("sets", {}).items()):
         out["set:" + name] = dict(kind="set", set=name, sources=list(spec["sources"]))
     for name, spec in sorted(reg.get("props", {}).items()):
@@ -70,9 +80,12 @@ def part_node(part, prefix):
     return "%s_%s" % (prefix, part.replace(" ", "_"))
 
 
-def required_nodes(kind):
+def required_nodes(kind, rig=None):
     if kind == "character":
-        return ["root"] + [part_node(p, "joint") for p in PARTS] + [part_node(p, "part") for p in PARTS]
+        nodes = ["root"] + [part_node(p, "joint") for p in PARTS] + [part_node(p, "part") for p in PARTS]
+        if rig == "R6-10joint":
+            nodes += [part_node(p, "joint") for p in JOINTED]
+        return nodes
     return []
 
 
@@ -204,7 +217,7 @@ def check(glb_path, sidecar):
         P.append("the GLB's sha256 does not match its sidecar: export it again")
     kind = ASSETS[sidecar["id"]]["kind"]
     names = s["nodes"]
-    for n in required_nodes(kind):
+    for n in required_nodes(kind, ASSETS[sidecar["id"]].get("rig")):
         if n not in names:
             P.append("node %s is missing (docs/BAKE_V2.md section 5)" % n)
     dup = sorted({n for n in names if names.count(n) > 1})

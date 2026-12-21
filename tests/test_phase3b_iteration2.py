@@ -135,6 +135,35 @@ class Environments(unittest.TestCase):
             self.assertTrue((ROOT / "bounce/render/setlib" / (name + ".py")).is_file())
 
 
+class ThreeJs(unittest.TestCase):
+    def test_jointed_leads_export_per_outfit_with_elbow_and_knee_nodes(self):
+        import glb_assets as G
+        for cid in ("elio", "iris"):
+            for v in ("casual", "date", "fantasy"):
+                spec = G.ASSETS["character:s02:%s@%s" % (cid, v)]
+                self.assertEqual(spec["outfit"], v)
+                self.assertTrue(any(s.endswith("outfit-s02-%s-%s.json" % (cid, v)) for s in spec["sources"]))
+        nodes = G.required_nodes("character", "R6-10joint")
+        for n in ("joint_Left_Elbow", "joint_Right_Elbow", "joint_Left_Knee", "joint_Right_Knee"):
+            self.assertIn(n, nodes)
+        self.assertNotIn("joint_Left_Elbow", G.required_nodes("character"))     # Kai and Nora unchanged
+
+    def test_kai_and_nora_keys_do_not_move(self):
+        import glb_assets as G
+        self.assertNotIn("blender/style02_outfit_kit.py", G.ASSETS["character:s02:kai"]["sources"])
+
+    def test_the_duo_bake_needs_nothing_three_js_lacks(self):
+        import bake_v2
+        import threejs_scene
+        _, data = Showcase().bake(SCENE="duo")
+        v2 = bake_v2.from_v1(data)
+        self.assertEqual(sorted(c["asset_ref"] for c in v2["characters"].values()),
+                         ["character:s02:elio@date", "character:s02:iris@date"])
+        self.assertEqual(threejs_scene.missing_features(v2), [])
+        fr = bake_v2.threejs_frame(v2, 60)
+        self.assertIn("joint_Left_Elbow", fr["actors"]["elio"]["joints"])
+
+
 class Colab(unittest.TestCase):
     def test_notebook_parses_and_never_approves(self):
         import ast

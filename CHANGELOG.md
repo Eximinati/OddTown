@@ -12,6 +12,23 @@
   (`tests/test_phase3b_gate.py`, `tests/test_phase3a_final.py`); the real records are only checked to carry the owner's
   words whenever they say approved.
 
+### Original leads and their world
+- Elio Marren (25) and Iris Calder (24), adults, original designs on the new R6-10joint body: elbows and knees resolved
+  in Python and baked (`core/anim.py`), so Blender and Three.js draw the same bends. Status stays
+  `production-candidate-unapproved`; the commercial registry (`assets/manifest.json`) is unchanged until the owner approves.
+- Design iteration 2 (owner's 15-point brief): layered hair, phone-sized faces (`core/face_lead.py`), six outfits with
+  their own geometry (`blender/style02_outfit_kit.py` + `assets/style02/outfit_configs/`): coat tails and skirts built per
+  thigh so they move with the legs; cloaks, shoulder guard, bracers, lantern, corset, pendants, stitching, embroidery.
+- Physical interactions with contact constraints (`core/contact.py`, `moves/interact.py`), 12 feelings
+  (`moves/emote.py`), an alive layer (`moves/alive.py`), SNAPPY / CINEMATIC / FANTASY profiles (`moves/profiles.py`),
+  eye contact (`moves/gaze.py`).
+- Environments: `rowan_lane`, `rowan_home`, `petal_square`, `lanternfall` (`blender/town_kit.py`), day, sunset and night.
+- Romance genre module (`core/romance.py`): story templates, retention checks, genre pacing, shot grammar, light and
+  atmosphere (new `motes` mode `fall`), music cues; contact foley in `tools/foley.py`.
+- Three.js: R6-10joint characters export per outfit with elbow and knee nodes; the new sets are in the registry.
+- Renders now run on the owner's Google Colab (`tools/colab/oddtown_phase3b_colab.ipynb`), with a Cycles-on-GPU fallback
+  (`blender/cycles_gpu.py`, `ODDTOWN_ENGINE=gpu`) when EEVEE cannot start headless.
+
 ## Phase 3A — Three.js production readiness (unreleased, draft PR)
 
 - Render profiles `fast`, `balanced` (default), `high`, plus `preview` = Phase 2's exact picture (the regression baseline);

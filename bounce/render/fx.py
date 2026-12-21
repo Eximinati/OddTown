@@ -223,7 +223,8 @@ def _key_ring(ring, f, strength):
 
 def motes(e, fps):
     """Energy particles (small emissive diamonds). mode rise: drift up around a spot (levitation, aura); burst: fly out
-    and fall back; inflow: gather toward the spot (a thing is about to appear)."""
+    and fall back; inflow: gather toward the spot (a thing is about to appear); fall: drift down and sideways
+    (petals, snow; Phase 3B romance atmosphere, core/romance.py LIGHT)."""
     s = _sets()
     rng = _rng(e)
     f0, n = _timeline(e, fps, 1.2)
@@ -251,6 +252,9 @@ def motes(e, fps):
             p0, p1, grav = center, center + d, 0.9
         elif mode == "inflow":
             p0, p1, grav = center + off * 2.2 + Vector((0, 0, 0.6)), center, 0.0
+        elif mode == "fall":                           # petals or snow drifting down with a sideways sway
+            p0 = center + off + Vector((0, 0, rng.uniform(2.4, 4.0)))
+            p1, grav = p0 + Vector((rng.uniform(-1.2, 1.2), rng.uniform(-0.6, 0.6), -rng.uniform(3.0, 4.5))), 0.0
         else:
             p0, p1, grav = center + off, center + off + Vector((rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3),
                                                                 rng.uniform(1.4, 2.8))), 0.0

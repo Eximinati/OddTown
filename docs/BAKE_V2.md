@@ -79,6 +79,11 @@ Built once and cached, never per episode. Exporter: Blender's built-in glTF expo
   `part_*` (-+0.5, 0, -0.5); `joint_Left_Leg` / `joint_Right_Leg` (-+0.5, 0, -1) -> `part_*` (0, 0, -1). Joint nodes have identity
   rest rotation, so a frame's quaternion is set directly. Names use `_` because three.js's GLTFLoader rewrites spaces.
   `jointed-10` rigs (12 records) also need elbows, knees and the foot-lift solve now done in `blender/jointed_rig.py`: not in v2 yet.
+  **R6-10joint** (Phase 3B leads): the same tree plus `joint_Left_Elbow` / `joint_Right_Elbow` under `part_*_Arm` and
+  `joint_Left_Knee` / `joint_Right_Knee` under `part_*_Leg`, each at its part's origin (the box centre) with identity rest
+  rotation; the lower sleeve, hand, lower trouser and shoe meshes hang under them. Bends are baked (`core/anim.py
+  resolve_bends`), so the frame's Elbow/Knee quaternions are applied as they are. The optional bake key `wardrobe`
+  ({actor: outfit variant}) selects the GLB `character:s02:<id>@<variant>`.
 - **Outfits, hair, accessories:** children of their part node, named `acc_<asset_id>` / `hair_<asset_id>`; one GLB per outfit variant.
   Materials: metallic-roughness only; any procedural Blender node setup is baked to an image first (not verified for Style 02 yet).
 - **Face:** (Phase 2: exported this way by `tools/export_glb.py`; the skin colour is in the material extras and the sidecar) the head mesh keeps Blender's UVs and has a material named `face`; its base-colour texture is swapped per frame from
