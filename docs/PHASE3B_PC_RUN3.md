@@ -13,7 +13,7 @@ freeze, and report it; don't work around it. No 1080p clips (the only 1080x1350 
 ```powershell
 git fetch eximinati phase3b-romance-universe
 git checkout --detach eximinati/phase3b-romance-universe
-git log -1 --oneline                                   # the commit the coordinator names (it adds tools\p3b_pc_run.py)
+git log -1 --oneline                                   # fa3e581 or a later commit of this branch
 python -m unittest tests.test_phase3b_iteration2 tests.test_phase3b_romance
 python tools\p3b_pc_run.py list                        # 16 jobs, all "-"
 ```
