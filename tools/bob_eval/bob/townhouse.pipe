@@ -1,0 +1,80 @@
+# OddTown Bob evaluation, asset 1: a modular fantasy townhouse (original design).
+# Metres, Z up, front faces +y, base centred on the origin at z=0. Three 2 m bays across a 6 m front.
+# Stone ground floor with arched door and windows, a jettied timber-framed upper floor, a steep slate
+# gable with a front dormer, a chimney, shutters, window boxes and a door lantern.
+w = 6.0
+d = 5.0
+bays = 3
+_xs = [-w / 2 + w / bays * (i + 0.5) for i in range(bays)]
+
+plinth = box(w + 0.4, d + 0.4, 0.4, z0=0) | bevel(top_rim, 0.06, segs=2) | mat("plinth", color="#6f6670", roughness=0.9)
+
+# ground floor: arched door in the middle bay, arched windows in the side bays, all recessed 0.2 m
+_arch = box(1.1, 1.0, 1.5, z0=0.5) | add(cyl(0.55, 1.0, axis=y, segs=24, at=(0, 0, 2.0)))
+_door_hole = box(1.2, 1.0, 1.9, z0=0.4) | add(cyl(0.6, 1.0, axis=y, segs=24, at=(0, 0, 2.3)))
+stone = box(w, d, 3.0, z0=0.4)
+  | cut(_door_hole, at=(_xs[1], d / 2, 0))
+  | cut(_arch, at=[(_xs[0], d / 2, 0), (_xs[2], d / 2, 0)])
+  | mat("stone", color="#cdbeb4", roughness=0.85)
+# quoins: alternating corner blocks
+_q = box(0.5, 0.5, 0.36) | bevel(all, 0.03)
+quoins = add([_q | move(sx * (w / 2 - 0.2) + (0.08 if k % 2 else 0) * sx, sy * (d / 2 - 0.2), 0.62 + k * 0.4) for k in range(7) for sx in (-1, 1) for sy in (-1, 1)])
+  | mat("quoin", color="#e1d6cc", roughness=0.8)
+
+# the jetty and the upper floor
+jetty = box(w + 0.5, d + 0.5, 0.3, z0=3.4) | bevel(horizontal, 0.05) | mat("timber", color="#5a3b2a", roughness=0.7)
+_win = box(0.9, 1.0, 1.2, at=(0, 0, 4.9))
+plaster = box(w + 0.4, d + 0.4, 2.9, z0=3.7)
+  | cut(_win, at=[(x, (d + 0.4) / 2, 0) for x in _xs])
+  | mat("plaster", color="#f1e6d0", roughness=0.95)
+# timber framing on the front and the two sides, as one part without booleans
+_fy = (d + 0.4) / 2 + 0.04
+_posts = [box(0.18, 0.1, 2.9, at=(x, _fy, 5.15)) for x in [-w / 2 - 0.11, w / 2 + 0.11] + [x + s * 0.62 for x in _xs for s in (-1, 1)]]
+_rails = [box(w + 0.4, 0.1, 0.16, at=(0, _fy, z)) for z in (3.78, 4.22, 5.58, 6.52)]
+_braces = [box(0.12, 0.1, 1.1, at=(x, _fy, 6.0), rot=(0, a, 0)) for x, a in zip([-2.55, -1.45, 1.45, 2.55], [38, -38, 38, -38])]
+_side = [box(0.1, d + 0.4, 0.16, at=(s * ((w + 0.4) / 2 + 0.04), 0, z)) for s in (-1, 1) for z in (3.78, 5.58, 6.52)]
+_side2 = [box(0.1, 0.18, 2.9, at=(s * ((w + 0.4) / 2 + 0.04), y, 5.15)) for s in (-1, 1) for y in (-1.6, 0, 1.6)]
+_side3 = [box(0.1, 0.12, 1.9, at=(s * ((w + 0.4) / 2 + 0.04), y, 4.7), rot=(a, 0, 0)) for s in (-1, 1) for y, a in ((-0.8, 40), (0.8, -40))]
+framing = join(_posts + _rails + _braces + _side + _side2 + _side3) | mat("timber", color="#5a3b2a", roughness=0.7)
+
+# roof: a steep gable along x with eaves, a ridge beam and a front dormer
+_rh = 3.4
+roof = extrude2d([(-(d + 1.4) / 2, 0), ((d + 1.4) / 2, 0), (0, _rh)], -(w + 1.0) / 2, (w + 1.0) / 2)
+  | rot(90, 0, 90) | move(0, 0, 6.6)
+  | cut(extrude2d([(-(d + 0.6) / 2, -0.01), ((d + 0.6) / 2, -0.01), (0, _rh - 0.45)], -(w + 1.2) / 2, (w + 1.2) / 2) | rot(90, 0, 90) | move(0, 0, 6.6))
+  | add(box(1.6, 1.6, 1.5, at=(0, 1.9, 7.6)))
+  | add(extrude2d([(-1.0, 0), (1.0, 0), (0, 0.9)], -1.0, 1.0) | rot(90, 0, 0) | move(0, 1.9, 8.35))
+  | cut(box(0.8, 1.0, 0.9, at=(0, 2.7, 7.75)))
+  | mat("slate", color="#4b5a7a", roughness=0.6)
+ridge = box(w + 1.2, 0.22, 0.22, at=(0, 0, 6.6 + _rh - 0.05)) | rot(0, 0, 0) | mat("timber", color="#5a3b2a", roughness=0.7)
+chimney = box(0.8, 0.8, 3.2, z0=8.0, at=(-1.7, -0.9, 0)) | add(box(1.0, 1.0, 0.25, z0=11.2, at=(-1.7, -0.9, 0)))
+  | add(cyl(0.15, 0.5, segs=12, z0=11.4, at=[(-1.85, -0.9, 0), (-1.55, -0.9, 0)]))
+  | mat("brick", color="#8c4a3c", roughness=0.85)
+
+# door, frames, glass, shutters, window boxes, flowers and a lantern
+door = box(1.1, 0.12, 1.8, z0=0.4, at=(_xs[1], d / 2 - 0.16, 0)) | add(cyl(0.55, 0.12, axis=y, segs=24, at=(_xs[1], d / 2 - 0.16, 2.2)))
+  | mat("door", color="#7e2438", roughness=0.55)
+knocker = torus(0.09, 0.015, segs=24, rings=8, rot=(90, 0, 0), at=(_xs[1], d / 2 - 0.07, 1.55)) | mat("brass", roughness=0.3)
+_frame = box(1.0, 0.08, 1.3) | cut(box(0.8, 0.2, 1.1)) | add(box(0.06, 0.08, 1.1)) | add(box(0.8, 0.08, 0.06))
+frames = add([_frame | move(x, (d + 0.4) / 2 - 0.12, 4.9) for x in _xs] + [_frame | move(_xs[1], 2.42, 7.75) | scale(1, 1, 1)])
+  | mat("trim", color="#3c2a22", roughness=0.6)
+_panes = [box(0.82, 0.04, 1.12, at=(x, (d + 0.4) / 2 - 0.16, 4.9)) for x in _xs] + [box(0.82, 0.04, 0.82, at=(0, 2.4, 7.75))]
+glass = add(_panes + [box(0.9, 0.04, 1.4, at=(x, d / 2 - 0.16, 1.2)) for x in (_xs[0], _xs[2])])
+  | mat("window", color="#ffcf7a", emissive="#ffb84a", emission=2.5, roughness=0.2)
+_shutter = box(0.45, 0.06, 1.2) | cut(box(0.3, 0.2, 0.06, at=[(0, 0, z) for z in (-0.35, 0, 0.35)]))
+shutters = add([_shutter | move(x + s * 0.72, (d + 0.4) / 2 + 0.05, 4.9) for x in _xs for s in (-1, 1)])
+  | mat("shutter", color="#3f6b5a", roughness=0.7)
+_planter = box(1.0, 0.35, 0.28) | bevel(vertical, 0.03)
+planters = add([_planter | move(x, (d + 0.4) / 2 + 0.18, 4.15) for x in _xs]) | mat("planter", color="#6b4532", roughness=0.8)
+_bloom = [icosphere(0.09 + 0.03 * rand(i, seed=2), 1, at=(-0.42 + 0.84 * rand(i, seed=5), 0.06 * (rand(i, seed=7) - 0.5), 0.36 + 0.08 * rand(i, seed=3))) for i in range(10)]
+flowers = join([b | move(x, (d + 0.4) / 2 + 0.18, 4.0) for x in _xs for b in _bloom]) | mat("bloom", color="#b596e6", roughness=0.7)
+leaves = join([icosphere(0.12, 1) | scale(1, 1, 0.6) | move(x - 0.35 + 0.35 * k, (d + 0.4) / 2 + 0.2, 4.36) for x in _xs for k in range(3)]) | mat("leaf", color="#6f9a62", roughness=0.8)
+lantern = cyl(0.03, 0.4, axis=y, segs=8, at=(_xs[1] + 1.0, d / 2 + 0.2, 2.8)) | add(polygon(6, 0.14, 0.32, at=(_xs[1] + 1.0, d / 2 + 0.38, 2.55)))
+  | add(cone(0.18, 0.02, 0.18, segs=6, z0=2.71, at=(_xs[1] + 1.0, d / 2 + 0.38, 0)))
+  | mat("iron", color="#2e2a34", metallic=1, roughness=0.5)
+lantern_glow = polygon(6, 0.11, 0.26, at=(_xs[1] + 1.0, d / 2 + 0.38, 2.55)) | mat("flame", color="#ffd07a", emissive="#ffd07a", emission=4)
+
+group("townhouse", ["plinth", "stone", "quoins", "jetty", "plaster", "framing", "roof", "ridge", "chimney", "door", "knocker", "frames", "glass", "shutters", "planters", "flowers", "leaves", "lantern", "lantern_glow"], pivot=(0, 0, 0))
+world(physical=2, sun=(0.5, 1, 0.6))
+camera((12, 19, 6.5), (0, 0, 5.2), fov=42)
+render(size=(540, 960), spp=32)
