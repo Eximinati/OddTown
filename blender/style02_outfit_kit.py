@@ -1,5 +1,5 @@
 """Data-driven Style 02 outfits (Phase 3B): one JSON configuration per outfit, built from the wardrobe's own garment
-primitives, so a new look is a file in assets/style02/outfits/<id>.json instead of a hand-written builder.
+primitives, so a new look is a file in assets/style02/outfit_configs/<id>.json instead of a hand-written builder.
 
 Same contract as style02_wardrobe.build: {part: [primary, extras...]} in R6 part-local coordinates (origin = the part
 box centre, +Y forward, +Z up). Torso box x -1..1, y -0.5..0.5, z -1..1; each limb box x -0.5..0.5, z -1..1.
@@ -15,7 +15,7 @@ Schema (every key optional unless marked):
     capelet: {color*, trim, hood bool, length}
     brooch: {color*, z, x}                pocket_square: {color*}
     sleeves: {color*, family, cuff, rolled bool, puff bool, width}
-    legs: {color*, family, hem, kind "trousers"|"leggings"}
+    legs: {color*, family, hem, kind "trousers"|"leggings"|"bare" (the skin shows, for dresses)}
     shoes: {kind* "boot"|"sneaker"|"dress"|"flat", upper*, trim, accent, sole}
 """
 import json
@@ -27,7 +27,7 @@ import bpy
 import style02_wardrobe as W
 from style02_materials import ROOT, token_mat
 
-OUTFIT_DIR = Path(ROOT) / "assets" / "style02" / "outfits"
+OUTFIT_DIR = Path(ROOT) / "assets" / "style02" / "outfit_configs"
 
 
 def config_path(outfit_id):
@@ -239,19 +239,28 @@ def _extras(g, cfg, hem):
             x = s * (.31 + i * .045)
             g.tube("fringe", [(x, .64, -.20), (x, .64, -.30)], .012, fringe, smooth=False)
     cape = cfg.get("capelet")
-    if cape:
+    if cape:                                        # a shoulder mantle: open at the front, inside the torso's width
         cloth = fabric("capelet", "cotton", cape["color"])
         trim = fabric("capelet trim", "cotton", cape.get("trim", shade(cape["color"], 1.25)))
-        low = float(cape.get("length", -0.10))
-        g.ring_band("capelet", [(low, 1.10, -.62, .64, .30), (.40, 1.06, -.60, .62, .28), (.85, .80, -.56, .60, .25),
-                                (1.04, .58, -.50, .54, .20)], cloth)
-        g.tube("capelet hem trim", [(x * 1.10, y, low + .01) for x, y in ((-1, .30), (-.7, .62), (0, .66), (.7, .62),
-                                                                          (1, .30))], .02, trim, wide=1.5)
+        low = float(cape.get("length", 0.10))
+        g.ring_band("mantle yoke", [(.80, 1.02, -.56, .58, .24), (.92, .96, -.55, .57, .24), (1.04, .70, -.50, .54, .20),
+                                    (1.10, .56, -.46, .50, .16)], cloth)
+        g.plate("mantle back", [(-1.05, -.60, .86), (-1.07, -.62, low + .06), (-.6, -.64, low - .04), (.6, -.64, low - .04),
+                                (1.07, -.62, low + .06), (1.05, -.60, .86)], .03, cloth, .015)
+        g.tube("mantle back trim", [(-1.06, -.64, low + .06), (-.6, -.665, low - .03), (.6, -.665, low - .03),
+                                    (1.06, -.64, low + .06)], .02, trim, wide=1.5)
+        for s in (-1, 1):
+            front = [(s * .34, .60, .90), (s * 1.05, .58, .86), (s * 1.07, .60, low + .06), (s * .80, .62, low - .02),
+                     (s * .44, .62, low + .10)]
+            g.plate("mantle front", front, .03, cloth, .015)
+            g.tube("mantle front trim", [front[0], front[4], front[3], front[2]], .02, trim, wide=1.4)
+            g.box("mantle side", (s * 1.03, 0.0, (low + .86) / 2), (.06, 1.2, .86 - low), cloth, .02)
         if cape.get("hood"):
-            g.loft("folded hood", [(.55, .62, -.72, -.40, .14), (.80, .66, -.74, -.36, .16), (1.0, .56, -.66, -.30, .14),
-                                   (1.10, .40, -.56, -.30, .10)], cloth)
+            g.loft("folded hood", [(.55, .62, -.74, -.42, .14), (.80, .66, -.76, -.38, .16), (1.0, .56, -.68, -.32, .14),
+                                   (1.10, .40, -.58, -.32, .10)], cloth)
         clasp = flat("Clasp " + cape.get("clasp", "#C9A35B"), "brushed_metal", cape.get("clasp", "#C9A35B"))
-        g.tube("capelet clasp", [(-.10, .64, .90), (0, .66, .86), (.10, .64, .90)], .03, clasp)
+        g.tube("mantle cord", [(-.34, .62, .90), (0, .64, .80), (.34, .62, .90)], .015, trim)
+        g.box("mantle clasp", (0, .655, .80), (.12, .05, .12), clasp, .025)
     br = cfg.get("brooch")
     if br:
         gem = flat("Brooch " + br["color"], "ceramic", br["color"])
@@ -301,12 +310,12 @@ def build_sleeve(g, cfg, side, skin):
                     (-.598, xs(.410, .412), -.417, .427, .082), (-.55, xs(.385, .39), -.398, .402, .08)], skin)
 
 
-def build_leg(g, cfg, side):
+def build_leg(g, cfg, side, skin=None):
     lg = cfg["legs"]
     family = lg.get("family", "cotton")
-    mat = fabric("legs", family, lg["color"])
+    mat = skin if lg.get("kind") == "bare" and skin is not None else fabric("legs", family, lg["color"])
     x = lambda w: W._leg_x(w, side)
-    slim = lg.get("kind") == "leggings"
+    slim = lg.get("kind") in ("leggings", "bare")
     bottom = -.60 if not slim else -.70
     ankle, knee, hip = (.44, .46, .49) if slim else (.47, .50, .507)
     rows = [(bottom, x(ankle - .026), -.371, .382, .065), (bottom + .052, x(ankle), -.411, .422, .069),
@@ -338,6 +347,6 @@ def build(cfg, skin_hex, collection, name):
         build_sleeve(g, cfg, side, skin)
         parts["%s Arm" % label] = g.objects
         g = W.Garment(collection, "%s %s Leg" % (name, label))
-        build_leg(g, cfg, side)
+        build_leg(g, cfg, side, skin)
         parts["%s Leg" % label] = g.objects
     return parts

@@ -1,8 +1,8 @@
 """Phase 3B hair for the two original romance leads (Style 02, head-local studs, +Y forward, z up; head top ~0.63).
 
     hair-s02-elio-quiff   short tapered sides, a tall swept-back quiff and one loose forelock over the brow
-    hair-s02-iris-braid   long soft waves to the shoulder blades, a side braid over the left shoulder and a coral
-                          flower pin (built as a second object, like the long-layered barrette)
+    hair-s02-iris-braid   long soft waves to the shoulder blades, a side braid over the left shoulder and a cream
+                          flower pin with a coral centre (built as a second object, like the long-layered barrette)
 Original designs; built with style02_hair's own lock and cap primitives.
 """
 import math
@@ -27,18 +27,18 @@ def _elio(head, color):
 
     hair = H._HairMesh(head, color, line, lambda a, z: .032 + grain(a, z)[0], grain)
     hair.cap()
-    # The quiff: broad locks rise from the front hairline, crest above the head and sweep back to the crown.
-    for i, x in enumerate((-.36, -.22, -.08, .06, .20, .34)):
-        lean = .04 * (i - 2.5)
-        hair.lock([(x, .40, .52, .03, .02), (x * 1.04, .52, .67, .10, .07), (x + lean, .42, .83, .13, .10),
-                   (x * .92 + lean, .16, .88, .13, .09), (x * .82, -.12, .80, .09, .06),
-                   (x * .70, -.32, .68, .004, .005)],
-                  wrap=.45, grooves=4, sides=28, tint=.95 + .03 * (i % 3))
-    # Swept sides lie back over the temples, above the short taper.
+    # The quiff: four broad locks rise from the front hairline, crest above the head and sweep back to the crown.
+    for i, x in enumerate((-.30, -.10, .10, .30)):
+        lean = .03 * (i - 1.5)
+        hair.lock([(x, .40, .52, .04, .02), (x * 1.04, .52, .67, .15, .07), (x + lean, .42, .82, .18, .09),
+                   (x * .92 + lean, .16, .86, .17, .08), (x * .82, -.12, .78, .12, .05),
+                   (x * .70, -.34, .66, .004, .005)],
+                  wrap=.5, grooves=5, sides=32, tint=.95 + .03 * (i % 2))
+    # Swept sides lie flat back over the temples, above the short taper.
     for s in (-1, 1):
-        hair.lock([(s * .42, .38, .50, .03, .015), (s * .55, .22, .60, .09, .045), (s * .60, -.05, .62, .10, .05),
-                   (s * .52, -.30, .62, .07, .035), (s * .40, -.44, .58, .004, .005)],
-                  outward=(s, 0, .4), wrap=.35, grooves=3, sides=22, tint=.97)
+        hair.lock([(s * .44, .36, .50, .03, .01), (s * .58, .20, .58, .10, .025), (s * .62, -.05, .58, .11, .03),
+                   (s * .56, -.30, .56, .07, .02), (s * .46, -.44, .52, .004, .004)],
+                  outward=(s, 0, .3), wrap=.25, grooves=3, sides=22, tint=.97)
     # One loose forelock falls over the brow (his signature), curling at the tip.
     hair.lock([(.06, .52, .70, .02, .01), (.15, .63, .67, .06, .04), (.23, .69, .54, .055, .035),
                (.25, .68, .40, .04, .028), (.19, .66, .33, .02, .015), (.14, .655, .36, .004, .005)],
@@ -72,22 +72,22 @@ def _iris(head, color):
     return hair
 
 
-def _iris_pin(head, color="#E07A5F"):
+def _iris_pin(head, color="#F7EFE0"):
     """A five-petal flower pin above the right ear."""
     pin = H._HairMesh(head, color, None, None)
     cx, cy, cz = .60, .26, .40
     for k in range(5):
         a = k * 2 * math.pi / 5
         dy, dz = math.cos(a), math.sin(a)
-        pin.lock([(cx + .01, cy, cz, .02, .015), (cx + .03, cy + .05 * dy, cz + .05 * dz, .045, .03),
-                  (cx + .02, cy + .10 * dy, cz + .10 * dz, .004, .006)],
+        pin.lock([(cx + .01, cy, cz, .03, .02), (cx + .04, cy + .08 * dy, cz + .08 * dz, .07, .04),
+                  (cx + .03, cy + .16 * dy, cz + .16 * dz, .004, .006)],
                  outward=(1, 0, 0), grooves=1, steps=8, sides=14, tint=1.0 - .05 * (k % 2))
     return pin
 
 
-def _iris_pin_centre(head, color="#F2C14E"):
+def _iris_pin_centre(head, color="#E07A5F"):
     c = H._HairMesh(head, color, None, None)
-    c.lock([(.615, .25, .40, .02, .02), (.63, .26, .40, .035, .03), (.635, .27, .40, .004, .005)],
+    c.lock([(.62, .25, .40, .03, .03), (.65, .26, .40, .05, .04), (.66, .27, .40, .004, .005)],
            outward=(1, 0, 0), grooves=0, steps=6, sides=12)
     return c
 
@@ -98,6 +98,6 @@ STYLES = {"hair-s02-elio-quiff": _elio, "hair-s02-iris-braid": _iris}
 def extras(hair_id, head_variant, collection, name):
     """Second objects that belong to a hairstyle (pins, ties). -> [objects]"""
     if hair_id == "hair-s02-iris-braid":
-        return [_iris_pin(head_variant).object(collection, name + " flower pin", "#E07A5F", "painted_metal"),
-                _iris_pin_centre(head_variant).object(collection, name + " pin centre", "#F2C14E", "painted_metal")]
+        return [_iris_pin(head_variant).object(collection, name + " flower pin", "#F7EFE0", "painted_metal"),
+                _iris_pin_centre(head_variant).object(collection, name + " pin centre", "#E07A5F", "painted_metal")]
     return []

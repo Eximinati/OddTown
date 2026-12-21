@@ -30,11 +30,12 @@ SCHEMA, VERSION = "oddtown.bake", 2
 
 # Everything below is the v1 vocabulary. A v1 key that is not listed is refused (never silently dropped).
 V1_TOP = ("name", "fps", "set", "frames", "look", "lighting", "joint_order", "actors", "captions", "effects", "props",
-          "events", "held", "face_states")
+          "events", "held", "face_states", "wardrobe")
 V1_FRAME = ("t", "actors", "cam", "cut")
 V1_ACTOR = ("loc", "yaw", "joints", "face", "vis", "scale", "girth", "bug")
 V1_CAM = ("pos", "target", "roll", "fov", "sx", "sy")
-PASSTHROUGH = ("captions", "effects", "props", "events", "held")       # scene data both renderers read as written
+PASSTHROUGH = ("captions", "effects", "props", "events", "held")
+OPTIONAL = ("wardrobe",)      # written only when present: {actor: outfit variant} (Phase 3B), so older bakes are unchanged       # scene data both renderers read as written
 JOINTS = ("Torso", "Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg",
           "Left Elbow", "Right Elbow", "Left Knee", "Right Knee")            # elbows/knees: jointed-10 rigs only
 EULER_MODES = ("XYZ", "XZY", "YXZ", "YZX", "ZXY", "ZYX")
@@ -282,7 +283,8 @@ def from_v1(data, root=ROOT, clip=None, segment=None, first_frame=None):
     v2 = dict(schema=SCHEMA, version=VERSION, source=source, coords=COORDS, threejs=THREEJS, timing=timing,
               scene=scene, joint_order=data["joint_order"], characters=characters,
               assets=sorted(assets.values(), key=lambda e: e["id"]), textures=textures, frames=out_frames,
-              **{k: data.get(k, [] if k != "held" else {}) for k in PASSTHROUGH})
+              **{k: data.get(k, [] if k != "held" else {}) for k in PASSTHROUGH},
+              **{k: data[k] for k in OPTIONAL if k in data})
     problems = validate(v2, root)
     if problems:
         raise BakeError("the exported bake does not validate:\n  - " + "\n  - ".join(problems[:10]))
@@ -324,6 +326,7 @@ def to_v1(v2, root=ROOT):
             out[k] = v2["scene"][k]
     out.update(joint_order=v2["joint_order"], actors={n: c["asset"] for n, c in v2["characters"].items()})
     out.update({k: v2[k] for k in PASSTHROUGH})
+    out.update({k: v2[k] for k in OPTIONAL if k in v2})
     styled = [n for n, c in v2["characters"].items() if c["rig"] != "legacy-r6" and styles.parse(c["asset"])]
     face_states = {}
     for n in styled:
@@ -427,7 +430,7 @@ def _vec(v, n=3):
 
 
 V2_TOP = {"schema", "version", "source", "coords", "threejs", "timing", "scene", "joint_order", "characters", "assets",
-          "textures", "frames"} | set(PASSTHROUGH)
+          "textures", "frames"} | set(PASSTHROUGH) | set(OPTIONAL)
 
 
 def validate(v2, root=ROOT, check_files=False):
@@ -437,7 +440,7 @@ def validate(v2, root=ROOT, check_files=False):
         return ["a bake must be a JSON object"]
     if v2.get("schema") != SCHEMA or v2.get("version") != VERSION:
         return ["not an %s v%d bake (schema %r, version %r)" % (SCHEMA, VERSION, v2.get("schema"), v2.get("version"))]
-    missing = sorted(V2_TOP - set(v2))
+    missing = sorted(V2_TOP - set(OPTIONAL) - set(v2))
     if missing:
         return ["missing field(s): %s" % ", ".join(missing)]
     extra = sorted(set(v2) - V2_TOP)
@@ -720,7 +723,7 @@ def threejs_frame(v2, index):
         x, y, z = st["loc"]
         joints = {}
         for part, e in st["joints"].items():
-            if part.endswith(("Elbow", "Knee")) and v2["characters"][n]["rig"] != "jointed-10":
+            if part.endswith(("Elbow", "Knee")) and v2["characters"][n]["rig"] not in ("jointed-10", "R6-10joint"):
                 continue
             joints["joint_" + part.replace(" ", "_")] = _xyzw(to_threejs_quat(euler_quat(e, jo.get(part, "XYZ"))))
         actors[n] = dict(position=[round(c, 7) for c in to_threejs_vec((x, y, z * sc))],

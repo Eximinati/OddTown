@@ -9,34 +9,108 @@
   "role": "romantic interest",
   "style": "style_02_roblox_like",
   "status": "production-candidate-unapproved",
-  "body": {"rig": "R6-10joint", "type": "compact-graceful", "units": "studs", "scale": 0.96},
-  "head": {"asset_id": "head-s02-h1", "variant": "H1"},
-  "face": {"asset_id": "face-s02-f1", "family": "F1",
-           "traits": {"brow_weight": 0.85, "lashes": true, "eye_w": 1.0, "eye_h": 1.08, "freckles": true,
-                      "iris": "#4E8A6A"}},
-  "skin": {"material": "skin", "color": "#E6B996"},
-  "hair": {"asset_id": "hair-s02-iris-braid", "color": "#8C3F26"},
+  "body": {
+    "rig": "R6-10joint",
+    "type": "compact-graceful",
+    "units": "studs",
+    "scale": 0.96
+  },
+  "head": {
+    "asset_id": "head-s02-h1",
+    "variant": "H1"
+  },
+  "face": {
+    "asset_id": "face-s02-f1",
+    "family": "F1",
+    "traits": {
+      "brow_weight": 0.85,
+      "lashes": true,
+      "eye_w": 1.0,
+      "eye_h": 1.08,
+      "freckles": true,
+      "iris": "#4E8A6A"
+    }
+  },
+  "skin": {
+    "material": "skin",
+    "color": "#E6B996"
+  },
+  "hair": {
+    "asset_id": "hair-s02-iris-braid",
+    "color": "#6E2F1E"
+  },
   "signature": "#E07A5F",
-  "palette": ["#8FAE8B", "#E07A5F", "#F4EBDD", "#3B3A45"],
-  "outfit": {"asset_id": "outfit-s02-iris-casual", "continuity": "braid always over her left shoulder; coral flower pin above the right ear"},
-  "outfits": {"casual": "outfit-s02-iris-casual", "date": "outfit-s02-iris-date", "fantasy": "outfit-s02-iris-fantasy"},
+  "palette": [
+    "#8FAE8B",
+    "#E07A5F",
+    "#F4EBDD",
+    "#3B3A45"
+  ],
+  "outfit": {
+    "asset_id": "outfit-s02-iris-casual",
+    "continuity": "braid always over her left shoulder; cream flower pin with a coral centre above the right ear"
+  },
+  "outfits": {
+    "casual": "outfit-s02-iris-casual",
+    "date": "outfit-s02-iris-date",
+    "fantasy": "outfit-s02-iris-fantasy"
+  },
   "accessories": [],
   "personality": "Runs the town's greenhouse and talks to plants more easily than to people. Brave when it counts, flustered when it does not.",
-  "emotional_baseline": {"emotion": "happy", "intensity": 0.4},
+  "emotional_baseline": {
+    "emotion": "happy",
+    "intensity": 0.4
+  },
   "voice": "Bright, quick, warm; laughs at herself. Casting pending (Fish Audio, ElevenLabs or Google AI Flow, with the owner's usage evidence).",
   "performance": {
     "profile": "eager",
     "blink_seed": 41,
-    "blink_every_s": [2.0, 3.4],
+    "blink_every_s": [
+      2.0,
+      3.4
+    ],
     "reaction_delay_s": 0.0,
-    "lag": {"head": 0.025, "larm": 0.03, "rarm": 0.03},
-    "stance": {"torso.pitch": 2, "head.nod": -1},
-    "idle": {"bob_deg": 1.5, "period_s": 1.6, "glance_deg": 9},
-    "gestures": ["tucks the braid behind her shoulder", "hands clasped at the chest", "rises on her toes"]
+    "lag": {
+      "head": 0.025,
+      "larm": 0.03,
+      "rarm": 0.03
+    },
+    "stance": {
+      "torso.pitch": 2,
+      "head.nod": -1
+    },
+    "idle": {
+      "bob_deg": 1.5,
+      "period_s": 1.6,
+      "glance_deg": 9
+    },
+    "gestures": [
+      "tucks the braid behind her shoulder",
+      "hands clasped at the chest",
+      "rises on her toes"
+    ]
   },
-  "capabilities": ["graphic_face", "gaze", "blink", "speech", "accent", "elbows", "knees"],
-  "evidence": ["renders/phase_3b/characters"],
-  "dependencies": ["rig-s02-r6-10joint", "head-s02-h1", "face-s02-f1", "face-s02-romance-traits",
-                   "hair-s02-iris-braid", "outfit-s02-iris-casual", "outfit-s02-iris-date", "outfit-s02-iris-fantasy"],
+  "capabilities": [
+    "graphic_face",
+    "gaze",
+    "blink",
+    "speech",
+    "accent",
+    "elbows",
+    "knees"
+  ],
+  "evidence": [
+    "renders/phase_3b/characters"
+  ],
+  "dependencies": [
+    "rig-s02-r6-10joint",
+    "head-s02-h1",
+    "face-s02-f1",
+    "face-s02-romance-traits",
+    "hair-s02-iris-braid",
+    "outfit-s02-iris-casual",
+    "outfit-s02-iris-date",
+    "outfit-s02-iris-fantasy"
+  ],
   "provenance": "Original Oddtown Studio procedural geometry and textures (Phase 3B); no upstream or Roblox art."
 }

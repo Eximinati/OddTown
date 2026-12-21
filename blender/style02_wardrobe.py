@@ -661,7 +661,7 @@ def build(outfit_id, skin_hex, collection, name):
                      "outfit-s02-marcus-varsity":_marcus}.get(outfit_id)
     if torso_builder is None:
         import style02_outfit_kit
-        if style02_outfit_kit.exists(outfit_id):    # Phase 3B: outfits as data (assets/style02/outfits/<id>.json)
+        if style02_outfit_kit.exists(outfit_id):    # Phase 3B: outfits as data (assets/style02/outfit_configs/<id>.json)
             return style02_outfit_kit.build(style02_outfit_kit.load(outfit_id), skin_hex, collection, name)
         raise ValueError(f"Unknown Style 02 outfit: {outfit_id!r}")
     style = outfit_id.split("-")[2]

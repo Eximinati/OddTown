@@ -110,10 +110,10 @@ def main():
                 bpy.ops.render.render(write_still=True)
         if args.faces:
             for emo in args.faces.split(","):
-                sc, cam = studio((360, 360))
+                sc, cam = studio((400, 400))
                 rig = style02_cast.import_cast(cid, face_path=face_png(cid, emo))
                 cam.data.lens = 85
-                cam.location = (0.0, 9.0, 4.65 * scale)
+                cam.location = (0.0, 7.0, 4.72 * scale)
                 cam.rotation_euler = (math.radians(90), 0, math.radians(180))
                 rig["root"].scale = (scale,) * 3
                 sc.render.filepath = os.path.join(out, "%s_face_%s.png" % (cid, emo.replace("@", "_")))

@@ -7,7 +7,7 @@
   },
   "style_02": {
    "cleared": 5,
-   "total": 12
+   "total": 14
   },
   "style_03": {
    "cleared": 0,
@@ -55,6 +55,11 @@
    "status": "awaiting-owner-review",
    "reason": "identity record: assets/style02/cast/cole.json is not in assets/provenance_lock.json (new file: review it, then run `python bounce/core/provenance.py --lock`)"
   },
+  "s02:elio": {
+   "style": "style_02",
+   "status": "awaiting-owner-review",
+   "reason": "identity record: assets/style02/cast/elio.json is not in assets/provenance_lock.json (new file: review it, then run `python bounce/core/provenance.py --lock`)"
+  },
   "s02:finn": {
    "style": "style_02",
    "status": "awaiting-owner-review",
@@ -64,6 +69,11 @@
    "style": "style_02",
    "status": "awaiting-owner-review",
    "reason": "identity record: assets/style02/cast/grandpa.json is not in assets/provenance_lock.json (new file: review it, then run `python bounce/core/provenance.py --lock`)"
+  },
+  "s02:iris": {
+   "style": "style_02",
+   "status": "awaiting-owner-review",
+   "reason": "identity record: assets/style02/cast/iris.json is not in assets/provenance_lock.json (new file: review it, then run `python bounce/core/provenance.py --lock`)"
   },
   "s02:kai": {
    "style": "style_02",

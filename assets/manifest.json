@@ -2999,7 +2999,7 @@
       "asset_id": "outfit-s02-elio-casual",
       "category": "clothing",
       "source_url": "local:blender/style02_outfit_kit.py",
-      "local_path": "assets/style02/outfits/outfit-s02-elio-casual.json",
+      "local_path": "assets/style02/outfit_configs/outfit-s02-elio-casual.json",
       "generator": "blender/style02_outfit_kit.py",
       "dependencies": [],
       "attachment_convention": "R6 part-local, studs; data-driven outfit (blender/style02_outfit_kit.py)"
@@ -3018,7 +3018,7 @@
       "asset_id": "outfit-s02-elio-date",
       "category": "clothing",
       "source_url": "local:blender/style02_outfit_kit.py",
-      "local_path": "assets/style02/outfits/outfit-s02-elio-date.json",
+      "local_path": "assets/style02/outfit_configs/outfit-s02-elio-date.json",
       "generator": "blender/style02_outfit_kit.py",
       "dependencies": [],
       "attachment_convention": "R6 part-local, studs; data-driven outfit (blender/style02_outfit_kit.py)"
@@ -3037,7 +3037,7 @@
       "asset_id": "outfit-s02-elio-fantasy",
       "category": "clothing",
       "source_url": "local:blender/style02_outfit_kit.py",
-      "local_path": "assets/style02/outfits/outfit-s02-elio-fantasy.json",
+      "local_path": "assets/style02/outfit_configs/outfit-s02-elio-fantasy.json",
       "generator": "blender/style02_outfit_kit.py",
       "dependencies": [],
       "attachment_convention": "R6 part-local, studs; data-driven outfit (blender/style02_outfit_kit.py)"
@@ -3056,7 +3056,7 @@
       "asset_id": "outfit-s02-iris-casual",
       "category": "clothing",
       "source_url": "local:blender/style02_outfit_kit.py",
-      "local_path": "assets/style02/outfits/outfit-s02-iris-casual.json",
+      "local_path": "assets/style02/outfit_configs/outfit-s02-iris-casual.json",
       "generator": "blender/style02_outfit_kit.py",
       "dependencies": [],
       "attachment_convention": "R6 part-local, studs; data-driven outfit (blender/style02_outfit_kit.py)"
@@ -3075,7 +3075,7 @@
       "asset_id": "outfit-s02-iris-date",
       "category": "clothing",
       "source_url": "local:blender/style02_outfit_kit.py",
-      "local_path": "assets/style02/outfits/outfit-s02-iris-date.json",
+      "local_path": "assets/style02/outfit_configs/outfit-s02-iris-date.json",
       "generator": "blender/style02_outfit_kit.py",
       "dependencies": [],
       "attachment_convention": "R6 part-local, studs; data-driven outfit (blender/style02_outfit_kit.py)"
@@ -3094,7 +3094,7 @@
       "asset_id": "outfit-s02-iris-fantasy",
       "category": "clothing",
       "source_url": "local:blender/style02_outfit_kit.py",
-      "local_path": "assets/style02/outfits/outfit-s02-iris-fantasy.json",
+      "local_path": "assets/style02/outfit_configs/outfit-s02-iris-fantasy.json",
       "generator": "blender/style02_outfit_kit.py",
       "dependencies": [],
       "attachment_convention": "R6 part-local, studs; data-driven outfit (blender/style02_outfit_kit.py)"

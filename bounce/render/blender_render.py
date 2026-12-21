@@ -166,7 +166,9 @@ for name, avatar in data["actors"].items():
             _why = [w for w in (provenance.check_path(_man, p) for p in sorted({fr["actors"][name]["face"] for fr in frames})) if w]
             if _why:
                 raise RuntimeError("Commercial gate: uncleared face picture(s): " + "; ".join(_why[:3]))
-        rig = builder.import_cast(cast_id, name, face_path=frames[0]["actors"][name]["face"])
+        outfit = (data.get("wardrobe") or {}).get(name)          # Phase 3B: a named outfit variant of the record
+        rig = builder.import_cast(cast_id, name, face_path=frames[0]["actors"][name]["face"],
+                                  **({"outfit": outfit} if outfit else {}))
     else:
         if ":" in avatar:                           # a mistyped style prefix must not fall through to the legacy loader
             raise RuntimeError("unknown studio style in cast entry %r (bounce/core/styles.py)" % avatar)

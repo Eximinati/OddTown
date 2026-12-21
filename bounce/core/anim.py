@@ -125,6 +125,22 @@ def rig_of(avatar):
     return _RIGS[avatar]
 
 
+def record_scale(avatar):
+    """An identity record's body scale (a taller or smaller lead), 1.0 when it names none."""
+    key = ("scale", avatar)
+    if key not in _RIGS:
+        sc = 1.0
+        try:
+            import styles
+            if styles.parse(avatar):
+                with open(styles.record_path(avatar), encoding="utf-8") as f:
+                    sc = float((json.load(f).get("body") or {}).get("scale", 1.0))
+        except (OSError, ValueError, ImportError):
+            sc = 1.0
+        _RIGS[key] = sc
+    return _RIGS[key]
+
+
 SEGMENTED = ("R6-10joint",)        # block bodies with elbows and knees: bends resolved here and baked (Phase 3B)
 
 
@@ -157,6 +173,11 @@ class Actor:
         self.accent_keys = []   # (t, accent name or None)
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
+        self.contacts = []      # contact.Contact constraints (R6-10joint bodies): hands and feet held on targets
+        self.outfit = None      # a named outfit variant of the identity record (casual, date, fantasy, ...)
+        rs = record_scale(self.avatar)
+        if rs != 1.0:
+            self.body_scale = rs
 
     @property
     def jointed(self):
@@ -378,10 +399,12 @@ class Actor:
             y += dx * math.sin(yw) + dy * math.cos(yw)
         z = p["root.z"]
         g = max(0.0, min(1.0, p["root.ground"]))
+        if seg and g >= 0.999:
+            z = max(0.0, z)          # real knees carry the dip; a body on the floor never sinks below it
         if g > 0:
             z = z - g * lowest_point(eul, segmented=seg)
         w = dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p)
-        if ik and seg and getattr(self, "contacts", None):
+        if ik and seg and self.contacts:
             import contact
             contact.apply(self, t, w)
         return w
@@ -836,7 +859,9 @@ class Scene:
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self._baked_props(fps), events=self.events(),
-                    held={a.name: a.held for a in self.actors if getattr(a, "held", None)})
+                    held={a.name: a.held for a in self.actors if getattr(a, "held", None)},
+                    **({"wardrobe": {a.name: a.outfit for a in self.actors if getattr(a, "outfit", None)}}
+                       if any(getattr(a, "outfit", None) for a in self.actors) else {}))
 
     def _baked_props(self, fps):
         """Screen windows ("follow" / "hud") get their place from the camera, frame by frame."""
