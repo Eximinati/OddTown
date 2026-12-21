@@ -10,13 +10,16 @@ def use(scene, samples=32):
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     chosen = "NONE"
+    tried = []
     for kind in ("OPTIX", "CUDA"):
         try:
             prefs.compute_device_type = kind
             prefs.get_devices()
             cards = [d for d in prefs.devices if d.type == kind]
-        except Exception:
+            tried.append("%s: %s" % (kind, ", ".join(d.name for d in cards) or "no device"))
+        except Exception as e:                       # noqa: BLE001  (a driver or build problem: report it)
             cards = []
+            tried.append("%s: %s" % (kind, e))
         if cards:
             for d in prefs.devices:
                 d.use = d.type == kind
@@ -38,6 +41,8 @@ def use(scene, samples=32):
         except TypeError:                            # no OptiX denoiser in this build or on this card
             pass
     names = [d.name for d in prefs.devices if d.use and d.type == chosen] if chosen != "NONE" else []
+    if chosen == "NONE":
+        print("cycles_gpu: no graphics card found (%s)" % "; ".join(tried))
     print("cycles_gpu: device %s (%s: %s), %d samples, denoiser %s, persistent data" % (
         scene.cycles.device, chosen, ", ".join(names) or "processor", scene.cycles.samples, scene.cycles.denoiser))
     return chosen
