@@ -113,8 +113,10 @@ def tiny_scene(folder, profile_name, frames=3, overrides=None, bloom_test=False,
     chalk = [dict(text="PIZZA", position=[0.4, 0.5, -0.2], size=0.3, max_width=1.0, color="#fde68a",
                   letters=[min(5, i // 6) for i in range(frames)])] if busy else []
     if chalk_color:                       # the whole word from frame 1, large, for a colour check
-        chalk = [dict(text="PIZZA", position=[0.35, 0.35, 0.2], size=0.5, max_width=1.2, color=chalk_color,
+        chalk = [dict(text="PIZZA", position=[0.35, 0.35, 2.4], size=0.5, max_width=1.2, color=chalk_color,
                       letters=[5] * frames)]
+        for f in out:                     # chalk faces -Z (into a room), so look at it from -Z: camera turned to +Z
+            f["camera"].update(position=[0.35, 0.35, 1.4], quaternion=[0, 1, 0, 0])
     scene = dict(schema=threejs_scene.SCHEMA, version=5, width=size[0], height=size[1], fps=24, frame_count=frames,
                  shadow_map=profile["shadow"], render=render,
                  grade=dict(grade, bloom=grade["bloom"] if profile["bloom"] else None, enabled=bool(profile["grade"])),
@@ -175,6 +177,8 @@ class PlayerInABrowser(unittest.TestCase):
         sRGB of 0.9 x the linear colour: for #ffd36e blue about 106. Encoding to sRGB twice (Phase 2 to 3A) gave about 174."""
         import numpy as np
         from PIL import Image
+        if type(self) is not PlayerInABrowser:
+            self.skipTest("once is enough")
         rep = self.capture("preview", chalk_color="#ffd36e", size=(270, 480), count=1)
         c = np.asarray(Image.open(rep["_frames"] / "0001.png").convert("RGB")).reshape(-1, 3).astype(int)
         letters = c[(c[:, 0] >= 230) & (c[:, 1] >= 180) & (c[:, 1] <= 222) & (c[:, 2] < 200)]
