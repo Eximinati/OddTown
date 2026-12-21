@@ -148,22 +148,33 @@ def townhouse():
 
 # ------------------------------------------------------------------ asset 2: magical hourglass
 
+FINISH = "flat"      # --finish metal_glass: the hourglass with sets.mat's metallic= and glass= (materials-metal-glass)
+
+
+def _metal():
+    return dict(metallic=1.0) if FINISH == "metal_glass" else {}
+
+
+def _glass():
+    return dict(glass=1.0) if FINISH == "metal_glass" else {}
+
+
 def hourglass():
     k = proplib.Kit("hourglass")
     col = bpy.context.scene.collection
     m = proplib._m
     h = 0.46
-    brass, dark, gold = m("#C9A24A", 0.28), m("#8A6A2E", 0.35), m("#E0BB66", 0.22)
+    brass, dark, gold = m("#C9A24A", 0.28, **_metal()), m("#8A6A2E", 0.35, **_metal()), m("#E0BB66", 0.22, **_metal())
     plate = spline([(0.001, 0), (0.15, 0), (0.155, 0.012), (0.14, 0.022), (0.125, 0.03), (0.12, 0.04), (0.09, 0.045), (0.001, 0.045)], 6)
     for ob in (lathe(col, "hg_base", plate, brass, sides=64),
                lathe(col, "hg_top", [(r, h - z) for r, z in reversed(plate)], brass, sides=64)):
         ob.parent = k.root
     for z in (0.026, h - 0.026):
-        k.torus(0.13, 0.008, (0, 0, z), "#C9A24A", seg=64, ring=10, rough=0.28)
+        k.torus(0.13, 0.008, (0, 0, z), "#C9A24A", seg=64, ring=10, rough=0.28, **_metal())
     for a in (30, 150, 270):
-        k.sphere(0.016, (0.135 * math.cos(math.radians(a)), 0.135 * math.sin(math.radians(a)), 0.016), "#C9A24A", rough=0.28)
-    k.cyl(0.02, 0.03, (0, 0, h + 0.015), "#C9A24A", rough=0.28, sides=24)
-    k.sphere(0.026, (0, 0, h + 0.045), "#C9A24A", rough=0.28)
+        k.sphere(0.016, (0.135 * math.cos(math.radians(a)), 0.135 * math.sin(math.radians(a)), 0.016), "#C9A24A", rough=0.28, **_metal())
+    k.cyl(0.02, 0.03, (0, 0, h + 0.015), "#C9A24A", rough=0.28, sides=24, **_metal())
+    k.sphere(0.026, (0, 0, h + 0.045), "#C9A24A", rough=0.28, **_metal())
 
     for a in (90, 210, 330):                                                            # posts: a core and a wound strand
         px, py = 0.112 * math.cos(math.radians(a)), 0.112 * math.sin(math.radians(a))
@@ -172,7 +183,7 @@ def hourglass():
                  for t in [i * 0.25 for i in range(int(4 * math.tau / 0.25) + 1)]]
         K.tube(col, "hg_strand", helix, 0.004, dark, parent=k.root, sides=6)
         for z in (0.05, h - 0.05):
-            k.sphere(0.017, (px, py, z), "#8A6A2E", rough=0.35)
+            k.sphere(0.017, (px, py, z), "#8A6A2E", rough=0.35, **_metal())
 
     def scroll(a, z, up):
         c = lambda r, da, dz: (r * math.cos(math.radians(a + da)), r * math.sin(math.radians(a + da)), z + up * dz)  # noqa: E731
@@ -183,11 +194,11 @@ def hourglass():
             K.tube(col, "hg_scroll", scroll(a, z, up), 0.0035, gold, parent=k.root, sides=8)
         for z in (0.072, h - 0.072):
             k.torus(0.0105, 0.0028, (0.09 * math.cos(math.radians(a)), 0.09 * math.sin(math.radians(a)), z), "#E0BB66",
-                    rot=(90, 0, a + 90), seg=16, ring=6, rough=0.22)
+                    rot=(90, 0, a + 90), seg=16, ring=6, rough=0.22, **_metal())
 
     bulb = spline([(0.001, 0.045), (0.05, 0.05), (0.078, 0.09), (0.08, 0.14), (0.055, 0.19), (0.012, 0.225), (0.012, 0.235),
                    (0.055, 0.27), (0.08, 0.32), (0.078, 0.37), (0.05, 0.41), (0.001, 0.415)], 6)
-    lathe(col, "hg_glass", bulb, m("#E8F4FF", 0.05), sides=48).parent = k.root          # no transmission in our materials
+    lathe(col, "hg_glass", bulb, m("#E8F4FF", 0.05, **_glass()), sides=48).parent = k.root
     sand = m("#FFD27A", 0.8, emit=1.6)
     lathe(col, "hg_sand", [(0.001, 0.052), (0.07, 0.07), (0.06, 0.1), (0.02, 0.125), (0.001, 0.13)], sand, sides=32).parent = k.root
     lathe(col, "hg_sand_top", [(0.001, 0.24), (0.012, 0.24), (0.05, 0.275), (0.068, 0.31), (0.001, 0.31)], sand, sides=32).parent = k.root
@@ -304,7 +315,10 @@ def main():
     ap.add_argument("--assets", nargs="*", default=list(ASSETS))
     ap.add_argument("--repeat", type=int, default=3)
     ap.add_argument("--report")
+    ap.add_argument("--finish", default="flat", choices=("flat", "metal_glass"))
     a = ap.parse_args(argv)
+    global FINISH
+    FINISH = a.finish
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t_script = time.perf_counter()

@@ -116,6 +116,23 @@ def lay_copies(objs, asset, copies):
     return made
 
 
+def refraction_for_glass():
+    """Legacy EEVEE refracts only with screen-space refraction on the material and in the scene; glTF import sets
+    neither. Turned on for every transmissive material, whichever system made the GLB (what sets.mat(glass=) does)."""
+    any_glass = False
+    for m in bpy.data.materials:
+        b = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
+        if not b:
+            continue
+        key = "Transmission Weight" if "Transmission Weight" in b.inputs else "Transmission"
+        if b.inputs[key].default_value > 0:
+            m.use_screen_refraction = True
+            any_glass = True
+    if any_glass:
+        bpy.context.scene.eevee.use_ssr = True
+        bpy.context.scene.eevee.use_ssr_refraction = True
+
+
 def stats():
     dg = bpy.context.evaluated_depsgraph_get()
     tris, meshes, objs = 0, set(), 0
@@ -149,6 +166,8 @@ def main():
     t_import = time.perf_counter() - t0
     made = lay_copies(objs, a.asset, a.copies) if a.copies > 1 else 0
     setup(a.asset, a.engine, a.samples, a.copies)
+    if a.engine == "EEVEE" and bpy.app.version < (4, 2, 0):
+        refraction_for_glass()
     st = stats()
     sc = bpy.context.scene
     sc.render.filepath = str(Path(a.png).resolve())

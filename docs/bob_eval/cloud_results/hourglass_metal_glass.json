@@ -1,0 +1,68 @@
+{
+ "bob/eevee": {
+  "render_s": [
+   9.738,
+   6.972,
+   6.103
+  ],
+  "median_s": 6.972,
+  "triangles": 48396,
+  "blender": "4.0.2",
+  "note": "cloud CPU; EEVEE through software OpenGL (llvmpipe), not a GPU"
+ },
+ "bob/cycles": {
+  "render_s": [
+   8.428,
+   8.243,
+   7.703
+  ],
+  "median_s": 8.243,
+  "triangles": 48396,
+  "blender": "4.0.2",
+  "note": "cloud CPU; EEVEE through software OpenGL (llvmpipe), not a GPU"
+ },
+ "kits_before/eevee": {
+  "render_s": [
+   3.858,
+   3.665,
+   3.735
+  ],
+  "median_s": 3.735,
+  "triangles": 35834,
+  "blender": "4.0.2",
+  "note": "cloud CPU; EEVEE through software OpenGL (llvmpipe), not a GPU"
+ },
+ "kits_before/cycles": {
+  "render_s": [
+   6.203,
+   6.954,
+   7.452
+  ],
+  "median_s": 6.954,
+  "triangles": 35834,
+  "blender": "4.0.2",
+  "note": "cloud CPU; EEVEE through software OpenGL (llvmpipe), not a GPU"
+ },
+ "kits_metal_glass/eevee": {
+  "render_s": [
+   5.811,
+   6.403,
+   6.243
+  ],
+  "median_s": 6.243,
+  "triangles": 35834,
+  "blender": "4.0.2",
+  "note": "cloud CPU; EEVEE through software OpenGL (llvmpipe), not a GPU"
+ },
+ "kits_metal_glass/cycles": {
+  "render_s": [
+   7.476,
+   8.394,
+   8.269
+  ],
+  "median_s": 8.269,
+  "triangles": 35834,
+  "blender": "4.0.2",
+  "note": "cloud CPU; EEVEE through software OpenGL (llvmpipe), not a GPU"
+ }
+}

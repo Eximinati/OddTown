@@ -113,7 +113,26 @@ Bob becomes worth a second look if we start needing many one-off hero props with
 glass (jewellery, clockwork, magic items) that the box-and-loft kits cannot do. Even then, the cheaper step is to add
 `metallic` and `transmission` to `sets.mat` / `proplib._m`.
 
+## Follow-up: metal and glass in our own kits
+
+You chose to add metal and glass to our materials instead of using Bob. Branch `materials-metal-glass` (its own draft
+PR) gives `sets.mat`, `proplib` and `set_kit` two options, `metallic=` and `glass=`, both off by default. Re-made with
+them (`blender_assets.py --finish metal_glass`), our hourglass now has real brass and clear glass with the sand showing
+through, close to Bob's; Bob's twisted posts and thin glass shell are still a little finer.
+
+Hourglass render time, median of 3, cloud machine, same camera, lights and 32 samples
+(`cloud_results/hourglass_metal_glass.json`):
+
+| renderer | Bob | our kits before | our kits with metal and glass |
+|---|---|---|---|
+| Cycles (CPU) | 8.2 s | 7.0 s | 8.3 s (+19 %) |
+| legacy EEVEE (Blender 4.0, software OpenGL) | 7.0 s | 3.7 s | 6.2 s (+67 %) |
+
+Glass costs extra render time; metal alone costs nothing measurable. On legacy EEVEE the cost comes from screen-space
+refraction, which is turned on only in scenes that contain glass. The EEVEE figure here ran without a GPU, so the PC's
+own number may differ.
+
 ## Visuals
 
 In the project folder `oddtown-bob-eval/`: `assets_side_by_side.png` (each asset from both systems, same camera and
-renderer, plus Bob's own render), `scene_cost_x12.png` (12 copies of each), `renders/` (each picture) and `evidence/`.
+renderer, plus Bob's own render), `scene_cost_x12.png` (12 copies of each), `hourglass_metal_glass.png` (the follow-up), `renders/` (each picture) and `evidence/`.
