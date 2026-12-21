@@ -133,8 +133,9 @@ def hold_hands(S, a, b, t0, t1, side_gap=None):
     return t1
 
 
-def walk_hand_in_hand(S, a, b, t0, x, y, speed=4.2):
-    """Both walk to (x, y) side by side (a on the left), in step, inner hands joined and swinging together."""
+def walk_hand_in_hand(S, a, b, t0, x, y, speed=4.2, lift=0.1):
+    """Both walk to (x, y) side by side (a on the left), in step, inner hands joined and swinging together.
+    lift: the joined hands' height over the midpoint of the two free hands (negative lowers them)."""
     import basic
     _need(a, b)
     ax, ay = _xy(a, t0)
@@ -146,7 +147,7 @@ def walk_hand_in_hand(S, a, b, t0, x, y, speed=4.2):
     ta = basic.walk(a, t0, x - rx * off, y - ry * off, speed=speed)
     tb = basic.walk(b, t0, x + rx * off, y + ry * off, speed=speed)
     end = max(ta, tb)
-    _join_hands(a, b, t0, end + 0.6, "Right Arm", "Left Arm", lift=0.1)
+    _join_hands(a, b, t0, end + 0.6, "Right Arm", "Left Arm", lift=lift)
     return end
 
 
@@ -194,16 +195,17 @@ def _shift(helper, hurt, t0, x, y):
 
 # ------------------------------------------------------------------ catch
 
-def catch_fall(S, catcher, faller, t, hold=1.6, lift=True, lean=34.0, stand_off=3.2):
+def catch_fall(S, catcher, faller, t, hold=1.6, lift=True, lean=34.0, stand_off=3.2, knees=22.0):
     """faller (facing away from the catcher, catcher behind them) faints backwards. The catcher steps in, bends the
     knees and takes the weight with both hands under the upper back; the faller's fall slows to a stop exactly on
     the catcher's hands (the hands are held on the faller's back every frame), the catcher dips with the weight and
-    recovers, then (lift=True) raises the faller back to standing. Returns the end time."""
+    recovers, then (lift=True) raises the faller back to standing. knees: how far the faller's knees give (degrees).
+    Returns the end time."""
     _need(catcher, faller)
     # the faint: knees go, the body tips back about the feet, accelerating
     faller.pivot_z = -3.0
     faller.face(t, "scared")
-    faller.move(t, 0.18, {"lleg.bend": 22.0, "rleg.bend": 22.0, "head.nod": -6.0, "arms.raise": 10.0}, ease="smooth")
+    faller.move(t, 0.18, {"lleg.bend": knees, "rleg.bend": knees, "head.nod": -6.0, "arms.raise": 10.0}, ease="smooth")
     t_hit = t + 0.55
     faller.key(t + 0.12, {"root.pivot": 1.0, "torso.pitch": 0.0})
     faller.ch["torso.pitch"].key(t_hit, -lean * 0.88, "in")           # gravity: speeding up until the hands

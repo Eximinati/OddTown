@@ -24,6 +24,12 @@ POSE = {"Left Arm": (math.radians(70), math.radians(8), 0.0), "Left Elbow": (mat
         "Left Leg": (math.radians(35), 0.0, 0.0), "Left Knee": (math.radians(-60), 0.0, 0.0),
         "Right Leg": (math.radians(-10), 0.0, 0.0), "Right Knee": (math.radians(-25), 0.0, 0.0),
         "Head": (math.radians(-6), 0.0, math.radians(12))}
+# turnaround views: a relaxed A-pose (arms a little out and forward, elbows soft), not the stiff zero rest pose.
+# Same conventions as anim.joint_eulers: x = swing, y = raise (+ out for the left arm, - for the right), elbow x = bend
+REST = {"Left Arm": (math.radians(6), math.radians(13), 0.0), "Left Elbow": (math.radians(18), 0.0, 0.0),
+        "Right Arm": (math.radians(6), math.radians(-13), 0.0), "Right Elbow": (math.radians(16), 0.0, 0.0),
+        "Left Leg": (0.0, math.radians(2), 0.0), "Left Knee": (0.0, 0.0, 0.0),
+        "Right Leg": (0.0, math.radians(-2), 0.0), "Right Knee": (0.0, 0.0, 0.0), "Head": (0.0, 0.0, 0.0)}
 
 
 def face_png(cast_id, emotion):
@@ -107,7 +113,7 @@ def main():
             rig["root"].scale = (scale,) * 3
             aim(cam, 2.9, 19.5)
             for view in args.views.split(","):
-                pose(rig, POSE if view == "pose" else {k: (0.0, 0.0, 0.0) for k in POSE})
+                pose(rig, POSE if view == "pose" else REST)
                 rig["root"].rotation_euler.z = math.radians(VIEWS[view])
                 sc.render.filepath = os.path.join(out, "%s_%s_%s.png" % (cid, variant, view))
                 bpy.ops.render.render(write_still=True)

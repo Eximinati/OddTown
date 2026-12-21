@@ -82,13 +82,12 @@ def dialogue():
     alive.attach(e, 0.0, 9.0, amount=0.9, listen_to=i)
     alive.attach(i, 0.0, 9.0, amount=0.9, listen_to=e)
     # shot 1, two-shot: she starts, nervous; he listens
-    emote.perform(i, 0.2, "nervous", dur=2.3, intensity=0.8, release=False)
+    emote.perform(i, 0.2, "nervous", dur=2.3, intensity=0.8)                    # lets go of the nerves at 2.5
     i.speech.append((0.4, 2.2))
     i.move(0.8, 0.4, {"rarm.swing": 35.0, "rarm.bend": 40.0}, ease="smooth")        # a small open-hand gesture
     i.move(1.8, 0.5, {"rarm.swing": 0.0, "rarm.bend": 0.0}, ease="smooth")
     # shot 2, single on him: surprise, then warmth as he answers
-    emote.perform(e, 2.5, "surprise", dur=0.7, intensity=0.8, release=False)
-    emote.perform(e, 3.2, "affection", dur=2.0, intensity=0.8, toward=i, release=False)
+    emote.sequence(e, 2.5, [("surprise", 0.7), ("affection", 2.0)], intensity=0.8, toward=i)   # surprise lets go
     e.speech.append((3.4, 4.8))
     e.move(3.5, 0.4, {"larm.swing": 30.0, "larm.bend": 45.0}, ease="smooth")         # hand opens toward her
     e.move(4.5, 0.5, {"larm.swing": 0.0, "larm.bend": 0.0}, ease="smooth")
@@ -96,8 +95,16 @@ def dialogue():
     emote.sequence(i, 5.0, [("shy", 1.2), ("happy", 1.2)], intensity=0.9, toward=e)
     i.speech.append((5.9, 6.9))
     # shot 4, two-shot: they step closer, still turned to the camera, and smile at each other
-    e.move(7.2, 0.7, {"root.x": -1.0, "root.yaw": -62.0}, ease="smooth")
-    i.move(7.25, 0.7, {"root.x": 1.0, "root.yaw": 62.0}, ease="smooth")
+    for who in (e, i):                                                          # arms soft at the sides
+        who.move(6.9, 0.4, {"arms.swing": 0.0, "arms.raise": 0.0, "arms.twist": 0.0, "larm.bend": 0.0,
+                            "rarm.bend": 0.0}, ease="smooth")
+    e.move(7.2, 0.7, {"root.x": -1.0, "root.yaw": -45.0}, ease="smooth")         # open to the camera
+    i.move(7.25, 0.7, {"root.x": 1.0, "root.yaw": 45.0}, ease="smooth")
+
+    @e.layer
+    def _chin_up(actor, tt):                                                    # his chin stays above the scarf
+        w = C.smoothstep((tt - 7.2) / 0.5)
+        return {"head.nod": -6.0 * w} if w > 0 else {}
     emote.perform(e, 7.3, "affection", dur=1.7, intensity=1.0, release=False)
     emote.perform(i, 7.3, "affection", dur=1.7, intensity=1.0, release=False)
     S.cam = anim.Camera(tx=0.0, ty=2.0, tz=3.8, dist=14.0, az=0, el=5, fov=30)

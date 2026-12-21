@@ -28,6 +28,13 @@
 - Three.js: R6-10joint characters export per outfit with elbow and knee nodes; the new sets are in the registry.
 - Renders now run on the owner's Google Colab (`tools/colab/oddtown_phase3b_colab.ipynb`), with a Cycles-on-GPU fallback
   (`blender/cycles_gpu.py`, `ODDTOWN_ENGINE=gpu`) when EEVEE cannot start headless.
+- Run-2 review fixes (notebook revision r3): the hug is staged side-on and both turn their faces to the camera in the
+  held moment, arms soft after; the catch falls about 55 degrees with the knees giving (`catch_fall(knees=)`), Elio
+  crouches under her and both faces read; Lanternfall's lane walls get ivy, window boxes, a banner, barrels, crates, a
+  flower cart and string lights; Iris's fantasy tunic is a shade darker so it holds detail in sunlight; the hand-in-hand
+  walk is wider with the joined hands low (`walk_hand_in_hand(lift=)`), so no arm crosses a body; dialogue lets go of
+  each feeling's arm pose; turnaround sheets use a relaxed A-pose; Iris's braid sits over the front of her shoulder;
+  Elio's crown locks have shallower grooves (the same hair asset everywhere).
 
 ## Phase 3A — Three.js production readiness (unreleased, draft PR)
 

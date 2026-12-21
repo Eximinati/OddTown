@@ -29,7 +29,8 @@ def _elio(head, color):
 
     hair = H._HairMesh(head, color, line, lambda a, z: .036 + .03 * max(0, z) + grain(a, z)[0], grain)
     hair.cap()
-    # crown layer: nine locks from the whorl, rising then sweeping forward and across to his left
+    # crown layer: nine locks from the whorl, rising then sweeping forward and across to his left (two grooves
+    # each: four caught a low sun as spikes)
     for i in range(9):
         u = i / 8.0
         x0 = -.42 + .78 * u
@@ -37,7 +38,7 @@ def _elio(head, color):
         hair.lock([(x0 * .5, -.30, .64, .03, .02), (x0 * .9 - .04, .02, rise, .11, .06),
                    (x0 + .06, .34, rise - .06, .12, .07), (x0 + .17, .56, .62 - .06 * u, .09, .05),
                    (x0 + .26, .64, .44 - .14 * u, .05, .03), (x0 + .30, .63, .34 - .16 * u, .004, .005)],
-                  wrap=.45, grooves=4, sides=24, steps=22, tint=.92 + .1 * ((i * 7) % 3) / 2)
+                  wrap=.45, grooves=2, sides=24, steps=22, tint=.92 + .1 * ((i * 7) % 3) / 2)
     # the long fringe: three thinner strands that fall lowest over the left brow
     for k, (x0, z1) in enumerate(((.18, .18), (.30, .10), (.40, .16))):
         hair.lock([(x0 - .20, .40, .76, .03, .02), (x0 - .06, .60, .62, .07, .04), (x0 + .04, .67, .40, .06, .035),
@@ -62,6 +63,9 @@ def _elio(head, color):
                    (dx + .09, -.18, .95, .004, .004)], outward=(0, -.4, 1), wrap=.4, grooves=2, sides=14,
                   tint=1.0 + .04 * k)
     return hair
+
+
+BRAID_Y = .70        # how far forward the braid's end sits (head-local; the torso front is at about .5)
 
 
 def _iris(head, color):
@@ -104,7 +108,7 @@ def _iris(head, color):
                (.62, .32, -.55, .07, .04), (.58, .34, -.72, .004, .006)],
               outward=(1, .4, 0), wrap=.4, grooves=4, sides=24, tint=1.0)
     # the side braid: from behind the left ear over the left shoulder, plaits alternating
-    start, end = (-.56, .02, .30), (-.70, .50, -1.30)
+    start, end = (-.58, .12, .30), (-.60, BRAID_Y, -1.30)     # over the front of the left shoulder: reads head-on
     n = 13
     for k in range(n):
         f0, f1 = k / n, (k + 1.25) / n
@@ -112,7 +116,7 @@ def _iris(head, color):
         p1 = [start[i] + (end[i] - start[i]) * f1 for i in range(3)]
         side = .05 * (1 if k % 2 else -1)
         mid = [(p0[i] + p1[i]) / 2 for i in range(3)]
-        hair.lock([(p0[0] + side, p0[1], p0[2], .035, .03), (mid[0] - side * .4, mid[1] + .05, mid[2], .10, .07),
+        hair.lock([(p0[0] + side, p0[1], p0[2], .035, .03), (mid[0] - side * .4, mid[1] + .05, mid[2], .12, .085),
                    (p1[0] - side, p1[1], p1[2], .03, .02)],
                   outward=(-.6, .8, 0), grooves=3, steps=8, sides=16, tint=1.03 if k % 2 else .93)
     hair.lock([(end[0], end[1], end[2] + .05, .05, .04), (end[0] - .03, end[1] + .04, end[2] - .14, .10, .06),
@@ -124,7 +128,7 @@ def _iris(head, color):
 def _iris_ribbon(head, color="#3F8F5C"):
     """A green ribbon bow at the end of the braid."""
     r = H._HairMesh(head, color, None, None)
-    cx, cy, cz = -.70, .54, -1.30
+    cx, cy, cz = -.60, BRAID_Y + .04, -1.30
     for sg in (-1, 1):
         r.lock([(cx, cy, cz, .03, .02), (cx + sg * .10, cy + .05, cz + .07, .07, .04), (cx + sg * .17, cy + .03, cz + .01, .004, .006)],
                outward=(-.6, .8, 0), grooves=1, steps=8, sides=12)

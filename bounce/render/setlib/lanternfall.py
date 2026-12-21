@@ -9,6 +9,37 @@ PLASTER = ("#F1E6CF", "#EBD9C2", "#E3E8D6", "#F2DCD2", "#DCE2EA")
 ROOFS = ("#5E6E8E", "#7A4E5E", "#4E7A6A", "#8A5A3E", "#5A5E7E")
 
 
+def _dress_lane(s, mood):
+    """Life on the side walls that face the lane (the backdrop of the catch): climbing ivy with flowers, window
+    boxes, a hanging guild banner, barrels and crates, a flower cart, string lights across the lane. Cheap boxes."""
+    ivy = ("#4F7D3F", "#5E8F4A", "#6FA356")
+    for side in (-1, 1):
+        wx = side * 7.95                                         # the house side walls face the lane at x = +-8
+        for y, z, tall in ((-5.2, 2.6, 4.6), (-12.4, 3.2, 5.6), (-19.0, 2.4, 4.2)):
+            s.cubes((wx, y, z), (0.25, 1.1, tall / 2), int(10 * tall), 0.42, ivy)
+            s.cubes((wx - side * 0.1, y, z + 0.6), (0.2, 1.0, tall / 2.4), 10, 0.22, ("#F2B8E6", "#FFF0B8"))
+        for y in (-8.6, -15.6):
+            s.box((wx - side * 0.05, y, 6.4), (0.1, 1.6, 2.0), "#5A3D2C")              # a shuttered window
+            s.box((wx - side * 0.08, y, 6.4), (0.08, 1.3, 1.7), "#FFD9A0" if mood != "day" else "#A8CBDA")
+            s.box((wx - side * 0.45, y, 5.25), (0.7, 1.8, 0.35), "#7D5138")            # its flower box
+            s.cubes((wx - side * 0.45, y, 5.6), (0.3, 0.85, 0.2), 14, 0.26, ("#E86C8C", "#F2C94C", "#B98AD8"))
+    s.box((7.85, -9.8, 5.2), (0.08, 1.3, 3.4), "#2F5E3B")                              # guild banner, gold trim
+    s.box((7.8, -9.8, 3.45), (0.06, 1.3, 0.14), "#C9A35B")
+    s.cubes((7.78, -9.8, 5.6), (0.04, 0.4, 0.4), 6, 0.2, ("#C9A35B",))
+    for x, y, h in ((6.9, -7.2, 1.6), (7.3, -8.2, 1.4), (6.6, -8.4, 1.5)):            # barrels
+        s.cyl((x, y, 0.0), 0.55, h, "#7A5236", sides=12)
+        for zz in (0.3, h - 0.3):
+            s.cyl((x, y, zz), 0.58, 0.1, "#3A3530", sides=12)
+    for x, y, z, sz in ((7.0, -11.4, 0.5, 1.0), (7.1, -11.4, 1.45, 0.8), (6.8, -12.5, 0.45, 0.9)):
+        s.box((x, y, z), (sz, sz, sz), "#A57B52", yaw=12 * x)                       # crates
+    s.box((-6.6, -9.5, 1.2), (2.6, 1.4, 0.2), "#8A5A3B")                               # flower cart
+    s.cubes((-6.6, -9.5, 1.55), (1.1, 0.55, 0.3), 30, 0.3, ("#E86C8C", "#F2C94C", "#F4F1EA", "#9FE0F0"))
+    for dx in (-1, 1):
+        s.cyl((-6.6 + dx * 1.0, -8.75, 0.0), 0.5, 0.12, "#5A3D2C", sides=10)
+    for y, z in ((-8.0, 7.2), (-15.0, 7.6)):                                           # lights across the lane
+        T.string_lights(s, (-8.0, y, z), (8.0, y, z), sag=1.0, n=12, mood=mood)
+
+
 def build(rng, lk):
     mood = T.mood_of(lk)
     s = set_kit.Set("lanternfall", rng)
@@ -34,6 +65,7 @@ def build(rng, lk):
         T.lantern(s, x, y, 5.4, mood=mood, hanging=True)
     for x, y in ((-8.5, 6.0), (8.5, 7.0), (-8.0, -7.5), (8.0, -15.0)):
         T.glow_flowers(s, x, y, n=16, spread=1.3, mood=mood)
+    _dress_lane(s, mood)
     if mood != "day":                               # floating lanterns over the canal
         for k in range(9):
             T.lantern(s, -12 + k * 3.0, -26.0 - (k % 3), 7.0 + (k * 7 % 5), mood=mood, size=0.35, glow=0.9)  # no lamp each: cheap on old cards

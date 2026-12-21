@@ -5,14 +5,14 @@
  "label": "Iris / forest warden: green hooded cloak with gold trim, cream tunic with leaf embroidery, laced leather corset belt, bracers, dark green leggings, tall boots, leaf pendant",
  "torso": {
   "style": "tunic",
-  "color": "#EDE2C8",
+  "color": "#DDCFB0",
   "trim": "#B9A15A",
   "inner": "#DCCDA8",
   "neck": "vneck",
   "length": -0.95
  },
  "skirt": {
-  "color": "#EDE2C8",
+  "color": "#DDCFB0",
   "trim": "#3F8F5C",
   "length": 0.48,
   "flare": 0.08
@@ -48,7 +48,7 @@
   "cord": "#6B4E2E"
  },
  "sleeves": {
-  "color": "#EDE2C8",
+  "color": "#DDCFB0",
   "cuff": "#3F8F5C",
   "width": 0.5
  },
