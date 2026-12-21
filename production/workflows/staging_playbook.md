@@ -29,11 +29,11 @@ Front or three-quarter faces on every feeling. A shot that sees only a back, a w
 Cut every 1.5-2.5 s; the first second has something big moving.
 
 ## Before you call it done
-1. `python make_video.py check <name>` until 0 problems. It cannot see acting, so:
+1. `python make_video.py check <name>` until 0 problems. Zero problems is not a good picture: it cannot see acting, so:
 2. `python bounce/tools/story_still.py <name> <beat> t1,t2,... --res 216x384 --samples 3 --out DIR` with 5-7 times across each beat,
    tiled into one strip. LOOK at every strip: is the action visibly happening? Fix and redraw.
 3. Only then `python make_video.py preview <name>` (draws 360x640, fast). `--profile preview` = 540x960.
-4. Tell the user which parts are stand-ins.
+4. Tell the user which parts are stand-ins, and which pictures you could not look at.
 
 ## Phone first (every video is a vertical Short)
 - Everything is read on a 6-inch screen: the main subject fills at least a third of the frame height; numbers, signs and props that matter are

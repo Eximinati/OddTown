@@ -1,0 +1,57 @@
+{
+ "id": "outfit-s02-iris-date",
+ "owner": "iris",
+ "kind": "date",
+ "label": "Iris / emerald V-neck dress with puff sleeves, ivory sash bow, flared skirt with gold vine embroidery, leaf pendant, ivory flats",
+ "torso": {
+  "style": "dress",
+  "color": "#1F6B4F",
+  "trim": "#185840",
+  "neck": "vneck",
+  "length": -0.95
+ },
+ "skirt": {
+  "color": "#1F6B4F",
+  "trim": "#185840",
+  "length": 0.14,
+  "flare": 0.22,
+  "pleats": 4
+ },
+ "embroidery": {
+  "color": "#D8B868",
+  "metal": true,
+  "where": [
+   "skirt",
+   "yoke"
+  ],
+  "motif": "vine"
+ },
+ "sash": {
+  "color": "#F1E6CF",
+  "z": -0.55,
+  "bow": true
+ },
+ "pendant": {
+  "kind": "leaf",
+  "color": "#C9A35B",
+  "cord": "#C9A35B"
+ },
+ "sleeves": {
+  "color": "#1F6B4F",
+  "cuff": "#F1E6CF",
+  "short": true,
+  "puff": true,
+  "width": 0.5
+ },
+ "legs": {
+  "color": "#1F6B4F",
+  "kind": "bare"
+ },
+ "shoes": {
+  "kind": "flat",
+  "upper": "#EFE3CF",
+  "trim": "#E2D2B6",
+  "accent": "#C9A35B",
+  "sole": "#8A7A66"
+ }
+}

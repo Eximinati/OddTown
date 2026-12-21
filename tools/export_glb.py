@@ -270,12 +270,15 @@ def loaded_files():
 def build_character(spec, face):
     import style02_cast
     rec = style02_cast.load_record(spec["cast_id"])
-    rig = style02_cast.import_cast(spec["cast_id"], spec["cast_id"], face_path=face)
+    rig = style02_cast.import_cast(spec["cast_id"], spec["cast_id"], face_path=face, outfit=spec.get("outfit"))
     name = spec["cast_id"]
     rig["root"].name = "root"
     for part in G.PARTS:
         rig["joints"][part].name = G.part_node(part, "joint")
         rig["parts"][part].name = G.part_node(part, "part")
+    for part in G.JOINTED:                           # R6-10joint: elbow and knee nodes (identity rest rotation)
+        if part in rig["joints"]:
+            rig["joints"][part].name = G.part_node(part, "joint")
     head = rig["parts"]["Head"]
     skin = rec["skin"]["color"]
     face_mat = bpy.data.materials.new("face")       # the face picture itself is swapped per frame by the renderer
@@ -309,7 +312,8 @@ def build_character(spec, face):
             ob.name = "%s_%d" % (tag, counters[tag])
     unique_names(objs, reserved | {o.name for o in objs if o.name.startswith(("hair_", "acc_"))})
     bpy.context.view_layer.update()
-    pivots = {G.part_node(p, "joint"): to_three(rig["joints"][p].matrix_world.translation) for p in G.PARTS}
+    pivots = {G.part_node(p, "joint"): to_three(rig["joints"][p].matrix_world.translation)
+              for p in G.PARTS + G.JOINTED if p in rig["joints"]}
     flat = {}
     for ob in objs:
         if ob.type == "MESH":
@@ -317,6 +321,7 @@ def build_character(spec, face):
                 if m and m.name not in flat and m.name != "face":
                     flat[m.name] = flatten_material(m)
     return objs, dict(skin=skin, head_variant=rec["head"]["variant"], joint_pivots=pivots, hair=hair_id,
+                      rig=rig.get("rig_type", "R6-6joint"), outfit=spec.get("outfit"),
                       accessories=accs, flattened={k: v for k, v in flat.items() if v})
 
 

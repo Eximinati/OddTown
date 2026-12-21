@@ -31,7 +31,9 @@ class Registry(unittest.TestCase):
         jointed |= {"s08:%s" % c for c in ("tao", "mei", "bo", "lin", "pomp", "gahm")}     # the peak sect
         for avatar in styles.all_avatars(ROOT):
             r = record(avatar)
-            self.assertEqual(r["body"]["rig"], "jointed-10" if avatar in jointed else "R6-6joint", avatar)
+            segmented = {"s02:elio", "s02:iris"}                                       # Phase 3B leads: R6 with elbows and knees
+            self.assertEqual(r["body"]["rig"], "jointed-10" if avatar in jointed else "R6-10joint" if avatar in segmented
+                             else "R6-6joint", avatar)
             self.assertEqual(r["id"], styles.parse(avatar)[1], avatar)
             self.assertIn("lag", r["performance"], avatar)
 

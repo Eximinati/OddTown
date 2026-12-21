@@ -1,0 +1,64 @@
+{
+ "id": "outfit-s02-elio-date",
+ "owner": "elio",
+ "kind": "date",
+ "label": "Elio / long navy overcoat to mid-thigh with horn buttons over a cream turtleneck, rust scarf, key pendant, charcoal trousers, oxblood shoes",
+ "torso": {
+  "style": "jacket_open",
+  "color": "#2B3448",
+  "trim": "#222A3A",
+  "inner": "#EDE3D0",
+  "neck": "turtle",
+  "neck_color": "#EDE3D0",
+  "length": -0.98,
+  "pockets": true,
+  "lapel": true,
+  "buttons": {
+   "color": "#4A3428",
+   "count": 2,
+   "side": 1
+  }
+ },
+ "tails": {
+  "color": "#2B3448",
+  "trim": "#222A3A",
+  "length": 0.34,
+  "flare": 0.05
+ },
+ "stitching": {
+  "color": "#56627E"
+ },
+ "scarf": {
+  "color": "#B5532F",
+  "tail": "left"
+ },
+ "pendant": {
+  "kind": "key",
+  "color": "#C9A35B",
+  "cord": "#3A2A20"
+ },
+ "pocket_square": {
+  "color": "#E9DCC3"
+ },
+ "wrist_cuff": {
+  "color": "#5A3A26",
+  "stud": "#C9A35B",
+  "side": -1
+ },
+ "sleeves": {
+  "color": "#2B3448",
+  "cuff": "#222A3A",
+  "width": 0.52
+ },
+ "legs": {
+  "color": "#3A3D44",
+  "family": "cotton"
+ },
+ "shoes": {
+  "kind": "dress",
+  "upper": "#5C2A26",
+  "trim": "#6E3530",
+  "accent": "#4A2220",
+  "sole": "#1E1614"
+ }
+}

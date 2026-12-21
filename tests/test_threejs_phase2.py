@@ -89,7 +89,8 @@ class GlbAssets(unittest.TestCase):
         self.assertTrue({"character:s02:kai", "character:s02:nora", "set:classroom", "prop:pizza_box"} <= set(glb_assets.ASSETS))
         self.assertEqual(glb_assets.DEFAULT_EXPORT, ["character:s02:kai", "character:s02:nora", "set:classroom", "prop:pizza_box"])
         for asset_id, spec in glb_assets.ASSETS.items():                    # Phase 3A: every Style 02 R6 record, nothing else
-            self.assertRegex(asset_id, r"^(character:s02:[a-z0-9_]+|set:[a-z0-9_]+|prop:[a-z0-9_]+)$")
+            # Phase 3B: R6-10joint leads also export once per outfit variant (character:s02:<id>@<variant>)
+            self.assertRegex(asset_id, r"^(character:s02:[a-z0-9_]+(@[a-z0-9_]+)?|set:[a-z0-9_]+|prop:[a-z0-9_]+)$")
             self.assertFalse(any("rbx" in f or "avatars" in f for f in spec["sources"]), asset_id)
 
     def test_cache_keys_are_stable_and_follow_their_inputs(self):

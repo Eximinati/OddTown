@@ -1,0 +1,54 @@
+{
+ "id": "outfit-s02-iris-casual",
+ "owner": "iris",
+ "kind": "casual",
+ "label": "Iris / sage open cardigan over a cream collared blouse, pleated chestnut skirt, dark tights, mary-jane flats, leaf pendant",
+ "torso": {
+  "style": "jacket_open",
+  "color": "#7FA67A",
+  "trim": "#6A8F66",
+  "inner": "#F4ECDC",
+  "neck": "collar",
+  "neck_color": "#F4ECDC",
+  "length": -0.95,
+  "pockets": true,
+  "lapel": false,
+  "buttons": {
+   "color": "#F4ECDC",
+   "count": 4,
+   "side": 1
+  }
+ },
+ "skirt": {
+  "color": "#8A5A3C",
+  "trim": "#704630",
+  "length": 0.42,
+  "flare": 0.12,
+  "pleats": 3
+ },
+ "stitching": {
+  "color": "#EFE6D2"
+ },
+ "pendant": {
+  "kind": "leaf",
+  "color": "#C9A35B",
+  "cord": "#6B4E2E"
+ },
+ "sleeves": {
+  "color": "#7FA67A",
+  "cuff": "#6A8F66",
+  "width": 0.5
+ },
+ "legs": {
+  "color": "#3E3236",
+  "family": "cotton",
+  "kind": "leggings"
+ },
+ "shoes": {
+  "kind": "flat",
+  "upper": "#6B3A2E",
+  "trim": "#7E4636",
+  "accent": "#C9A35B",
+  "sole": "#2A1C18"
+ }
+}

@@ -4,7 +4,7 @@
  "docs": [
   {
    "path": "production/RULES.md",
-   "bytes": 5313,
+   "bytes": 5736,
    "when": "always: the one authoritative list of rules and gates"
   },
   {
@@ -19,28 +19,33 @@
   },
   {
    "path": "production/cards/README.md",
-   "bytes": 1538,
+   "bytes": 1634,
    "when": "task card: Task cards (progressive disclosure)"
   },
   {
    "path": "production/cards/animation.md",
-   "bytes": 1418,
+   "bytes": 1536,
    "when": "task card: animation and performance"
   },
   {
    "path": "production/cards/audio.md",
-   "bytes": 3093,
+   "bytes": 3071,
    "when": "task card: voice and audio"
   },
   {
    "path": "production/cards/camera.md",
-   "bytes": 1197,
+   "bytes": 1323,
    "when": "task card: camera direction"
   },
   {
    "path": "production/cards/character.md",
    "bytes": 1489,
    "when": "task card: character design (a new reusable character)"
+  },
+  {
+   "path": "production/cards/cinematic.md",
+   "bytes": 2486,
+   "when": "task card: cinematic director mode"
   },
   {
    "path": "production/cards/engine.md",
@@ -59,17 +64,17 @@
   },
   {
    "path": "production/cards/preview.md",
-   "bytes": 1800,
+   "bytes": 1706,
    "when": "task card: preview"
   },
   {
    "path": "production/cards/production.md",
-   "bytes": 2524,
+   "bytes": 2460,
    "when": "task card: an approved script to a finished Short (routine production)"
   },
   {
    "path": "production/cards/qa.md",
-   "bytes": 907,
+   "bytes": 1012,
    "when": "task card: quality control"
   },
   {
@@ -119,7 +124,7 @@
   },
   {
    "path": "production/genres/character_comedy_drama_romance.md",
-   "bytes": 3006,
+   "bytes": 2824,
    "when": "comedy, romance, emotional drama, school life, slice of life"
   },
   {
@@ -149,7 +154,7 @@
   },
   {
    "path": "production/qa/review_checklists.md",
-   "bytes": 1563,
+   "bytes": 1799,
    "when": "self-review before showing/final"
   },
   {
@@ -189,7 +194,7 @@
   },
   {
    "path": "production/workflows/producer.md",
-   "bytes": 4275,
+   "bytes": 4289,
    "when": "the full producer reference: tools table, effort modes, styles, delivery"
   },
   {
@@ -199,7 +204,7 @@
   },
   {
    "path": "production/workflows/story_bible.md",
-   "bytes": 6534,
+   "bytes": 6448,
    "when": "after the draft script: the novelist agent, bible check, build list, plan.json"
   },
   {

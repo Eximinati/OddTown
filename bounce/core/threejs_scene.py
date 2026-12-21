@@ -32,7 +32,7 @@ import threejs_fx  # noqa: E402
 import threejs_profiles  # noqa: E402
 
 SCHEMA = "oddtown.threejs_scene"
-SUPPORTED_RIGS = {"R6-6joint"}
+SUPPORTED_RIGS = {"R6-6joint", "R6-10joint"}   # R6-10joint: elbows and knees baked (Phase 3B)
 SUPPORTED_SETS = {a["set"] for a in glb_assets.ASSETS.values() if a["kind"] == "set"}       # registry.json
 SUPPORTED_PROPS = {a["prop"] for a in glb_assets.ASSETS.values() if a["kind"] == "prop"}
 SUPPORTED_EFFECTS = {"sfx", "light_pulse", "shockwave"} | set(threejs_fx.KINDS)   # sfx is sound only (post step)

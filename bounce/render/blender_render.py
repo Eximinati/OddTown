@@ -123,8 +123,13 @@ try:
 except Exception:
     pass
 scene.render.film_transparent = False
-ENGINE = opt("--engine", "eevee")      # "cpu" = Cycles on the processor only: no graphics card (diagnostic stills)
-if ENGINE == "cpu":
+ENGINE = opt("--engine", os.environ.get("ODDTOWN_ENGINE", "eevee"))
+# "cpu" = Cycles on the processor only (no graphics card, diagnostic stills); "gpu" = Cycles on a CUDA/OptiX card
+# (the Colab fallback when EEVEE cannot open a display: tools/colab/oddtown_phase3b_colab.ipynb)
+if ENGINE == "gpu":
+    import cycles_gpu
+    cycles_gpu.use(scene, SAMPLES)
+elif ENGINE == "cpu":
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = SAMPLES
@@ -166,7 +171,9 @@ for name, avatar in data["actors"].items():
             _why = [w for w in (provenance.check_path(_man, p) for p in sorted({fr["actors"][name]["face"] for fr in frames})) if w]
             if _why:
                 raise RuntimeError("Commercial gate: uncleared face picture(s): " + "; ".join(_why[:3]))
-        rig = builder.import_cast(cast_id, name, face_path=frames[0]["actors"][name]["face"])
+        outfit = (data.get("wardrobe") or {}).get(name)          # Phase 3B: a named outfit variant of the record
+        rig = builder.import_cast(cast_id, name, face_path=frames[0]["actors"][name]["face"],
+                                  **({"outfit": outfit} if outfit else {}))
     else:
         if ":" in avatar:                           # a mistyped style prefix must not fall through to the legacy loader
             raise RuntimeError("unknown studio style in cast entry %r (bounce/core/styles.py)" % avatar)
@@ -562,6 +569,12 @@ def build_compositor_legacy(lk):
     nt.nodes.clear()
     N, L = nt.nodes, nt.links.new
     cur = N.new("CompositorNodeRLayers").outputs["Image"]
+    if lk.get("bloom") and scene.render.engine == "CYCLES":   # Cycles has no EEVEE bloom: a fog-glow glare stands in
+        gl = N.new("CompositorNodeGlare")
+        gl.glare_type, gl.quality, gl.threshold = "FOG_GLOW", "MEDIUM", lk.get("bloom_threshold", 0.9)
+        gl.mix, gl.size = -1.0 + min(0.6, lk["bloom"] * 0.35), 7
+        L(cur, gl.inputs["Image"])
+        cur = gl.outputs["Image"]
     if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
         hs = N.new("CompositorNodeHueSat")
         hs.inputs["Saturation"].default_value = lk["sat"]
@@ -665,8 +678,8 @@ for i, fr in enumerate(frames):
         r.hide_render = not st.get("vis", True)
         r.keyframe_insert("hide_render", frame=f)
         for part, e in st["joints"].items():
-            if part not in rig["joints"] or part.endswith(("Elbow", "Knee")):
-                continue                                    # block rigs have no elbows or knees
+            if part not in rig["joints"] or (part.endswith(("Elbow", "Knee")) and not rig.get("baked_bends")):
+                continue                                    # block rigs have no elbows or knees; R6-10joint reads them
             j = rig["joints"][part]
             j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
             j.rotation_euler = e

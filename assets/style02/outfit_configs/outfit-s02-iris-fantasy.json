@@ -1,0 +1,67 @@
+{
+ "id": "outfit-s02-iris-fantasy",
+ "owner": "iris",
+ "kind": "fantasy",
+ "label": "Iris / forest warden: green hooded cloak with gold trim, cream tunic with leaf embroidery, laced leather corset belt, bracers, dark green leggings, tall boots, leaf pendant",
+ "torso": {
+  "style": "tunic",
+  "color": "#DDCFB0",
+  "trim": "#B9A15A",
+  "inner": "#DCCDA8",
+  "neck": "vneck",
+  "length": -0.95
+ },
+ "skirt": {
+  "color": "#DDCFB0",
+  "trim": "#3F8F5C",
+  "length": 0.48,
+  "flare": 0.08
+ },
+ "embroidery": {
+  "color": "#3F8F5C",
+  "where": [
+   "hem",
+   "front",
+   "skirt"
+  ],
+  "motif": "leaf"
+ },
+ "cloak": {
+  "color": "#2F5E3B",
+  "lining": "#1C3A26",
+  "trim": "#B9A15A",
+  "length": -1.7,
+  "hood": true,
+  "clasp": "#C9A35B"
+ },
+ "corset": {
+  "color": "#5A3A26",
+  "lace": "#E8D9B5"
+ },
+ "bracers": {
+  "color": "#6B4630",
+  "lace": "#E8D9B5"
+ },
+ "pendant": {
+  "kind": "leaf",
+  "color": "#C9A35B",
+  "cord": "#6B4E2E"
+ },
+ "sleeves": {
+  "color": "#DDCFB0",
+  "cuff": "#3F8F5C",
+  "width": 0.5
+ },
+ "legs": {
+  "color": "#2D4A35",
+  "family": "cotton",
+  "kind": "leggings"
+ },
+ "shoes": {
+  "kind": "boot",
+  "upper": "#5A3A26",
+  "trim": "#6B4630",
+  "accent": "#C9A35B",
+  "sole": "#21180F"
+ }
+}

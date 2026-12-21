@@ -1,5 +1,5 @@
 {
- "_doc": "Three.js asset registry (Phase 3A). Characters: every original Style 02 record with an R6-6joint rig is exportable automatically (sources: character_sources + its record). Sets and props are listed here with the files their Blender builder reads; adding one needs no code change and leaves every other asset's export key unchanged. Legacy Roblox-origin assets are never exportable. Exporting is not approving: the commercial gate decides clearance.",
+ "_doc": "Three.js asset registry (Phase 3A). Characters: every original Style 02 record with an R6-6joint or R6-10joint rig is exportable automatically (R6-10joint leads once per outfit variant, id character:s02:<id>@<variant>) (sources: character_sources + its record). Sets and props are listed here with the files their Blender builder reads; adding one needs no code change and leaves every other asset's export key unchanged. Legacy Roblox-origin assets are never exportable. Exporting is not approving: the commercial gate decides clearance.",
  "character_sources": [
   "blender/style02_cast.py",
   "blender/style02_import.py",
@@ -22,6 +22,46 @@
     "assets/textures/",
     "assets/style02/posters/",
     "blender/style02_materials.py"
+   ]
+  },
+  "rowan_lane": {
+   "sources": [
+    "bounce/render/sets.py",
+    "bounce/render/setlib/rowan_lane.py",
+    "bounce/render/setlib/rowan_lane.json",
+    "blender/set_kit.py",
+    "blender/hero_kit.py",
+    "blender/town_kit.py"
+   ]
+  },
+  "rowan_home": {
+   "sources": [
+    "bounce/render/sets.py",
+    "bounce/render/setlib/rowan_home.py",
+    "bounce/render/setlib/rowan_home.json",
+    "blender/set_kit.py",
+    "blender/hero_kit.py",
+    "blender/town_kit.py"
+   ]
+  },
+  "petal_square": {
+   "sources": [
+    "bounce/render/sets.py",
+    "bounce/render/setlib/petal_square.py",
+    "bounce/render/setlib/petal_square.json",
+    "blender/set_kit.py",
+    "blender/hero_kit.py",
+    "blender/town_kit.py"
+   ]
+  },
+  "lanternfall": {
+   "sources": [
+    "bounce/render/sets.py",
+    "bounce/render/setlib/lanternfall.py",
+    "bounce/render/setlib/lanternfall.json",
+    "blender/set_kit.py",
+    "blender/hero_kit.py",
+    "blender/town_kit.py"
    ]
   }
  },

@@ -10,4 +10,6 @@ person, a speaker is seen speaking, a feeling is readable on a face, nobody walk
 **Commercial:** `python bounce/core/provenance.py <clip> --mode commercial` (every actor, set, prop, face, voice). The only open item is usually the voice: own recording or a
 cleared provider. A preview with a diagnostic voice is labelled "diagnostic".
 **Visual critic (premium or stubborn problems):** ask a fresh reader to name what is wrong in each still before telling them what to look for.
+**Director mode:** `python tools/director.py check <name> --stage final`: every prompt requirement implemented, verified,
+deferred (user's words) or blocked; six evidence items looked at; ten visual gates each with evidence and a note.
 **Not provable by code:** taste, humour, whether the story is good, whether it sounds right. Say so; never record an approval the user did not give in their own words.

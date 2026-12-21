@@ -1,8 +1,8 @@
 # Story bible: the novelist step (between the script and the staging)
 
-Every new video gets one: a script you wrote **and a script the user sent**. The `oddtown-novelist` agent writes a light novel
-and a shot-by-shot production script **without looking at what the engine has**. You (the producer) brief it, check it,
-show it to the user, and only then work out how to build it.
+Every new video gets one, from your script **or the user's**. The `oddtown-novelist` agent writes a light novel and a
+shot-by-shot production script **without looking at what the engine has**. You brief it, check it, show it to the user, and
+only then work out how to build it.
 
 This is enforced. A video started with `make_video.py new` or `oddtown.py project new` is not previewed or drawn until
 `bible check` passes. The one way out is the user asking for a quick video without it, in their words, in plan.json:
@@ -28,7 +28,8 @@ what the user asked for, in their words
 
 Put only story facts in the brief. No cast list, no sets, no "keep it simple". For a `draft`, do not write
 `script.txt` yet. A recurring cast: add `## universe` with the pack from `python tools/universe.py context ...` (story facts only,
-`docs/UNIVERSE.md`). Use `bible_mode: short` for Shorts unless the user wants the full light novel; long-form always uses `full`.
+`docs/UNIVERSE.md`). A director prompt: add `## director prompt` with it word for word; the novelist keeps every requirement
+(R15). `bible_mode: short` for Shorts unless the user wants the light novel; long-form always uses `full`.
 
 ## 2. Run the novelist
 
@@ -44,16 +45,15 @@ python tools/oddtown.py bible check <name>
 ```
 
 Send the problems back to the same agent (SendMessage) and check again; after two rounds, fix the rest yourself. The
-check proves the files are complete and consistent: every shot's words spell the narration, every name is defined,
-mouths move only on dialogue, no shot over 3 s. It also requires what the video is staged from: every object's look and how it
-works, each place's background objects and background people, where every character walks from and to and how (nobody teleports
-between shots), and who touches or uses what. It cannot tell whether the story is good. Read the narration and
-novel yourself, and run `production/writing/originality_review.md`.
+check proves the files are complete and consistent (shot words spell the narration, names defined, mouths only on dialogue,
+no shot over 3 s) and that what the video is staged from is there: every object's look and use, each place's background
+objects and people, every walk's start, end and manner, who touches what. It cannot tell whether the story is good: read the
+narration and novel yourself, and run `production/writing/originality_review.md`.
 
 ## 4. The user decides
 
-Show them, in plain words: the title, the narration, two or three lines about the world and each character, and where
-the novel is. Ask if they want it made or changed. Changes go back to the novelist. On a yes, for a draft:
+Show them in plain words the title, the narration, a few lines on the world and each character, and where the novel is.
+Ask if they want it made or changed; changes go back to the novelist. On a yes, for a draft:
 `python make_video.py new <name> --script bounce/clips/<name>/bible/narration.txt`, then
 `python tools/oddtown.py script lock <name>`.
 
@@ -64,9 +64,9 @@ python tools/oddtown.py bible plan <name> --cast <id>=<character> --set <place>=
 python tools/oddtown.py bible todo <name>      the short checklist, ending with the "Before production" block
 python tools/oddtown.py bible needs|covered <name>   the long per-element list (optional; `covered` records sign-offs)
 ```
-`bible plan` places every shot on its word with framing, faces, spoken lines, sounds, effects, props, music, lighting, positions,
-walks and background people. Do not retype those. Your work: build the places and props as `bible todo` describes them, stage
-what the hands do (each beat's "story" list), and move anyone furniture blocks. `make_video.py check` fails if music, sounds,
+`bible plan` drafts every shot on its word (framing, faces, lines, sounds, effects, props, music, light, positions, walks,
+background people). Keep what works; change any shot, camera or performance the story needs. Build the places and props as
+`bible todo` describes them, stage the hands (each beat's "story" list), move anyone furniture blocks. `make_video.py check` fails if music, sounds,
 effects, lighting, places, walking, interactions or background people went missing; a user's choice to leave one out is recorded
 as `"story_waived": {"music": "<their words>"}`.
 
@@ -84,12 +84,12 @@ Say these plainly when they apply (check them again with `assets`, they change):
 
 - System windows (a level or status floating above a character's head, or a game message at the top of the screen)
   are built in: when the story has a system, give each window's exact words and whose head it floats over.
-- The picture is stylised 3D, not drawn anime; "anime feel" means character design, staging, camera, light and colour.
-  The cast can mix characters from any look (`python tools/oddtown.py assets --category character`).
+- The picture is stylised 3D, not drawn anime ("anime feel" is design, staging, camera, light and colour).
+  Major characters share one art direction (`python tools/director.py cast <ids>`).
 - Mouths open and close during dialogue; they are not matched to each sound.
 - There is one narrator voice. Separate character voices need the user's own recordings or new voice support.
 - Music is not composed here. Match each cue to a mood from `python tools/sounds.py list` and put it in plan.json as `"music"`
-  (on the plan, or on the beat where it changes). If no track has that mood, ask the user for one.
+  (plan or beat). If no track has that mood, ask the user for one.
 
 ## 6. Turn the shot list into `plan.json`
 

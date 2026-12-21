@@ -13,6 +13,7 @@ below. Read those, nothing else, then open a manual section only when a card or 
 | environment (set) | `environment.md` | no |
 | animation and performance | `animation.md` | no |
 | camera direction | `camera.md` | no |
+| a director prompt, cinematic production | `cinematic.md` (added after `production.md`) | no |
 | voice and audio | `audio.md` | no |
 | Blender rendering | `render_blender.md` | Blender only |
 | Three.js rendering | `render_threejs.md` | Three.js only |

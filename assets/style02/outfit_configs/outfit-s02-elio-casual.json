@@ -1,0 +1,69 @@
+{
+ "id": "outfit-s02-elio-casual",
+ "owner": "elio",
+ "kind": "casual",
+ "label": "Elio / short olive field jacket with buttoned chest pockets over a cream knit, denim collar, rolled sleeves, dark denim, rust scarf, brass key pendant, leather wrist cuff",
+ "torso": {
+  "style": "jacket_open",
+  "color": "#5B6B45",
+  "trim": "#4A5838",
+  "inner": "#E9DCC3",
+  "neck": "crew",
+  "neck_color": "#E9DCC3",
+  "length": -0.8,
+  "pockets": false,
+  "lapel": false,
+  "buttons": {
+   "color": "#C9A35B",
+   "count": 3,
+   "side": 1
+  }
+ },
+ "under_hem": {
+  "color": "#E2D3B6",
+  "drop": 0.17
+ },
+ "shirt_collar": {
+  "color": "#6E8CA8"
+ },
+ "flap_pockets": {
+  "color": "#5B6B45",
+  "button": "#C9A35B"
+ },
+ "stitching": {
+  "color": "#D9C9A3"
+ },
+ "scarf": {
+  "color": "#B5532F",
+  "stripe": "#E9DCC3",
+  "tail": "left"
+ },
+ "pendant": {
+  "kind": "key",
+  "color": "#C9A35B",
+  "cord": "#3A2A20"
+ },
+ "wrist_cuff": {
+  "color": "#5A3A26",
+  "stud": "#C9A35B",
+  "side": -1
+ },
+ "sleeves": {
+  "color": "#5B6B45",
+  "cuff": "#4A5838",
+  "rolled": true,
+  "width": 0.51
+ },
+ "legs": {
+  "color": "#2E3A4F",
+  "family": "denim",
+  "hem": "#3F4F68"
+ },
+ "shoes": {
+  "kind": "boot",
+  "upper": "#6B4630",
+  "trim": "#8A5E3F",
+  "accent": "#C9A35B",
+  "sole": "#2A1F18"
+ }
+}

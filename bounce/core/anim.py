@@ -107,6 +107,43 @@ def _expand(pose):
     return out
 
 
+_RIGS = {}
+
+
+def rig_of(avatar):
+    """The identity record's body rig for a studio avatar ("R6-6joint", "R6-10joint", "jointed-10"), else None."""
+    if avatar not in _RIGS:
+        rig = None
+        try:
+            import styles
+            if styles.parse(avatar):
+                with open(styles.record_path(avatar), encoding="utf-8") as f:
+                    rig = (json.load(f).get("body") or {}).get("rig")
+        except (OSError, ValueError, ImportError):
+            rig = None
+        _RIGS[avatar] = rig
+    return _RIGS[avatar]
+
+
+def record_scale(avatar):
+    """An identity record's body scale (a taller or smaller lead), 1.0 when it names none."""
+    key = ("scale", avatar)
+    if key not in _RIGS:
+        sc = 1.0
+        try:
+            import styles
+            if styles.parse(avatar):
+                with open(styles.record_path(avatar), encoding="utf-8") as f:
+                    sc = float((json.load(f).get("body") or {}).get("scale", 1.0))
+        except (OSError, ValueError, ImportError):
+            sc = 1.0
+        _RIGS[key] = sc
+    return _RIGS[key]
+
+
+SEGMENTED = ("R6-10joint",)        # block bodies with elbows and knees: bends resolved here and baked (Phase 3B)
+
+
 class Actor:
     def __init__(self, name, avatar=None, x=0.0, y=0.0, yaw=0.0, lag=None):
         self.name = name
@@ -136,6 +173,16 @@ class Actor:
         self.accent_keys = []   # (t, accent name or None)
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
+        self.contacts = []      # contact.Contact constraints (R6-10joint bodies): hands and feet held on targets
+        self.outfit = None      # a named outfit variant of the identity record (casual, date, fantasy, ...)
+        rs = record_scale(self.avatar)
+        if rs != 1.0:
+            self.body_scale = rs
+
+    @property
+    def jointed(self):
+        """True for an R6-10joint body: elbows and knees are resolved in Python and written to every frame."""
+        return rig_of(self.avatar) in SEGMENTED
 
     # -------------------------------------------------- authoring
     def value(self, c, t):
@@ -328,10 +375,17 @@ class Actor:
                     out[cc] = out.get(cc, 0.0) + vv
         return out
 
-    def world(self, t):
-        """Final posed state at t (springs + layers + pivot + ground contact): loc, yaw (rad), joint eulers."""
+    def world(self, t, ik=True):
+        """Final posed state at t (springs + layers + pivot + ground contact): loc, yaw (rad), joint eulers.
+        R6-10joint bodies also get their elbows and knees resolved (resolve_bends) and, with ik=True, any contact
+        constraints (bounce/core/contact.py) solved. ik=False is the pose before contacts: other actors aim at it,
+        so two bodies holding each other never ask each other's hands in a loop (contacts never move a root,
+        torso or head)."""
         p = self.sample(t)
         eul = joint_eulers(p)
+        seg = self.jointed
+        if seg:
+            eul = resolve_bends(eul, p)
         x, y = p["root.x"], p["root.y"]
         pv = p.get("root.pivot", 0.0)
         if pv:
@@ -345,15 +399,21 @@ class Actor:
             y += dx * math.sin(yw) + dy * math.cos(yw)
         z = p["root.z"]
         g = max(0.0, min(1.0, p["root.ground"]))
+        if seg and g >= 0.999:
+            z = max(0.0, z)          # real knees carry the dip; a body on the floor never sinks below it
         if g > 0:
-            z = z - g * lowest_point(eul)
-        return dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p)
+            z = z - g * lowest_point(eul, segmented=seg)
+        w = dict(loc=(x, y, z), yaw=math.radians(p["root.yaw"]), eul=eul, pose=p)
+        if ik and seg and self.contacts:
+            import contact
+            contact.apply(self, t, w)
+        return w
 
     def bounds(self, t, hair=0.6):
         """World-space box of the posed body at t: dict(min=(x,y,z), max=(x,y,z), head=(x,y,z) head centre,
         top=z of the head top incl. a hair/hat allowance). For camera framing of sitting/lying/jumping bodies."""
         w = self.world(t)
-        pts, head = body_points(w["eul"])
+        pts, head = body_points(w["eul"], segmented=self.jointed)
         yw = w["yaw"]
         c, s_ = math.cos(yw), math.sin(yw)
         lx, ly, lz = w["loc"]
@@ -462,6 +522,83 @@ def joint_eulers(p):
     return out
 
 
+def auto_elbow(swing):
+    """Degrees an elbow bends by itself for a shoulder swing (degrees); same curve as blender/jointed_rig.py."""
+    return 8.0 + 0.22 * max(0.0, min(swing, 120.0)) if swing < 140.0 else 10.0
+
+
+def auto_knee(swing):
+    """A leg swung forward folds at the knee (a full sit at 90); swung back, the heel lifts."""
+    if swing >= 0:
+        s = min(swing, 90.0)
+        return s * min(1.0, 0.4 + s / 150.0)
+    return min(-swing, 60.0) * 0.7
+
+
+FOLD_CLEAR = 34.0     # degrees a shoulder comes forward for a fully folded forearm
+
+
+def resolve_bends(eul, p):
+    """R6-10joint: the final elbow and knee eulers (radians) for every frame, written to the bake so both renderers
+    draw the same bend. Elbow = (bend about the limb's x, 0, fold inward); knee = (-bend, 0, 0): forearms fold
+    forward, shins fold back. The automatic part follows the limb's swing (walks, reaches, sits)."""
+    out = dict(eul)
+    r, deg = math.radians, math.degrees
+    for side, sx, g in (("Left", -1.0, "larm"), ("Right", 1.0, "rarm")):
+        swing = deg(out[side + " Arm"][0])
+        bend, fold = p.get(g + ".bend", 0.0), p.get(g + ".fold", 0.0)
+        clear = FOLD_CLEAR * min(1.0, abs(fold) / 70.0) * min(1.0, max(0.0, bend) / 70.0)
+        if swing < clear:
+            a = out[side + " Arm"]
+            out[side + " Arm"] = (r(clear), a[1], a[2])
+            swing = clear
+        out[side + " Elbow"] = (r(max(0.0, min(150.0, auto_elbow(swing) + bend))), 0.0, sx * r(fold))
+    for side, g in (("Left", "lleg"), ("Right", "rleg")):
+        swing = deg(out[side + " Leg"][0])
+        out[side + " Knee"] = (-r(max(0.0, min(150.0, auto_knee(swing) + p.get(g + ".bend", 0.0)))), 0.0, 0.0)
+    return out
+
+
+# R6-10joint limb segments: (child joint, child pivot relative to the limb pivot, upper box (centre, half),
+# lower box relative to the child pivot (centre, half), end point relative to the child pivot)
+SEGMENTS = {
+    "Left Arm": ("Left Elbow", (-0.5, 0, -0.5), ((-0.5, 0, 0.0), (0.5, 0.5, 0.5)), ((0, 0, -0.5), (0.5, 0.5, 0.5)),
+                 (0, 0.0, -0.8)),
+    "Right Arm": ("Right Elbow", (0.5, 0, -0.5), ((0.5, 0, 0.0), (0.5, 0.5, 0.5)), ((0, 0, -0.5), (0.5, 0.5, 0.5)),
+                  (0, 0.0, -0.8)),
+    "Left Leg": ("Left Knee", (0, 0, -1.0), ((0, 0, -0.5), (0.5, 0.5, 0.5)), ((0, 0, -0.5), (0.5, 0.5, 0.5)),
+                 (0, 0.0, -1.0)),
+    "Right Leg": ("Right Knee", (0, 0, -1.0), ((0, 0, -0.5), (0.5, 0.5, 0.5)), ((0, 0, -0.5), (0.5, 0.5, 0.5)),
+                  (0, 0.0, -1.0)),
+}
+
+
+def limb_frames(eul, name):
+    """Root-space (actor root at the feet, unrotated by yaw) frames of a segmented limb:
+    -> (M_upper, P_upper, M_lower, P_lower, end) with M rotation matrices, P pivots and `end` the hand/foot point."""
+    T = _euler(eul["Torso"])
+    piv = PARTS[name][0]
+    child, cpiv, _, _, end = SEGMENTS[name]
+    Mu = _mm(T, joint_matrix(name, eul[name]))
+    Pu = _mv(T, piv)
+    Pu = (Pu[0], Pu[1], Pu[2] + TORSO_H)
+    c = _mv(Mu, cpiv)
+    Pl = (Pu[0] + c[0], Pu[1] + c[1], Pu[2] + c[2])
+    Ml = _mm(Mu, _euler(eul.get(child, (0.0, 0.0, 0.0)), "XYZ"))
+    e = _mv(Ml, end)
+    return Mu, Pu, Ml, Pl, (Pl[0] + e[0], Pl[1] + e[1], Pl[2] + e[2])
+
+
+def _seg_boxes(eul):
+    """(M, pivot, centre, half) for every R6-10joint limb segment, in root space."""
+    out = []
+    for name, (_, _, ub, lb, _) in SEGMENTS.items():
+        Mu, Pu, Ml, Pl, _ = limb_frames(eul, name)
+        out.append((Mu, Pu, ub[0], ub[1]))
+        out.append((Ml, Pl, lb[0], lb[1]))
+    return out
+
+
 # part: (pivot in torso space (x, y, z) Blender axes, half-size box (hx, hy, hz), box centre relative to pivot)
 PARTS = {
     "Head": ((0, 0, 1.0), (0.6, 0.6, 0.6), (0, 0, 0.5)),
@@ -474,9 +611,34 @@ TORSO_H = 3.0  # torso centre above the feet
 euler_matrix, mat_mul, mat_vec = _euler, _mm, _mv
 
 
-def body_points(eul):
+def body_points(eul, segmented=False):
     """Corner points of every posed part in root space (root at the feet, torso centre at z=3), and the head
-    centre. Used by bounds() for framing."""
+    centre. Used by bounds() for framing. segmented: R6-10joint limbs bend at the elbows and knees."""
+    if segmented:
+        T = _euler(eul["Torso"])
+        pts = []
+        for sx in (-1, 1):
+            for sy in (-0.5, 0.5):
+                for sz in (-1, 1):
+                    v = _mv(T, (sx, sy, sz))
+                    pts.append((v[0], v[1], v[2] + TORSO_H))
+        piv, half, cen = PARTS["Head"]
+        M = _mm(T, joint_matrix("Head", eul["Head"]))
+        pw = _mv(T, piv)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    v = _mv(M, (cen[0] + sx * half[0], cen[1] + sy * half[1], cen[2] + sz * half[2]))
+                    pts.append((v[0] + pw[0], v[1] + pw[1], v[2] + pw[2] + TORSO_H))
+        hc = _mv(M, cen)
+        head = (hc[0] + pw[0], hc[1] + pw[1], hc[2] + pw[2] + TORSO_H)
+        for M, P, c, h in _seg_boxes(eul):
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        v = _mv(M, (c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]))
+                        pts.append((v[0] + P[0], v[1] + P[1], v[2] + P[2]))
+        return pts, head
     T = _euler(eul["Torso"])
     pts = []
     for sx in (-1, 1):
@@ -499,8 +661,10 @@ def body_points(eul):
     return pts, head
 
 
-def lowest_point(eul):
+def lowest_point(eul, segmented=False):
     """Lowest z of the posed body in root space (root at the feet, torso centre at z=3) for ground contact."""
+    if segmented:
+        return min(p[2] for p in body_points(eul, segmented=True)[0])
     T = _euler(eul["Torso"])
     low = 1e9
     # torso box 2 x 1 x 2
@@ -695,7 +859,9 @@ class Scene:
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self._baked_props(fps), events=self.events(),
-                    held={a.name: a.held for a in self.actors if getattr(a, "held", None)})
+                    held={a.name: a.held for a in self.actors if getattr(a, "held", None)},
+                    **({"wardrobe": {a.name: a.outfit for a in self.actors if getattr(a, "outfit", None)}}
+                       if any(getattr(a, "outfit", None) for a in self.actors) else {}))
 
     def _baked_props(self, fps):
         """Screen windows ("follow" / "hud") get their place from the camera, frame by frame."""

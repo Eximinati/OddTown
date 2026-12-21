@@ -16,7 +16,7 @@ CLAUDE.md (entry, every tool)  ->  python tools/oddtown.py route "<request>"
 |---|---|---|---|
 | entry | `CLAUDE.md` (Claude Code; also read by every other tool), `AGENTS.md` (Codex, OpenCode, Cursor, Antigravity) | about 4 KB each | always (automatic) |
 | router | `tools/oddtown.py route` + `tools/task_router.py` | one line of JSON | every request |
-| rules | `production/RULES.md` (R1-R14) | about 5 KB | every task |
+| rules | `production/RULES.md` (R1-R15) | about 6 KB | every task |
 | cards | `production/cards/*.md`, one per task | 1-3 KB each | as `route` lists |
 | story knowledge | `production/genres/*.md`, `production/writing/short_form.md`, `production/workflows/story_bible.md` | 2.5-6.5 KB each | story stage only |
 | manuals | `bounce/STORY_PIPELINE.md`, `production/direction/performance.md`, `production/workflows/staging_playbook.md`, `bounce/BOUNCE_ANIMATION_GUIDE.md`, `CHARACTERS.md`, the plan_story docstring, `production/workflows/producer.md` | 4-45 KB | one section, where a card or a `check` message points |
@@ -58,16 +58,17 @@ until the user changes the video's renderer.
 
 | rule | enforced by |
 |---|---|
-| R1 approvals | `tools/oddtown.py project approve` (refuses empty or negative words; binds approvals to file hashes); `make_video.py final` re-checks them |
+| R1 approvals | `tools/oddtown.py project approve` (refuses empty or negative words; binds approvals to file hashes); every commercial render re-checks them (`bounce/core/commercial_gate.py`, called by `story_render.py` for final, post and direct runs) |
 | R4 script lock | `tools/oddtown.py script lock/check` |
 | R5 story first | `tools/story_bible.py gate` (`make_video.py preview` refuses without a passing bible) |
 | R6 missing capabilities | `tools/bible_plan.py todo` ("Before production": reusable assets / engine capability / staged by hand / ask the user, from the effect, sound, face, lighting, camera, act, pair-interaction and renderer registries, plus a list of what is not checked automatically) |
 | R7 legacy Roblox assets | `bounce/core/provenance.py` (`restricted-roblox-terms` blocks commercial renders) |
-| R7 commercial gate | `bounce/core/provenance.py` (commercial mode), `tools/character_status.py --check` |
+| R7 commercial gate | `bounce/core/commercial_gate.py` (project approvals, owner-approved characters with their quoted approval, then `provenance.py` assets/voice/music) for every entry point and renderer; `tools/character_status.py --check` |
 | R8 render budget | `make_video.py final --authorize-1080p`, the GPU lock, `oddtown.py estimate` |
 | R9 machine and renderer | `settings.py` (`blender_version`, exact-pin probe), `setup_check.py`; `make_video.py` refuses Blender renders of a Three.js video (`--blender-reference` preview only) |
 | R11 adults-only romance | `tools/universe.py check` (romantic edges), the novelist's rules |
 | R12 length | `bounce/core/formats.py`, `bounce/tools/vo_prep.py` |
+| R15 director prompt | `tools/director.py check` (inputs unchanged by hash, every prompt line covered, no deferral without the user's words, one art direction, contact reports, evidence and visual gates); `route` adds `cinematic.md` |
 
 ## Consolidation decisions
 

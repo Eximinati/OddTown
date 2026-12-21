@@ -12,6 +12,7 @@ Rules (what makes it feel produced, not sloppy):
   close-up is crisp and a crowd far back is a texture.
 - body impacts: a body fall + a soft punch; legs flopping, sitting, getting up: cloth / soft hits;
   jumps: cloth on take-off, a soft hit + step on landing.
+- contact (hug, hands, catch, hand-over): cloth, plus a soft hit on a catch (Phase 3B).
 - story-placed effects (sparkle, ding, boing, ...) pass through untouched.
 - a whoosh only when the PLACE changes at a cut (not on every cut).
 - one ambience bed per segment from the set (amb_* in setinfo), crossfaded at the cuts.
@@ -75,6 +76,13 @@ def segment(bake, base, set_name, prev_set=None):
             fx.append([T, "cloth", round(0.35 * g, 3)])
         elif n == "takeoff":
             fx.append([T, "cloth", round(0.3 * g, 3)])
+        elif n == "contact":                           # Phase 3B interactions (moves/interact.py): cloth on touch
+            kind = e.get("kind")
+            if kind == "catch":
+                fx.append([T, "cloth", round(0.5 * g, 3)])
+                fx.append([T, "hit_soft_light", round(0.22 * g, 3)])
+            else:
+                fx.append([T, "cloth", round({"hug": 0.45, "hands": 0.18, "hand-over": 0.22}.get(kind, 0.25) * g, 3)])
         elif n == "land":
             fx.append([T, "step_" + surf, round(0.35 * g * e.get("heavy", 1.0), 3)])
             fx.append([T, "hit_soft_light", round(0.35 * g * e.get("heavy", 1.0), 3)])

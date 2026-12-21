@@ -1,5 +1,51 @@
 # Changelog
 
+## Phase 3B — romance production and original universe (unreleased, draft PR)
+
+### Review fixes (milestone 1)
+- One commercial gate for every entry point and renderer: `bounce/core/commercial_gate.py`. `story_render.py` (make_video
+  final, post, and direct `--mode commercial` runs) now checks the /oddtown project approvals, owner-approved characters
+  and the asset/voice/music preflight before anything is drawn. Before, only `make_video.py final` checked the project
+  approvals and only Three.js finals required an approved character. A clip without a project record, or a benchmark clip,
+  is diagnostic only. An approved character record must carry the owner's quoted words and the date (`approval` block).
+- Tests no longer depend on the real cast staying unapproved: made-up fixture records in temporary folders
+  (`tests/test_phase3b_gate.py`, `tests/test_phase3a_final.py`); the real records are only checked to carry the owner's
+  words whenever they say approved.
+
+### Original leads and their world
+- Elio Marren (25) and Iris Calder (24), adults, original designs on the new R6-10joint body: elbows and knees resolved
+  in Python and baked (`core/anim.py`), so Blender and Three.js draw the same bends. Status stays
+  `production-candidate-unapproved`; the commercial registry (`assets/manifest.json`) is unchanged until the owner approves.
+- Design iteration 2 (owner's 15-point brief): layered hair, phone-sized faces (`core/face_lead.py`), six outfits with
+  their own geometry (`blender/style02_outfit_kit.py` + `assets/style02/outfit_configs/`): coat tails and skirts built per
+  thigh so they move with the legs; cloaks, shoulder guard, bracers, lantern, corset, pendants, stitching, embroidery.
+- Physical interactions with contact constraints (`core/contact.py`, `moves/interact.py`), 12 feelings
+  (`moves/emote.py`), an alive layer (`moves/alive.py`), SNAPPY / CINEMATIC / FANTASY profiles (`moves/profiles.py`),
+  eye contact (`moves/gaze.py`).
+- Environments: `rowan_lane`, `rowan_home`, `petal_square`, `lanternfall` (`blender/town_kit.py`), day, sunset and night.
+- Romance genre module (`core/romance.py`): story templates, retention checks, genre pacing, shot grammar, light and
+  atmosphere (new `motes` mode `fall`), music cues; contact foley in `tools/foley.py`.
+- Three.js: R6-10joint characters export per outfit with elbow and knee nodes; the new sets are in the registry.
+- Renders now run on the owner's Google Colab (`tools/colab/oddtown_phase3b_colab.ipynb`), with a Cycles-on-GPU fallback
+  (`blender/cycles_gpu.py`, `ODDTOWN_ENGINE=gpu`) when EEVEE cannot start headless.
+- Run-2 review fixes (notebook revision r3): the hug is staged side-on and both turn their faces to the camera in the
+  held moment, arms soft after; the catch falls about 55 degrees with the knees giving (`catch_fall(knees=)`), Elio
+  crouches under her and both faces read; Lanternfall's lane walls get ivy, window boxes, a banner, barrels, crates, a
+  flower cart and string lights; Iris's fantasy tunic is a shade darker so it holds detail in sunlight; the hand-in-hand
+  walk is wider with the joined hands low (`walk_hand_in_hand(lift=)`), so no arm crosses a body; dialogue lets go of
+  each feeling's arm pose; turnaround sheets use a relaxed A-pose; Iris's braid sits over the front of her shoulder;
+  Elio's crown locks have shallower grooves (the same hair asset everywhere).
+- Cross-agent production quality (owner's addendum): cinematic director mode on the same engine (`production/cards/cinematic.md`,
+  `production/workflows/cinematic_director.md`, rule R15). `tools/director.py` keeps a director prompt and script word for word
+  and tracks every requirement to implemented, verified, deferred (user's words) or blocked; it checks one art direction for
+  the major cast, contact reports for critical interactions, six evidence items and ten visual gates. `route` switches to it on a
+  director prompt. Instructions that treated automatic staging or a clean check as finished, or invited mixing looks, were
+  corrected (`docs/reports/2026-12-21-cross-agent-audit.md`). A cross-agent benchmark scene, checklist and protocol:
+  `production/benchmarks/cinematic_xagent/` (not run yet: needs the owner's yes).
+- Run 3 on the owner's PC (`docs/PHASE3B_PC_RUN3.md`, `tools/p3b_pc_run.py`): only the changed shots, one Blender job at
+  a time, each stopped when free RAM falls below 1.5 GB (`tools/p3b_ramguard.py`, also `p3b_preview.py --min-free-gb`);
+  clip MP4s no longer need ffmpeg's glob input, which Windows builds lack.
+
 ## Phase 3A — Three.js production readiness (unreleased, draft PR)
 
 - Render profiles `fast`, `balanced` (default), `high`, plus `preview` = Phase 2's exact picture (the regression baseline);

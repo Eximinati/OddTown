@@ -14,6 +14,8 @@ rows (2026-12-20) are code and tests only until the PC run in `docs/PHASE3A_PC_R
 | Bake v2 input | Full (data), Unverified (pixels) | Unverified | Blender reads v2 through `bake_v2.load` -> identical v1 data (tested); no Blender frame drawn from v2 yet |
 | Actor position, yaw, body scale | Full | Seen | `threejs_frame` values applied to the GLB `root` node |
 | R6-6joint rigs (Style 02 Kai, Nora; 23 records) | Full | Seen (Kai, Nora exported); the other Style 02 R6 records Unverified | Phase 3A: every Style 02 R6 record is in the registry automatically; each needs its own export (`--assets` or `--for-bake`) |
+| R6-10joint rigs (Phase 3B leads Elio, Iris: elbows and knees baked by the engine, one GLB per outfit variant) | Full | Partial (GLBs exported and checked with `joint_*_Elbow/Knee` nodes; frames drawn Unverified until the Colab or PC parity run) | bends are resolved in Python and baked, so both renderers apply the same quaternions; `character:s02:<id>@<variant>` |
+| Phase 3B sets (rowan_lane, rowan_home, petal_square, lanternfall) | Full | Unverified (registered, petal_square exported and checked) | each look needs its own set export, like the classroom |
 | jointed-10 rigs (elbows, knees, foot lift; 12 records) | Full | None (refused) | the elbow/knee/foot solve lives in `blender/jointed_rig.py`; not in v2 yet |
 | Legacy Roblox-origin avatars | Partial (diagnostic only) | None | blocked commercially (R7); not planned for Three.js |
 | Style 02 face pictures, blink, gaze, mouth, accent | Full | Unverified | v2 texture table with structured state; three.js swaps the `face` material texture |

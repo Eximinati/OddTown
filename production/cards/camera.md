@@ -1,6 +1,7 @@
 # Card: camera direction
 
-Shots are automatic from the bible; add `"shots"` in plan.json only to fix a problem or follow the bible.
+The bible's shot list gives the first shots. Add `"shots"` in plan.json wherever the story or a director prompt needs a
+different shot (what the audience must understand decides the size, angle and move), not only to fix a problem.
 
 - Shots by purpose: `{"at": "w4", "type": "insert", "on": "prop:mug"}`. Types are listed in `bounce/camera/cine.py`
   (establishing, wide, medium, medium_close, close, extreme_close, two_shot, reaction, insert, object, reveal, low_angle,

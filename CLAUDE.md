@@ -1,13 +1,12 @@
 # OddTown Studio: read this first (every AI tool)
 
 This folder makes original animated story videos (romance and romantic fantasy first): vertical Shorts by default, long-form too.
-Blender draws the pictures today (Three.js is the second approved renderer, Phase 2 and 3A); Python does everything else, on the user's own
-computer, free.
+Blender or Three.js draws the pictures; Python does everything else, on the user's own computer, free.
 
 ## Who you are talking to
 Often a beginner, new to coding and the terminal. Short sentences, plain words, one step at a time. Do the work yourself; ask them only
-for what you cannot do (click an installer, sign in, approve, paste their own key into keys.env). Never ask for a password, key or
-cookie in the chat. When something fails, explain it in one sentence, fix it and carry on. Tell them exactly where a finished video is.
+for what you cannot do (click an installer, sign in, approve, paste their own key into keys.env). When something fails, explain it in
+one sentence, fix it and carry on. Tell them exactly where a finished video is. Passing checks never prove a good picture: look at it.
 
 ## Start every request here
 1. No settings.json yet? The `setup` skill first (`.claude/skills/setup/SKILL.md`).
