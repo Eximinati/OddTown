@@ -32,26 +32,52 @@ class Tmp(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.d, True)
 
 
+FIXTURE_RECORD = {"id": "fixture_lead", "version": "1.0.0", "style": "style_02_roblox_like",
+                  "status": "production-candidate-unapproved", "dependencies": []}
+APPROVAL = {"user_said": "yes, approve the fixture lead for production", "date": "2026-12-21"}
+
+
+def fixture_root(base, **records):
+    """An isolated project root holding only made-up Style 02 records, so no test depends on the real cast's status."""
+    root = Path(base) / "root"
+    (root / "assets" / "style02" / "cast").mkdir(parents=True, exist_ok=True)
+    for cid, rec in records.items():
+        (root / "assets" / "style02" / "cast" / ("%s.json" % cid)).write_text(json.dumps(dict(rec, id=cid)))
+    return root
+
+
 class Characters(Tmp):
     def test_unapproved_characters_block_and_approved_ones_pass(self):
+        root = fixture_root(self.d, fixture_lead=FIXTURE_RECORD,
+                            fixture_ok=dict(FIXTURE_RECORD, status="production-approved", approval=APPROVAL))
         (self.d / "project.json").write_text(json.dumps({"renderer": "threejs"}))
-        (self.d / "plan.json").write_text(json.dumps({"cast": {"kai": "s02:kai"}}))
-        probs = threejs_final.static_problems(self.d)
-        self.assertTrue(any("production-candidate-unapproved" in p for p in probs), probs)
-        with self.assertRaisesRegex(renderer_choice.RendererError, "(?s)finals stay blocked.*not approved"):
-            renderer_choice.backend(self.d, final=True)
-        rec = json.loads((ROOT / "assets/style02/cast/kai.json").read_text(encoding="utf-8"))
-        root = self.d / "root"
-        (root / "assets" / "style02" / "cast").mkdir(parents=True)
-        (root / "assets" / "style02" / "cast" / "kai.json").write_text(json.dumps(dict(rec, status="production-approved")))
+        (self.d / "plan.json").write_text(json.dumps({"cast": {"a": "s02:fixture_lead"}}))
         with mock.patch.object(threejs_final.provenance, "check_actor", return_value=None):
-            self.assertEqual(threejs_final.character_problems(["s02:kai"], man=object(), root=root), [])
+            probs = threejs_final.static_problems(self.d, root=root)
+            self.assertTrue(any("production-candidate-unapproved" in p for p in probs), probs)
+            with mock.patch.object(threejs_final.static_problems, "__defaults__", (root,)):
+                with self.assertRaisesRegex(renderer_choice.RendererError, "(?s)finals stay blocked.*not approved"):
+                    renderer_choice.backend(self.d, final=True)
+            self.assertEqual(threejs_final.character_problems(["s02:fixture_ok"], man=object(), root=root), [])
         self.assertTrue(threejs_final.character_problems(["kai_classic"]))          # legacy avatars never
 
-    def test_the_real_cast_is_not_approved_yet(self):
-        for f in (ROOT / "assets" / "style02" / "cast").glob("*.json"):
-            self.assertNotIn(json.loads(f.read_text(encoding="utf-8"))["status"],
-                             threejs_final.APPROVED_CHARACTER_STATUSES)         # nobody may approve them but the owner
+    def test_an_approved_status_without_the_owners_words_is_refused(self):
+        root = fixture_root(self.d, bare=dict(FIXTURE_RECORD, status="production-approved"),
+                            unsure=dict(FIXTURE_RECORD, status="production-approved",
+                                        approval={"user_said": "maybe later", "date": "2026-12-21"}))
+        with mock.patch.object(threejs_final.provenance, "check_actor", return_value=None):
+            self.assertRegex(threejs_final.character_problems(["s02:bare"], man=object(), root=root)[0],
+                             "no owner approval block")
+            self.assertRegex(threejs_final.character_problems(["s02:unsure"], man=object(), root=root)[0],
+                             "do not read as a yes")
+
+    def test_every_approved_real_record_carries_the_owners_words(self):
+        """Holds whether or not the owner has approved anyone yet: code never writes an approval by itself."""
+        import commercial_gate
+        for f in (ROOT / "assets").glob("style*/cast/*.json"):
+            rec = json.loads(f.read_text(encoding="utf-8"))
+            if rec.get("status") in threejs_final.APPROVED_CHARACTER_STATUSES:
+                self.assertIsNone(commercial_gate.approval_block_problem(rec), f.name)
 
 
 class SceneChecks(Tmp):

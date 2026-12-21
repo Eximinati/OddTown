@@ -58,12 +58,12 @@ until the user changes the video's renderer.
 
 | rule | enforced by |
 |---|---|
-| R1 approvals | `tools/oddtown.py project approve` (refuses empty or negative words; binds approvals to file hashes); `make_video.py final` re-checks them |
+| R1 approvals | `tools/oddtown.py project approve` (refuses empty or negative words; binds approvals to file hashes); every commercial render re-checks them (`bounce/core/commercial_gate.py`, called by `story_render.py` for final, post and direct runs) |
 | R4 script lock | `tools/oddtown.py script lock/check` |
 | R5 story first | `tools/story_bible.py gate` (`make_video.py preview` refuses without a passing bible) |
 | R6 missing capabilities | `tools/bible_plan.py todo` ("Before production": reusable assets / engine capability / staged by hand / ask the user, from the effect, sound, face, lighting, camera, act, pair-interaction and renderer registries, plus a list of what is not checked automatically) |
 | R7 legacy Roblox assets | `bounce/core/provenance.py` (`restricted-roblox-terms` blocks commercial renders) |
-| R7 commercial gate | `bounce/core/provenance.py` (commercial mode), `tools/character_status.py --check` |
+| R7 commercial gate | `bounce/core/commercial_gate.py` (project approvals, owner-approved characters with their quoted approval, then `provenance.py` assets/voice/music) for every entry point and renderer; `tools/character_status.py --check` |
 | R8 render budget | `make_video.py final --authorize-1080p`, the GPU lock, `oddtown.py estimate` |
 | R9 machine and renderer | `settings.py` (`blender_version`, exact-pin probe), `setup_check.py`; `make_video.py` refuses Blender renders of a Three.js video (`--blender-reference` preview only) |
 | R11 adults-only romance | `tools/universe.py check` (romantic edges), the novelist's rules |

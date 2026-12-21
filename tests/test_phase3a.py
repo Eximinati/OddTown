@@ -238,9 +238,8 @@ class RomanceBenchmarkCast(unittest.TestCase):
         self.assertEqual(meta["benchmark_ages"], {"s02:kai": 23, "s02:nora": 22})
         self.assertEqual((meta["publishable"], meta["benchmark"]), (False, True))
         self.assertIn("canon", meta["note"])
-        for who in ("kai", "nora"):                                   # canon and approval untouched
+        for who in ("kai", "nora"):                                   # canon untouched: no age written into the record
             rec = json.loads((ROOT / "assets" / "style02" / "cast" / ("%s.json" % who)).read_text(encoding="utf-8"))
-            self.assertEqual(rec["status"], "production-candidate-unapproved")
             self.assertNotIn("age", rec)
         chars = (ROOT / "series" / "the-roll-call" / "characters.json").read_text(encoding="utf-8")
         self.assertNotIn("23", chars)
@@ -249,7 +248,10 @@ class RomanceBenchmarkCast(unittest.TestCase):
         cast = {"lead_a": "s02:kai", "lead_b": "s02:nora"}
         with self.assertRaisesRegex(SystemExit, "18 or over"):
             self.b.prepare(cast, True, clip=self.tmp / "c", ages={"lead_a": 17, "lead_b": 22})
+        records = sorted((ROOT / "assets" / "style02" / "cast").glob("*.json"))
+        before = [f.read_bytes() for f in records]
         self.b.prepare(cast, True, clip=self.tmp / "c", ages={"lead_a": 23, "lead_b": 22})
+        self.assertEqual([f.read_bytes() for f in records], before)     # status and canon never touched by a benchmark
         meta = json.loads((self.tmp / "c" / "project.json").read_text(encoding="utf-8"))
         self.assertEqual(meta["benchmark_ages"], {"s02:kai": 23, "s02:nora": 22})
 

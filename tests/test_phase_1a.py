@@ -41,7 +41,11 @@ class Identity(unittest.TestCase):
         for cid in CAST:
             rec = FS.load_record(cid)
             self.assertEqual(rec["id"], cid)
-            self.assertEqual(rec["status"], "production-candidate-unapproved")
+            self.assertIn(rec["status"], ("production-candidate-unapproved", "production-approved"))
+            if rec["status"] == "production-approved":                   # only ever with the owner's quoted words
+                sys.path.insert(0, os.path.join(ROOT, "bounce", "core"))
+                import commercial_gate
+                self.assertIsNone(commercial_gate.approval_block_problem(rec), cid)
             self.assertIn(rec["hair"]["asset_id"], hair.HAIR)
             self.assertIn(rec["outfit"]["asset_id"], wardrobe.OUTFITS)
             for acc in rec["accessories"]:

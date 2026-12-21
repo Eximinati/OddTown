@@ -20,7 +20,7 @@ B = HERE.parent
 ROOT = B.parent
 sys.path.insert(0, str(ROOT))
 from bounce import run
-from bounce.core import joblock, provenance, segcache
+from bounce.core import commercial_gate, joblock, provenance, segcache
 from bounce.core import styles as studio_styles
 import settings
 import foley
@@ -460,7 +460,8 @@ def main(argv=None, command=None):
             for segment in segments:
                 state = f"will re-render: {segment.reason}" if segment.reason else "cached"
                 print(f"segment {segment.index} {state} (key {segment.key[:8]})", flush=True)
-            report = provenance.preflight(clip, [segment.baked for segment in segments], args.mode)
+            report = commercial_gate.report(clip, [segment.baked for segment in segments], args.mode,
+                                            post_final=args.only_post)   # project + character approvals, assets, voice, music
             print(report.text(), flush=True)
             report.enforce()                        # commercial: stops here, before any Blender job or encode
             threejs_commercial = args.renderer == "threejs" and args.mode == "commercial" and not args.list_changes

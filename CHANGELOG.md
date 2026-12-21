@@ -1,5 +1,17 @@
 # Changelog
 
+## Phase 3B — romance production and original universe (unreleased, draft PR)
+
+### Review fixes (milestone 1)
+- One commercial gate for every entry point and renderer: `bounce/core/commercial_gate.py`. `story_render.py` (make_video
+  final, post, and direct `--mode commercial` runs) now checks the /oddtown project approvals, owner-approved characters
+  and the asset/voice/music preflight before anything is drawn. Before, only `make_video.py final` checked the project
+  approvals and only Three.js finals required an approved character. A clip without a project record, or a benchmark clip,
+  is diagnostic only. An approved character record must carry the owner's quoted words and the date (`approval` block).
+- Tests no longer depend on the real cast staying unapproved: made-up fixture records in temporary folders
+  (`tests/test_phase3b_gate.py`, `tests/test_phase3a_final.py`); the real records are only checked to carry the owner's
+  words whenever they say approved.
+
 ## Phase 3A — Three.js production readiness (unreleased, draft PR)
 
 - Render profiles `fast`, `balanced` (default), `high`, plus `preview` = Phase 2's exact picture (the regression baseline);

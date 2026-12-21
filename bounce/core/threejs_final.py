@@ -4,8 +4,8 @@ A Three.js final is allowed only when every check below passes. Each check reuse
 finals where one exists, and adds what is specific to the exported GLB path:
 
     before drawing (static_problems, scene_problems, asset_problems)
-      1. original approved characters: each Style 02 record's status is "production-approved" (written only on the owner's
-         words, like every approval) and provenance.check_actor clears the record and everything it depends on
+      1. original approved characters: commercial_gate.character_problems (status "production-approved" with the owner's
+         quoted approval, provenance.check_actor on the record and its dependencies) and Style 02 only
       2. GLB and texture provenance: each export's provenance ids and the files Blender loaded while exporting are cleared
          in assets/manifest.json, its textures are embedded, its GLB bytes match its sidecar
       3. current source fingerprints: each export is the one glb_select chooses (today's sources, the bake's preset)
@@ -36,13 +36,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+import commercial_gate  # noqa: E402
 import glb_assets  # noqa: E402
 import glb_select  # noqa: E402
 import provenance  # noqa: E402
 import styles  # noqa: E402
 import threejs_profiles  # noqa: E402
 
-APPROVED_CHARACTER_STATUSES = ("production-approved",)
+APPROVED_CHARACTER_STATUSES = commercial_gate.APPROVED_CHARACTER_STATUSES
 CERTIFICATE = "out.threejs_certificate.json"
 
 
@@ -55,26 +56,17 @@ def _plan(clip):
 
 
 def character_problems(avatars, man=None, root=ROOT):
-    """1. Original approved characters (status + provenance of the record and its dependencies)."""
-    man = man or provenance.Manifest()
+    """1. Original approved characters: the shared commercial gate (bounce/core/commercial_gate.py: owner-approved status
+    with its approval block, and provenance.check_actor), plus Three.js's own limit to Style 02 records."""
     out = []
+    drawable = []
     for avatar in sorted(set(avatars)):
         parsed = styles.parse(avatar)
         if not parsed or parsed[0] != "s02":
             out.append("character %s: only original Style 02 characters are drawn by Three.js" % avatar)
-            continue
-        path = Path(styles.record_path(avatar, str(root)))
-        try:
-            rec = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            out.append("character %s: no readable identity record" % avatar)
-            continue
-        if rec.get("status") not in APPROVED_CHARACTER_STATUSES:
-            out.append("character %s is %r, not approved by the owner for production" % (avatar, rec.get("status")))
-        why = provenance.check_actor(man, avatar)
-        if why:
-            out.append(why)
-    return out
+        else:
+            drawable.append(avatar)
+    return out + commercial_gate.character_problems(drawable, man=man, root=root)
 
 
 def static_problems(clip, root=ROOT):
