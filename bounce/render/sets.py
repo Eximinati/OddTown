@@ -215,7 +215,10 @@ def hexcol(h, a=1.0):
     return (c[0], c[1], c[2], a)
 
 
-def mat(name, color, rough=0.6, emit=0.0, spec=0.35):
+def mat(name, color, rough=0.6, emit=0.0, spec=0.35, metallic=0.0, glass=0.0, ior=1.45):
+    """A plain Principled material. metallic=1 is bare metal (brass, iron, gold: the colour tints the reflection);
+    glass=1 is clear glass or crystal that light passes through (the colour tints it, rough frosts it). Both default to
+    0, so every existing call makes exactly the material it made before."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
@@ -228,7 +231,28 @@ def mat(name, color, rough=0.6, emit=0.0, spec=0.35):
     if emit:
         b.inputs[BC_IN("Emission Color")].default_value = hexcol(color)
         b.inputs["Emission Strength"].default_value = emit
+    if metallic:
+        b.inputs["Metallic"].default_value = metallic
+    if glass:
+        _glass(m, b, glass, ior)
     return m
+
+
+def _glass(m, b, amount, ior):
+    """Transmission on a Principled BSDF, for every Blender OddTown supports. The input is "Transmission" before 4.0 and
+    "Transmission Weight" after. Legacy EEVEE (3.6, the owner's PC) only refracts what is behind the glass with screen-space
+    refraction on the material and in the scene, so a set with glass turns that on; sets without glass are unchanged.
+    Cycles and EEVEE Next need nothing more. glTF export carries it as KHR_materials_transmission and _ior."""
+    for key in ("Transmission Weight", "Transmission"):
+        if key in b.inputs:
+            b.inputs[key].default_value = amount
+            break
+    b.inputs["IOR"].default_value = ior
+    if bpy.app.version < (4, 2, 0):
+        m.use_screen_refraction = True
+        ee = bpy.context.scene.eevee
+        ee.use_ssr = True
+        ee.use_ssr_refraction = True
 
 
 def emit_mat(name, color, strength=1.0, alpha=1.0):

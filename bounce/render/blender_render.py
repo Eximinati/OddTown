@@ -544,8 +544,10 @@ def build_compositor(lk):
 def build_compositor_legacy(lk):
     """Blender 3.6 (old Intel card): built-in EEVEE bloom + a small saturation / contrast / lift node chain."""
     ee = scene.eevee
+    glass = any(getattr(m, "use_screen_refraction", False) for m in bpy.data.materials)   # sets.mat(glass=...) asks for it
     for attr, val in (("use_gtao", True), ("use_soft_shadows", True), ("shadow_cube_size", "1024"),
-                      ("shadow_cascade_size", "1024"), ("use_shadow_high_bitdepth", True), ("use_ssr", False)):
+                      ("shadow_cascade_size", "1024"), ("use_shadow_high_bitdepth", True), ("use_ssr", glass),
+                      ("use_ssr_refraction", glass)):
         try:
             setattr(ee, attr, val)
         except Exception:
