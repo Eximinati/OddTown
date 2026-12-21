@@ -45,6 +45,11 @@
 - Section 14 on the PC: brightness 1.003 without effects; motes match. `measure --crop` measures the glow on the board alone
   (wide-shot gold counted Kai's hoodie). The capture starts the page again once when software WebGL loses its context
   before frame 1 (CI, now and then); a loss during frames still stops the render.
+- Section 15 on the PC (board only): three.js had about 58% of Blender's strong gold on the glowing board and almost none
+  once the glow faded (frames 30-36), with a wider pale halo. Cause: the chalk colour was encoded to sRGB twice (the
+  canvas style already encodes it), so the letters were drawn pale cream instead of gold (#ffd36e at 0.9 drew about
+  RGB 250,230,172 instead of 243,201,105). Fixed; a browser test checks the chalk's colour. PC check: section 16, about
+  1 minute.
 
 ## Phase 2 — Three.js renderer (unreleased, draft PR)
 

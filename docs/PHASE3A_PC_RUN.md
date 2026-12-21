@@ -448,3 +448,26 @@ python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender
 ```
 
 Send back the printed lines (or the two JSON files). Nothing else.
+
+## 16. Confirm the chalk colour fix (2026-12-21): three.js only, about 1 minute
+
+Section 15 measured the board alone: three.js had about 58% of Blender's strong gold while the board glows (frames
+20-23) and almost none once the glow fades (frames 30-36: 313, 1, 0 strong-gold pixels against Blender's 1512, 1232,
+1274), while its soft gold spread 10-35 px wider. Once the glow fades, the strong gold left in Blender is the chalk
+letters themselves. The cause is in the player, not the bloom: the chalk colour was converted to sRGB twice (the canvas
+style string already does that conversion), so the letters were drawn pale cream instead of gold, and pale letters
+count as wide "soft" gold. Fixed; a browser test now checks the chalk's colour. Chalk is emission, so the calibrations
+do not change. Run only these, one at a time; no Blender:
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+git log --oneline -3                                       # includes "Phase 3A: chalk colour encoded to sRGB once ..."
+python tools\phase3a_benchmark.py render threejs --scene baseline --quality balanced --run balanced_v9 --frames 1-114
+python tools\phase3a_benchmark.py compare --scene baseline --threejs-run balanced_v9
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender_dofoff --threejs-run balanced_v9 --what gold --frames 20-23 --crop 0.0,0.25,0.97,0.6
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender_dofoff --threejs-run balanced_v9 --what gold --frames 24-36 --crop 0.15,0.38,0.62,0.58
+```
+
+Send back the `compare` brightness lines and the two `measure` outputs (or their JSON files). Nothing else.

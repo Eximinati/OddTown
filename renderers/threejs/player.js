@@ -346,7 +346,7 @@ function makeChalk(scene, c) {
   plane.rotation.y = Math.PI;                                // face -Z (Blender +Y), readable from inside the room
   plane.position.z -= 0.01;
   scene.add(plane);
-  const col = linear(c.color).multiplyScalar(0.9).convertLinearToSRGB().getStyle();
+  const col = linear(c.color).multiplyScalar(0.9).getStyle();     // getStyle encodes to sRGB itself (encoding twice paled it)
   function textureFor(n) {
     if (tex[n]) return tex[n];
     const cv = document.createElement('canvas');
