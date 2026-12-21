@@ -390,7 +390,8 @@ python tools\phase3a_benchmark.py measure --scene romance --threejs-run balanced
 python tools\phase3a_benchmark.py montage --scene romance --threejs-runs balanced_v5 --frames 60,72,80,84,96,108 --width 540 --name sparkles_full
 ```
 
-The first line prints the font three.js wrote the chalk with (expected `renderers/threejs/out/fonts/ARLRDBD.TTF` on Windows).
+The first line prints the font three.js wrote the chalk with: Arial Rounded Bold where it is installed, otherwise Arial
+Bold (`arialbd.ttf`), the same one Blender falls back to.
 `measure` prints, per frame, Blender against three.js: for `gold`, the size of the strong gold (letters, frame bars) and of
 the soft gold (the halo) with its spread in pixels; for `sparkle`, how many small bright spots. Send back all printed lines
 (or the `measure_*.json` files they write), your look at the two full-size montages, and your look at the golden-hour
@@ -428,3 +429,22 @@ python tools\phase3a_benchmark.py measure --scene romance --threejs-run balanced
 Send back: the `compare` brightness lines, and the `measure` output (or its JSON files). If the baseline median without
 effects is outside 0.99-1.01, also run `calibrate --scene baseline --threejs-run balanced_v8` and send its line; nothing
 else. No montages need to be looked at.
+
+## 15. Re-measure the board glow on the board only (2026-12-21): no rendering, under a minute
+
+Section 14 confirmed the brightness (1.003 without effects). Its gold numbers for frames 24-36 are not about the glow:
+in those wide shots most "soft gold" pixels are Kai's golden hoodie, a mug and a poster (checked on Blender's frame 30 in
+the cloud workspace, `evidence/blender_spots_f80_and_gold_f30.png` in the reports). Likewise the sparkle gap at frames
+71-98 and 119-121 is not the magic: in Blender those spots are glints on Kai's zipper and drawstrings in his close-up and
+on lamp edges and a shoe in the wide shot; the motes themselves matched (frames 61, 70, 99, 110, 125 within one spot).
+This section measures the glow on the board alone, on frames already drawn. Run only:
+
+```powershell
+cd D:\3d_animation_videoo\oddtown-phase2
+git fetch eximinati phase3a-production-readiness
+git checkout --detach <commit named by the coordinator>
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender_dofoff --threejs-run balanced_v8 --what gold --frames 20-23 --crop 0.0,0.25,0.97,0.6
+python tools\phase3a_benchmark.py measure --scene baseline --blender-run blender_dofoff --threejs-run balanced_v8 --what gold --frames 24-36 --crop 0.15,0.38,0.62,0.58
+```
+
+Send back the printed lines (or the two JSON files). Nothing else.

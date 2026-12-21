@@ -483,14 +483,18 @@ def _blobs(mask, boxes=False):
     return sizes
 
 
-def measure_frame(path, what, hue=(30.0, 60.0)):
+def measure_frame(path, what, hue=(30.0, 60.0), crop=None):
     """Numbers to compare a look between renderers, from one frame (no rendering).
-    gold: chalk letters and the board glow. 'strong' = saturated bright gold (the letters, the frame bars), 'soft' =
+    gold: chalk letters and the board glow (anything gold counts, Kai's hoodie too: crop to the board in wide shots). 'strong' = saturated bright gold (the letters, the frame bars), 'soft' =
     any visibly gold pixel (the halo); their bounding boxes, pixel counts, and the halo's spread (mean distance of soft
     gold pixels from their centre, in pixels).
     sparkle: motes and glints = small bright warm spots: how many, and their sizes."""
     import numpy as np
     h, s, v = _hsv(path)
+    if crop:                                   # fractions x0,y0,x1,y1: measure only there (e.g. the board, not a gold hoodie)
+        H, W = v.shape
+        y0, y1, x0, x1 = int(crop[1] * H), int(crop[3] * H), int(crop[0] * W), int(crop[2] * W)
+        h, s, v = h[y0:y1, x0:x1], s[y0:y1, x0:x1], v[y0:y1, x0:x1]
     warm = (h >= hue[0]) & (h <= hue[1])
     out = {}
     if what == "gold":
@@ -538,12 +542,13 @@ def _box_mean(a, r):
 def cmd_measure(a):
     _use_scene(a.scene, a.lighting)
     hue = tuple(float(v) for v in a.hue.split("-"))
+    crop = [float(v) for v in a.crop.split(",")] if a.crop else None
     rows = []
     for n in _frame_list(a.frames):
         row = dict(frame=n)
         for label, run in (("blender", a.blender_run), ("threejs", "threejs_" + a.threejs_run)):
             f = P2.OUT / run / "frames" / ("%04d.png" % n)
-            row[label] = measure_frame(f, a.what, hue) if f.is_file() else "missing"
+            row[label] = measure_frame(f, a.what, hue, crop) if f.is_file() else "missing"
         rows.append(row)
     rec = dict(scene=a.scene, lighting=a.lighting, what=a.what, threejs_run=a.threejs_run, blender_run=a.blender_run, rows=rows)
     P2.save("measure_%s_%s_%s.json" % (a.what, a.blender_run, a.threejs_run), rec)
@@ -607,6 +612,7 @@ def main(argv=None):
     q.add_argument("--frames", required=True)
     q.add_argument("--what", choices=["gold", "sparkle"], required=True)
     q.add_argument("--hue", default="30-60", help="gold hue range in degrees")
+    q.add_argument("--crop", help="x0,y0,x1,y1 as fractions: measure only that part (e.g. the board)")
     q.add_argument("--lighting")
     m.add_argument("--name")
     m.add_argument("--lighting")
