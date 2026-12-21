@@ -1,0 +1,43 @@
+# OddTown Bob evaluation, asset 2: a magical hourglass with decorative metalwork (original design).
+# Metres, Z up, base centred on the origin at z=0, about 0.46 m tall.
+# Turned brass end plates with beads, three twisted fluted posts with finials, scrolled filigree
+# brackets, a glass double bulb, glowing sand and a floating rune ring.
+h = 0.46
+_plate = revolve(spline([(0.001, 0), (0.15, 0), (0.155, 0.012), (0.14, 0.022), (0.125, 0.03), (0.12, 0.04), (0.09, 0.045)], 6) + [(0, 0.045)], segs=96)
+base = _plate | add(torus(0.13, 0.008, segs=96, rings=10, at=(0, 0, 0.026)))
+  | add(sphere(0.016, segs=16, at=[(0.135 * cos(radians(a)), 0.135 * sin(radians(a)), 0.016) for a in (30, 150, 270)]))
+  | align(z, min, 0) | smooth() | mat("brass", color="#c9a24a", metallic=1, roughness=0.28)
+top = _plate | rot(180, 0, 0) | move(0, 0, h) | add(torus(0.13, 0.008, segs=96, rings=10, at=(0, 0, h - 0.026)))
+  | add(cyl(0.02, 0.03, segs=32, z0=h, at=(0, 0, 0))) | add(sphere(0.026, segs=32, at=(0, 0, h + 0.045)))
+  | smooth() | mat("brass", color="#c9a24a", metallic=1, roughness=0.28)
+
+# three twisted fluted posts between the plates, each with a bead at both ends
+_flute = spline([((0.012 if i % 2 == 0 else 0.008) * cos(radians(i * 30)), (0.012 if i % 2 == 0 else 0.008) * sin(radians(i * 30))) for i in range(12)], 3, closed=true)
+_post = sweep(_flute, [(0, 0, 0.04 + (h - 0.08) * i / 12) for i in range(13)], twist=360)
+  | add(sphere(0.017, segs=24, at=[(0, 0, 0.05), (0, 0, h - 0.05)]))
+posts = add([_post | move(0.112 * cos(radians(a)), 0.112 * sin(radians(a)), 0) for a in (90, 210, 330)])
+  | smooth() | mat("dark_brass", color="#8a6a2e", metallic=1, roughness=0.35)
+
+# filigree: a scroll bracket between each pair of posts at both plates
+def scroll(a, z, up) = tube(spline([(0.118 * cos(radians(a - 40)), 0.118 * sin(radians(a - 40)), z), (0.1 * cos(radians(a - 20)), 0.1 * sin(radians(a - 20)), z + up * 0.035), (0.09 * cos(radians(a)), 0.09 * sin(radians(a)), z + up * 0.012), (0.1 * cos(radians(a + 20)), 0.1 * sin(radians(a + 20)), z + up * 0.035), (0.118 * cos(radians(a + 40)), 0.118 * sin(radians(a + 40)), z)], 10), 0.0035, segs=8)
+filigree = join([scroll(a, 0.05, 1) for a in (30, 150, 270)] + [scroll(a, h - 0.05, -1) for a in (30, 150, 270)]
+  + [torus(0.0105, 0.0028, segs=16, rings=6, rot=(90, 0, a + 90), at=(0.09 * cos(radians(a)), 0.09 * sin(radians(a)), z)) for a in (30, 150, 270) for z in (0.072, h - 0.072)])
+  | mat("gold", roughness=0.22)
+
+# glass double bulb, a thin shell, with a narrow neck
+_bulb = [(0.001, 0.045), (0.05, 0.05), (0.078, 0.09), (0.08, 0.14), (0.055, 0.19), (0.012, 0.225), (0.012, 0.235), (0.055, 0.27), (0.08, 0.32), (0.078, 0.37), (0.05, 0.41), (0.001, 0.415)]
+glass = revolve(spline(_bulb, 6), segs=64) | shell(0.003, open_top=false) | smooth() | mat("glass", color="#e8f4ff", roughness=0.05)
+# sand: a heap in the lower bulb, a cone draining in the upper bulb and a thin falling stream
+sand = revolve([(0.001, 0.052), (0.07, 0.07), (0.06, 0.1), (0.02, 0.125), (0.001, 0.13)], segs=48)
+  | add(revolve([(0.001, 0.25), (0.012, 0.24), (0.05, 0.275), (0.068, 0.31), (0.001, 0.31)], segs=48))
+  | add(cyl(0.0018, 0.13, segs=8, z0=0.125, at=(0, 0, 0)))
+  | smooth() | mat("star_sand", color="#ffd27a", emissive="#ffb347", emission=1.6, roughness=0.8)
+rune_ring = torus(0.19, 0.0035, segs=128, rings=8, at=(0, 0, 0.23))
+  | add(box(0.018, 0.004, 0.03, at=[(0.19 * cos(radians(a)), 0.19 * sin(radians(a)), 0.23) for a in range(0, 360, 30)]))
+  | mat("rune", color="#7ee8ff", emissive="#5fd8ff", emission=3)
+
+group("hourglass", ["base", "top", "posts", "filigree", "glass", "sand", "rune_ring"], pivot=(0, 0, 0))
+light("area", at=(-0.6, 0.9, 0.9), look=(0, 0, 0.23), size=0.8, power=60)
+light("area", at=(0.8, -0.4, 0.6), look=(0, 0, 0.23), size=0.8, power=20, color=(0.93, 0.95, 1))
+camera((0.55, 1.05, 0.5), (0, 0, 0.24), fov=35)
+render(size=(540, 960), spp=32)

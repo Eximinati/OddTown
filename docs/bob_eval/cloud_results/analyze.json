@@ -1,0 +1,2607 @@
+{
+ "bob/townhouse": {
+  "bytes": 447168,
+  "triangles": 7032,
+  "vertices": 16168,
+  "nodes": 22,
+  "meshes": 19,
+  "mesh_nodes": 19,
+  "materials": [
+   {
+    "name": "plinth",
+    "metallic": 0,
+    "roughness": 0.9,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "stone",
+    "metallic": 0,
+    "roughness": 0.85,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": [
+     "bob_color",
+     "bob_color2",
+     "bob_scale",
+     "bob_shader"
+    ]
+   },
+   {
+    "name": "quoin",
+    "metallic": 0,
+    "roughness": 0.8,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "timber",
+    "metallic": 0,
+    "roughness": 0.7,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "plaster",
+    "metallic": 0,
+    "roughness": 0.95,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "timber",
+    "metallic": 0,
+    "roughness": 0.7,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "slate",
+    "metallic": 0,
+    "roughness": 0.6,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "timber",
+    "metallic": 0,
+    "roughness": 0.7,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "brick",
+    "metallic": 0,
+    "roughness": 0.85,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "door",
+    "metallic": 0,
+    "roughness": 0.55,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "brass",
+    "metallic": 1,
+    "roughness": 0.3,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "trim",
+    "metallic": 0,
+    "roughness": 0.6,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "window",
+    "metallic": 0,
+    "roughness": 0.2,
+    "emissive": [
+     1,
+     0.4793201831008268,
+     0.06847816984440017
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "shutter",
+    "metallic": 0,
+    "roughness": 0.7,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "planter",
+    "metallic": 0,
+    "roughness": 0.8,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "bloom",
+    "metallic": 0,
+    "roughness": 0.7,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "leaf",
+    "metallic": 0,
+    "roughness": 0.8,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "iron",
+    "metallic": 1,
+    "roughness": 0.5,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "flame",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": [
+     1,
+     0.6307571363461468,
+     0.1946178304415758
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   }
+  ],
+  "images": 0,
+  "bounds_yup": [
+   [
+    -3.6,
+    0.0,
+    -3.2
+   ],
+   [
+    3.6,
+    11.9,
+    3.2
+   ]
+  ],
+  "extensions": [
+   "KHR_lights_punctual",
+   "KHR_materials_emissive_strength"
+  ],
+  "has_uv": false,
+  "root_nodes": [
+   {
+    "name": "light_0",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "camera",
+    "translation": [
+     12,
+     6.5,
+     -19
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 19
+   }
+  ],
+  "index_types": [
+   5123
+  ]
+ },
+ "bob/hourglass": {
+  "bytes": 1309392,
+  "triangles": 48394,
+  "vertices": 42144,
+  "nodes": 11,
+  "meshes": 7,
+  "mesh_nodes": 7,
+  "materials": [
+   {
+    "name": "brass",
+    "metallic": 1,
+    "roughness": 0.28,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "brass",
+    "metallic": 1,
+    "roughness": 0.28,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "dark_brass",
+    "metallic": 1,
+    "roughness": 0.35,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "gold",
+    "metallic": 1,
+    "roughness": 0.22,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "glass",
+    "metallic": 0,
+    "roughness": 0.05,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_transmission"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "star_sand",
+    "metallic": 0,
+    "roughness": 0.8,
+    "emissive": [
+     1,
+     0.45078578283822346,
+     0.06301001765316767
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "rune",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": [
+     0.11443537382697373,
+     0.6866853124353135,
+     1
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   }
+  ],
+  "images": 0,
+  "bounds_yup": [
+   [
+    -0.199,
+    0.0,
+    -0.1935
+   ],
+   [
+    0.199,
+    0.531,
+    0.1935
+   ]
+  ],
+  "extensions": [
+   "KHR_lights_punctual",
+   "KHR_materials_emissive_strength",
+   "KHR_materials_ior",
+   "KHR_materials_transmission"
+  ],
+  "has_uv": false,
+  "root_nodes": [
+   {
+    "name": "light_0",
+    "translation": [
+     -0.6,
+     0.9,
+     -0.9
+    ],
+    "children": 0
+   },
+   {
+    "name": "light_1",
+    "translation": [
+     0.8,
+     0.6,
+     0.4
+    ],
+    "children": 0
+   },
+   {
+    "name": "camera",
+    "translation": [
+     0.55,
+     0.5,
+     -1.05
+    ],
+    "children": 0
+   },
+   {
+    "name": "hourglass",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 7
+   }
+  ],
+  "index_types": [
+   5123
+  ]
+ },
+ "bob/park_set": {
+  "bytes": 870096,
+  "triangles": 20588,
+  "vertices": 30691,
+  "nodes": 18,
+  "meshes": 10,
+  "mesh_nodes": 10,
+  "materials": [
+   {
+    "name": "cast_iron",
+    "metallic": 1,
+    "roughness": 0.55,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "wood",
+    "metallic": 0,
+    "roughness": 0.7,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": [
+     "bob_color",
+     "bob_color2",
+     "bob_scale",
+     "bob_shader"
+    ]
+   },
+   {
+    "name": "cast_iron",
+    "metallic": 1,
+    "roughness": 0.55,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "lamp_glow",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": [
+     1,
+     0.6307571363461468,
+     0.1946178304415758
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "bark",
+    "metallic": 0,
+    "roughness": 0.95,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "leaves",
+    "metallic": 0,
+    "roughness": 0.85,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "leaves",
+    "metallic": 0,
+    "roughness": 0.85,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "leaves",
+    "metallic": 0,
+    "roughness": 0.85,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "stem",
+    "metallic": 0,
+    "roughness": 0.8,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "petal",
+    "metallic": 0,
+    "roughness": 0.6,
+    "emissive": [
+     0,
+     0,
+     0
+    ],
+    "extensions": [],
+    "texture": false,
+    "shader_extras": []
+   }
+  ],
+  "images": 0,
+  "bounds_yup": [
+   [
+    -3.05,
+    -0.1263,
+    -1.3148
+   ],
+   [
+    5.8619,
+    4.0174,
+    1.122
+   ]
+  ],
+  "extensions": [
+   "KHR_lights_punctual",
+   "KHR_materials_emissive_strength"
+  ],
+  "has_uv": false,
+  "root_nodes": [
+   {
+    "name": "light_0",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "camera",
+    "translation": [
+     1.8,
+     2.6,
+     -9.5
+    ],
+    "children": 0
+   },
+   {
+    "name": "park",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 5
+   }
+  ],
+  "index_types": [
+   5123
+  ]
+ },
+ "blender/townhouse": {
+  "bytes": 642480,
+  "triangles": 14398,
+  "vertices": 22242,
+  "nodes": 131,
+  "meshes": 131,
+  "mesh_nodes": 131,
+  "materials": [
+   {
+    "name": "townhouse_6F6670",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_BFAFA8",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_D9CCC0",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_CDBEB4",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_7E2438",
+    "metallic": 0,
+    "roughness": 0.550000011920929,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_E1D6CC",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_5A3B2A",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_6B4532",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_B596E6",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_6F9A62",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_4B5A7A",
+    "metallic": 0,
+    "roughness": 0.6000000238418579,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_8C4A3C",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_2E2A34",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_CDBEB4",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_8E8088",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_BFAFA8",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_D9CCC0",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_glow_FFCF7A",
+    "metallic": 1.0,
+    "roughness": 1.0,
+    "emissive": [
+     1,
+     0.6239603757858276,
+     0.1946178376674652
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_F1E6D0",
+    "metallic": 0,
+    "roughness": 0.949999988079071,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_5A3B2A",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_3C2A22",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_3F6B5A",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_2C4A3E",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_4B5A7A.001",
+    "metallic": 0,
+    "roughness": 0.75,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "townhouse_glow_FFD07A",
+    "metallic": 1.0,
+    "roughness": 1.0,
+    "emissive": [
+     1,
+     0.6307571530342102,
+     0.1946178376674652
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength"
+    ],
+    "texture": false,
+    "shader_extras": []
+   }
+  ],
+  "images": 0,
+  "bounds_yup": [
+   [
+    -3.6,
+    0.0,
+    -3.2
+   ],
+   [
+    3.6,
+    11.9,
+    3.2
+   ]
+  ],
+  "extensions": [
+   "KHR_materials_emissive_strength",
+   "KHR_materials_ior",
+   "KHR_materials_specular"
+  ],
+  "has_uv": false,
+  "root_nodes": [
+   {
+    "name": "townhouse",
+    "translation": [
+     0,
+     0.20000000298023224,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v",
+    "translation": [
+     -1.4337354898452759,
+     2.0498476028442383,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.001",
+    "translation": [
+     -1.50203537940979,
+     2.237499952316284,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.002",
+    "translation": [
+     -1.630397081375122,
+     2.3904755115509033,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.003",
+    "translation": [
+     -1.8033384084701538,
+     2.490323305130005,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.004",
+    "translation": [
+     -2,
+     2.5250000953674316,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.005",
+    "translation": [
+     -2.1966614723205566,
+     2.490323305130005,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.006",
+    "translation": [
+     -2.369602918624878,
+     2.3904755115509033,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.007",
+    "translation": [
+     -2.49796462059021,
+     2.237499952316284,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.008",
+    "translation": [
+     -2.5662643909454346,
+     2.0498476028442383,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_d",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.009",
+    "translation": [
+     0.6433839201927185,
+     2.2925045490264893,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.010",
+    "translation": [
+     0.5912607908248901,
+     2.470019817352295,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.011",
+    "translation": [
+     0.49123722314834595,
+     2.625659465789795,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.012",
+    "translation": [
+     0.35141652822494507,
+     2.746814727783203,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.013",
+    "translation": [
+     0.18312616646289825,
+     2.8236703872680664,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.014",
+    "translation": [
+     0,
+     2.8499999046325684,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.015",
+    "translation": [
+     -0.18312616646289825,
+     2.8236703872680664,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.016",
+    "translation": [
+     -0.35141652822494507,
+     2.746814727783203,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.017",
+    "translation": [
+     -0.49123722314834595,
+     2.625659465789795,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.018",
+    "translation": [
+     -0.5912607908248901,
+     2.470019817352295,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.019",
+    "translation": [
+     -0.6433839201927185,
+     2.2925045490264893,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.020",
+    "translation": [
+     2.5662643909454346,
+     2.0498476028442383,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.021",
+    "translation": [
+     2.49796462059021,
+     2.237499952316284,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.022",
+    "translation": [
+     2.369602918624878,
+     2.3904755115509033,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.023",
+    "translation": [
+     2.1966614723205566,
+     2.490323305130005,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.024",
+    "translation": [
+     2,
+     2.5250000953674316,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.025",
+    "translation": [
+     1.8033384084701538,
+     2.490323305130005,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.026",
+    "translation": [
+     1.630397081375122,
+     2.3904755115509033,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.027",
+    "translation": [
+     1.50203537940979,
+     2.237499952316284,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_v.028",
+    "translation": [
+     1.4337354898452759,
+     2.0498476028442383,
+     -2.559999942779541
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.001",
+    "translation": [
+     -2.799999952316284,
+     0.6200000047683716,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.002",
+    "translation": [
+     -2.799999952316284,
+     0.6200000047683716,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.003",
+    "translation": [
+     2.799999952316284,
+     0.6200000047683716,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.004",
+    "translation": [
+     2.799999952316284,
+     0.6200000047683716,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.005",
+    "translation": [
+     -2.880000114440918,
+     1.0199999809265137,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.006",
+    "translation": [
+     -2.880000114440918,
+     1.0199999809265137,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.007",
+    "translation": [
+     2.880000114440918,
+     1.0199999809265137,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.008",
+    "translation": [
+     2.880000114440918,
+     1.0199999809265137,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.009",
+    "translation": [
+     -2.799999952316284,
+     1.4199999570846558,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.010",
+    "translation": [
+     -2.799999952316284,
+     1.4199999570846558,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.011",
+    "translation": [
+     2.799999952316284,
+     1.4199999570846558,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.012",
+    "translation": [
+     2.799999952316284,
+     1.4199999570846558,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.013",
+    "translation": [
+     -2.880000114440918,
+     1.8200000524520874,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.014",
+    "translation": [
+     -2.880000114440918,
+     1.8200000524520874,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.015",
+    "translation": [
+     2.880000114440918,
+     1.8200000524520874,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.016",
+    "translation": [
+     2.880000114440918,
+     1.8200000524520874,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.017",
+    "translation": [
+     -2.799999952316284,
+     2.2200000286102295,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.018",
+    "translation": [
+     -2.799999952316284,
+     2.2200000286102295,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.019",
+    "translation": [
+     2.799999952316284,
+     2.2200000286102295,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.020",
+    "translation": [
+     2.799999952316284,
+     2.2200000286102295,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.021",
+    "translation": [
+     -2.880000114440918,
+     2.619999885559082,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.022",
+    "translation": [
+     -2.880000114440918,
+     2.619999885559082,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.023",
+    "translation": [
+     2.880000114440918,
+     2.619999885559082,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.024",
+    "translation": [
+     2.880000114440918,
+     2.619999885559082,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.025",
+    "translation": [
+     -2.799999952316284,
+     3.0199999809265137,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.026",
+    "translation": [
+     -2.799999952316284,
+     3.0199999809265137,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.027",
+    "translation": [
+     2.799999952316284,
+     3.0199999809265137,
+     2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.028",
+    "translation": [
+     2.799999952316284,
+     3.0199999809265137,
+     -2.299999952316284
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.029",
+    "translation": [
+     0,
+     3.549999952316284,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.030",
+    "translation": [
+     -2.549999952316284,
+     6,
+     -2.740000009536743
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.031",
+    "translation": [
+     -1.4500000476837158,
+     6,
+     -2.740000009536743
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.032",
+    "translation": [
+     1.4500000476837158,
+     6,
+     -2.740000009536743
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.033",
+    "translation": [
+     2.549999952316284,
+     6,
+     -2.740000009536743
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.034",
+    "translation": [
+     -3.240000009536743,
+     4.699999809265137,
+     0.800000011920929
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.035",
+    "translation": [
+     -3.240000009536743,
+     4.699999809265137,
+     -0.800000011920929
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.036",
+    "translation": [
+     3.240000009536743,
+     4.699999809265137,
+     0.800000011920929
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.037",
+    "translation": [
+     3.240000009536743,
+     4.699999809265137,
+     -0.800000011920929
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.038",
+    "translation": [
+     -2,
+     4.150000095367432,
+     -2.880000114440918
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.001",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.002",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.003",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.004",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.005",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.006",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.007",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.008",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.009",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.010",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.011",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.012",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.039",
+    "translation": [
+     0,
+     4.150000095367432,
+     -2.880000114440918
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.013",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.014",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.015",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.016",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.017",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.018",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.019",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.020",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.021",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.022",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.023",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.024",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.025",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.040",
+    "translation": [
+     2,
+     4.150000095367432,
+     -2.880000114440918
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.026",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.027",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.028",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.029",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.030",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.031",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.032",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.033",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.034",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.035",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.036",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.037",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_b.038",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_roof",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_roof.001",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_c",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_c.001",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_t",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_c.002",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse_c.003",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.041",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.042",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.043",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.044",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.045",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.046",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.047",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.048",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.049",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.050",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.051",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.052",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.053",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   },
+   {
+    "name": "townhouse.054",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 0
+   }
+  ],
+  "index_types": [
+   5123
+  ]
+ },
+ "blender/hourglass": {
+  "bytes": 707688,
+  "triangles": 35832,
+  "vertices": 20452,
+  "nodes": 51,
+  "meshes": 50,
+  "mesh_nodes": 50,
+  "materials": [
+   {
+    "name": "prop_C9A24A",
+    "metallic": 0,
+    "roughness": 0.2800000011920929,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_E8F4FF",
+    "metallic": 0,
+    "roughness": 0.05000000074505806,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_8A6A2E",
+    "metallic": 0,
+    "roughness": 0.3499999940395355,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_FFD27A",
+    "metallic": 0,
+    "roughness": 0.800000011920929,
+    "emissive": [
+     1,
+     0.6444796919822693,
+     0.1946178376674652
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength",
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_E0BB66",
+    "metallic": 0,
+    "roughness": 0.2199999988079071,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_C9A24A",
+    "metallic": 0,
+    "roughness": 0.2800000011920929,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_7EE8FF",
+    "metallic": 0,
+    "roughness": 0.6000000238418579,
+    "emissive": [
+     0.20863686501979828,
+     0.8069522380828857,
+     1
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength",
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_7EE8FF.001",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": [
+     0.20863686501979828,
+     0.8069522380828857,
+     1
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength",
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   }
+  ],
+  "images": 0,
+  "bounds_yup": [
+   [
+    -0.1935,
+    -0.0009,
+    -0.1935
+   ],
+   [
+    0.1935,
+    0.531,
+    0.1935
+   ]
+  ],
+  "extensions": [
+   "KHR_materials_emissive_strength",
+   "KHR_materials_ior",
+   "KHR_materials_specular"
+  ],
+  "has_uv": false,
+  "root_nodes": [
+   {
+    "name": "hourglass",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 50
+   }
+  ],
+  "index_types": [
+   5123
+  ]
+ },
+ "blender/park_set": {
+  "bytes": 612456,
+  "triangles": 28516,
+  "vertices": 16518,
+  "nodes": 152,
+  "meshes": 147,
+  "mesh_nodes": 147,
+  "materials": [
+   {
+    "name": "prop_2B2F2A",
+    "metallic": 0,
+    "roughness": 0.550000011920929,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_8A5A34",
+    "metallic": 0,
+    "roughness": 0.699999988079071,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_2B2F2A.001",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_2B2F2A.001",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_FFE2A0",
+    "metallic": 0,
+    "roughness": 0.5,
+    "emissive": [
+     1,
+     0.7605245113372803,
+     0.35153260827064514
+    ],
+    "extensions": [
+     "KHR_materials_emissive_strength",
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_84AE6E",
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_6F9A62",
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_6B5242",
+    "metallic": 0,
+    "roughness": 0.949999988079071,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_5D8857",
+    "metallic": 0,
+    "roughness": 0.8500000238418579,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_9A6FE0",
+    "metallic": 0,
+    "roughness": 0.6000000238418579,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   },
+   {
+    "name": "prop_4F7A34",
+    "metallic": 0,
+    "roughness": 0.800000011920929,
+    "emissive": null,
+    "extensions": [
+     "KHR_materials_ior",
+     "KHR_materials_specular"
+    ],
+    "texture": false,
+    "shader_extras": []
+   }
+  ],
+  "images": 0,
+  "bounds_yup": [
+   [
+    -3.05,
+    -0.0727,
+    -0.9796
+   ],
+   [
+    5.8364,
+    3.9618,
+    1.1677
+   ]
+  ],
+  "extensions": [
+   "KHR_materials_emissive_strength",
+   "KHR_materials_ior",
+   "KHR_materials_specular"
+  ],
+  "has_uv": false,
+  "root_nodes": [
+   {
+    "name": "park_bench",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 14
+   },
+   {
+    "name": "park_lamp",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 14
+   },
+   {
+    "name": "park_tree",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 26
+   },
+   {
+    "name": "park_bush",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 9
+   },
+   {
+    "name": "park_flowers",
+    "translation": [
+     0,
+     0,
+     0
+    ],
+    "children": 84
+   }
+  ],
+  "index_types": [
+   5123
+  ]
+ },
+ "tokens": {
+  "bob_script/townhouse": {
+   "bytes": 6307,
+   "est_tokens": 1752
+  },
+  "bob_script/hourglass": {
+   "bytes": 3907,
+   "est_tokens": 1085
+  },
+  "bob_script/park_set": {
+   "bytes": 4831,
+   "est_tokens": 1342
+  },
+  "blender_script/townhouse": {
+   "bytes": 4701,
+   "est_tokens": 1306
+  },
+  "blender_script/hourglass": {
+   "bytes": 3342,
+   "est_tokens": 928
+  },
+  "blender_script/park_set": {
+   "bytes": 4578,
+   "est_tokens": 1272
+  },
+  "bob_instructions(spec core)": {
+   "bytes": 2940,
+   "est_tokens": 817
+  },
+  "oddtown_instructions(kits read to write props)": {
+   "bytes": 61261,
+   "est_tokens": 17017
+  }
+ }
+}
