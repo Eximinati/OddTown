@@ -35,6 +35,9 @@
   walk is wider with the joined hands low (`walk_hand_in_hand(lift=)`), so no arm crosses a body; dialogue lets go of
   each feeling's arm pose; turnaround sheets use a relaxed A-pose; Iris's braid sits over the front of her shoulder;
   Elio's crown locks have shallower grooves (the same hair asset everywhere).
+- Run 3 on the owner's PC (`docs/PHASE3B_PC_RUN3.md`, `tools/p3b_pc_run.py`): only the changed shots, one Blender job at
+  a time, each stopped when free RAM falls below 1.5 GB (`tools/p3b_ramguard.py`, also `p3b_preview.py --min-free-gb`);
+  clip MP4s no longer need ffmpeg's glob input, which Windows builds lack.
 
 ## Phase 3A — Three.js production readiness (unreleased, draft PR)
 

@@ -2,7 +2,7 @@
 Three.js player), then a contact sheet and a short MP4. Diagnostic only: never a commercial path.
 
     python tools/p3b_preview.py <scene.py> --scene hug --out renders/phase_3b/previews/hug [--res 360x640] [--fps 24]
-        [--frames 1-40 | --only 30,92] [--samples 16] [--blender PATH] [--no-render] [--v2]
+        [--frames 1-40 | --only 30,92] [--samples 16] [--blender PATH] [--no-render] [--v2] [--min-free-gb 1.5]
 
 Writes <out>/bake.json (v1, what Blender reads), <out>/bake.v2.json with --v2 (what the Three.js player reads),
 <out>/frames/*.png, <out>/contact_sheet.png, <out>/preview.mp4 and <out>/timing.json (seconds per frame).
@@ -35,6 +35,8 @@ def main(argv=None):
     ap.add_argument("--no-render", action="store_true")
     ap.add_argument("--v2", action="store_true")
     ap.add_argument("--every", type=int, default=4)
+    ap.add_argument("--min-free-gb", type=float, default=float(os.environ.get("ODDTOWN_MIN_FREE_GB", "0")),
+                    help="stop Blender when free RAM falls below this (GB); 0 = off")
     a = ap.parse_args(argv)
     if os.environ.get("ODDTOWN_MODE") != "diagnostic":
         sys.exit("p3b_preview draws diagnostic previews only")
@@ -66,13 +68,18 @@ def main(argv=None):
         if a.only:
             cmd += ["--only", a.only]
         t1 = time.time()
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        import p3b_ramguard
+        try:
+            code, stdout, stderr, low = p3b_ramguard.run(cmd, a.min_free_gb)
+        except p3b_ramguard.LowMemory as e:
+            sys.exit("Blender not finished: %s" % e)
         with open(os.path.join(out, "blender.log"), "w", encoding="utf-8") as f:
-            f.write(r.stdout + "\n--- stderr ---\n" + r.stderr)
-        if "RENDERED" not in r.stdout or r.returncode != 0:
-            print(r.stdout[-3000:], r.stderr[-3000:])
-            sys.exit("Blender render failed (exit %d); full log in %s" % (r.returncode, os.path.join(out, "blender.log")))
-        dev = [ln for ln in r.stdout.splitlines() if ln.startswith("cycles_gpu:")]
+            f.write(stdout + "\n--- stderr ---\n" + stderr)
+        if "RENDERED" not in stdout or code != 0:
+            print(stdout[-3000:], stderr[-3000:])
+            sys.exit("Blender render failed (exit %d); full log in %s" % (code, os.path.join(out, "blender.log")))
+        timing["lowest_free_ram_gb"] = round(low, 2)
+        dev = [ln for ln in stdout.splitlines() if ln.startswith("cycles_gpu:")]
         if dev:
             print(dev[0])
             timing["device"] = dev[0]
@@ -81,9 +88,11 @@ def main(argv=None):
         import p3b_sheets
         p3b_sheets.frames(os.path.join(out, "frames"), os.path.join(out, "contact_sheet.png"), every=a.every,
                           label="%s  %s  %s  Blender %s (diagnostic)" % (S.name, a.scene or "", a.res, a.quality))
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-pattern_type", "glob", "-i",
-                        os.path.join(out, "frames", "*.png"), "-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
-                        os.path.join(out, "preview.mp4")], check=False)
+        nums = sorted(int(f[:-4]) for f in os.listdir(os.path.join(out, "frames")) if f[:-4].isdigit() and f.endswith(".png"))
+        if len(nums) > 1 and nums[-1] - nums[0] == len(nums) - 1:   # a clip (not --only stills); %04d works on Windows too
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(a.fps), "-start_number", str(nums[0]),
+                            "-i", os.path.join(out, "frames", "%04d.png"), "-pix_fmt", "yuv420p",
+                            "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", os.path.join(out, "preview.mp4")], check=False)
     with open(os.path.join(out, "timing.json"), "w", encoding="utf-8") as f:
         json.dump(timing, f, indent=1)
     print(json.dumps(timing))
